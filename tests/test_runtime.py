@@ -395,6 +395,18 @@ class FeedLoop(Base):
         self.assertEqual(self.app("plan")["stages"][0]["do"], "找资料")
 
 
+    def test_rating_is_asked_for_the_day_after(self):
+        self.app("init", "--interest", "history=0.8")
+        unit = self.app("plan", "--n", "1")["briefs"][0]["unit_id"]
+        self.app("log", unit, "--title", "Done")
+        same_day = self.app("today")
+        self.assertEqual(same_day["rate_later"], [unit])
+        self.assertFalse(any(step.startswith("rate ") for step in same_day["next"]))
+        next_day = self.app("today", date="2026-03-03")
+        self.assertIn(f"rate {unit} <1-5>", next_day["next"])
+        self.assertNotIn("rate_later", next_day)
+
+
 class CoachLoop(Base):
     blueprint = variant("coach")
 
@@ -504,6 +516,24 @@ class LedgerLoop(Base):
         self.assertFalse(self.app("today", date="2026-12-19")["review"]["due"])
         self.assertTrue(self.app("today", date="2026-12-20")["review"]["due"])
         self.assertIn("error", self.fails(APP, "add", "--kind", "run", "--value", "5", "--unit", "km", "--also", "km=5"))
+
+    def test_first_review_drops_nothing_and_the_next_repeats_nothing(self):
+        # Notes dated across this week, first review asked for on Tuesday 15 Dec; the rhythm day is Sunday.
+        for day, note in (("2026-12-09", "a"), ("2026-12-12", "b"), ("2026-12-13", "c"), ("2026-12-15", "d")):
+            self.app("add", "--kind", "memo", "--value", "1", "--unit", "note", "--note", note, "--at", day)
+        first = self.app("review", date="2026-12-15")
+        self.assertEqual(first["window"], {"start": "2026-12-09", "end": "2026-12-15"})
+        self.assertEqual([e["note"] for e in first["list"]], ["a", "b", "c", "d"])      # the text, not only counts
+        self.assertRegex(first["unit_id"], r"^20261215-\d\d$")
+        self.assertEqual(self.app("review", date="2026-12-15")["window"], first["window"])   # asked again that day
+        self.app("log", first["unit_id"], "--title", "week one", date="2026-12-15")
+        self.app("add", "--kind", "memo", "--value", "1", "--unit", "note", "--note", "e", "--at", "2026-12-18")
+        second = self.app("review", date="2026-12-20")
+        self.assertEqual(second["window"], {"start": "2026-12-16", "end": "2026-12-20"})
+        self.assertEqual(([e["note"] for e in second["list"]], second["days"]), (["e"], 5))
+        self.assertIn("window_note", second)
+        fixed = self.app("review", "--end", "2026-12-20", "--no-mark", date="2026-12-20")
+        self.assertEqual(fixed["window"], {"start": "2026-12-14", "end": "2026-12-20"})     # --end: a plain 7 days
 
     def test_month_and_year_windows(self):
         for day, value in (("2026-10-20", 30), ("2026-11-03", 12), ("2026-11-28", 8), ("2026-12-02", 5)):
@@ -631,6 +661,18 @@ class Kit(Base):
         page = parse_html(result["out"])
         self.assertEqual(dict(page.tags)["html"]["lang"], "zh")
         self.assertEqual(page.count("li"), 3)
+
+    def test_page_keeps_small_headings_and_rules(self):
+        source = self.tmp / "week.md"
+        source.write_text("# Week\n\n## Notes\n\n### Monday\n\nOne line.\n\n---\n\n#### Tuesday\n\nTwo.\n",
+                          encoding="utf-8")
+        result = self.kit("page", "--in", source, "--out", self.tmp / "week.html")
+        self.assertEqual(result["sections"], 1)                    # ### does not open a new section
+        page = parse_html(result["out"])
+        self.assertEqual((page.count("h3"), page.count("hr")), (2, 1))
+        text = "".join(page.text)
+        self.assertNotIn("---", text)
+        self.assertNotIn("###", text)
 
     def test_deck_outputs(self):
         source = self.tmp / "cards.json"
