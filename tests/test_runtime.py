@@ -545,6 +545,46 @@ class CoachLoop(Base):
 class LedgerLoop(Base):
     blueprint = variant("ledger", rhythm={"trigger": "schedule", "default": "weekly Sunday 20:00"})
 
+    def test_import_adds_an_export_once_and_shows_the_sums(self):
+        bank = self.tmp / "bank.csv"
+        bank.write_text("Date,Description,Category,Amount\n"
+                        "2026-11-01,Netflix,Entertainment,-15.49\n"
+                        "2026-11-02,Transfer to Savings,Transfer,-500.00\n"
+                        "2026-11-03,Whole Foods,Groceries,\"-1,204.10\"\n"
+                        "2026-11-03,Whole Foods,Groceries,-12.00\n"
+                        "2026-11-04,Spotify,,(11.99)\n"
+                        ",Broken row,Misc,-3.00\n", encoding="utf-8")
+        self.app("add", "--kind", "Entertainment", "--value", "15.49", "--unit", "USD", "--at", "2026-11-01",
+                 "--note", "Netflix")
+        trial = self.app("import", bank, "--unit", "USD", "--skip", "transfer", "--negate", "--dry-run")
+        self.assertTrue(trial["dry_run"])
+        self.assertEqual(len(self.app("export")["entries"]), 1)
+        done = self.app("import", bank, "--unit", "USD", "--skip", "transfer", "--negate")
+        self.assertEqual((done["rows"], done["added"], done["already_in_ledger"]), (6, 3, 1))
+        self.assertEqual([row["note"] for row in done["skipped"]], ["Transfer to Savings"])
+        self.assertEqual([row["row"] for row in done["unreadable"]], [7])
+        self.assertEqual(done["sums"], {"read": 1743.58, "added": 1228.09, "already_in_ledger": 15.49,
+                                        "skipped": 500.0})
+        self.assertTrue(done["balanced"])
+        self.assertEqual(done["kinds"], {"Groceries": 2, "uncategorised": 1})
+        self.assertFalse(done["ok"])
+        again = self.app("import", bank, "--unit", "USD", "--skip", "transfer", "--negate")
+        self.assertEqual((again["added"], again["already_in_ledger"]), (0, 4))
+        alipay = self.tmp / "alipay.csv"
+        alipay.write_text("交易时间,交易对方,金额\n2026年11月5日,便利店,¥35.50\n03/04/2026,超市,12\n", encoding="utf-8")
+        self.assertIn("--date-order", self.fails(APP, "import", alipay, "--kind", "日用")["error"])
+        cn = self.app("import", alipay, "--kind", "日用", "--date-order", "dmy")
+        self.assertEqual([e["at"] for e in self.app("export")["entries"][-2:]], ["2026-11-05", "2026-04-03"])
+        self.assertEqual(cn["sums"]["added"], 47.5)
+        books = self.tmp / "goodreads.csv"
+        books.write_text("Title,Number of Pages,Date Read,Exclusive Shelf\nA,320,2026/02/01,read\n"
+                         "B,200,,to-read\n", encoding="utf-8")
+        read = self.app("import", books, "--kind", "book", "--value", "1", "--at-column", "Date Read",
+                        "--note-column", "Title", "--also-column", "pages=Number of Pages",
+                        "--where", "Exclusive Shelf=read")
+        self.assertEqual((read["added"], read["filtered_out"]), (1, 1))
+        self.assertEqual(self.app("export")["entries"][-1]["also"], {"pages": 320.0})
+
     def test_review_compares_with_previous_period(self):
         self.app("profile", "--set", 'goals.run={"target": 20, "per": "week"}', date="2026-03-02")
         for day in ("02", "04", "06"):

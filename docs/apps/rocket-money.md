@@ -17,7 +17,7 @@ Know where the money goes each month and stop paying for things you forgot about
 
 ## What are the steps?
 
-1. **Capture** (`files`) Read the CSV. For each row, `app.py add --kind CATEGORY --value AMOUNT --unit USD --at DATE --note MERCHANT`. Skip rows already in the ledger and transfers between the person's own accounts.
+1. **Capture** (`files`) Read the CSV's header and first rows, then `app.py import FILE.csv --unit USD --skip "TRANSFER_WORDS" --dry-run` (name a column with `--at-column`, `--value-column`, `--kind-column` or `--note-column` when the header is not recognised, and add `--negate` if spending is written as negative). Check the `skipped` rows are transfers between the person's own accounts, then run it again without `--dry-run`. Rows already in the ledger are left out by themselves, and every row it could not read is listed under `unreadable`.
 2. **Recurring** Find charges from the same merchant at a steady interval and a similar amount. For each, record the amount, the interval, the next expected date and the cost per year in `subscriptions.csv`.
 3. **Review** When `app.py plan` says a review is due, `app.py review --period month` returns totals by category, the change from last month and progress against goals.
 4. **Write** Write the review from those numbers only: three things that changed, the subscriptions table sorted by yearly cost, and one thing worth doing. `kit.py page` renders it and `kit.py ics` adds the next charge dates as calendar events.

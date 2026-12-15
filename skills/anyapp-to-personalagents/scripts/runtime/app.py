@@ -30,9 +30,14 @@ Coach loops (spaced review, Leitner boxes 1/2/4/7/15/30 days)
   due [--n N] | grade CARD_ID again|hard|good|easy
 Ledger loops
   add --kind K --value V [--unit U] [--also UNIT=VALUE]... [--at ISO] [--note TEXT]
+  import FILE.csv [--at-column C] [--value-column C | --value V] [--kind-column C | --kind K]
+         [--note-column C] [--unit U] [--also-column UNIT=C]... [--where C=TEXT]... [--skip REGEX]...
+         [--negate] [--date-order mdy|dmy] [--dry-run]
+                                         every row of an export at once; rows already in the
+                                         ledger are left out, and the sums show nothing was lost
   review [--period week|month|year] [--end DATE] [--no-mark]
 Studio loops
-  job new --input P... [--preset P] | job done JOB_ID --output P... | job list [--open]
+  job new --input P... [--preset P] | job done JOB_ID --output P... [--index FILE.csv] | job list [--open]
 
 Global flags (before or after the command): --blueprint PATH --home DIR
 --lang en|zh --date YYYY-MM-DD --seed N (the last two make runs repeatable).
@@ -47,6 +52,7 @@ import re
 import shutil
 import sys
 import tempfile
+from collections import Counter
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
@@ -1412,6 +1418,150 @@ def cmd_add(ctx, args):
     return {"ok": True, "entry": row, "entries": len(ctx.entries())}
 
 
+IMPORT_COLUMNS = {
+    "at": ("date", "日期", "交易时间", "交易日期", "time", "posted date", "transaction date", "date read"),
+    "value": ("amount", "金额", "金额(元)", "value", "数值", "price", "debit"),
+    "kind": ("category", "分类", "类别", "kind", "type"),
+    "note": ("merchant", "商户", "交易对方", "name", "description", "payee", "备注", "note", "title", "商品"),
+}
+
+
+def money_number(text):
+    """'$1,234.50', '(12.00)', '-¥35', '1 234,5' -> float; None when no number."""
+    raw = str(text or "").strip()
+    negative = raw.startswith("(") and raw.endswith(")") or raw.startswith("-") or raw.startswith("−")
+    digits = re.sub(r"[^\d.,]", "", raw)
+    if not re.search(r"\d", digits):
+        return None
+    if "," in digits and "." in digits:
+        digits = digits.replace(",", "") if digits.rfind(".") > digits.rfind(",") else digits.replace(".", "").replace(",", ".")
+    elif "," in digits:
+        head, _, tail = digits.rpartition(",")
+        digits = head.replace(",", "") + ("." + tail if len(tail) in (1, 2) else tail)
+    try:
+        value = float(digits)
+    except ValueError:
+        return None
+    return -value if negative else value
+
+
+def import_date(text, order):
+    """A CSV date as YYYY-MM-DD. Year-first forms are read as they are; day-month forms need --date-order."""
+    raw = str(text or "").strip()
+    found = re.match(r"^(\d{4})\s*[-/.年]\s*(\d{1,2})\s*[-/.月]\s*(\d{1,2})", raw)
+    if found:
+        year, month, day = (int(g) for g in found.groups())
+    else:
+        found = re.match(r"^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})", raw)
+        if not found:
+            return None
+        first, second, year = (int(g) for g in found.groups())
+        if year < 100:
+            year += 2000
+        if order is None:
+            if first > 12 or second > 12:
+                order = "dmy" if first > 12 else "mdy"
+            else:
+                raise Fail(f"{raw!r} could be month/day or day/month: run again with --date-order mdy or dmy")
+        month, day = (first, second) if order == "mdy" else (second, first)
+    try:
+        return date(year, month, day).isoformat()
+    except ValueError:
+        return None
+
+
+def cmd_import(ctx, args):
+    """Many ledger entries from one CSV export, with sums that show nothing was lost."""
+    import csv
+    with open(str(args.file), newline="", encoding="utf-8-sig") as handle:
+        table = [row for row in csv.reader(handle) if any(cell.strip() for cell in row)]
+    if len(table) < 2:
+        raise Fail(f"{args.file} has no rows under its header")
+    header = [cell.strip() for cell in table[0]]
+    lower = [cell.lower() for cell in header]
+
+    def column(given, role, required):
+        if given:
+            if given.strip().lower() not in lower:
+                raise Fail(f"no column {given!r}; the header is: {', '.join(header)}")
+            return lower.index(given.strip().lower())
+        found = next((lower.index(name) for name in IMPORT_COLUMNS[role] if name in lower), None)
+        if found is None and required:
+            raise Fail(f"cannot tell which column holds the {role}; name it with --{role}-column. "
+                       f"The header is: {', '.join(header)}")
+        return found
+
+    at_col = column(args.at_column, "at", True)
+    value_col = None if args.value is not None else column(args.value_column, "value", True)
+    kind_col = None if args.kind else column(args.kind_column, "kind", False)
+    note_col = column(args.note_column, "note", False)
+    also_cols = [(unit, column(name, "note", True)) for unit, name in parse_pairs(args.also_column, "--also-column")]
+    where = [(column(name, "note", True), wanted.strip().lower()) for name, wanted in parse_pairs(args.where, "--where")]
+    skip = [re.compile(pattern, re.I) for pattern in args.skip or []]
+
+    def cell(row, position):
+        return row[position].strip() if position is not None and position < len(row) else ""
+
+    existing = Counter((e["at"][:10], round(e["value"], 2), (e.get("note") or "").strip().lower())
+                       for e in ctx.entries())
+    order = args.date_order
+    added, duplicates, skipped, filtered, unreadable = [], [], [], 0, []
+    read_total = added_total = duplicate_total = skipped_total = 0.0
+    count = len(ctx.entries())
+    for number, row in enumerate(table[1:], 2):
+        if any(cell(row, position).lower() != wanted for position, wanted in where):
+            filtered += 1
+            continue
+        at = import_date(cell(row, at_col), order)
+        value = args.value if args.value is not None else money_number(cell(row, value_col))
+        if at is None or value is None:
+            unreadable.append({"row": number, "why": "no date" if at is None else "no amount",
+                               "cells": row[:6]})
+            continue
+        if args.negate:
+            value = -value
+        note = cell(row, note_col) or None
+        read_total += value
+        if any(p.search(note or "") for p in skip):
+            skipped.append({"row": number, "note": note, "value": value})
+            skipped_total += value
+            continue
+        key = (at, round(value, 2), (note or "").lower())
+        if existing[key] > 0:
+            existing[key] -= 1
+            duplicates.append(number)
+            duplicate_total += value
+            continue
+        also = {}
+        for unit, position in also_cols:
+            measure = money_number(cell(row, position))
+            if measure is not None:
+                also[unit] = measure
+        count += 1
+        entry = {"id": f"e{count:04d}", "kind": args.kind or cell(row, kind_col) or "uncategorised",
+                 "value": value, "unit": args.unit, "at": at, "note": note}
+        if also:
+            entry["also"] = also
+        added.append(entry)
+        added_total += value
+    if not args.dry_run:
+        for entry in added:
+            append_jsonl(ctx.path("entries.jsonl"), entry)
+    kinds = Counter(e["kind"] for e in added)
+    out = {"ok": not unreadable, "rows": len(table) - 1, "added": len(added), "already_in_ledger": len(duplicates),
+           "skipped": skipped, "filtered_out": filtered, "unreadable": unreadable,
+           "sums": {"read": round(read_total, 2), "added": round(added_total, 2),
+                    "already_in_ledger": round(duplicate_total, 2), "skipped": round(skipped_total, 2)},
+           "balanced": abs(read_total - added_total - duplicate_total - skipped_total) < 0.005,
+           "kinds": dict(kinds.most_common()), "entries": count if not args.dry_run else len(ctx.entries())}
+    if kinds.get("uncategorised"):
+        out["note"] = ctx.say(f"{kinds['uncategorised']} row(s) had no category and were added as `uncategorised`.",
+                              f"有 {kinds['uncategorised']} 行没有分类，记为 `uncategorised`。")
+    if args.dry_run:
+        out["dry_run"] = True
+    return out
+
+
 def summarise(entries, start, end):
     kinds = {}
     for entry in entries:
@@ -1729,6 +1879,23 @@ def build_parser():
     sp.add_argument("--unit2")
     sp.add_argument("--at", metavar="ISO", help="date or date-time (default now)")
     sp.add_argument("--note")
+    sp = add(sub, "import", cmd_import, "ledger: every row of a CSV export at once, with sums that balance")
+    sp.add_argument("file", metavar="FILE.csv")
+    sp.add_argument("--at-column", metavar="NAME")
+    sp.add_argument("--value-column", metavar="NAME")
+    sp.add_argument("--value", type=float, help="the same value for every row, e.g. 1 for one book")
+    sp.add_argument("--kind-column", metavar="NAME")
+    sp.add_argument("--kind", help="the same kind for every row")
+    sp.add_argument("--note-column", metavar="NAME")
+    sp.add_argument("--unit")
+    sp.add_argument("--also-column", action="append", metavar="UNIT=NAME",
+                    help="a second measure from another column, e.g. pages=\"Number of Pages\"")
+    sp.add_argument("--where", action="append", metavar="NAME=TEXT", help="keep only rows whose column equals TEXT")
+    sp.add_argument("--skip", action="append", metavar="REGEX",
+                    help="leave out rows whose note matches, e.g. transfers between own accounts; they are listed")
+    sp.add_argument("--negate", action="store_true", help="flip the sign, when spending is written as negative")
+    sp.add_argument("--date-order", choices=("mdy", "dmy"), help="for dates such as 03/04/2026")
+    sp.add_argument("--dry-run", action="store_true", help="show what would be added and add nothing")
     sp = add(sub, "review", cmd_review, "ledger: totals for a period against the one before and goals")
     sp.add_argument("--period", choices=PERIODS,
                     help="week: the 7 days ending on the rhythm's day; month: calendar month to date "

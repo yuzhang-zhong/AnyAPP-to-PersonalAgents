@@ -90,6 +90,10 @@ Notes on the engine:
   leaves history as it was; each brief carries the depth for its own topic.
 - `grade CARD_ID again|hard|good|easy` moves a card through review intervals of 1, 2, 4, 7, 15 and 30 days.
 - `review` compares the period (`week` or `month`) with the one before and checks goals.
+- `import FILE.csv` adds every row of an export to the ledger at once: it finds the date, amount, category and
+  merchant columns by their usual names (or `--at-column` and the like), leaves out rows already in the ledger,
+  lists the rows it skipped (`--skip REGEX`) or could not read, and returns sums that show nothing was lost.
+  `--value 1`, `--also-column UNIT=NAME` and `--where NAME=TEXT` cover exports such as a reading list.
 - `job new` records a checksum of every input, and `job done` reports any input that changed. With `--index FILE.csv` it also checks that every input appears exactly once in the index's original-file column (`original file`, `原文件`, or the one named with `--column`) and that no new name repeats.
 - `today` says what is due and which commands to run next. A scheduler should call it first.
 
