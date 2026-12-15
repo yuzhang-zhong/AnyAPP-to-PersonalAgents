@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Turn NYT Games into a personal agent skill: workflow and steps</title>
+<meta name="description" content="NYT Games as a personal agent skill: Sets you a personal puzzle every day: a mini crossword, a word ladder or a groups-of-four grid written from your own interests at your vocabulary level, delivered as one page with the solution at the end and tuned by how long you took. Open source, for OpenClaw, ">
+<link rel="canonical" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/nyt-games.html">
+<link rel="alternate" hreflang="zh-CN" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/nyt-games.html">
+<link rel="alternate" hreflang="en" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/nyt-games.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Turn NYT Games into a personal agent skill: workflow and steps">
+<meta property="og:description" content="NYT Games as a personal agent skill: Sets you a personal puzzle every day: a mini crossword, a word ladder or a groups-of-four grid written from your own interests at your vocabulary level, delivered as one page with the solution at the end and tuned by how long you took. Open source, for OpenClaw, ">
+<meta property="og:url" content="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/nyt-games.html">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--ink:#111827;--mute:#6b7280;--line:#e5e7eb;--bg:#f9fafb}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+a{color:#1d4ed8}header,main,footer{max-width:1040px;margin:0 auto;padding:0 20px}
+header{padding-top:28px}h1{font-size:1.9rem;line-height:1.25;margin:.2em 0}h2{margin-top:2em}
+.lead{font-size:1.1rem;color:#374151}.nav{font-size:.95rem;color:var(--mute)}.nav a{margin-right:14px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0;align-items:center}
+.controls input{flex:1 1 240px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:1rem}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:.9rem}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin:16px 0}
+.card h3{margin:0 0 4px;font-size:1.2rem}.card h3 small{color:var(--mute);font-weight:400;margin-left:8px}
+.card p{margin:.3em 0 .8em;color:#374151}.card img,.flow{width:100%;height:auto;display:block}
+.tag{display:inline-block;font-size:.78rem;border-radius:999px;padding:2px 10px;margin-right:6px;border:1px solid currentColor}
+ol.steps li{margin:.5em 0}code{background:#f3f4f6;padding:1px 5px;border-radius:5px;font-size:.92em}
+pre{background:#111827;color:#f9fafb;padding:14px;border-radius:12px;overflow:auto}pre code{background:none;color:inherit}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+footer{color:var(--mute);font-size:.9rem;padding:40px 20px}.hidden{display:none}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Turn NYT Games into a personal agent skill: workflow and steps", "description": "NYT Games as a personal agent skill: Sets you a personal puzzle every day: a mini crossword, a word ladder or a groups-of-four grid written from your own interests at your vocabulary level, delivered as one page with the solution at the end and tuned by how long you took. Open source, for OpenClaw, Hermes, Claude Code and Codex.", "inLanguage": "en", "dateModified": "2026-12-15", "mainEntityOfPage": "https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/nyt-games.html", "about": {"@type": "SoftwareSourceCode", "name": "AnyApp to Personal Agents", "codeRepository": "https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents", "license": "https://opensource.org/licenses/MIT", "programmingLanguage": "Python"}}</script>
+</head>
+<body>
+<header>
+<p class="nav"><a href="../">All 30 apps</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/nyt-games.html">简体中文</a></p>
+</header>
+<main>
+<h1>Turn NYT Games into a skill your personal agent runs</h1>
+<p class="lead"><strong>With the open-source AnyApp to Personal Agents skill, your agent does not operate NYT Games. It rebuilds what the app is for:</strong> Sets you a personal puzzle every day: a mini crossword, a word ladder or a groups-of-four grid written from your own interests at your vocabulary level, delivered as one page with the solution at the end and tuned by how long you took.</p>
+<p><span class="tag" style="color:#2563eb">Feed loop</span><span class="tag">United States</span><span class="tag">page</span></p>
+<img class="flow" src="../flows/nyt-games.svg" alt="Workflow diagram for NYT Games" width="1000">
+<h2>What job does it do for you?</h2>
+<p>A small daily puzzle, hard enough to be satisfying and short enough to finish over coffee.</p>
+<h2>What do you say, and what do you get?</h2>
+<p><strong>You say:</strong> Make me a daily puzzle of my own, like the NYT ones but about birdwatching, Spanish cooking and typography. The Mini takes me about two minutes.</p><p><strong>You get:</strong> One page every morning at 07:30: on Monday a 5 by 5 crossword with WREN and SERIF in the grid, on Tuesday a five-step word ladder, on Wednesday 16 kitchen and type words to sort into four groups. The solution is a card at the end, and after you report &quot;4 min, too easy&quot; the next clues get harder.</p>
+<h2>What are the steps?</h2>
+<ol class="steps">
+<li><strong>Plan</strong> Take the brief from <code>app.py plan</code>: the interest to draw on, the target solve time and the difficulty. Pick the type, rotating between mini crossword, word ladder and groups of four unless the ratings favor one.</li>
+<li><strong>Build</strong> Write the puzzle from scratch: a 5 by 5 crossword in which every across and down entry is a real word with a clue of your own, a ladder of four to seven steps that changes one letter at a time, or 16 entries that sort into four groups of four with one tempting overlap. Take at least a third of the answers from the person&#x27;s interest.</li>
+<li><strong>Verify</strong> <small>(web)</small> Confirm the spelling and meaning of every answer in a dictionary, and every fact used in a clue in a reference source.<br><small>Without <code>web</code>: Use only common words and facts you are sure of, and replace any clue that rests on a fact you cannot confirm.</small></li>
+<li><strong>Solve</strong> Solve the puzzle cold from what the solver will see: every crossing letter agrees, every ladder step is a real word, and the 16 entries sort into the four groups in only one way. Rebuild until there is exactly one solution, and confirm that no grid, clue or word group is taken from a published puzzle.</li>
+<li><strong>Render</strong> Write <code>puzzle.json</code> with the grid as lines of text, the clues as lists and the solution as a flip card at the end, then run <code>kit.py page --in puzzle.json --out puzzle.html</code>.</li>
+<li><strong>Deliver</strong> Send the page with one line on today&#x27;s theme and <code>app.py log</code> it with <code>--tag type=crossword</code> or the type it was. Ask for the solve time and a 1-5 rating, then <code>app.py rate last STARS --note &quot;6 min, too easy&quot;</code>.</li>
+</ol>
+<h2>What does it ask you, once?</h2><ul><li>Which subjects should the puzzles draw on? Name three to six: your field, hobbies, places, shows.</li><li>Which language, and how wide is your vocabulary in it: everyday, well-read or specialist?</li><li>Which kinds do you like (mini crossword, word ladder, groups of four), and how many minutes should one take?</li></ul>
+<h2>How does it learn what you like?</h2><p>The solve time against the target, a 1-5 rating, and words such as too easy, too hard or more like this.</p><p>It tunes: how hard the words and clues are, the target solve time, which puzzle types appear more, which interests the themes come from.</p>
+<h2>What does it check before delivering?</h2><ul><li>The puzzle has exactly one solution, and the solution on the page solves it.</li><li>Every answer is a real word or name confirmed in a dictionary or reference, at the person&#x27;s vocabulary level.</li><li>The puzzle is original: no grid, clue or word group is copied from the New York Times or any other published puzzle, and the page does not use their names or look.</li><li>No answer repeats one used in the last 30 puzzles.</li><li>The solution comes last on the page and stays hidden until tapped.</li></ul>
+<h2>What stays in NYT Games?</h2><p>Wordle, Connections, Spelling Bee and the Crossword themselves, their editors&#x27; puzzles, your streaks and the friends you compare with. This is a second puzzle about your own world; it never reproduces or predicts theirs.</p>
+<h2>What does the agent need?</h2><p>Required: <code>write</code>. Better with: <code>web</code>. When a preferred capability is missing, the step falls back as written above and the agent says so.</p>
+<h2>How do I get it?</h2>
+<p>Install the skill, then tell your agent the sentence above. Or generate the skill yourself:</p>
+<pre><code>git clone https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
+cd AnyAPP-to-PersonalAgents
+python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold nyt-games --out SKILLS_DIR</code></pre>
+<p><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/main/skills/anyapp-to-personalagents/catalog/nyt-games.json">Read the full blueprint (JSON)</a></p>
+<h2>Why is NYT Games in the list?</h2><table><tr><th>Use</th><td>Games were played over 11.2 billion times in 2025, Wordle alone 4.2 billion times (AP story, January 2026). No Games-only user or subscriber figure is published; The New York Times as a whole had 13.76 million subscribers, 13.22 million of them digital-only, in the third quarter of 2026 (reported 4 November 2026). <a rel="nofollow noopener" href="https://wtop.com/consumer-news/2026/01/this-just-in-from-the-new-york-times-its-first-2-player-game-and-an-evolving-business-model/ ; https://www.niemanlab.org/2026/11/the-new-york-times-stays-on-track-to-reach-15-million-subscribers-by-the-end-of-2027/">source</a></td></tr><tr><th>Official connector</th><td>No official MCP server or agent connector found. (checked 2026-12-15)</td></tr></table>
+<h2>Other apps with the same loop</h2><p><a href="bilibili.html">Bilibili</a> · <a href="dedao.html">Dedao</a> · <a href="fanqie.html">Fanqie Novel</a> · <a href="moji-weather.html">Moji Weather</a> · <a href="toutiao.html">Toutiao</a> · <a href="xiachufang.html">Xiachufang</a> · <a href="ximalaya.html">Ximalaya</a> · <a href="calm.html">Calm</a> · <a href="google-news.html">Google News</a> · <a href="nike-run-club.html">Nike Run Club</a></p>
+</main>
+<footer>AnyApp to Personal Agents is open source under the MIT license. It is not affiliated with any app or company named here; app names only say which job is being rebuilt.</footer>
+</body>
+</html>

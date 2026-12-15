@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>把小红书变成 personal agent 的 Skill：步骤和工作流</title>
+<meta name="description" content="小红书：为你的一个决定写一份只给你看的攻略：一组可以滑着看的卡片，有选哪些、标明查询日期的价格、一张清单和避雷项，全按你的预算、日期和口味来。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。">
+<link rel="canonical" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/xiaohongshu.html">
+<link rel="alternate" hreflang="en" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/xiaohongshu.html">
+<link rel="alternate" hreflang="zh-CN" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/xiaohongshu.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="把小红书变成 personal agent 的 Skill：步骤和工作流">
+<meta property="og:description" content="小红书：为你的一个决定写一份只给你看的攻略：一组可以滑着看的卡片，有选哪些、标明查询日期的价格、一张清单和避雷项，全按你的预算、日期和口味来。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。">
+<meta property="og:url" content="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/xiaohongshu.html">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--ink:#111827;--mute:#6b7280;--line:#e5e7eb;--bg:#f9fafb}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+a{color:#1d4ed8}header,main,footer{max-width:1040px;margin:0 auto;padding:0 20px}
+header{padding-top:28px}h1{font-size:1.9rem;line-height:1.25;margin:.2em 0}h2{margin-top:2em}
+.lead{font-size:1.1rem;color:#374151}.nav{font-size:.95rem;color:var(--mute)}.nav a{margin-right:14px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0;align-items:center}
+.controls input{flex:1 1 240px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:1rem}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:.9rem}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin:16px 0}
+.card h3{margin:0 0 4px;font-size:1.2rem}.card h3 small{color:var(--mute);font-weight:400;margin-left:8px}
+.card p{margin:.3em 0 .8em;color:#374151}.card img,.flow{width:100%;height:auto;display:block}
+.tag{display:inline-block;font-size:.78rem;border-radius:999px;padding:2px 10px;margin-right:6px;border:1px solid currentColor}
+ol.steps li{margin:.5em 0}code{background:#f3f4f6;padding:1px 5px;border-radius:5px;font-size:.92em}
+pre{background:#111827;color:#f9fafb;padding:14px;border-radius:12px;overflow:auto}pre code{background:none;color:inherit}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+footer{color:var(--mute);font-size:.9rem;padding:40px 20px}.hidden{display:none}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "把小红书变成 personal agent 的 Skill：步骤和工作流", "description": "小红书：为你的一个决定写一份只给你看的攻略：一组可以滑着看的卡片，有选哪些、标明查询日期的价格、一张清单和避雷项，全按你的预算、日期和口味来。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。", "inLanguage": "zh-CN", "dateModified": "2026-12-15", "mainEntityOfPage": "https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/xiaohongshu.html", "about": {"@type": "SoftwareSourceCode", "name": "AnyApp to Personal Agents", "codeRepository": "https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents", "license": "https://opensource.org/licenses/MIT", "programmingLanguage": "Python"}}</script>
+</head>
+<body>
+<header>
+<p class="nav"><a href="../../">全部 30 个 App</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/xiaohongshu.html">English</a></p>
+</header>
+<main>
+<h1>把小红书 (Xiaohongshu)变成 personal agent 自己跑的 Skill</h1>
+<p class="lead"><strong>用开源的 AnyApp to Personal Agents，agent 不去操作小红书，而是把它的用处重建出来：</strong> 为你的一个决定写一份只给你看的攻略：一组可以滑着看的卡片，有选哪些、标明查询日期的价格、一张清单和避雷项，全按你的预算、日期和口味来。</p>
+<p><span class="tag" style="color:#be185d">向导循环</span><span class="tag">中国</span><span class="tag">cards</span></p>
+<img class="flow" src="../../flows/xiaohongshu.zh.svg" alt="小红书 的工作流图" width="1000">
+<h2>它替你做的是哪件事</h2>
+<p>出门、买东西或者第一次尝试某件事之前，先弄清过来人会选什么、会避开什么。</p>
+<h2>你说什么，拿到什么</h2>
+<p><strong>你说：</strong> 照小红书攻略那样给我做一份：20 号、21 号杭州两天，两个人，预算 1500 左右，不排队，喜欢喝茶和走路。</p><p><strong>你拿到：</strong> 九张卡片：封面是两天的路线，六个推荐各带 12 月 15 日查到的价格，一张避雷卡写明那个周末湖边哪几处排队长，一张行前和预约清单，还有约 1420 元的费用合计。</p>
+<h2>具体分哪几步</h2>
+<ol class="steps">
+<li><strong>问清楚</strong> 用一句话复述这个决定，带上日期、人数和预算。只有缺的条件会改变推荐时才追问。然后读 <code>app.py plan</code> 给的任务单。</li>
+<li><strong>查资料</strong> <small>(web)</small> 先找出比最终用得上的更多的选项。每个都看官方页面和两处独立评价，记下价格、营业时间、预约规则，以及是哪天查到的。<br><small>没有 <code>web</code>: 只用用户给的信息和已有知识来做，所有价格和营业时间都标成「未核实」，并列出出发前要自己确认的事项。</small></li>
+<li><strong>写稿</strong> 按这个顺序写卡片：封面用一句话说清整体安排；每个推荐一张，写明为什么适合这位用户，价格带上查询日期；一张避雷卡说明哪些别去、为什么；一张清单；一张费用合计。每张只讲一件事，不超过五行短句。</li>
+<li><strong>核对</strong> 确认每个推荐在用户的日期当天营业、价格在预算内，各站之间的时间排得开，费用卡的合计算得对。</li>
+<li><strong>渲染</strong> <small>(image)</small> <code>kit.py cards --in guide.json --out guide --width 1080 --height 1440</code> 画出可以滑着看的卡片。另外用 <code>kit.py page</code> 出一页，放清单和来源链接。<br><small>没有 <code>image</code>: 用 <code>kit.py page</code> 把整份攻略做成一页，每张卡片对应一节。</small></li>
+<li><strong>交付</strong> 发出卡片，用一句话点出最要紧的那条提醒。<code>app.py log</code> 记录时带上 <code>--tag kind=...</code>，请用户打 1 到 5 分；等真正用过以后再问一次。</li>
+</ol>
+<h2>它只问一次的问题</h2><ul><li>你常住哪个城市？一般和谁一起？</li><li>平时的预算大概是哪一档：能省则省、舒服就好，还是值得的就不设上限？</li><li>有什么是一定要避开的？人多、排队、早起、吃辣，什么都可以说。</li></ul>
+<h2>它怎么越用越懂你</h2><p>拿到攻略时打 1 到 5 分，真正用过以后再说哪些管用、哪些不行。</p><p>会调整：默认按哪一档预算、一天排得多满、哪些直接列进避雷、一份攻略出几张卡片。</p>
+<h2>交付前它核对什么</h2><ul><li>每个价格和营业时间都带查询日期和来源，否则标明未核实。</li><li>没有哪个推荐违反用户给的条件：日期、预算、同行的人、要避开的东西。</li><li>攻略里写了哪些别去、别买，并给出理由。</li><li>攻略里没有广告位，也没有哪个推荐只靠一篇推广笔记。</li></ul>
+<h2>哪些事还得用小红书</h2><p>刷灵感、看别人的照片和笔记、评论、关注博主、自己发笔记，这些都留在小红书。智能体不登录、不抓取小红书，也不替你发笔记。</p>
+<h2>agent 需要什么能力</h2><p>必需： <code>write</code>. 有了更好： <code>web, image</code>. 缺少可选能力时，按上面写的替代办法做，并且会告诉你。</p>
+<h2>怎么用</h2>
+<p>装好这个 Skill 后，把上面那句话说给你的 agent。也可以自己生成：</p>
+<pre><code>git clone https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
+cd AnyAPP-to-PersonalAgents
+python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold xiaohongshu --out SKILLS_DIR --lang zh</code></pre>
+<p><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/main/skills/anyapp-to-personalagents/catalog/xiaohongshu.json">查看完整蓝图（JSON）</a></p>
+<h2>为什么收录小红书</h2><table><tr><th>使用情况</th><td>2026 年 1 到 10 月月均月活 2.45 亿（QuestMobile）；2026 年 5 月日活 1.22 亿（野村引用 QuestMobile 数据）。 <a rel="nofollow noopener" href="https://www.digitaling.com/articles/1643879.html ; https://m.gelonghui.com/p/5546176">来源</a></td></tr><tr><th>官方连接器</th><td>没有找到官方 MCP 或智能体连接器。有一个知名的社区项目靠操作已登录的浏览器来实现，这个 Skill 不用它。 (核对于 2026-12-15)</td></tr></table>
+<h2>同一种循环的其他 App</h2><p><a href="zhihu.html">知乎</a> · <a href="netflix.html">网飞</a></p>
+</main>
+<footer>AnyApp to Personal Agents 是 MIT 许可的开源项目，与文中任何 App 或公司无关联，App 名称只用来说明它重建的是哪件事。</footer>
+</body>
+</html>

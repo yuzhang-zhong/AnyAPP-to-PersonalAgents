@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Turn Google News into a personal agent skill: workflow and steps</title>
+<meta name="description" content="Google News as a personal agent skill: Follows one story at a time for you: each story you track gets a running dossier with what changed since last time, a timeline, who said what with links, and what to watch next, and it stays silent when nothing changed. Open source, for OpenClaw, Hermes, Claude">
+<link rel="canonical" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/google-news.html">
+<link rel="alternate" hreflang="zh-CN" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/google-news.html">
+<link rel="alternate" hreflang="en" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/google-news.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Turn Google News into a personal agent skill: workflow and steps">
+<meta property="og:description" content="Google News as a personal agent skill: Follows one story at a time for you: each story you track gets a running dossier with what changed since last time, a timeline, who said what with links, and what to watch next, and it stays silent when nothing changed. Open source, for OpenClaw, Hermes, Claude">
+<meta property="og:url" content="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/google-news.html">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--ink:#111827;--mute:#6b7280;--line:#e5e7eb;--bg:#f9fafb}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+a{color:#1d4ed8}header,main,footer{max-width:1040px;margin:0 auto;padding:0 20px}
+header{padding-top:28px}h1{font-size:1.9rem;line-height:1.25;margin:.2em 0}h2{margin-top:2em}
+.lead{font-size:1.1rem;color:#374151}.nav{font-size:.95rem;color:var(--mute)}.nav a{margin-right:14px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0;align-items:center}
+.controls input{flex:1 1 240px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:1rem}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:.9rem}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin:16px 0}
+.card h3{margin:0 0 4px;font-size:1.2rem}.card h3 small{color:var(--mute);font-weight:400;margin-left:8px}
+.card p{margin:.3em 0 .8em;color:#374151}.card img,.flow{width:100%;height:auto;display:block}
+.tag{display:inline-block;font-size:.78rem;border-radius:999px;padding:2px 10px;margin-right:6px;border:1px solid currentColor}
+ol.steps li{margin:.5em 0}code{background:#f3f4f6;padding:1px 5px;border-radius:5px;font-size:.92em}
+pre{background:#111827;color:#f9fafb;padding:14px;border-radius:12px;overflow:auto}pre code{background:none;color:inherit}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+footer{color:var(--mute);font-size:.9rem;padding:40px 20px}.hidden{display:none}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Turn Google News into a personal agent skill: workflow and steps", "description": "Google News as a personal agent skill: Follows one story at a time for you: each story you track gets a running dossier with what changed since last time, a timeline, who said what with links, and what to watch next, and it stays silent when nothing changed. Open source, for OpenClaw, Hermes, Claude Code and Codex.", "inLanguage": "en", "dateModified": "2026-12-15", "mainEntityOfPage": "https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/google-news.html", "about": {"@type": "SoftwareSourceCode", "name": "AnyApp to Personal Agents", "codeRepository": "https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents", "license": "https://opensource.org/licenses/MIT", "programmingLanguage": "Python"}}</script>
+</head>
+<body>
+<header>
+<p class="nav"><a href="../">All 30 apps</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/google-news.html">简体中文</a></p>
+</header>
+<main>
+<h1>Turn Google News into a skill your personal agent runs</h1>
+<p class="lead"><strong>With the open-source AnyApp to Personal Agents skill, your agent does not operate Google News. It rebuilds what the app is for:</strong> Follows one story at a time for you: each story you track gets a running dossier with what changed since last time, a timeline, who said what with links, and what to watch next, and it stays silent when nothing changed.</p>
+<p><span class="tag" style="color:#2563eb">Feed loop</span><span class="tag">United States</span><span class="tag">page</span></p>
+<img class="flow" src="../flows/google-news.svg" alt="Workflow diagram for Google News" width="1000">
+<h2>What job does it do for you?</h2>
+<p>Keep up with a developing story without rereading the same news every day.</p>
+<h2>What do you say, and what do you get?</h2>
+<p><strong>You say:</strong> Follow two things for me: the planning appeal over the riverside stadium in my city, and the dock workers&#x27; strike at our port. Only tell me when something actually changes.</p><p><strong>You get:</strong> Two dossiers, checked every morning at 07:30. On most days you hear nothing. On the day a hearing date is set you get a 150-word update: what changed since 9 December, three new timeline entries with links, what the developer and the residents&#x27; group each said, and the two dates to watch next.</p>
+<h2>What are the steps?</h2>
+<ol class="steps">
+<li><strong>Plan</strong> Each tracked story is an interest, added with <code>app.py interest &quot;NAME&quot; 1</code>. Run <code>app.py plan --n N</code>, with N the number of tracked stories, to get the unit ids, then open every story&#x27;s file under <code>dossiers/</code> in the state folder and note its last check date and watch list; check each story once, even if the briefs name one twice.</li>
+<li><strong>Gather</strong> <small>(web)</small> For each story, search for what has been reported since the last check and open the original reports and primary documents. Note each new fact or statement with its date, who said it, the outlet and the link.<br><small>Without <code>web</code>: Send one line saying that no fresh check was possible today and that each dossier stands as of its last check date. Never report &quot;nothing changed&quot; without having checked.</small></li>
+<li><strong>Compare</strong> Decide what is actually new against the dossier: a new fact, a statement by a named party, a date set or moved, or a correction of something reported earlier. If nothing is, add a dated &quot;checked, no change&quot; line to the dossier and stop for that story without sending anything.</li>
+<li><strong>Write</strong> Update the dossier: &quot;What changed since DATE&quot; at the top in five sentences or fewer, new timeline entries with dates and links, who said what with links, and what to watch next with the dates that are known. Record a correction beside the line it corrects instead of overwriting it.</li>
+<li><strong>Check</strong> Reread every new line against the page it links to: names, numbers, dates, and quotes word for word. Attribute any claim that is disputed or rests on a single source, and remove any link you did not open.</li>
+<li><strong>Deliver</strong> <code>kit.py page --in dossier.md --out dossier.html</code>, then send the what-changed lines together with the page. <code>app.py log UNIT_ID --title &quot;...&quot; --topic &quot;NAME&quot; --tag story=...</code>, and ask for a 1-5 rating and whether to keep following; <code>app.py interest &quot;NAME&quot; -1</code> ends a story.</li>
+</ol>
+<h2>What does it ask you, once?</h2><ul><li>Which stories do you want followed? Name each one as an event or a question, such as a court case, a bill or a merger, not as a broad subject.</li><li>Why does each one matter to you? This decides which changes are worth a message.</li><li>Which outlets do you trust, and are there any you do not want used?</li><li>When should updates arrive, and in which language?</li></ul>
+<h2>How does it learn what you like?</h2><p>A 1-5 rating per update, plus words such as not worth a message, too long, or stop following this.</p><p>It tunes: how large a change must be to earn a message, update length, which stories stay on the list, which outlets are consulted first.</p>
+<h2>What does it check before delivering?</h2><ul><li>Every line under &quot;what changed&quot; is new since the last check date written in the dossier.</li><li>Every timeline entry and every statement has a date and a link to a page that was opened.</li><li>Quotes are word for word from the linked source; disputed or single-source claims are attributed, not stated as fact.</li><li>If nothing changed, nothing was sent, and the dossier has a dated &quot;checked, no change&quot; line.</li><li>If no web check was possible, the message says so and claims neither a change nor &quot;no change&quot;.</li><li>The dossier is written in the agent&#x27;s own words; apart from short attributed quotes it copies no article text.</li></ul>
+<h2>What stays in Google News?</h2><p>The front page of everything, local news and weather, Full Coverage across publishers, and the articles themselves. The agent links to the reporting; it never reproduces an article or goes around a paywall, and for news breaking in the next few minutes the app is faster.</p>
+<h2>What does the agent need?</h2><p>Required: <code>write</code>. Better with: <code>web</code>. When a preferred capability is missing, the step falls back as written above and the agent says so.</p>
+<h2>How do I get it?</h2>
+<p>Install the skill, then tell your agent the sentence above. Or generate the skill yourself:</p>
+<pre><code>git clone https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
+cd AnyAPP-to-PersonalAgents
+python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold google-news --out SKILLS_DIR</code></pre>
+<p><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/main/skills/anyapp-to-personalagents/catalog/google-news.json">Read the full blueprint (JSON)</a></p>
+<h2>Why is Google News in the list?</h2><table><tr><th>Use</th><td>No current user figure is published or was found. <a rel="nofollow noopener" href="not disclosed">source</a></td></tr><tr><th>Official connector</th><td>No official MCP server or agent connector found. Google&#x27;s own MCP server list (docs.cloud.google.com/mcp/supported-products, updated 2026-12-11) has no News server. (checked 2026-12-15)</td></tr></table>
+<h2>Other apps with the same loop</h2><p><a href="bilibili.html">Bilibili</a> · <a href="dedao.html">Dedao</a> · <a href="fanqie.html">Fanqie Novel</a> · <a href="moji-weather.html">Moji Weather</a> · <a href="toutiao.html">Toutiao</a> · <a href="xiachufang.html">Xiachufang</a> · <a href="ximalaya.html">Ximalaya</a> · <a href="calm.html">Calm</a> · <a href="nike-run-club.html">Nike Run Club</a> · <a href="nyt-games.html">NYT Games</a></p>
+</main>
+<footer>AnyApp to Personal Agents is open source under the MIT license. It is not affiliated with any app or company named here; app names only say which job is being rebuilt.</footer>
+</body>
+</html>

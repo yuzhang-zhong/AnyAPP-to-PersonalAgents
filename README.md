@@ -1,10 +1,14 @@
-# AnyApp to Personal Agents
+# AnyApp to Personal Agents: turn any app into a skill your personal agent runs
+
+[![tests](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/actions/workflows/test.yml/badge.svg)](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/actions/workflows/test.yml) Version 2.0.0 · updated 15 December 2026 · MIT license
 
 **AnyApp to Personal Agents is an open-source agent skill that turns any app into a skill your personal agent runs for you.** The agent does not tap through the app. It rebuilds what the app is for, for one person: it researches, writes, renders, remembers and delivers on a rhythm.
 
 > An app is a loop: a job, a unit, sources, a recipe, memory and a rhythm. A personal agent can run that loop itself, and it knows you.
 
-[简体中文](README.zh-CN.md) · [The 30 apps](#which-30-apps-are-included) · [Install](#how-do-i-install-it) · [How the apps were chosen](docs/selection.md)
+[简体中文](README.zh-CN.md) · [The 30 apps](#which-30-apps-are-included) · [30 workflow diagrams](#what-does-each-app-look-like-as-a-workflow) · [Install](#how-do-i-install-it) · [How the apps were chosen](docs/selection.md) · [Field test](docs/field-test.md)
+
+![Overview: 30 apps grouped by the five loops a personal agent can run, from Ximalaya and Duolingo to Kindle and Keep](docs/overview.svg)
 
 - **30 ready blueprints** for widely used apps: 15 from China, 15 from the United States and the rest of the world.
 - **5 loop types** cover all of them: feed, coach, studio, ledger, guide.
@@ -73,6 +77,202 @@ Each row is one blueprint in [`catalog/`](skills/anyapp-to-personalagents/catalo
 
 Usage figures, sources and the connector check for every app are in [docs/selection.md](docs/selection.md), checked on 15 December 2026.
 
+## What does each app look like as a workflow?
+
+<!-- flows:start -->
+Each picture is one complete workflow: what you say, the steps your agent takes, what you get, and the feedback it learns from. Click a picture for that app's page.
+
+### Feed loop: something new, made for you, on a rhythm (11 apps)
+
+#### Bilibili 哔哩哔哩
+
+<a href="docs/apps/bilibili.md"><img src="docs/flows/bilibili.svg" alt="Workflow for Bilibili as a personal agent skill: Plan → Research → Script → Check → Render → Deliver" width="100%"></a>
+
+Steps: Plan → Research → Script → Check → Render → Deliver. Generate it: `anyapp.py scaffold bilibili --out SKILLS_DIR`
+
+#### Dedao 得到
+
+<a href="docs/apps/dedao.md"><img src="docs/flows/dedao.svg" alt="Workflow for Dedao as a personal agent skill: Plan → Research → Write → Check → Voice → Deliver" width="100%"></a>
+
+Steps: Plan → Research → Write → Check → Voice → Deliver. Generate it: `anyapp.py scaffold dedao --out SKILLS_DIR`
+
+#### Fanqie Novel 番茄小说
+
+<a href="docs/apps/fanqie.md"><img src="docs/flows/fanqie.svg" alt="Workflow for Fanqie Novel as a personal agent skill: Plan → Write → Check → Canon → Voice → Deliver" width="100%"></a>
+
+Steps: Plan → Write → Check → Canon → Voice → Deliver. Generate it: `anyapp.py scaffold fanqie --out SKILLS_DIR`
+
+#### Moji Weather 墨迹天气
+
+<a href="docs/apps/moji-weather.md"><img src="docs/flows/moji-weather.svg" alt="Workflow for Moji Weather as a personal agent skill: Plan → Forecast → Decide → Write → Check → Deliver" width="100%"></a>
+
+Steps: Plan → Forecast → Decide → Write → Check → Deliver. Generate it: `anyapp.py scaffold moji-weather --out SKILLS_DIR`
+
+#### Toutiao 今日头条
+
+<a href="docs/apps/toutiao.md"><img src="docs/flows/toutiao.svg" alt="Workflow for Toutiao as a personal agent skill: Plan → Gather → Select → Write → Check → Deliver" width="100%"></a>
+
+Steps: Plan → Gather → Select → Write → Check → Deliver. Generate it: `anyapp.py scaffold toutiao --out SKILLS_DIR`
+
+#### Xiachufang 下厨房
+
+<a href="docs/apps/xiachufang.md"><img src="docs/flows/xiachufang.svg" alt="Workflow for Xiachufang as a personal agent skill: Plan → Research → Write → Check → Render → Deliver" width="100%"></a>
+
+Steps: Plan → Research → Write → Check → Render → Deliver. Generate it: `anyapp.py scaffold xiachufang --out SKILLS_DIR`
+
+#### Ximalaya 喜马拉雅
+
+<a href="docs/apps/ximalaya.md"><img src="docs/flows/ximalaya.svg" alt="Workflow for Ximalaya as a personal agent skill: Plan → Research → Write → Check → Voice → Deliver" width="100%"></a>
+
+Steps: Plan → Research → Write → Check → Voice → Deliver. Generate it: `anyapp.py scaffold ximalaya --out SKILLS_DIR`
+
+#### Calm
+
+<a href="docs/apps/calm.md"><img src="docs/flows/calm.svg" alt="Workflow for Calm as a personal agent skill: Listen → Plan → Write → Check → Voice → Deliver" width="100%"></a>
+
+Steps: Listen → Plan → Write → Check → Voice → Deliver. Generate it: `anyapp.py scaffold calm --out SKILLS_DIR`
+
+#### Google News
+
+<a href="docs/apps/google-news.md"><img src="docs/flows/google-news.svg" alt="Workflow for Google News as a personal agent skill: Plan → Gather → Compare → Write → Check → Deliver" width="100%"></a>
+
+Steps: Plan → Gather → Compare → Write → Check → Deliver. Generate it: `anyapp.py scaffold google-news --out SKILLS_DIR`
+
+#### Nike Run Club
+
+<a href="docs/apps/nike-run-club.md"><img src="docs/flows/nike-run-club.svg" alt="Workflow for Nike Run Club as a personal agent skill: Plan → Guidance → Script → Voice → Deliver → Adapt" width="100%"></a>
+
+Steps: Plan → Guidance → Script → Voice → Deliver → Adapt. Generate it: `anyapp.py scaffold nike-run-club --out SKILLS_DIR`
+
+#### NYT Games
+
+<a href="docs/apps/nyt-games.md"><img src="docs/flows/nyt-games.svg" alt="Workflow for NYT Games as a personal agent skill: Plan → Build → Verify → Solve → Render → Deliver" width="100%"></a>
+
+Steps: Plan → Build → Verify → Solve → Render → Deliver. Generate it: `anyapp.py scaffold nyt-games --out SKILLS_DIR`
+
+### Coach loop: practice that remembers what you got wrong (6 apps)
+
+#### Baicizhan 百词斩
+
+<a href="docs/apps/baicizhan.md"><img src="docs/flows/baicizhan.svg" alt="Workflow for Baicizhan as a personal agent skill: Intake → Cards → Verify → Session → Wrap" width="100%"></a>
+
+Steps: Intake → Cards → Verify → Session → Wrap. Generate it: `anyapp.py scaffold baicizhan --out SKILLS_DIR`
+
+#### Jiakaobaodian 驾考宝典
+
+<a href="docs/apps/jiakaobaodian.md"><img src="docs/flows/jiakaobaodian.svg" alt="Workflow for Jiakaobaodian as a personal agent skill: Intake → Syllabus → Plan → Mock → File → Wrap" width="100%"></a>
+
+Steps: Intake → Syllabus → Plan → Mock → File → Wrap. Generate it: `anyapp.py scaffold jiakaobaodian --out SKILLS_DIR`
+
+#### Zuoyebang 作业帮
+
+<a href="docs/apps/zuoyebang.md"><img src="docs/flows/zuoyebang.svg" alt="Workflow for Zuoyebang as a personal agent skill: Read → Solve → Hints → Explain → File → Review" width="100%"></a>
+
+Steps: Read → Solve → Hints → Explain → File → Review. Generate it: `anyapp.py scaffold zuoyebang --out SKILLS_DIR`
+
+#### Duolingo 多邻国
+
+<a href="docs/apps/duolingo.md"><img src="docs/flows/duolingo.svg" alt="Workflow for Duolingo as a personal agent skill: Intake → Verify → Plan → Session → Speak → Wrap" width="100%"></a>
+
+Steps: Intake → Verify → Plan → Session → Speak → Wrap. Generate it: `anyapp.py scaffold duolingo --out SKILLS_DIR`
+
+#### Kindle
+
+<a href="docs/apps/kindle.md"><img src="docs/flows/kindle.svg" alt="Workflow for Kindle as a personal agent skill: Intake → Notes → Cards → Plan → Session → Wrap" width="100%"></a>
+
+Steps: Intake → Notes → Cards → Plan → Session → Wrap. Generate it: `anyapp.py scaffold kindle --out SKILLS_DIR`
+
+#### Anki
+
+<a href="docs/apps/anki.md"><img src="docs/flows/anki.svg" alt="Workflow for Anki as a personal agent skill: Outline → Cards → Verify → Session → Export → Wrap" width="100%"></a>
+
+Steps: Outline → Cards → Verify → Session → Export → Wrap. Generate it: `anyapp.py scaffold anki --out SKILLS_DIR`
+
+### Studio loop: your own files turned into finished work (7 apps)
+
+#### CamScanner 扫描全能王
+
+<a href="docs/apps/camscanner.md"><img src="docs/flows/camscanner.svg" alt="Workflow for CamScanner as a personal agent skill: Intake → Read → File → Index → Check → Deliver" width="100%"></a>
+
+Steps: Intake → Read → File → Index → Check → Deliver. Generate it: `anyapp.py scaffold camscanner --out SKILLS_DIR`
+
+#### Jianying 剪映
+
+<a href="docs/apps/jianying.md"><img src="docs/flows/jianying.svg" alt="Workflow for Jianying as a personal agent skill: Intake → Log → Cut → Cards → Assemble → Deliver" width="100%"></a>
+
+Steps: Intake → Log → Cut → Cards → Assemble → Deliver. Generate it: `anyapp.py scaffold jianying --out SKILLS_DIR`
+
+#### Google Photos 谷歌相册
+
+<a href="docs/apps/google-photos.md"><img src="docs/flows/google-photos.svg" alt="Workflow for Google Photos as a personal agent skill: Intake → Choose → Caption → Page → Video → Deliver" width="100%"></a>
+
+Steps: Intake → Choose → Caption → Page → Video → Deliver. Generate it: `anyapp.py scaffold google-photos --out SKILLS_DIR`
+
+#### Google Translate 谷歌翻译
+
+<a href="docs/apps/google-translate.md"><img src="docs/flows/google-translate.svg" alt="Workflow for Google Translate as a personal agent skill: Intake → Terms → Translate → Verify → Check → Deliver" width="100%"></a>
+
+Steps: Intake → Terms → Translate → Verify → Check → Deliver. Generate it: `anyapp.py scaffold google-translate --out SKILLS_DIR`
+
+#### Grammarly
+
+<a href="docs/apps/grammarly.md"><img src="docs/flows/grammarly.svg" alt="Workflow for Grammarly as a personal agent skill: Intake → Edit → Verify → Check → Deliver → Learn" width="100%"></a>
+
+Steps: Intake → Edit → Verify → Check → Deliver → Learn. Generate it: `anyapp.py scaffold grammarly --out SKILLS_DIR`
+
+#### LinkedIn 领英
+
+<a href="docs/apps/linkedin.md"><img src="docs/flows/linkedin.svg" alt="Workflow for LinkedIn as a personal agent skill: Intake → Match → Employer → Write → Check → Deliver" width="100%"></a>
+
+Steps: Intake → Match → Employer → Write → Check → Deliver. Generate it: `anyapp.py scaffold linkedin --out SKILLS_DIR`
+
+#### YouTube
+
+<a href="docs/apps/youtube.md"><img src="docs/flows/youtube.svg" alt="Workflow for YouTube as a personal agent skill: Fetch → Intake → Map → Cut → Notes → Deliver" width="100%"></a>
+
+Steps: Fetch → Intake → Map → Cut → Notes → Deliver. Generate it: `anyapp.py scaffold youtube --out SKILLS_DIR`
+
+### Ledger loop: your records, reviewed on a rhythm (3 apps)
+
+#### Keep
+
+<a href="docs/apps/keep.md"><img src="docs/flows/keep.svg" alt="Workflow for Keep as a personal agent skill: Capture → Review → Write → Guidance → Render → Deliver" width="100%"></a>
+
+Steps: Capture → Review → Write → Guidance → Render → Deliver. Generate it: `anyapp.py scaffold keep --out SKILLS_DIR`
+
+#### Goodreads
+
+<a href="docs/apps/goodreads.md"><img src="docs/flows/goodreads.svg" alt="Workflow for Goodreads as a personal agent skill: Capture → Record → Review → Write → Next → Deliver" width="100%"></a>
+
+Steps: Capture → Record → Review → Write → Next → Deliver. Generate it: `anyapp.py scaffold goodreads --out SKILLS_DIR`
+
+#### Rocket Money
+
+<a href="docs/apps/rocket-money.md"><img src="docs/flows/rocket-money.svg" alt="Workflow for Rocket Money as a personal agent skill: Capture → Recurring → Review → Write → Cancel notes → Deliver" width="100%"></a>
+
+Steps: Capture → Recurring → Review → Write → Cancel notes → Deliver. Generate it: `anyapp.py scaffold rocket-money --out SKILLS_DIR`
+
+### Guide loop: a decision researched and argued for you (3 apps)
+
+#### Xiaohongshu 小红书
+
+<a href="docs/apps/xiaohongshu.md"><img src="docs/flows/xiaohongshu.svg" alt="Workflow for Xiaohongshu as a personal agent skill: Clarify → Research → Write → Check → Render → Deliver" width="100%"></a>
+
+Steps: Clarify → Research → Write → Check → Render → Deliver. Generate it: `anyapp.py scaffold xiaohongshu --out SKILLS_DIR`
+
+#### Zhihu 知乎
+
+<a href="docs/apps/zhihu.md"><img src="docs/flows/zhihu.svg" alt="Workflow for Zhihu as a personal agent skill: Clarify → Research → Write → Check → Deliver" width="100%"></a>
+
+Steps: Clarify → Research → Write → Check → Deliver. Generate it: `anyapp.py scaffold zhihu --out SKILLS_DIR`
+
+#### Netflix 网飞
+
+<a href="docs/apps/netflix.md"><img src="docs/flows/netflix.svg" alt="Workflow for Netflix as a personal agent skill: History → Tonight → Candidates → Write → Check → Deliver" width="100%"></a>
+
+Steps: History → Tonight → Candidates → Write → Check → Deliver. Generate it: `anyapp.py scaffold netflix --out SKILLS_DIR`
+<!-- flows:end -->
+
 ## Which apps can it not turn into a skill?
 
 An app is left out when its value is something an agent cannot rebuild, or when the real thing is already available to agents.
@@ -85,6 +285,21 @@ An app is left out when its value is something an agent cannot rebuild, or when 
 The full list of 39, each with a reason, a source and what the agent can still do, is in [`catalog/_excluded.json`](skills/anyapp-to-personalagents/catalog/_excluded.json). Ask for WeChat and the skill says plainly that a network cannot be rebuilt, then offers what is real: a drafted message for you to send, or a summary of a chat export you provide.
 
 ## How does it work?
+
+```mermaid
+flowchart LR
+    A["You name an app"] --> B{"Fit gate:<br/>what would you miss?"}
+    B -- "content, practice,<br/>a decision" --> C["rebuild"]
+    B -- "work on your files<br/>or records" --> D["companion"]
+    B -- "people, inventory,<br/>payments" --> X["network-bound:<br/>say no, offer what is real"]
+    B -- "official connector<br/>exists" --> Y["use-connector"]
+    C --> E["Blueprint<br/>(30 ready, or write one)"]
+    D --> E
+    E --> F["Scaffold your own skill:<br/>SKILL.md + memory + renderers"]
+    F --> G["First unit,<br/>same turn"]
+    G --> H["Your rating"]
+    H -- "tunes topics, length, depth" --> G
+```
 
 **1. Fit gate.** One question decides: what would you miss if the app were gone?
 
@@ -106,32 +321,52 @@ The full list of 39, each with a reason, a source and what the agent can still d
 
 State lives in `~/.anyapp/<id>/` on your machine. `app.py export` shows all of it and `app.py reset --yes` deletes it.
 
+## How is it different from computer-use agents, MCP connectors and automation?
+
+| Approach | What it does | Needs the app and your account? | Where it fits |
+|---|---|---|---|
+| Computer-use or browser agent | Clicks through the app's screens as you | Yes | Tasks that exist only inside the app |
+| MCP server or connector | Calls the app's official interface | Yes, and the vendor has to ship one | Apps that have one: Notion, Gmail, Spotify, Amap |
+| RPA, shortcuts, macros | Replays fixed steps | Yes | Clicks that never change |
+| **AnyApp to Personal Agents** | Rebuilds the app's loop: makes the content, keeps the memory, runs the rhythm | **No** | Apps whose value is content, practice, a decision, or work on your own files |
+
+The four are complements. This skill covers the apps the other three cannot reach or should not touch: no vendor connector, terms that forbid automation, or content that is better made new for one person than fetched.
+
+## What do the terms mean?
+
+- **Personal agent**: an AI agent that works for one person over time, with memory and tools. OpenClaw, Hermes Agent, Claude Code and Codex are hosts for one.
+- **Agent skill**: a folder with a `SKILL.md` and scripts that teaches an agent one job. Hosts load it when a request matches.
+- **Loop**: what an app does for you again and again. This project names five: feed, coach, studio, ledger, guide.
+- **Blueprint**: one JSON file that describes an app's loop: the job, the unit, sources, stages, memory, rhythm and feedback.
+- **Fit gate**: the check that decides whether an app can be rebuilt (`rebuild`, `companion`) or not (`network-bound`, `use-connector`).
+- **Unit**: one finished thing the loop delivers: an episode, a practice session, a filed document, a weekly review, a guide.
+
 ## How do I install it?
 
 **OpenClaw**
 
 ```bash
-git clone https://github.com/yuzhang-zhong/anyapp-to-personalagents
-openclaw skills install ./anyapp-to-personalagents/skills/anyapp-to-personalagents
+git clone https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
+openclaw skills install ./AnyAPP-to-PersonalAgents/skills/anyapp-to-personalagents
 ```
 
 **Hermes Agent**
 
 ```bash
-hermes skills install yuzhang-zhong/anyapp-to-personalagents/skills/anyapp-to-personalagents
+hermes skills install yuzhang-zhong/AnyAPP-to-PersonalAgents/skills/anyapp-to-personalagents
 ```
 
 **Claude Code**
 
 ```bash
-claude plugin marketplace add yuzhang-zhong/anyapp-to-personalagents
+claude plugin marketplace add yuzhang-zhong/AnyAPP-to-PersonalAgents
 claude plugin install anyapp-to-personalagents@anyapp-to-personalagents
 ```
 
 **Codex, Cursor, Gemini CLI and others**, with GitHub CLI 2.90 or later:
 
 ```bash
-gh skill install yuzhang-zhong/anyapp-to-personalagents anyapp-to-personalagents --agent codex --scope user
+gh skill install yuzhang-zhong/AnyAPP-to-PersonalAgents anyapp-to-personalagents --agent codex --scope user
 ```
 
 Or copy `skills/anyapp-to-personalagents/` into your agent's skills folder. Details per host are in [`references/hosts.md`](skills/anyapp-to-personalagents/references/hosts.md).
@@ -165,13 +400,22 @@ python3 scripts/anyapp.py scaffold my-app.json --out ~/skills
 
 ## FAQ
 
+**What is AnyApp to Personal Agents?**
+An open-source agent skill, MIT licensed, that turns an app into a skill a personal agent runs. It ships 30 blueprints for widely used apps in China and the United States, and a generator that writes a standalone skill for each.
+
+**Is there an MCP server for Ximalaya, Duolingo, Kindle, Keep or Bilibili?**
+On 15 December 2026 we found no official MCP server or agent connector for any of the 30 apps in the catalog. That is the reason each one is in it. The check and its sources are in [docs/selection.md](docs/selection.md). Apps that do have one are listed as `use-connector`.
+
+**Has it been tested?**
+Yes, in three ways. 66 automated tests pass on Python 3.9 and 3.13. The skill and three generated skills load on OpenClaw 2026.12.12 and Hermes Agent 0.19.0. And on 15 December 2026 three fresh agent sessions, given only the skill folder and a person's request, handled 8 requests: 5 reached a delivered first unit, 3 of them with real audio, and 3 were correctly refused or pointed to a connector. What went wrong and what is still open is in [docs/field-test.md](docs/field-test.md).
+
 **Is this an automation tool that controls apps?**
 No. It never signs in to, scrapes or automates an app. It makes new content from public sources and from files you provide.
 
 **Does it copy content from Ximalaya, Dedao, Duolingo or the others?**
 No. Paid and licensed content stays in the app. Each blueprint has a `stays_in_app` line that says what the agent does not replace.
 
-**Why is WeChat not supported?**
+**Can an agent use WeChat for me? Why is WeChat not supported?**
 WeChat's value is the people on it. An agent cannot rebuild a network. The same holds for marketplaces, ride-hailing and payments.
 
 **Why are Notion, Gmail, Spotify and Amap not in the catalog?**
@@ -195,9 +439,17 @@ skills/anyapp-to-personalagents/
   references/           method, blueprint schema, hosts, catalog pages (en, zh)
   scripts/anyapp.py     list, find, show, fit, new, validate, check, scaffold, build
   scripts/runtime/      app.py (memory and rhythm), kit.py (renderers)
-tests/                  62 tests, standard library only
+tests/                  66 tests, standard library only
 docs/selection.md       evidence for the 30 apps and the exclusions
+docs/flows/             60 workflow diagrams (30 apps, English and Chinese)
+docs/apps/              one page per app
+docs/field-test.md      what three fresh agent sessions did with the skill
+tools/build_site.py     draws the diagrams and pages from the catalog
 ```
+
+## How do I cite it?
+
+Use [`CITATION.cff`](CITATION.cff), or: Zhong, Y. (2026). *AnyApp to Personal Agents* (version 2.0.0). https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
 
 ## License
 

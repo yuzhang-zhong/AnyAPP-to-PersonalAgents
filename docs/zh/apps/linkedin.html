@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>把领英变成 personal agent 的 Skill：步骤和工作流</title>
+<meta name="description" content="领英：拿你自己的个人资料导出或简历，加上一份招聘启事，做出一套申请材料：一份针对这个职位改过的简历、一封附信、五个很可能被问到的面试题，每题的回答提纲都取自你的真实经历。它不编造经历，不替你给任何人发消息，也不替你投递。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。">
+<link rel="canonical" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/linkedin.html">
+<link rel="alternate" hreflang="en" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/linkedin.html">
+<link rel="alternate" hreflang="zh-CN" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/linkedin.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="把领英变成 personal agent 的 Skill：步骤和工作流">
+<meta property="og:description" content="领英：拿你自己的个人资料导出或简历，加上一份招聘启事，做出一套申请材料：一份针对这个职位改过的简历、一封附信、五个很可能被问到的面试题，每题的回答提纲都取自你的真实经历。它不编造经历，不替你给任何人发消息，也不替你投递。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。">
+<meta property="og:url" content="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/linkedin.html">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--ink:#111827;--mute:#6b7280;--line:#e5e7eb;--bg:#f9fafb}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+a{color:#1d4ed8}header,main,footer{max-width:1040px;margin:0 auto;padding:0 20px}
+header{padding-top:28px}h1{font-size:1.9rem;line-height:1.25;margin:.2em 0}h2{margin-top:2em}
+.lead{font-size:1.1rem;color:#374151}.nav{font-size:.95rem;color:var(--mute)}.nav a{margin-right:14px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0;align-items:center}
+.controls input{flex:1 1 240px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:1rem}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:.9rem}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin:16px 0}
+.card h3{margin:0 0 4px;font-size:1.2rem}.card h3 small{color:var(--mute);font-weight:400;margin-left:8px}
+.card p{margin:.3em 0 .8em;color:#374151}.card img,.flow{width:100%;height:auto;display:block}
+.tag{display:inline-block;font-size:.78rem;border-radius:999px;padding:2px 10px;margin-right:6px;border:1px solid currentColor}
+ol.steps li{margin:.5em 0}code{background:#f3f4f6;padding:1px 5px;border-radius:5px;font-size:.92em}
+pre{background:#111827;color:#f9fafb;padding:14px;border-radius:12px;overflow:auto}pre code{background:none;color:inherit}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+footer{color:var(--mute);font-size:.9rem;padding:40px 20px}.hidden{display:none}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "把领英变成 personal agent 的 Skill：步骤和工作流", "description": "领英：拿你自己的个人资料导出或简历，加上一份招聘启事，做出一套申请材料：一份针对这个职位改过的简历、一封附信、五个很可能被问到的面试题，每题的回答提纲都取自你的真实经历。它不编造经历，不替你给任何人发消息，也不替你投递。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。", "inLanguage": "zh-CN", "dateModified": "2026-12-15", "mainEntityOfPage": "https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/linkedin.html", "about": {"@type": "SoftwareSourceCode", "name": "AnyApp to Personal Agents", "codeRepository": "https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents", "license": "https://opensource.org/licenses/MIT", "programmingLanguage": "Python"}}</script>
+</head>
+<body>
+<header>
+<p class="nav"><a href="../../">全部 30 个 App</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/linkedin.html">English</a></p>
+</header>
+<main>
+<h1>把领英 (LinkedIn)变成 personal agent 自己跑的 Skill</h1>
+<p class="lead"><strong>用开源的 AnyApp to Personal Agents，agent 不去操作领英，而是把它的用处重建出来：</strong> 拿你自己的个人资料导出或简历，加上一份招聘启事，做出一套申请材料：一份针对这个职位改过的简历、一封附信、五个很可能被问到的面试题，每题的回答提纲都取自你的真实经历。它不编造经历，不替你给任何人发消息，也不替你投递。</p>
+<p><span class="tag" style="color:#7e22ce">工作室循环</span><span class="tag">美国</span><span class="tag">file</span></p>
+<img class="flow" src="../../flows/linkedin.zh.svg" alt="领英 的工作流图" width="1000">
+<h2>它替你做的是哪件事</h2>
+<p>投一个职位时，简历和附信都对得上这份招聘，面试也心里有数。</p>
+<h2>你说什么，拿到什么</h2>
+<p><strong>你说：</strong> 这是我的领英导出文件，还有一家连锁医院招高级数据分析师的启事。帮我把申请材料准备好。</p><p><strong>你拿到：</strong> 四个文件：cv.md 和 cv.html（2 页，启事要求会 Tableau，所以把你 2023 年的看板项目提到了最前面）、cover-note.md（180 词）、questions.md（5 道题各带提纲，比如「讲一次你的分析改变了决策的经历」，对应你 2024 年的定价报告）。另外点明两处缺口：没用过 SQL Server，没有带人的经验。</p>
+<h2>具体分哪几步</h2>
+<ol class="steps">
+<li><strong>收材料</strong> <small>(files)</small> <code>app.py job new --input 资料或简历 招聘启事</code> 开一单，并给每个文件记下校验值。读用户的经历和这份启事；如果是领英导出，只打开关于用户本人的文件，不看私信和人脉。</li>
+<li><strong>匹配</strong> 列出启事的要求，硬性条件排在前面。每条要求旁边写上用户经历里能证明它的那一条，带上起止时间；找不到就写「缺口」。把这张表存成工作文件夹里的 <code>match.md</code>。</li>
+<li><strong>查公司</strong> <small>(web)</small> 读雇主官网，弄清它做什么、服务谁、怎么称呼这类工作。记下两条值得写进附信的事实，各注明出自哪个页面。<br><small>没有 <code>web</code>: 只依据启事本身来写，关于公司不说启事以外的话，并告诉用户这次没有查雇主的资料。</small></li>
+<li><strong>写稿</strong> 写 <code>cv.md</code>：工作、头衔、时间和数字都不变，只调整顺序和措辞，让最能对上这份启事的内容排在前面；再用用户自己的口吻写一封 200 词以内的 <code>cover-note.md</code>。写 <code>questions.md</code>：五个很可能被问到的问题，每题配一个提纲（当时的情况、你做了什么、结果如何），都落在一段真实经历上，其中一题针对最大的缺口，并给出一个诚实的答法。</li>
+<li><strong>核对</strong> 把简历的每一行、每个回答提纲都对回原始文件，原文件里没有的一律删掉，雇主、头衔、时间和数字必须一字不差。列出用户发出去之前要自己确认的地方，比如凭记忆报的数字。</li>
+<li><strong>交付</strong> <code>kit.py page --in cv.md --out cv.html</code> 出一份可以直接打印成 PDF 的简历。<code>app.py job done 单号 --output cv.md cv.html cover-note.md questions.md</code>，再 <code>app.py log</code>，交付时把缺口说清楚；材料由用户自己过目、自己投递。</li>
+</ol>
+<h2>它只问一次的问题</h2><ul><li>你的个人资料导出或现有简历放在哪？在领英可以从「设置 &gt; 数据隐私 &gt; 获取数据副本」导出。</li><li>打算投哪类职位，在哪个国家或地区？这决定简历的篇幅和格式习惯。</li><li>经历里有没有想一笔带过或者不写的部分，比如一段很短的工作或一段空档？</li><li>你平时怎么写东西：直白一些，还是正式一些？方便的话贴一段你自己写的文字。</li></ul>
+<h2>它怎么越用越懂你</h2><p>用户改了简历或附信，指出哪句说过头了或者说轻了，之后再告诉它这次投递有没有换来面试。</p><p>会调整：简历里哪些成绩放在最前面、附信的语气和长短、用户从来不用的词、该准备哪类面试题。</p>
+<h2>交付前它核对什么</h2><ul><li>改好的简历里，每个雇主、头衔、时间、学位和数字都和原始文件完全一致。</li><li>用户自己的文件里没有的技能、工具、证书和成绩一概不出现；达不到的要求列为缺口，不加掩饰。</li><li>五个回答提纲各自写明取材于哪段真实的工作或项目。</li><li>附信不超过 200 词，关于雇主的说法都能在启事或雇主官网上找到。</li><li>没有发送、发布或提交任何东西：产出只是磁盘上的文件，原始文件没有改动（校验值一致）。</li></ul>
+<h2>哪些事还得用领英</h2><p>人脉、猎头、私信、动态、找职位和投递按钮都留在领英。智能体不登录领英，不看任何人的主页，不联系任何人，也不投递；它只用你交给它的文件，再把做好的文件交还给你自己去发。</p>
+<h2>agent 需要什么能力</h2><p>必需： <code>write, files</code>. 有了更好： <code>web</code>. 缺少可选能力时，按上面写的替代办法做，并且会告诉你。</p>
+<h2>怎么用</h2>
+<p>装好这个 Skill 后，把上面那句话说给你的 agent。也可以自己生成：</p>
+<pre><code>git clone https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
+cd AnyAPP-to-PersonalAgents
+python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold linkedin --out SKILLS_DIR --lang zh</code></pre>
+<p><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/main/skills/anyapp-to-personalagents/catalog/linkedin.json">查看完整蓝图（JSON）</a></p>
+<h2>为什么收录领英</h2><table><tr><th>使用情况</th><td>截至 2026 年 4 月 30 日，会员超过 13 亿（公司财报要点）。会员指注册账户，不是月活用户。 <a rel="nofollow noopener" href="https://news.linkedin.com/2026/Q3-Earnings-Highlights">来源</a></td></tr><tr><th>官方连接器</th><td>没有找到面向会员数据的官方 MCP 或智能体连接器。Anthropic 的连接器目录里有一个「LinkedIn Hiring Pro」，用来免费发布一个职位（2026-12-15 查询），发布方没有确认。社区里有靠抓取实现的服务器，都不是官方的，而且有违反服务条款的风险。 (核对于 2026-12-15)</td></tr></table>
+<h2>同一种循环的其他 App</h2><p><a href="camscanner.html">扫描全能王</a> · <a href="jianying.html">剪映</a> · <a href="google-photos.html">谷歌相册</a> · <a href="google-translate.html">谷歌翻译</a> · <a href="grammarly.html">Grammarly</a> · <a href="youtube.html">YouTube</a></p>
+</main>
+<footer>AnyApp to Personal Agents 是 MIT 许可的开源项目，与文中任何 App 或公司无关联，App 名称只用来说明它重建的是哪件事。</footer>
+</body>
+</html>

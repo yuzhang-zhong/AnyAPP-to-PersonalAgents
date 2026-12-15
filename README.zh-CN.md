@@ -1,10 +1,14 @@
-# AnyApp to Personal Agents
+# AnyApp to Personal Agents：把任何 App 变成 personal agent 自己跑的 Skill
+
+[![tests](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/actions/workflows/test.yml/badge.svg)](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/actions/workflows/test.yml) 版本 2.0.0 · 2026 年 12 月 15 日更新 · MIT 许可
 
 **AnyApp to Personal Agents 是一个开源的 Agent Skill：把任意一个 App 变成你的个人智能体可以替你运行的 Skill。** 智能体不去点 App 的界面，而是为你一个人把这个 App 的用处重新做一遍：查资料、写、渲染、记住你的偏好，按节奏交付。
 
 > 一个 App 就是一个循环：一件事、一份成品、素材来源、做法、记忆和节奏。个人智能体可以自己把这个循环跑起来，而且它了解你。
 
-[English](README.md) · [30 个 App](#收录了哪-30-个-app) · [安装](#怎么安装) · [这 30 个是怎么选的](docs/selection.zh-CN.md)
+[English](README.md) · [30 个 App](#收录了哪-30-个-app) · [30 张工作流图](#每个-app-变成的工作流长什么样) · [安装](#怎么安装) · [这 30 个是怎么选的](docs/selection.zh-CN.md) · [实测记录](docs/field-test.zh-CN.md)
+
+![总览：30 个 App 按个人智能体能跑的五种循环分组，从喜马拉雅、多邻国到 Kindle、Keep](docs/overview.zh.svg)
 
 - **30 个现成蓝图**：中国 15 个，美国和全球 15 个，都是使用量很高的 App。
 - **5 种循环**覆盖全部：feed（信息流）、coach（教练）、studio（工作室）、ledger（账本）、guide（向导）。
@@ -73,6 +77,202 @@
 
 每个 App 的使用量、来源和官方连接器核对情况见 [docs/selection.zh-CN.md](docs/selection.zh-CN.md)，核对日期为 2026 年 12 月 15 日。
 
+## 每个 App 变成的工作流长什么样
+
+<!-- flows:start -->
+每张图是一条完整的工作流：你说什么、agent 按哪几步做、你拿到什么、它根据什么反馈调整。点图进入这个 App 的详细页。
+
+### 信息流：按节奏为你做新内容（11 个）
+
+#### 哔哩哔哩 Bilibili
+
+<a href="docs/apps/bilibili.zh.md"><img src="docs/flows/bilibili.zh.svg" alt="哔哩哔哩 的工作流：规划 → 查资料 → 写脚本 → 核对 → 渲染 → 交付" width="100%"></a>
+
+步骤：规划 → 查资料 → 写脚本 → 核对 → 渲染 → 交付。生成：`anyapp.py scaffold bilibili --out SKILLS_DIR --lang zh`
+
+#### 得到 Dedao
+
+<a href="docs/apps/dedao.zh.md"><img src="docs/flows/dedao.zh.svg" alt="得到 的工作流：规划 → 查资料 → 写稿 → 核对 → 配音 → 交付" width="100%"></a>
+
+步骤：规划 → 查资料 → 写稿 → 核对 → 配音 → 交付。生成：`anyapp.py scaffold dedao --out SKILLS_DIR --lang zh`
+
+#### 番茄小说 Fanqie Novel
+
+<a href="docs/apps/fanqie.zh.md"><img src="docs/flows/fanqie.zh.svg" alt="番茄小说 的工作流：规划 → 写稿 → 核对 → 设定集 → 配音 → 交付" width="100%"></a>
+
+步骤：规划 → 写稿 → 核对 → 设定集 → 配音 → 交付。生成：`anyapp.py scaffold fanqie --out SKILLS_DIR --lang zh`
+
+#### 墨迹天气 Moji Weather
+
+<a href="docs/apps/moji-weather.zh.md"><img src="docs/flows/moji-weather.zh.svg" alt="墨迹天气 的工作流：规划 → 看预报 → 给建议 → 写稿 → 核对 → 交付" width="100%"></a>
+
+步骤：规划 → 看预报 → 给建议 → 写稿 → 核对 → 交付。生成：`anyapp.py scaffold moji-weather --out SKILLS_DIR --lang zh`
+
+#### 今日头条 Toutiao
+
+<a href="docs/apps/toutiao.zh.md"><img src="docs/flows/toutiao.zh.svg" alt="今日头条 的工作流：规划 → 收集 → 筛选 → 写稿 → 核对 → 交付" width="100%"></a>
+
+步骤：规划 → 收集 → 筛选 → 写稿 → 核对 → 交付。生成：`anyapp.py scaffold toutiao --out SKILLS_DIR --lang zh`
+
+#### 下厨房 Xiachufang
+
+<a href="docs/apps/xiachufang.zh.md"><img src="docs/flows/xiachufang.zh.svg" alt="下厨房 的工作流：规划 → 查资料 → 写稿 → 核对 → 渲染 → 交付" width="100%"></a>
+
+步骤：规划 → 查资料 → 写稿 → 核对 → 渲染 → 交付。生成：`anyapp.py scaffold xiachufang --out SKILLS_DIR --lang zh`
+
+#### 喜马拉雅 Ximalaya
+
+<a href="docs/apps/ximalaya.zh.md"><img src="docs/flows/ximalaya.zh.svg" alt="喜马拉雅 的工作流：规划 → 查资料 → 写稿 → 核对 → 配音 → 交付" width="100%"></a>
+
+步骤：规划 → 查资料 → 写稿 → 核对 → 配音 → 交付。生成：`anyapp.py scaffold ximalaya --out SKILLS_DIR --lang zh`
+
+#### Calm
+
+<a href="docs/apps/calm.zh.md"><img src="docs/flows/calm.zh.svg" alt="Calm 的工作流：听 → 规划 → 写稿 → 核对 → 配音 → 交付" width="100%"></a>
+
+步骤：听 → 规划 → 写稿 → 核对 → 配音 → 交付。生成：`anyapp.py scaffold calm --out SKILLS_DIR --lang zh`
+
+#### Google News
+
+<a href="docs/apps/google-news.zh.md"><img src="docs/flows/google-news.zh.svg" alt="Google News 的工作流：规划 → 收集 → 比较 → 写稿 → 核对 → 交付" width="100%"></a>
+
+步骤：规划 → 收集 → 比较 → 写稿 → 核对 → 交付。生成：`anyapp.py scaffold google-news --out SKILLS_DIR --lang zh`
+
+#### Nike Run Club
+
+<a href="docs/apps/nike-run-club.zh.md"><img src="docs/flows/nike-run-club.zh.svg" alt="Nike Run Club 的工作流：规划 → 写指导 → 写脚本 → 配音 → 交付 → 适配" width="100%"></a>
+
+步骤：规划 → 写指导 → 写脚本 → 配音 → 交付 → 适配。生成：`anyapp.py scaffold nike-run-club --out SKILLS_DIR --lang zh`
+
+#### NYT Games
+
+<a href="docs/apps/nyt-games.zh.md"><img src="docs/flows/nyt-games.zh.svg" alt="NYT Games 的工作流：规划 → 搭建 → 查证 → 解题 → 渲染 → 交付" width="100%"></a>
+
+步骤：规划 → 搭建 → 查证 → 解题 → 渲染 → 交付。生成：`anyapp.py scaffold nyt-games --out SKILLS_DIR --lang zh`
+
+### 教练：记得你错在哪的练习（6 个）
+
+#### 百词斩 Baicizhan
+
+<a href="docs/apps/baicizhan.zh.md"><img src="docs/flows/baicizhan.zh.svg" alt="百词斩 的工作流：收材料 → 做卡片 → 查证 → 练一轮 → 收尾" width="100%"></a>
+
+步骤：收材料 → 做卡片 → 查证 → 练一轮 → 收尾。生成：`anyapp.py scaffold baicizhan --out SKILLS_DIR --lang zh`
+
+#### 驾考宝典 Jiakaobaodian
+
+<a href="docs/apps/jiakaobaodian.zh.md"><img src="docs/flows/jiakaobaodian.zh.svg" alt="驾考宝典 的工作流：收材料 → 列大纲 → 规划 → 模拟考 → 归档 → 收尾" width="100%"></a>
+
+步骤：收材料 → 列大纲 → 规划 → 模拟考 → 归档 → 收尾。生成：`anyapp.py scaffold jiakaobaodian --out SKILLS_DIR --lang zh`
+
+#### 作业帮 Zuoyebang
+
+<a href="docs/apps/zuoyebang.zh.md"><img src="docs/flows/zuoyebang.zh.svg" alt="作业帮 的工作流：读原文 → 解题 → 给提示 → 讲解 → 归档 → 回顾" width="100%"></a>
+
+步骤：读原文 → 解题 → 给提示 → 讲解 → 归档 → 回顾。生成：`anyapp.py scaffold zuoyebang --out SKILLS_DIR --lang zh`
+
+#### 多邻国 Duolingo
+
+<a href="docs/apps/duolingo.zh.md"><img src="docs/flows/duolingo.zh.svg" alt="多邻国 的工作流：收材料 → 查证 → 规划 → 练一轮 → 朗读 → 收尾" width="100%"></a>
+
+步骤：收材料 → 查证 → 规划 → 练一轮 → 朗读 → 收尾。生成：`anyapp.py scaffold duolingo --out SKILLS_DIR --lang zh`
+
+#### Kindle
+
+<a href="docs/apps/kindle.zh.md"><img src="docs/flows/kindle.zh.svg" alt="Kindle 的工作流：收材料 → 做笔记 → 做卡片 → 规划 → 练一轮 → 收尾" width="100%"></a>
+
+步骤：收材料 → 做笔记 → 做卡片 → 规划 → 练一轮 → 收尾。生成：`anyapp.py scaffold kindle --out SKILLS_DIR --lang zh`
+
+#### Anki
+
+<a href="docs/apps/anki.zh.md"><img src="docs/flows/anki.zh.svg" alt="Anki 的工作流：列提纲 → 做卡片 → 查证 → 练一轮 → 导出 → 收尾" width="100%"></a>
+
+步骤：列提纲 → 做卡片 → 查证 → 练一轮 → 导出 → 收尾。生成：`anyapp.py scaffold anki --out SKILLS_DIR --lang zh`
+
+### 工作室：把你自己的文件做成成品（7 个）
+
+#### 扫描全能王 CamScanner
+
+<a href="docs/apps/camscanner.zh.md"><img src="docs/flows/camscanner.zh.svg" alt="扫描全能王 的工作流：收材料 → 读原文 → 归档 → 建索引 → 核对 → 交付" width="100%"></a>
+
+步骤：收材料 → 读原文 → 归档 → 建索引 → 核对 → 交付。生成：`anyapp.py scaffold camscanner --out SKILLS_DIR --lang zh`
+
+#### 剪映 Jianying
+
+<a href="docs/apps/jianying.zh.md"><img src="docs/flows/jianying.zh.svg" alt="剪映 的工作流：收材料 → 记录 → 剪辑 → 做卡片 → 汇总 → 交付" width="100%"></a>
+
+步骤：收材料 → 记录 → 剪辑 → 做卡片 → 汇总 → 交付。生成：`anyapp.py scaffold jianying --out SKILLS_DIR --lang zh`
+
+#### 谷歌相册 Google Photos
+
+<a href="docs/apps/google-photos.zh.md"><img src="docs/flows/google-photos.zh.svg" alt="谷歌相册 的工作流：收材料 → 挑选 → 配字幕 → 出页面 → 出视频 → 交付" width="100%"></a>
+
+步骤：收材料 → 挑选 → 配字幕 → 出页面 → 出视频 → 交付。生成：`anyapp.py scaffold google-photos --out SKILLS_DIR --lang zh`
+
+#### 谷歌翻译 Google Translate
+
+<a href="docs/apps/google-translate.zh.md"><img src="docs/flows/google-translate.zh.svg" alt="谷歌翻译 的工作流：收材料 → 术语表 → 翻译 → 查证 → 核对 → 交付" width="100%"></a>
+
+步骤：收材料 → 术语表 → 翻译 → 查证 → 核对 → 交付。生成：`anyapp.py scaffold google-translate --out SKILLS_DIR --lang zh`
+
+#### Grammarly
+
+<a href="docs/apps/grammarly.zh.md"><img src="docs/flows/grammarly.zh.svg" alt="Grammarly 的工作流：收材料 → 修改 → 查证 → 核对 → 交付 → 学习" width="100%"></a>
+
+步骤：收材料 → 修改 → 查证 → 核对 → 交付 → 学习。生成：`anyapp.py scaffold grammarly --out SKILLS_DIR --lang zh`
+
+#### 领英 LinkedIn
+
+<a href="docs/apps/linkedin.zh.md"><img src="docs/flows/linkedin.zh.svg" alt="领英 的工作流：收材料 → 匹配 → 查公司 → 写稿 → 核对 → 交付" width="100%"></a>
+
+步骤：收材料 → 匹配 → 查公司 → 写稿 → 核对 → 交付。生成：`anyapp.py scaffold linkedin --out SKILLS_DIR --lang zh`
+
+#### YouTube
+
+<a href="docs/apps/youtube.zh.md"><img src="docs/flows/youtube.zh.svg" alt="YouTube 的工作流：取数据 → 收材料 → 画地图 → 剪辑 → 做笔记 → 交付" width="100%"></a>
+
+步骤：取数据 → 收材料 → 画地图 → 剪辑 → 做笔记 → 交付。生成：`anyapp.py scaffold youtube --out SKILLS_DIR --lang zh`
+
+### 账本：你的记录，按期回顾（3 个）
+
+#### Keep
+
+<a href="docs/apps/keep.zh.md"><img src="docs/flows/keep.zh.svg" alt="Keep 的工作流：记录 → 回顾 → 写稿 → 写指导 → 渲染 → 交付" width="100%"></a>
+
+步骤：记录 → 回顾 → 写稿 → 写指导 → 渲染 → 交付。生成：`anyapp.py scaffold keep --out SKILLS_DIR --lang zh`
+
+#### Goodreads
+
+<a href="docs/apps/goodreads.zh.md"><img src="docs/flows/goodreads.zh.svg" alt="Goodreads 的工作流：记录 → 记一笔 → 回顾 → 写稿 → 下一步 → 交付" width="100%"></a>
+
+步骤：记录 → 记一笔 → 回顾 → 写稿 → 下一步 → 交付。生成：`anyapp.py scaffold goodreads --out SKILLS_DIR --lang zh`
+
+#### Rocket Money
+
+<a href="docs/apps/rocket-money.zh.md"><img src="docs/flows/rocket-money.zh.svg" alt="Rocket Money 的工作流：记录 → 找固定支出 → 回顾 → 写稿 → 退订指引 → 交付" width="100%"></a>
+
+步骤：记录 → 找固定支出 → 回顾 → 写稿 → 退订指引 → 交付。生成：`anyapp.py scaffold rocket-money --out SKILLS_DIR --lang zh`
+
+### 向导：替你查清楚、讲明白的决定（3 个）
+
+#### 小红书 Xiaohongshu
+
+<a href="docs/apps/xiaohongshu.zh.md"><img src="docs/flows/xiaohongshu.zh.svg" alt="小红书 的工作流：问清楚 → 查资料 → 写稿 → 核对 → 渲染 → 交付" width="100%"></a>
+
+步骤：问清楚 → 查资料 → 写稿 → 核对 → 渲染 → 交付。生成：`anyapp.py scaffold xiaohongshu --out SKILLS_DIR --lang zh`
+
+#### 知乎 Zhihu
+
+<a href="docs/apps/zhihu.zh.md"><img src="docs/flows/zhihu.zh.svg" alt="知乎 的工作流：问清楚 → 查资料 → 写稿 → 核对 → 交付" width="100%"></a>
+
+步骤：问清楚 → 查资料 → 写稿 → 核对 → 交付。生成：`anyapp.py scaffold zhihu --out SKILLS_DIR --lang zh`
+
+#### 网飞 Netflix
+
+<a href="docs/apps/netflix.zh.md"><img src="docs/flows/netflix.zh.svg" alt="网飞 的工作流：读历史 → 今晚看啥 → 找候选 → 写稿 → 核对 → 交付" width="100%"></a>
+
+步骤：读历史 → 今晚看啥 → 找候选 → 写稿 → 核对 → 交付。生成：`anyapp.py scaffold netflix --out SKILLS_DIR --lang zh`
+<!-- flows:end -->
+
 ## 哪些 App 不能变成 Skill
 
 两种情况不收：它的价值智能体重建不了，或者官方已经给智能体开了口子。
@@ -85,6 +285,21 @@
 完整的 39 个都在 [`catalog/_excluded.json`](skills/anyapp-to-personalagents/catalog/_excluded.json) 里，每个写明原因、来源，以及智能体还能做什么。你说要微信，它会直说关系网没法重建，然后给出实在的选项：替你起草一条消息由你自己发，或者总结你提供的聊天记录导出。
 
 ## 它是怎么工作的
+
+```mermaid
+flowchart LR
+    A["你说一个 App"] --> B{"适配判断：<br/>它没了你会少什么？"}
+    B -- "内容、练习、<br/>一个决定" --> C["rebuild 重建"]
+    B -- "加工你的文件<br/>或记录" --> D["companion 搭档"]
+    B -- "人、库存、支付" --> X["network-bound：<br/>直说不行，给出能做的"]
+    B -- "已有官方连接器" --> Y["use-connector"]
+    C --> E["蓝图<br/>（30 个现成的，或自己写）"]
+    D --> E
+    E --> F["生成你自己的 Skill：<br/>SKILL.md + 记忆 + 渲染工具"]
+    F --> G["当场交付第一份"]
+    G --> H["你的评分"]
+    H -- "调整主题、长短、深浅" --> G
+```
 
 **第一步：适配判断。** 只问一个问题：这个 App 没了，你会少了什么？
 
@@ -106,32 +321,52 @@
 
 所有状态都在你自己机器的 `~/.anyapp/<id>/` 里。`app.py export` 可以全部导出查看，`app.py reset --yes` 可以全部删除。
 
+## 它和操控电脑的智能体、MCP 连接器、自动化有什么不同
+
+| 做法 | 做的是什么 | 需要这个 App 和你的账号吗 | 适合什么 |
+|---|---|---|---|
+| 操控电脑或浏览器的智能体 | 以你的身份去点 App 的界面 | 需要 | 只存在于 App 里面的事 |
+| MCP 或官方连接器 | 调用 App 的官方接口 | 需要，而且厂商得先提供 | 已经有连接器的 App：Notion、Gmail、Spotify、高德 |
+| RPA、快捷指令、宏 | 重放固定的步骤 | 需要 | 永远不变的点击 |
+| **AnyApp to Personal Agents** | 重建这个 App 的循环：自己做内容、自己记、自己按节奏跑 | **不需要** | 价值在内容、练习、决定，或加工你自己文件的 App |
+
+这四种是互补的。这个 Skill 管的是另外三种够不着或不该碰的 App：厂商没有连接器、条款不允许自动化，或者内容与其去取、不如为你一个人重新做。
+
+## 这些词是什么意思
+
+- **个人智能体（personal agent）**：长期为一个人工作的 AI 智能体，有记忆、能用工具。OpenClaw、Hermes Agent、Claude Code、Codex 都是它的宿主。
+- **Agent Skill**：一个带 `SKILL.md` 和脚本的文件夹，教会智能体做一件事。请求对得上时宿主会加载它。
+- **循环（loop）**：一个 App 一遍遍为你做的那件事。这个项目归成五种：feed、coach、studio、ledger、guide。
+- **蓝图（blueprint）**：描述一个 App 的循环的 JSON 文件：做什么、一份成品、素材、步骤、记忆、节奏和反馈。
+- **适配判断（fit gate）**：判断一个 App 能重建（`rebuild`、`companion`）还是不能（`network-bound`、`use-connector`）。
+- **一份成品（unit）**：循环每次交付的一个东西：一集节目、一次练习、一份归好档的文件、一份周回顾、一份攻略。
+
 ## 怎么安装
 
 **OpenClaw**
 
 ```bash
-git clone https://github.com/yuzhang-zhong/anyapp-to-personalagents
-openclaw skills install ./anyapp-to-personalagents/skills/anyapp-to-personalagents
+git clone https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
+openclaw skills install ./AnyAPP-to-PersonalAgents/skills/anyapp-to-personalagents
 ```
 
 **Hermes Agent**
 
 ```bash
-hermes skills install yuzhang-zhong/anyapp-to-personalagents/skills/anyapp-to-personalagents
+hermes skills install yuzhang-zhong/AnyAPP-to-PersonalAgents/skills/anyapp-to-personalagents
 ```
 
 **Claude Code**
 
 ```bash
-claude plugin marketplace add yuzhang-zhong/anyapp-to-personalagents
+claude plugin marketplace add yuzhang-zhong/AnyAPP-to-PersonalAgents
 claude plugin install anyapp-to-personalagents@anyapp-to-personalagents
 ```
 
 **Codex、Cursor、Gemini CLI 等**（需要 GitHub CLI 2.90 以上）：
 
 ```bash
-gh skill install yuzhang-zhong/anyapp-to-personalagents anyapp-to-personalagents --agent codex --scope user
+gh skill install yuzhang-zhong/AnyAPP-to-PersonalAgents anyapp-to-personalagents --agent codex --scope user
 ```
 
 也可以直接把 `skills/anyapp-to-personalagents/` 复制到智能体的 skills 文件夹。各宿主的细节见 [`references/hosts.md`](skills/anyapp-to-personalagents/references/hosts.md)。
@@ -165,13 +400,22 @@ python3 scripts/anyapp.py scaffold my-app.json --out ~/skills
 
 ## 常见问题
 
+**AnyApp to Personal Agents 是什么？**
+一个 MIT 许可的开源 Agent Skill，把一个 App 变成个人智能体自己跑的 Skill。它带 30 个中美高使用量 App 的蓝图，还有一个为每个 App 写出独立 Skill 的生成器。
+
+**喜马拉雅、多邻国、Kindle、Keep、哔哩哔哩有 MCP 吗？**
+2026 年 12 月 15 日核对时，目录里的 30 个 App 都没有找到官方 MCP 或智能体连接器，这正是收录它们的原因。核对过程和来源在 [docs/selection.zh-CN.md](docs/selection.zh-CN.md)。已经有连接器的 App 列为 `use-connector`。
+
+**实测过吗？**
+测过，三种方式。66 项自动测试在 Python 3.9 和 3.13 上通过；主 Skill 和三个生成出来的 Skill 能在 OpenClaw 2026.12.12 和 Hermes Agent 0.19.0 上加载；2026 年 12 月 15 日，三个全新的智能体会话只拿到 Skill 文件夹和一句用户请求，处理了 8 个请求：5 个交付了第一份成品，其中 3 个带真实配音，另外 3 个被正确地拒绝或指向连接器。出了哪些问题、哪些还没修，都写在 [docs/field-test.zh-CN.md](docs/field-test.zh-CN.md)。
+
 **这是一个操控 App 的自动化工具吗？**
 不是。它从不登录、抓取或自动操作任何 App，只用公开资料和你提供的文件做新的内容。
 
 **它会复制喜马拉雅、得到、多邻国这些 App 里的内容吗？**
 不会。付费和有版权的内容都留在原 App 里。每个蓝图都有一行 `stays_in_app`，写明智能体不替代什么。
 
-**为什么不支持微信？**
+**智能体能替我用微信吗？为什么不支持微信？**
 微信的价值是上面的人。关系网没法由智能体重建。电商、打车和支付也是同样的道理。
 
 **为什么 Notion、Gmail、Spotify、高德地图不在目录里？**
@@ -195,9 +439,17 @@ skills/anyapp-to-personalagents/
   references/           方法、蓝图字段、各宿主安装、目录页（中英）
   scripts/anyapp.py     list、find、show、fit、new、validate、check、scaffold、build
   scripts/runtime/      app.py（记忆和节奏）、kit.py（渲染工具）
-tests/                  62 项测试，只用标准库
+tests/                  66 项测试，只用标准库
 docs/selection.zh-CN.md 30 个 App 的依据和排除清单
+docs/flows/             60 张工作流图（30 个 App，中英各一张）
+docs/apps/              每个 App 一页
+docs/field-test.zh-CN.md 三个全新智能体会话的实测记录
+tools/build_site.py     从目录生成图和页面
 ```
+
+## 怎么引用
+
+用 [`CITATION.cff`](CITATION.cff)，或：Zhong, Y. (2026). *AnyApp to Personal Agents*（2.0.0 版）. https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
 
 ## 许可
 

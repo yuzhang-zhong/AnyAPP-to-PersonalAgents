@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Turn Anki into a personal agent skill: workflow and steps</title>
+<meta name="description" content="Anki as a personal agent skill: Turns any document into a deck you will actually finish: 20 to 40 atomic cards from a chapter or PDF, each checked against the source, with a daily review in chat and an export that Anki imports. If you use Anki, the deck goes there; if you do not, the agent is the re">
+<link rel="canonical" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/anki.html">
+<link rel="alternate" hreflang="zh-CN" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/anki.html">
+<link rel="alternate" hreflang="en" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/anki.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Turn Anki into a personal agent skill: workflow and steps">
+<meta property="og:description" content="Anki as a personal agent skill: Turns any document into a deck you will actually finish: 20 to 40 atomic cards from a chapter or PDF, each checked against the source, with a daily review in chat and an export that Anki imports. If you use Anki, the deck goes there; if you do not, the agent is the re">
+<meta property="og:url" content="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/anki.html">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--ink:#111827;--mute:#6b7280;--line:#e5e7eb;--bg:#f9fafb}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+a{color:#1d4ed8}header,main,footer{max-width:1040px;margin:0 auto;padding:0 20px}
+header{padding-top:28px}h1{font-size:1.9rem;line-height:1.25;margin:.2em 0}h2{margin-top:2em}
+.lead{font-size:1.1rem;color:#374151}.nav{font-size:.95rem;color:var(--mute)}.nav a{margin-right:14px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0;align-items:center}
+.controls input{flex:1 1 240px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:1rem}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:.9rem}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin:16px 0}
+.card h3{margin:0 0 4px;font-size:1.2rem}.card h3 small{color:var(--mute);font-weight:400;margin-left:8px}
+.card p{margin:.3em 0 .8em;color:#374151}.card img,.flow{width:100%;height:auto;display:block}
+.tag{display:inline-block;font-size:.78rem;border-radius:999px;padding:2px 10px;margin-right:6px;border:1px solid currentColor}
+ol.steps li{margin:.5em 0}code{background:#f3f4f6;padding:1px 5px;border-radius:5px;font-size:.92em}
+pre{background:#111827;color:#f9fafb;padding:14px;border-radius:12px;overflow:auto}pre code{background:none;color:inherit}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+footer{color:var(--mute);font-size:.9rem;padding:40px 20px}.hidden{display:none}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Turn Anki into a personal agent skill: workflow and steps", "description": "Anki as a personal agent skill: Turns any document into a deck you will actually finish: 20 to 40 atomic cards from a chapter or PDF, each checked against the source, with a daily review in chat and an export that Anki imports. If you use Anki, the deck goes there; if you do not, the agent is the reviewer. Open source, for OpenClaw, Hermes, Claude Code and Codex.", "inLanguage": "en", "dateModified": "2026-12-15", "mainEntityOfPage": "https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/anki.html", "about": {"@type": "SoftwareSourceCode", "name": "AnyApp to Personal Agents", "codeRepository": "https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents", "license": "https://opensource.org/licenses/MIT", "programmingLanguage": "Python"}}</script>
+</head>
+<body>
+<header>
+<p class="nav"><a href="../">All 30 apps</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/anki.html">简体中文</a></p>
+</header>
+<main>
+<h1>Turn Anki into a skill your personal agent runs</h1>
+<p class="lead"><strong>With the open-source AnyApp to Personal Agents skill, your agent does not operate Anki. It rebuilds what the app is for:</strong> Turns any document into a deck you will actually finish: 20 to 40 atomic cards from a chapter or PDF, each checked against the source, with a daily review in chat and an export that Anki imports. If you use Anki, the deck goes there; if you do not, the agent is the reviewer.</p>
+<p><span class="tag" style="color:#15803d">Coach loop</span><span class="tag">Global</span><span class="tag">text</span></p>
+<img class="flow" src="../flows/anki.svg" alt="Workflow diagram for Anki" width="1000">
+<h2>What job does it do for you?</h2>
+<p>Remember what you studied for months, not days.</p>
+<h2>What do you say, and what do you get?</h2>
+<p><strong>You say:</strong> Here is chapter 6 of my statistics textbook as a PDF. The exam is on 18 January. Make me Anki cards I will actually get through.</p><p><strong>You get:</strong> 31 cards from chapter 6, each with its page number, such as &quot;What does the 95% in a 95% confidence interval describe?&quot; (p. 214). Eight new cards each evening at 20:00 with review in chat, so the whole deck is introduced in four days and missed cards return after 1, 2, 4, 7, 15 and 30 days. Plus ch6-inference.tsv to import into Anki and a printable sheet.</p>
+<h2>What are the steps?</h2>
+<ol class="steps">
+<li><strong>Outline</strong> <small>(files)</small> Read the document and list the 20 to 40 facts, definitions, steps and distinctions worth remembering for the person&#x27;s purpose, each with its page or section. Show the list and let them strike out what they already know.<br><small>Without <code>files</code>: Ask the person to paste the text one section at a time, and record section headings in place of page numbers.</small></li>
+<li><strong>Cards</strong> Write one card per item: a front that has exactly one answer, a back of 25 words or fewer (about 40 Chinese characters), and any list longer than three items split into separate cards. Save them as <code>new-cards.json</code>, a list of objects with front, back, tag (the deck name) and source (title, section and page), and run <code>app.py card import new-cards.json</code>; add a single card later with <code>app.py card add --front &quot;...&quot; --back &quot;...&quot; --tag DECK --source &quot;title p.12&quot;</code>.</li>
+<li><strong>Verify</strong> Reread every card beside the passage it came from. Fix or delete any card whose answer the source does not state, whose question could be answered two ways, or which repeats another card.</li>
+<li><strong>Session</strong> <code>app.py plan</code> returns the cards due today and the new ones that fit. Show one front at a time, wait for the answer, show the back and record <code>app.py grade CARD_ID again|hard|good|easy</code>; a card missed twice is reworded or split before it comes back.</li>
+<li><strong>Export</strong> For people who use Anki, copy this deck&#x27;s cards (those with its tag) from <code>cards.json</code> in the state folder into <code>NAME.json</code> and run <code>kit.py deck --in NAME.json --out NAME</code>, which writes NAME.tsv for Anki&#x27;s File &gt; Import and NAME.html to print. After the import, ask whether reviews move to Anki or stay in chat, so that no card is reviewed in two places.</li>
+<li><strong>Wrap</strong> Say how many cards were reviewed, which were missed, how many are due tomorrow and how many of the deck have not been introduced yet. <code>app.py log</code> the session with <code>--tag deck=NAME</code>.</li>
+</ol>
+<h2>What does it ask you, once?</h2><ul><li>Which document or chapter, and what do you need it for: an exam, your job, or plain interest?</li><li>Is there a date by which you need to know it?</li><li>Do you already use Anki? If you do I will export the deck for you to import; if not I will run the reviews here.</li><li>How many minutes a day can you give, and at what time?</li></ul>
+<h2>How does it learn what you like?</h2><p>Each card is graded again, hard, good or easy, and the person can also say a card is confusing, too easy or not worth keeping.</p><p>It tunes: when each card returns, how many new cards a day, which cards are reworded, split or retired, session length.</p>
+<h2>What does it check before delivering?</h2><ul><li>A deck made from one chapter has between 20 and 40 cards, unless the person asked for a different number.</li><li>Every card records the page or section it came from, and its answer is stated in that passage.</li><li>Each card tests one fact: the front has one correct answer and the back is 25 words or fewer (about 40 Chinese characters).</li><li>Every card shown in a session was graded with app.py grade.</li><li>The exported .tsv has as many rows as the deck has cards.</li></ul>
+<h2>What stays in Anki?</h2><p>Anki&#x27;s own scheduler, sync between devices, add-ons, image and audio cards, and shared decks. The agent writes and checks the cards and can run plain text reviews; it never opens your Anki collection or your AnkiWeb account.</p>
+<h2>What does the agent need?</h2><p>Required: <code>write</code>. Better with: <code>files</code>. When a preferred capability is missing, the step falls back as written above and the agent says so.</p>
+<h2>How do I get it?</h2>
+<p>Install the skill, then tell your agent the sentence above. Or generate the skill yourself:</p>
+<pre><code>git clone https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
+cd AnyAPP-to-PersonalAgents
+python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold anki --out SKILLS_DIR</code></pre>
+<p><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/main/skills/anyapp-to-personalagents/catalog/anki.json">Read the full blueprint (JSON)</a></p>
+<h2>Why is Anki in the list?</h2><table><tr><th>Use</th><td>AnkiDroid reports about 4.0 million unique users and 4.48 million devices on Google Play at the end of 2025, up about 0.8 million during the year (AnkiDroid&#x27;s 2025 summary on the Anki forum). No figure was found for desktop Anki or AnkiMobile. <a rel="nofollow noopener" href="https://forums.ankiweb.net/t/ankidroid-2025-wrapped/68014">source</a></td></tr><tr><th>Official connector</th><td>No official MCP server or agent connector found. Anki is open source and has no vendor connector. Community MCP servers built on the AnkiConnect add-on are known to exist; none is official, and they were not re-checked. (checked 2026-12-15)</td></tr></table>
+<h2>Other apps with the same loop</h2><p><a href="baicizhan.html">Baicizhan</a> · <a href="jiakaobaodian.html">Jiakaobaodian</a> · <a href="zuoyebang.html">Zuoyebang</a> · <a href="duolingo.html">Duolingo</a> · <a href="kindle.html">Kindle</a></p>
+</main>
+<footer>AnyApp to Personal Agents is open source under the MIT license. It is not affiliated with any app or company named here; app names only say which job is being rebuilt.</footer>
+</body>
+</html>

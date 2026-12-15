@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Turn Bilibili into a personal agent skill: workflow and steps</title>
+<meta name="description" content="Bilibili as a personal agent skill: Makes explainer video lessons for you alone: it scripts each lesson, draws the cards, records the voice and cuts them into a short video, as a series that starts from what you already know. Open source, for OpenClaw, Hermes, Claude Code and Codex.">
+<link rel="canonical" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/bilibili.html">
+<link rel="alternate" hreflang="zh-CN" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/bilibili.html">
+<link rel="alternate" hreflang="en" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/bilibili.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Turn Bilibili into a personal agent skill: workflow and steps">
+<meta property="og:description" content="Bilibili as a personal agent skill: Makes explainer video lessons for you alone: it scripts each lesson, draws the cards, records the voice and cuts them into a short video, as a series that starts from what you already know. Open source, for OpenClaw, Hermes, Claude Code and Codex.">
+<meta property="og:url" content="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/bilibili.html">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--ink:#111827;--mute:#6b7280;--line:#e5e7eb;--bg:#f9fafb}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+a{color:#1d4ed8}header,main,footer{max-width:1040px;margin:0 auto;padding:0 20px}
+header{padding-top:28px}h1{font-size:1.9rem;line-height:1.25;margin:.2em 0}h2{margin-top:2em}
+.lead{font-size:1.1rem;color:#374151}.nav{font-size:.95rem;color:var(--mute)}.nav a{margin-right:14px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0;align-items:center}
+.controls input{flex:1 1 240px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:1rem}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:.9rem}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin:16px 0}
+.card h3{margin:0 0 4px;font-size:1.2rem}.card h3 small{color:var(--mute);font-weight:400;margin-left:8px}
+.card p{margin:.3em 0 .8em;color:#374151}.card img,.flow{width:100%;height:auto;display:block}
+.tag{display:inline-block;font-size:.78rem;border-radius:999px;padding:2px 10px;margin-right:6px;border:1px solid currentColor}
+ol.steps li{margin:.5em 0}code{background:#f3f4f6;padding:1px 5px;border-radius:5px;font-size:.92em}
+pre{background:#111827;color:#f9fafb;padding:14px;border-radius:12px;overflow:auto}pre code{background:none;color:inherit}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+footer{color:var(--mute);font-size:.9rem;padding:40px 20px}.hidden{display:none}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Turn Bilibili into a personal agent skill: workflow and steps", "description": "Bilibili as a personal agent skill: Makes explainer video lessons for you alone: it scripts each lesson, draws the cards, records the voice and cuts them into a short video, as a series that starts from what you already know. Open source, for OpenClaw, Hermes, Claude Code and Codex.", "inLanguage": "en", "dateModified": "2026-12-15", "mainEntityOfPage": "https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/bilibili.html", "about": {"@type": "SoftwareSourceCode", "name": "AnyApp to Personal Agents", "codeRepository": "https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents", "license": "https://opensource.org/licenses/MIT", "programmingLanguage": "Python"}}</script>
+</head>
+<body>
+<header>
+<p class="nav"><a href="../">All 30 apps</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/bilibili.html">简体中文</a></p>
+</header>
+<main>
+<h1>Turn Bilibili (哔哩哔哩) into a skill your personal agent runs</h1>
+<p class="lead"><strong>With the open-source AnyApp to Personal Agents skill, your agent does not operate Bilibili. It rebuilds what the app is for:</strong> Makes explainer video lessons for you alone: it scripts each lesson, draws the cards, records the voice and cuts them into a short video, as a series that starts from what you already know.</p>
+<p><span class="tag" style="color:#2563eb">Feed loop</span><span class="tag">China</span><span class="tag">video</span></p>
+<img class="flow" src="../flows/bilibili.svg" alt="Workflow diagram for Bilibili" width="1000">
+<h2>What job does it do for you?</h2>
+<p>Learn a subject by watching short, clear explainer videos, one after another.</p>
+<h2>What do you say, and what do you get?</h2>
+<p><strong>You say:</strong> I keep saving linear algebra videos on Bilibili and never watching them. Make me my own series: four minutes each, three a week, starting from high-school maths.</p><p><strong>You get:</strong> Every Monday, Wednesday and Friday at 20:00 a four-minute vertical video, starting with &quot;Lesson 1: what a vector is, with a map of your commute&quot;, ten cards with voice, one exercise at the end and notes with sources.</p>
+<h2>What are the steps?</h2>
+<ol class="steps">
+<li><strong>Plan</strong> Take the brief from <code>app.py plan</code>. Decide where this lesson sits in the series and write its one learning goal: after watching, the person can do one specific thing.</li>
+<li><strong>Research</strong> <small>(web)</small> Find two or more reliable sources for the lesson and note the facts, the standard example and the common mistake, each with its source.<br><small>Without <code>web</code>: Teach only settled material you are sure of or that the person supplied, and say in the lesson notes that nothing was checked online.</small></li>
+<li><strong>Script</strong> Write the lesson as 6 to 12 cards. Each card has a title of a few words, at most three short lines on screen, and the narration spoken over it, about 20 seconds per card. Open with a question, end with a recap and one exercise.</li>
+<li><strong>Check</strong> Read the cards and narration against the notes. Fix any fact without a source, any card that cannot be read in five seconds, and any step that skips something the series has not taught.</li>
+<li><strong>Render</strong> <small>(image, tts, ffmpeg)</small> <code>kit.py cards --in cards.json --out frames</code> draws the cards, <code>kit.py tts --in narration.md --out voice.mp3</code> records the voice, and <code>kit.py video --images frames/*.png --audio voice.mp3 --out lesson.mp4</code> cuts the lesson.<br><small>Without <code>image</code>: Skip the video. Deliver the lesson as a page with <code>kit.py page</code>, one section per card, with the audio attached if a voice engine exists. Without <code>tts</code>: Make a silent video with the narration written on each card as a caption line, or a page if there is no ffmpeg either. Without <code>ffmpeg</code>: Deliver the card images and the audio as a page with <code>kit.py page --audio</code>, and say that ffmpeg is needed to make a video file.</small></li>
+<li><strong>Deliver</strong> Send the video with the lesson title, its place in the series and the exercise. <code>app.py log</code> it with <code>--tag series=...</code>, then ask for a 1-5 rating and whether the pace was right.</li>
+</ol>
+<h2>What does it ask you, once?</h2><ul><li>What do you want to learn, and what should you be able to do at the end?</li><li>What do you already know about it? One or two sentences is enough.</li><li>How many lessons a week, and how long should each be?</li><li>Vertical for the phone or horizontal for a larger screen?</li></ul>
+<h2>How does it learn what you like?</h2><p>A 1-5 rating per lesson, whether the exercise was solved, and words such as too fast or too easy.</p><p>It tunes: lesson length, how big a step each lesson takes, which series continue, how much text goes on a card.</p>
+<h2>What does it check before delivering?</h2><ul><li>The lesson has exactly one learning goal, and the closing exercise tests it.</li><li>Every fact traces to a noted source, listed in the lesson notes.</li><li>No card carries more than three lines, and the video length is within 15 percent of the brief.</li><li>The video file plays from start to end and the voice matches the cards in order.</li></ul>
+<h2>What stays in Bilibili?</h2><p>Creators and their videos, anime and shows, bullet comments, live streams and the community. The agent makes new lessons from sources; it never downloads, cuts or re-voices anyone&#x27;s video.</p>
+<h2>What does the agent need?</h2><p>Required: <code>write</code>. Better with: <code>web, image, tts, ffmpeg</code>. When a preferred capability is missing, the step falls back as written above and the agent says so.</p>
+<h2>How do I get it?</h2>
+<p>Install the skill, then tell your agent the sentence above. Or generate the skill yourself:</p>
+<pre><code>git clone https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
+cd AnyAPP-to-PersonalAgents
+python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold bilibili --out SKILLS_DIR</code></pre>
+<p><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/main/skills/anyapp-to-personalagents/catalog/bilibili.json">Read the full blueprint (JSON)</a></p>
+<h2>Why is Bilibili in the list?</h2><table><tr><th>Use</th><td>394 million monthly and 124 million daily active users in the third quarter of 2026 (company report). QuestMobile counts 235 million monthly users of the app alone, averaged over January to October 2026. <a rel="nofollow noopener" href="https://finance.eastmoney.com/a/202611263940665780.html ; https://www.digitaling.com/articles/1643879.html">source</a></td></tr><tr><th>Official connector</th><td>No official MCP server or agent connector found. Community-built servers exist; none is from Bilibili. (checked 2026-12-15)</td></tr></table>
+<h2>Other apps with the same loop</h2><p><a href="dedao.html">Dedao</a> · <a href="fanqie.html">Fanqie Novel</a> · <a href="moji-weather.html">Moji Weather</a> · <a href="toutiao.html">Toutiao</a> · <a href="xiachufang.html">Xiachufang</a> · <a href="ximalaya.html">Ximalaya</a> · <a href="calm.html">Calm</a> · <a href="google-news.html">Google News</a> · <a href="nike-run-club.html">Nike Run Club</a> · <a href="nyt-games.html">NYT Games</a></p>
+</main>
+<footer>AnyApp to Personal Agents is open source under the MIT license. It is not affiliated with any app or company named here; app names only say which job is being rebuilt.</footer>
+</body>
+</html>

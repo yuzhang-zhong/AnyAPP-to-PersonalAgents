@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>把知乎变成 personal agent 的 Skill：步骤和工作流</title>
+<meta name="description" content="知乎：就一个难问题开一场圆桌：摆出三四种有名有姓的立场，各自给出最硬的证据，画清分歧在哪、为什么分歧，再说明什么情况下答案会变。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。">
+<link rel="canonical" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/zhihu.html">
+<link rel="alternate" hreflang="en" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/zhihu.html">
+<link rel="alternate" hreflang="zh-CN" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/zhihu.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="把知乎变成 personal agent 的 Skill：步骤和工作流">
+<meta property="og:description" content="知乎：就一个难问题开一场圆桌：摆出三四种有名有姓的立场，各自给出最硬的证据，画清分歧在哪、为什么分歧，再说明什么情况下答案会变。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。">
+<meta property="og:url" content="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/zhihu.html">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--ink:#111827;--mute:#6b7280;--line:#e5e7eb;--bg:#f9fafb}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+a{color:#1d4ed8}header,main,footer{max-width:1040px;margin:0 auto;padding:0 20px}
+header{padding-top:28px}h1{font-size:1.9rem;line-height:1.25;margin:.2em 0}h2{margin-top:2em}
+.lead{font-size:1.1rem;color:#374151}.nav{font-size:.95rem;color:var(--mute)}.nav a{margin-right:14px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0;align-items:center}
+.controls input{flex:1 1 240px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:1rem}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:.9rem}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin:16px 0}
+.card h3{margin:0 0 4px;font-size:1.2rem}.card h3 small{color:var(--mute);font-weight:400;margin-left:8px}
+.card p{margin:.3em 0 .8em;color:#374151}.card img,.flow{width:100%;height:auto;display:block}
+.tag{display:inline-block;font-size:.78rem;border-radius:999px;padding:2px 10px;margin-right:6px;border:1px solid currentColor}
+ol.steps li{margin:.5em 0}code{background:#f3f4f6;padding:1px 5px;border-radius:5px;font-size:.92em}
+pre{background:#111827;color:#f9fafb;padding:14px;border-radius:12px;overflow:auto}pre code{background:none;color:inherit}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+footer{color:var(--mute);font-size:.9rem;padding:40px 20px}.hidden{display:none}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "把知乎变成 personal agent 的 Skill：步骤和工作流", "description": "知乎：就一个难问题开一场圆桌：摆出三四种有名有姓的立场，各自给出最硬的证据，画清分歧在哪、为什么分歧，再说明什么情况下答案会变。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。", "inLanguage": "zh-CN", "dateModified": "2026-12-15", "mainEntityOfPage": "https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/zhihu.html", "about": {"@type": "SoftwareSourceCode", "name": "AnyApp to Personal Agents", "codeRepository": "https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents", "license": "https://opensource.org/licenses/MIT", "programmingLanguage": "Python"}}</script>
+</head>
+<body>
+<header>
+<p class="nav"><a href="../../">全部 30 个 App</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/zhihu.html">English</a></p>
+</header>
+<main>
+<h1>把知乎 (Zhihu)变成 personal agent 自己跑的 Skill</h1>
+<p class="lead"><strong>用开源的 AnyApp to Personal Agents，agent 不去操作知乎，而是把它的用处重建出来：</strong> 就一个难问题开一场圆桌：摆出三四种有名有姓的立场，各自给出最硬的证据，画清分歧在哪、为什么分歧，再说明什么情况下答案会变。</p>
+<p><span class="tag" style="color:#be185d">向导循环</span><span class="tag">中国</span><span class="tag">page</span></p>
+<img class="flow" src="../../flows/zhihu.zh.svg" alt="知乎 的工作流图" width="1000">
+<h2>它替你做的是哪件事</h2>
+<p>看懂行的人怎么回答、分歧在哪，把一个难问题想明白。</p>
+<h2>你说什么，拿到什么</h2>
+<p><strong>你说：</strong> 像知乎圆桌那样回答我：32 岁，做后端开发，现在读在职硕士还值不值？</p><p><strong>你拿到：</strong> 一页回答：三句话的短版本；四种立场（学历门槛派、机会成本派、转行跳板派、看雇主政策派）各带来源；一张分歧图，指出其中两处争的是预测、一处争的是价值；最后列出你自己情况里能决定答案的三个事实。</p>
+<h2>具体分哪几步</h2>
+<ol class="steps">
+<li><strong>问清楚</strong> 用一句话复述问题，并指出它属于哪一类：事实问题、预测问题，还是价值取舍。只有某个细节会改变该请哪些立场上桌时才追问。然后读 <code>app.py plan</code> 给的任务单。</li>
+<li><strong>查资料</strong> <small>(web)</small> 找出懂行的人确实持有的三四种立场，包括你自己最不认同的那种。每种记下谁在主张、最硬的证据、最弱的一环，并注明来源。<br><small>没有 <code>web</code>: 凭已有知识摆出各方立场，用学派或阵营来称呼而不点具体的人，并在开头说明这份回答没有查证来源。</small></li>
+<li><strong>写稿</strong> 写出回答：先用三句话给短版本；再逐一陈述各方立场，要写得让持这个立场的人自己也认可；然后是分歧图，说明每处争议争的是事实、预测还是价值；最后写什么证据出现会改变答案。用户要建议时才加建议。</li>
+<li><strong>核对</strong> 逐个立场检验：持这个立场的人会接受这样的表述吗？没有真正打开过的来源删掉，靠断言了结价值分歧的句子也删掉。</li>
+<li><strong>交付</strong> <code>kit.py page --in answer.md --out answer.html</code> 出页面，发消息时把短版本直接写上。<code>app.py log</code> 记录时带上 <code>--tag domain=...</code>，请用户打 1 到 5 分，问一句想把哪种立场再往下追。</li>
+</ol>
+<h2>它只问一次的问题</h2><ul><li>你是做什么的？这样回答可以从合适的深度讲起。</li><li>一般希望最后给出建议，还是只把各方立场摆清楚？</li><li>你最信哪类来源：论文、一线从业者，还是官方数据？</li></ul>
+<h2>它怎么越用越懂你</h2><p>每份回答 1 到 5 分，加上「太长」「太基础」「直接说你会怎么选」这类一句话。</p><p>会调整：回答多长、从多深讲起、要不要给建议、优先用哪类来源。</p>
+<h2>交付前它核对什么</h2><ul><li>至少摆出三种立场，每种都有具体的主张者或学派，并且至少有一个真正打开看过的来源。</li><li>每处分歧都标明争的是事实、预测还是价值。</li><li>回答里写了出现什么证据会改变结论。</li><li>智能体自己的看法如果写了，要标明是自己的，并且和各方立场分开。</li></ul>
+<h2>哪些事还得用知乎</h2><p>真人凭亲身经历写的回答、回答下面的讨论、关注答主、向大家提问，这些都留在知乎。智能体不编造个人经历，也不冒充任何具体的人作答。</p>
+<h2>agent 需要什么能力</h2><p>必需： <code>write</code>. 有了更好： <code>web</code>. 缺少可选能力时，按上面写的替代办法做，并且会告诉你。</p>
+<h2>怎么用</h2>
+<p>装好这个 Skill 后，把上面那句话说给你的 agent。也可以自己生成：</p>
+<pre><code>git clone https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
+cd AnyAPP-to-PersonalAgents
+python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold zhihu --out SKILLS_DIR --lang zh</code></pre>
+<p><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/main/skills/anyapp-to-personalagents/catalog/zhihu.json">查看完整蓝图（JSON）</a></p>
+<h2>为什么收录知乎</h2><table><tr><th>使用情况</th><td>没有公开的最新月活。公司披露 2026 年第三季度月均订阅会员 1410 万。 <a rel="nofollow noopener" href="https://stock.10jqka.com.cn/20261124/c682171617.shtml">来源</a></td></tr><tr><th>官方连接器</th><td>没有确认到官方 MCP。知乎有面向开发者的数据开放平台和命令行工具，另有第三方基于它做的封装。 (核对于 2026-12-15)</td></tr></table>
+<h2>同一种循环的其他 App</h2><p><a href="xiaohongshu.html">小红书</a> · <a href="netflix.html">网飞</a></p>
+</main>
+<footer>AnyApp to Personal Agents 是 MIT 许可的开源项目，与文中任何 App 或公司无关联，App 名称只用来说明它重建的是哪件事。</footer>
+</body>
+</html>

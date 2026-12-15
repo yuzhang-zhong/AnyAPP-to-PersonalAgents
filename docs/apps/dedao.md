@@ -1,0 +1,74 @@
+# Turn Dedao (得到) into a skill your personal agent runs
+
+**With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Dedao. It rebuilds what the app is for:** Works through the books and big ideas you name: for each one it writes and voices a 20-minute digest and a one-page knowledge card, then picks the next from your list.
+
+[简体中文](dedao.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `feed` · Blueprint: `catalog/dedao.json`
+
+![Workflow for Dedao: Plan → Research → Write → Check → Voice → Deliver](../flows/dedao.svg)
+
+## What job does it do for you?
+
+Get the core of a serious book in the time of one commute, and keep something from it afterwards.
+
+## What do you say, and what do you get?
+
+- **You say:** Do a Dedao-style digest of Thinking, Fast and Slow for my commute, then keep going down my reading list.
+- **You get:** A 20-minute audio digest built around the question "when can I trust my gut?", a one-page card with three ideas and one habit to try, sources listed. The next weekday brings the next book on your list.
+
+## What are the steps?
+
+1. **Plan** Take the brief from `app.py plan`; a book the person queued with `app.py queue add` comes first. Write the one question this digest will answer for them.
+2. **Research** (`web`) Read the supplied text, or gather at least three independent public sources on the book. Note the author's main claim, the three strongest arguments and the best objection, each with its source.
+   - Without `web`: Work only from the text or notes the person supplied. If there are none, say this digest rests on recall alone, keep to what the book is well known for, and ask for the text.
+3. **Write** Write a script for the ear in your own words: the question, the claim, three arguments with one concrete case each, the objection, and what the person can do with it. Then write the knowledge card: the claim in one sentence, three key ideas, one action, sources.
+4. **Check** Compare the script with the notes. Remove any claim with no source, any passage that follows the book's wording closely, and any opinion of yours presented as the author's.
+5. **Voice** (`tts`) `kit.py tts --in script.md --out digest.mp3`, then `kit.py page --in card.md --out card.html --audio digest.mp3` for the knowledge card with the player on top.
+   - Without `tts`: Deliver the script and the card as one page with `kit.py page`, and say no voice engine is installed on this machine.
+6. **Deliver** Send the audio and the card with one line on why this book now. `app.py log` it with `--tag field=...`, then ask for a 1-5 rating and whether to go deeper on this book or move on.
+
+## What does it ask you, once?
+
+- Which books or big ideas are on your list? Three is enough to start, and you can add more any time.
+- Why are you reading them: for work, for a decision you face, or out of curiosity?
+- When do you listen, and how often should a new digest arrive?
+- Do you own the book or have notes on it? If so, share the file or your highlights.
+
+## How does it learn what you like?
+
+A 1-5 rating per digest, plus words such as too shallow, too long, or one more on this book.
+
+It tunes: which fields the next books come from, digest length, depth, whether a book gets a second digest.
+
+## What does it check before delivering?
+
+- Every claim attributed to the author traces to a noted source, and the card lists the sources.
+- No run of more than two sentences follows the book's own wording; quotations are short and marked.
+- The script runs within 15 percent of the length in the brief.
+- The card fits on one page and names one thing the person can do this week.
+
+## What stays in Dedao?
+
+Dedao's paid courses, its own book digests and its e-books. The agent writes a new digest from the book and public sources; it never copies or re-voices a Dedao lesson.
+
+## What does the agent need?
+
+Required: `write`. Better with: `web`, `tts`. When a preferred capability is missing, the step falls back as written above and the agent says so.
+
+## How do I get it?
+
+Install the skill ([instructions](../../README.md#how-do-i-install-it)), then say the sentence above to your agent. Or generate the standalone skill yourself:
+
+```bash
+python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold dedao --out SKILLS_DIR
+```
+
+Full blueprint: [`catalog/dedao.json`](../../skills/anyapp-to-personalagents/catalog/dedao.json)
+
+## Why is Dedao in the list?
+
+- **Use:** No current user figure is published; the searches run for this catalog found none. ([source](not disclosed))
+- **Official connector:** No official MCP server or agent connector found. Checked on 2026-12-15.
+
+## Other apps with the same loop
+
+[Bilibili](bilibili.md) · [Fanqie Novel](fanqie.md) · [Moji Weather](moji-weather.md) · [Toutiao](toutiao.md) · [Xiachufang](xiachufang.md) · [Ximalaya](ximalaya.md) · [Calm](calm.md) · [Google News](google-news.md) · [Nike Run Club](nike-run-club.md) · [NYT Games](nyt-games.md)

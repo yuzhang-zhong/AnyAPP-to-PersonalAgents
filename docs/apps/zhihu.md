@@ -1,0 +1,71 @@
+# Turn Zhihu (知乎) into a skill your personal agent runs
+
+**With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Zhihu. It rebuilds what the app is for:** Convenes a roundtable on one hard question: three or four named positions, each with its best evidence, a map of where they disagree and why, and what would change the answer.
+
+[简体中文](zhihu.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `guide` · Blueprint: `catalog/zhihu.json`
+
+![Workflow for Zhihu: Clarify → Research → Write → Check → Deliver](../flows/zhihu.svg)
+
+## What job does it do for you?
+
+Understand a hard question by reading how informed people answer it and where they disagree.
+
+## What do you say, and what do you get?
+
+- **You say:** Give me the Zhihu roundtable on this: I am 32 and work in backend engineering. Is a part-time master's degree still worth it?
+- **You get:** A page with a three-sentence short answer, four positions (the credential view, the opportunity-cost view, the career-switch view, the employer-policy view) with sources, a map showing that two of the disputes are about forecasts and one about values, and the three facts about your own case that would decide it.
+
+## What are the steps?
+
+1. **Clarify** Restate the question in one sentence and name what kind it is: a matter of fact, a forecast, or a choice of values. Ask only for a detail that would change which positions matter. Then take the brief from `app.py plan`.
+2. **Research** (`web`) Find three or four positions that informed people actually hold, including the one you find least convincing. For each, note who holds it, its best evidence and its weakest point, with sources.
+   - Without `web`: Lay out the positions from what you know, name them by school of thought instead of by person, and open by saying no sources were checked for this answer.
+3. **Write** Write the answer: the short version in three sentences, then each position stated as its holders would state it, then the disagreement map that says whether each dispute is about facts, forecasts or values, then what evidence would change the answer. Add a recommendation only if the person asked for one.
+4. **Check** Test each position: would someone who holds it accept this wording? Remove any source you did not open, and any sentence that settles a value dispute by assertion.
+5. **Deliver** `kit.py page --in answer.md --out answer.html`, send it with the short version in the message. `app.py log` with `--tag domain=...` and ask for a 1-5 rating and which position they want pushed further.
+
+## What does it ask you, once?
+
+- What is your background, so the answer starts at the right level?
+- Do you usually want a recommendation at the end, or only the map of positions?
+- Which kinds of sources do you trust most: papers, practitioners, official data?
+
+## How does it learn what you like?
+
+A 1-5 rating per answer, plus words such as too long, too basic, or just tell me what you would do.
+
+It tunes: answer length, starting level, whether a recommendation is included, which kinds of sources lead.
+
+## What does it check before delivering?
+
+- At least three positions are presented, each with a named holder or school and at least one source that was opened.
+- Each disagreement is labelled as being about facts, forecasts or values.
+- The answer states what evidence would change it.
+- The agent's own view, if given, is marked as its own and kept apart from the positions.
+
+## What stays in Zhihu?
+
+Real people answering from experience, the comment threads under their answers, following authors, and asking the crowd. The agent never invents a personal experience or answers as if it were a named person.
+
+## What does the agent need?
+
+Required: `write`. Better with: `web`. When a preferred capability is missing, the step falls back as written above and the agent says so.
+
+## How do I get it?
+
+Install the skill ([instructions](../../README.md#how-do-i-install-it)), then say the sentence above to your agent. Or generate the standalone skill yourself:
+
+```bash
+python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold zhihu --out SKILLS_DIR
+```
+
+Full blueprint: [`catalog/zhihu.json`](../../skills/anyapp-to-personalagents/catalog/zhihu.json)
+
+## Why is Zhihu in the list?
+
+- **Use:** No current monthly user figure is published. The company reports 14.1 million average monthly subscribing members in the third quarter of 2026. ([source](https://stock.10jqka.com.cn/20261124/c682171617.shtml))
+- **Official connector:** No official MCP server confirmed. Zhihu runs a data open platform and a command-line tool for developers; third-party wrappers of that platform exist. Checked on 2026-12-15.
+
+## Other apps with the same loop
+
+[Xiaohongshu](xiaohongshu.md) · [Netflix](netflix.md)
