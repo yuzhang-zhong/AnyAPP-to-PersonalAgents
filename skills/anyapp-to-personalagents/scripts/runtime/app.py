@@ -14,7 +14,7 @@ Every loop
   profile [--set k=v] [--caps FILE]      show or change settings; store a capability probe
   interest NAME WEIGHT                   -1 never, 0..1 how large a share
   queue add TEXT [--tag T] | list | drop ID      explicit requests, served first
-  plan [--n N] [--more N] [--size S] [--show] [--dry-run]
+  plan [--n N] [--more N] [--ask TEXT] [--size S] [--show] [--dry-run]
                                          briefs for the next unit(s). Safe to repeat: units that are
                                          planned and not yet logged come back with the same ids
   drop UNIT_ID                           remove a planned unit that will not be made
@@ -403,15 +403,19 @@ def arms(ctx):
     return table
 
 
-def pick_topics(ctx, count):
-    """Queue first, then Thompson sampling over interests with a diversity penalty."""
+def pick_topics(ctx, count, first=None):
+    """Queue first, then Thompson sampling over interests with a diversity penalty.
+
+    `first` names a queue item that goes ahead of the rest: the question asked in this very call.
+    """
     picks, queue = [], ctx.queue()
-    for item in queue["items"]:
+    for item in sorted(queue["items"], key=lambda i: i["id"] != first):
         if len(picks) >= count:
             break
         if item.get("status", "queued") == "queued":
-            picks.append({"topic": item.get("tag") or item["text"], "source": "queue",
-                          "request": item["text"], "queue_id": item["id"]})
+            # A question (`plan --ask`) is not a topic to learn a taste for; a request ("one on X") is.
+            topic = item.get("tag") or (None if item.get("ask") else item["text"])
+            picks.append({"topic": topic, "source": "queue", "request": item["text"], "queue_id": item["id"]})
     table = arms(ctx)
     pool = {k: v for k, v in table.items() if v["weight"] > -1 and not v.get("learned")}
     history = ctx.history()
@@ -443,6 +447,9 @@ def pick_topics(ctx, count):
 def why(ctx, pick):
     if pick["source"] == "queue":
         return ctx.say(f"You asked for this: {pick['request']}", f"你点名要的：{pick['request']}")
+    if pick["source"] == "open" and ctx.loop == "guide":
+        return ctx.say('No question is on record. Pass it with `plan --ask "THE QUESTION"` so the brief carries it.',
+                       "没有记下问题。用 `plan --ask \"问题\"` 把问题带进任务单。")
     if pick["source"] == "open":
         return ctx.say("No interests are set yet. Ask what they want, or build on their latest request.",
                        "还没有设置兴趣。先问对方想要什么，或者接着最近一次的要求做。")
@@ -829,6 +836,8 @@ def cmd_plan(ctx, args):
         return out
     args.dry = bool(getattr(args, "dry_run", False))
     planner = {"coach": plan_coach, "ledger": plan_ledger, "studio": plan_studio}.get(ctx.loop, plan_feed)
+    if getattr(args, "ask", None) is not None and planner is not plan_feed:
+        raise Fail(ctx.say("--ask is for feed and guide skills", "--ask 只用于 feed 和 guide 类的技能"))
     out.update(planner(ctx, args))
     out.update(resolve_stages(ctx))
     out["checks"] = ctx.t(ctx.bp.get("checks") or [])
@@ -847,7 +856,30 @@ def plan_feed(ctx, args):
         raise Fail(ctx.say("--n and --more must be at least 1", "--n 和 --more 至少是 1"))
     waiting = pending_briefs(ctx)
     count = more if more is not None else max(0, want - len(waiting))
-    picks, queue = pick_topics(ctx, count)
+    ask, first, asked = (getattr(args, "ask", None) or "").strip(), None, None
+    if getattr(args, "ask", None) is not None:
+        # The question or request made just now: it gets a brief in this call, ahead of anything waiting.
+        if not ask:
+            raise Fail(ctx.say("--ask needs the question", "--ask 后面要写问题"))
+        if args.dry:
+            raise Fail(ctx.say("--ask saves the question; leave --dry-run out", "--ask 会保存问题，不要和 --dry-run 一起用"))
+        queue = ctx.queue()
+        open_ids = {b["unit_id"] for b in waiting}
+        same = [i for i in queue["items"] if i["text"] == ask
+                and (i.get("status", "queued") == "queued" or i.get("unit_id") in open_ids)]
+        if same and same[0].get("status") == "planned":
+            count, asked = 0, same[0]["unit_id"]             # asked twice: the brief it already has comes back
+        else:
+            if same:
+                first = same[0]["id"]
+            else:
+                first = f"q{queue['next']:03d}"
+                queue["items"].append({"id": first, "text": ask, "tag": getattr(args, "topic", None),
+                                       "status": "queued", "added": ctx.now(), "ask": True})
+                queue["next"] += 1
+                write_json(ctx.path("queue.json"), queue)
+            count = 1
+    picks, queue = pick_topics(ctx, count, first=first)
     issued, ids = issue_ids(ctx, count)
     unit = ctx.bp.get("unit") or {}
     history = ctx.history()
@@ -880,7 +912,14 @@ def plan_feed(ctx, args):
     out = [dict(b, reused=True) for b in waiting] + briefs
     for brief in out:
         brief["recent_notes"] = recent_notes(ctx, brief.get("topic"))
-    return {"briefs": out, "reused": len(waiting), "added": len(briefs)}
+    result = {"briefs": out, "reused": len(waiting), "added": len(briefs)}
+    if getattr(args, "ask", None) is not None:
+        result["asked"] = asked or briefs[0]["unit_id"]        # the brief that answers this question
+        saved = [{"id": i["id"], "text": i["text"]} for i in ctx.queue()["items"]
+                 if i.get("status", "queued") == "queued"]
+        if saved:
+            result["saved"] = saved                            # requests saved earlier and not yet served
+    return result
 
 
 def plan_coach(ctx, args):
@@ -1461,6 +1500,9 @@ def build_parser():
                     "Units already planned and not logged count toward it and come back unchanged")
     sp.add_argument("--more", type=int, metavar="N", help="add N units on top of what is already planned")
     sp.add_argument("--size", type=float, help="override the unit size for this plan")
+    sp.add_argument("--ask", metavar="TEXT", help="feed, guide: the question or request made just now; it gets "
+                    "its own brief in this call (`asked` names it), ahead of anything waiting")
+    sp.add_argument("--topic", metavar="NAME", help="with --ask: the interest this question belongs to, if any")
     sp.add_argument("--show", action="store_true", help="print the saved plan for the date; change nothing")
     sp.add_argument("--dry-run", "--peek", dest="dry_run", action="store_true",
                     help="work out the plan without saving it (use with --date to look ahead)")

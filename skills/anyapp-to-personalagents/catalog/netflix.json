@@ -63,8 +63,8 @@
     {
       "id": "tonight",
       "do": {
-        "en": "Take tonight's facts from the message and ask only for what is missing: who is on the couch, how many minutes, what mood. Then take the brief from `app.py plan`; a title saved earlier with `app.py queue add \"TITLE\"` comes back first, as the brief's request.",
-        "zh": "从消息里读出今晚的情况，缺什么才问什么：有谁一起看、有多少分钟、想看什么感觉的。然后读 `app.py plan` 给的任务单；之前用 `app.py queue add \"片名\"` 存下的「以后再看」会最先出现在任务单里。"
+        "en": "Take tonight's facts from the message and ask only for what is missing: who is on the couch, how many minutes, what mood. Then take the brief from `app.py plan --ask \"TONIGHT IN ONE LINE\"`. Titles saved earlier with `app.py queue add \"TITLE\"` come back in the result as `saved`; weigh them first, and when one is picked, `app.py queue drop ID` takes it off the list.",
+        "zh": "从消息里读出今晚的情况，缺什么才问什么：有谁一起看、有多少分钟、想看什么感觉的。然后用 `app.py plan --ask \"今晚的情况，一句话\"` 取任务单。之前用 `app.py queue add \"片名\"` 存下的「以后再看」会列在结果的 `saved` 里：先考虑它们，选中哪一部，就用 `app.py queue drop ID` 把它从清单里去掉。"
       },
       "needs": []
     },
@@ -109,7 +109,7 @@
   ],
   "caps": {"required": ["write"], "preferred": ["files", "web"]},
   "state": {
-    "profile": {"per_day": 1, "country": "US", "services": ["netflix"], "spoilers": false},
+    "profile": {"country": "US", "services": ["netflix"], "spoilers": false},
     "arms": ["company", "mood"]
   },
   "rhythm": {"trigger": "on-demand", "default": {"en": "when you sit down to watch", "zh": "坐下来准备看点什么的时候"}},

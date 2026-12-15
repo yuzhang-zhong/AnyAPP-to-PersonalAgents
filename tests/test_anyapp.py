@@ -615,6 +615,19 @@ class Scaffold(Base):
         self.assertNotIn("--save HOME", text)
 
 
+    def test_guide_skill_hands_the_question_to_the_engine(self):
+        for app_id in ("zhihu", "netflix", "xiaohongshu"):
+            self.out("scaffold", app_id, "--out", self.tmp / "skills", "--lang", "en")
+            text = (self.tmp / "skills" / f"my-{app_id}" / "SKILL.md").read_text(encoding="utf-8")
+            self.assertGreaterEqual(text.count("plan --ask"), 2, app_id)     # the recipe and the first stage
+            self.assertNotIn("per_day", text, app_id)                        # on demand: nothing per day
+            self.assertIn("how to ask for the next one", text, app_id)
+        self.out("scaffold", "ximalaya", "--out", self.tmp / "skills", "--lang", "en")
+        feed = (self.tmp / "skills" / "my-ximalaya" / "SKILL.md").read_text(encoding="utf-8")
+        for needle in ("per_day=2", "when the next one comes", 'plan --ask "X"'):
+            self.assertIn(needle, feed)
+
+
 class Build(Base):
     def test_build_writes_index_and_pages(self):
         copy_root = self.tmp / "anyapp-to-personalagents"

@@ -64,9 +64,20 @@ These are the problems it reported. Version 2.2 fixes them, each with a test.
 | `new --lang zh` wrote the stage hints in English, and `validate` named 12 of 25 open fields | Slower writing | Fixed. Hints come in the blueprint's language with the real command flags, and `validate` names every open field and rejects a unit size of 0. |
 | `today` asked for a rating minutes after delivery | The person had not used the unit yet | Fixed. A unit is listed for rating from the next day. |
 
+## What did a walk-through of the question-answering skills find?
+
+No fresh session had tried a `guide` skill, the kind that answers one question. After version 2.2 the three guide blueprints (Zhihu, Xiaohongshu, Netflix) were generated and run by hand, command by command, by the same agent that maintains this repository. That is weaker evidence than a fresh session, because the maintainer already knows how the engine works. It still found three problems. Version 2.3 fixes them, each with a test.
+
+| Problem | Effect | Status in 2.3 |
+|---|---|---|
+| `plan` had no place for the question | The brief came back with no topic, and its reason said no interests were set | Fixed. `plan --ask "THE QUESTION"` puts the question in the brief as `request` and returns its unit id as `asked`. The same question asked twice gets the same brief. A feed skill takes "do one on X now" the same way. |
+| The first-run text of an on-demand skill spoke of a daily count and of when the next one would come | Wrong promises for a skill that only runs when asked | Fixed. Only a feed skill talks about units per day, and a skill with no schedule tells the person how to ask for the next one. |
+| `kit.py cards` drew lists and tables as raw text in small type and dropped whatever did not fit | A Xiaohongshu-style guide lost its comparison table, most of each card stayed empty, and nothing said that text was missing | Fixed. Cards draw bullets, numbered steps and tables, use the largest type that fits, and the result lists in `cut` any card whose text was still too long. |
+
 ## What was not tested?
 
-- The 2.1 fixes were checked by the second round. The 2.2 fixes were checked by the test suite and by hand, not by another fresh session.
+- The 2.1 fixes were checked by the second round. The 2.2 and 2.3 fixes were checked by the test suite and by hand, not by another fresh session.
+- A guide skill in a fresh session. The three guide blueprints were only walked through by the maintainer.
 - A full agent turn on OpenClaw and Hermes Agent. Both hosts load the skill and three generated skills (validators pass, skills listed as ready), but no model key was available to run a conversation there.
 - A scheduled run. The test host had no scheduler, so rhythm was exercised by asking for a given date.
 - Audio against script, word for word. The host had no speech recognition.

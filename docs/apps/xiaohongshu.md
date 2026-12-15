@@ -17,7 +17,7 @@ Before a trip, a purchase or a first try at something, find out what people who 
 
 ## What are the steps?
 
-1. **Clarify** Restate the decision in one sentence with dates, people and budget. Ask only for a missing constraint that would change the picks. Then take the brief from `app.py plan`.
+1. **Clarify** Restate the decision in one sentence with dates, people and budget. Ask only for a missing constraint that would change the picks. Then take the brief from `app.py plan --ask "THE DECISION IN ONE LINE"`.
 2. **Research** (`web`) Collect more options than the guide will use. For each, read the official page and two independent opinions, and note the price, the opening hours, the booking rule and the date you saw them.
    - Without `web`: Build the guide from what the person supplies and what you know, mark every price and opening time as unchecked, and list what they should confirm before going.
 3. **Write** Write the cards in this order: a cover with the plan in one line, one card per pick with why it suits this person and the dated price, a card on what to skip and why, a checklist, a cost total. One idea per card, no more than five short lines.

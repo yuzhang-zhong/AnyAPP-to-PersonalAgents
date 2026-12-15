@@ -2,7 +2,7 @@
 name: anyapp-to-personalagents
 description: "Turn any app into a skill a personal agent runs for one person. Instead of operating the app, the agent rebuilds what the app is for: it researches, writes, renders, remembers and delivers on a rhythm. Use when the user names an app and wants their own version of it, for example 'turn Ximalaya into my own podcast station', 'make me a Duolingo for my Osaka trip', '把喜马拉雅变成我自己的播客', '给我做一个只属于我的 Keep', or asks what their agent could do in place of an app. Ships 30 ready blueprints for widely used apps in China and the US, a fit gate that says when an app cannot be rebuilt (WeChat) or already has an official connector, and a generator that writes a standalone skill with memory, spaced review and feedback learning."
 license: MIT
-version: 2.2.0
+version: 2.3.0
 ---
 
 # AnyApp to Personal Agents
@@ -105,7 +105,7 @@ If the person wants one result and no habit ("just this once"), skip the scaffol
 Open the new `SKILL.md` and follow its **First run** section in this same turn:
 
 1. Ask the blueprint's `ask_once` questions in one message. Accept "you choose" and pick sensible defaults. Skip a question the person has already answered.
-2. Make and deliver the first unit. Setup is not a result; the person asked for the thing.
+2. Make and deliver the first unit. Setup is not a result; the person asked for the thing. Where the skill answers a question (a guide), hand the question to the engine with `python3 scripts/app.py plan --ask "THE QUESTION"`, so the brief carries it.
 3. Ask for a rating from 1 to 5 when the blueprint's stages say to. The engine uses it for the next one. Where a blueprint says to ask nothing at delivery (a bedtime wind-down), follow the blueprint and ask the next day.
 
 If the blueprint has a schedule and the host can schedule, set it up and say how to stop it. If the host cannot, say so; the skill then runs whenever the person asks, and `python3 scripts/app.py today` reports what is due.

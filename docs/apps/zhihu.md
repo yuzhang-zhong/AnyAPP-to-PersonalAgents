@@ -17,7 +17,7 @@ Understand a hard question by reading how informed people answer it and where th
 
 ## What are the steps?
 
-1. **Clarify** Restate the question in one sentence and name what kind it is: a matter of fact, a forecast, or a choice of values. Ask only for a detail that would change which positions matter. Then take the brief from `app.py plan`.
+1. **Clarify** Restate the question in one sentence and name what kind it is: a matter of fact, a forecast, or a choice of values. Ask only for a detail that would change which positions matter. Then take the brief from `app.py plan --ask "THE QUESTION"`.
 2. **Research** (`web`) Find three or four positions that informed people actually hold, including the one you find least convincing. For each, note who holds it, its best evidence and its weakest point, with sources.
    - Without `web`: Lay out the positions from what you know, name them by school of thought instead of by person, and open by saying no sources were checked for this answer.
 3. **Write** Write the answer: the short version in three sentences, then each position stated as its holders would state it, then the disagreement map that says whether each dispute is about facts, forecasts or values, then what evidence would change the answer. Add a recommendation only if the person asked for one.
