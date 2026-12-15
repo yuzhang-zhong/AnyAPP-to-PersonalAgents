@@ -407,7 +407,7 @@ python3 scripts/anyapp.py scaffold my-app.json --out ~/skills
 2026 年 12 月 15 日核对时，目录里的 30 个 App 都没有找到官方 MCP 或智能体连接器，这正是收录它们的原因。核对过程和来源在 [docs/selection.zh-CN.md](docs/selection.zh-CN.md)。已经有连接器的 App 列为 `use-connector`。
 
 **实测过吗？**
-测过，三种方式。105 项自动测试在 Python 3.9 和 3.13 上通过；主 Skill 和三个生成出来的 Skill 能在 OpenClaw 2026.12.12 和 Hermes Agent 0.19.0 上加载（2.1 版重新验证过）；2026 年 12 月 15 日，三个全新的智能体会话只拿到 Skill 文件夹和一句用户请求，处理了 8 个请求：5 个交付了第一份成品，其中 3 个带真实配音，另外 3 个被正确地拒绝或指向连接器。这些会话报告了 8 个问题，2.1 版已全部修好。出了哪些问题、每个是怎么修的，都写在 [docs/field-test.zh-CN.md](docs/field-test.zh-CN.md)。
+测过，三种方式。113 项自动测试在 Python 3.9 和 3.13 上通过；主 Skill 和三个生成出来的 Skill 能在 OpenClaw 2026.12.12 和 Hermes Agent 0.19.0 上加载（2.1 版重新验证过）；2026 年 12 月 15 日，三个全新的智能体会话只拿到 Skill 文件夹和一句用户请求，处理了 8 个请求：5 个交付了第一份成品，其中 3 个带真实配音，另外 3 个被正确地拒绝或指向连接器。这些会话报告了 8 个问题，2.1 版已全部修好。之后第四个全新会话拿 2.1 版又跑了两个请求（一段睡前冥想、一个目录里没有的应用），它查出的问题在 2.2 版里修好了。出了哪些问题、每个是怎么修的，都写在 [docs/field-test.zh-CN.md](docs/field-test.zh-CN.md)。
 
 **这是一个操控 App 的自动化工具吗？**
 不是。它从不登录、抓取或自动操作任何 App，只用公开资料和你提供的文件做新的内容。
@@ -439,7 +439,7 @@ skills/anyapp-to-personalagents/
   references/           方法、蓝图字段、各宿主安装、目录页（中英）
   scripts/anyapp.py     list、find、show、fit、new、validate、check、scaffold、build
   scripts/runtime/      app.py（记忆和节奏）、kit.py（渲染工具）
-tests/                  105 项测试，只用标准库
+tests/                  113 项测试，只用标准库
 docs/selection.zh-CN.md 30 个 App 的依据和排除清单
 docs/flows/             60 张工作流图（30 个 App，中英各一张）
 docs/apps/              每个 App 一页
@@ -450,7 +450,7 @@ tools/build_site.py     从目录生成图和页面
 
 ## 怎么引用
 
-用 [`CITATION.cff`](CITATION.cff)，或：Zhong, Y. (2026). *AnyApp to Personal Agents*（2.1.0 版）. https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
+用 [`CITATION.cff`](CITATION.cff)，或：Zhong, Y. (2026). *AnyApp to Personal Agents*（2.2.0 版）. https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
 
 ## 许可
 

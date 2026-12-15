@@ -2,7 +2,7 @@
 name: anyapp-to-personalagents
 description: "Turn any app into a skill a personal agent runs for one person. Instead of operating the app, the agent rebuilds what the app is for: it researches, writes, renders, remembers and delivers on a rhythm. Use when the user names an app and wants their own version of it, for example 'turn Ximalaya into my own podcast station', 'make me a Duolingo for my Osaka trip', '把喜马拉雅变成我自己的播客', '给我做一个只属于我的 Keep', or asks what their agent could do in place of an app. Ships 30 ready blueprints for widely used apps in China and the US, a fit gate that says when an app cannot be rebuilt (WeChat) or already has an official connector, and a generator that writes a standalone skill with memory, spaced review and feedback learning."
 license: MIT
-version: 2.1.0
+version: 2.2.0
 ---
 
 # AnyApp to Personal Agents
@@ -31,7 +31,7 @@ Answer in the person's language. Blueprints carry English and Chinese; pass `--l
 python3 scripts/anyapp.py find "喜马拉雅"
 ```
 
-`find` takes a name ("Ximalaya", "喜马拉雅") or what the app does ("podcast", "背单词"). Every result has a `next` line; do what it says.
+`find` takes a name ("Ximalaya", "喜马拉雅") or what the app does ("podcast", "背单词"). Add `--lang zh` to read the results in Chinese. Every result has a `next` line; do what it says.
 
 - **`matches`**: the app is listed. `python3 scripts/anyapp.py show ID --lang zh` prints the blueprint. Go to step 4.
 - **`excluded`**: the app is left out on purpose. Tell the person the `reason` in one or two sentences and offer what `instead` says. When the verdict is `use-connector`, `how` says where to connect it. Do not build a copy.
@@ -57,21 +57,22 @@ Ask one question: **what does the person get from this app that they would miss?
 The order is fixed:
 
 1. The value decides `rebuild`, `companion` or `network-bound`.
-2. For `rebuild` and `companion`, check whether the app has an official connector or MCP server (its developer site, the host's connector directory). If it has one, the verdict becomes `use-connector`: connect that, and build only what the connector cannot do.
+2. For `rebuild` and `companion`, check whether the app has an official connector or MCP server (its developer site, the host's connector directory). If it has one, the verdict becomes `use-connector`: connect that, and build only what the connector cannot do. If this host cannot connect it, say so with `--can-connect no`: the verdict falls back to `companion`, built on what the person pastes or exports, and you tell the person once that the connector is the better road when their host can use it.
 3. `network-bound` stays `network-bound` even with a connector. The connector is then how the agent reaches the real people, stock or money (the result says so in `route`); it does not make the app rebuildable.
 
 ```bash
 python3 scripts/anyapp.py fit --value practice --connector no
+python3 scripts/anyapp.py fit --value own-records --connector yes --can-connect no --lang zh
 python3 scripts/anyapp.py fit --values        # the nine values, one line each
 ```
 
-For `rebuild` or `companion`, make a blueprint. Start from the nearest one that exists: `python3 scripts/anyapp.py find "what the app does"`, then `python3 scripts/anyapp.py show NEAREST --json` to see a finished blueprint of the same kind.
+For `rebuild` or `companion`, make a blueprint. Start from the nearest one that exists: `python3 scripts/anyapp.py list --loop LOOP` lists the finished blueprints of the loop `fit` named (or `python3 scripts/anyapp.py find "what the app does"`), then `python3 scripts/anyapp.py show NEAREST --json` shows one in full.
 
 ```bash
 python3 scripts/anyapp.py new my-app --name "App Name" --loop coach --lang en --out /tmp/my-app.json
 ```
 
-`--lang en` or `--lang zh` writes the blueprint in the person's language only, which halves the writing; leave it out only for a blueprint meant for the shared catalog, which needs both. Replace every `TODO`; `python3 scripts/anyapp.py validate /tmp/my-app.json` names the fields that still hold one. `python3 scripts/runtime/kit.py formats` shows what the renderers can make (speech with timed pauses, pages, card images, slideshow video, Anki decks, calendar files, podcast feeds), so the stages only promise what exists. A blueprint has one unit. An app that hands over two different things (a daily lesson and a weekly test) is two blueprints, or one blueprint whose second size is made on request with `app.py plan --size N`. `references/method.md` gives the seven questions to answer and `references/blueprint.md` explains each field. Then `python3 scripts/anyapp.py validate /tmp/my-app.json` until it is clean. Use the file path wherever a command below takes an ID.
+`--lang en` or `--lang zh` writes the blueprint in the person's language only, which halves the writing and drops the usage figure, since a blueprint for one person needs none; leave it out only for a blueprint meant for the shared catalog, which needs both languages and a sourced usage line. Replace every `TODO`; `python3 scripts/anyapp.py validate /tmp/my-app.json` names the fields that still hold one. `python3 scripts/runtime/kit.py formats` shows what the renderers can make (speech with timed pauses, pages, card images, slideshow video, Anki decks, calendar files, podcast feeds), so the stages only promise what exists. A blueprint has one unit. An app that hands over two different things (a daily lesson and a weekly test) is two blueprints, or one blueprint whose second size is made on request with `app.py plan --size N`. `references/method.md` gives the seven questions to answer and `references/blueprint.md` explains each field. Then `python3 scripts/anyapp.py validate /tmp/my-app.json` until it is clean. Use the file path wherever a command below takes an ID.
 
 Most apps are a mix. Rebuild the part that is content, practice, a decision or the person's own material, and name the part that stays in the app. Douyin's feed of other people's videos is network-bound; "explain one thing to me in a one-minute video every morning" is a feed you can build.
 
@@ -81,7 +82,7 @@ Most apps are a mix. Rebuild the part that is content, practice, a decision or t
 python3 scripts/anyapp.py check ID --have WHAT_THIS_HOST_HAS --lang zh
 ```
 
-Replace `WHAT_THIS_HOST_HAS` with the capabilities you, the agent, really have, joined by commas, from: `web` (search and fetch), `browser`, `vision`, `schedule`, `message`. For example `--have web` for an agent that can search but cannot schedule; leave `--have` out if you have none. The rest is probed (speech, ffmpeg, image drawing, OCR).
+Replace `WHAT_THIS_HOST_HAS` with the capabilities you, the agent, really have, joined by commas, from: `web` (search and fetch), `browser`, `vision`, `schedule`, `message`. For example `--have web` for an agent that can search but cannot schedule; leave `--have` out if you have none. The rest is probed (speech, ffmpeg, image drawing, OCR). The speech probe reads the environment it runs in, so run `check` in the same shell, with the same variables, that will later run `kit.py tts`.
 
 - `runnable: false`: a required capability is missing. Say which one and stop.
 - `needs_telling: true` with a `rhythm` entry: the blueprint runs on a schedule and nothing here can schedule. The result is not lower grade (`full_quality` is about the stages only), but the person must hear the sentence in `rhythm.say`.

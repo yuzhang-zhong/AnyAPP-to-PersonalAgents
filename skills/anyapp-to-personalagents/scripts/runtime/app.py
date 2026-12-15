@@ -590,18 +590,38 @@ def review_window(ctx, period, end=None):
 
     week   the 7 days ending on the rhythm's day (weekly sun: Monday to Sunday). Run on another
            day, it reviews the last complete week. Without a weekly rhythm, the 7 days ending today.
+           Nothing is reviewed twice and nothing recent is dropped: the first review ends
+           today when entries are newer than the last complete week, and a later review starts
+           the day after the last one ended.
     month  the calendar month to date, or the whole previous month during the first 7 days.
     year   the calendar year to date.
-    --end moves the last day of the window.
+    --end moves the last day of the window and turns the adjustments off.
     """
     if period not in PERIODS:
         raise Fail("period must be week, month or year")
     today = ctx.today
     if period == "week":
-        if end is None:
-            day = rhythm(ctx)["weekday"]
-            end = today if day is None else today - timedelta(days=(today.weekday() - day) % 7)
-        start = end - timedelta(days=6)
+        if end is not None:
+            start = end - timedelta(days=6)
+            return start, end, start - timedelta(days=7), start - timedelta(days=1)
+        meta = ctx.meta()
+        last = parse_date((meta.get("last_review") or {}).get("week"))
+        kept = (meta.get("last_window") or {}).get("week") or {}
+        if last == today and kept.get("end") == today.isoformat():      # asked again the same day
+            start, end = parse_date(kept["start"]), today
+            return start, end, start - timedelta(days=7), start - timedelta(days=1)
+        day = rhythm(ctx)["weekday"]
+        end = today if day is None else today - timedelta(days=(today.weekday() - day) % 7)
+        dates = [parse_date(e["at"]) for e in ctx.entries()]
+        if last is None:
+            if any(end < d <= today for d in dates):
+                end = today
+            start = end - timedelta(days=6)
+        elif last >= end:                    # the complete week is done: the week so far
+            start, end = last + timedelta(days=1), today
+            start = min(start, end)
+        else:
+            start = max(end - timedelta(days=6), last + timedelta(days=1))
         return start, end, start - timedelta(days=7), start - timedelta(days=1)
     if period == "month":
         if end is None:
@@ -628,9 +648,8 @@ def review_due(ctx):
         period = "week"
     last = parse_date((ctx.meta().get("last_review") or {}).get(period))
     entries = ctx.entries()
-    if not last and not entries:
-        return False, period, None, None
-    first = min(parse_date(e["at"]) for e in entries) if entries else last
+    empty = not last and not entries          # nothing recorded yet: say when the first one falls
+    first = min(parse_date(e["at"]) for e in entries) if entries else (last or ctx.today)
     if period == "week":
         day = rhythm(ctx)["weekday"]
         if last:
@@ -647,7 +666,7 @@ def review_due(ctx):
         base = last or first
         whole = bool(last) and (last.month, last.day) == (12, 31)
         next_due = date(base.year + (2 if whole else 1), 1, 1)
-    return ctx.today >= next_due, period, last, next_due
+    return (not empty) and ctx.today >= next_due, period, last, next_due
 
 
 def open_jobs(ctx):
@@ -1059,7 +1078,7 @@ def cmd_today(ctx, args):
         want = int(ctx.profile().get("per_day", 1)) if beat["due_today"] else 0
         out["briefs_needed"] = max(want - len(issued), waiting, 0)
         if out["briefs_needed"]:
-            flag = "--more" if out["pending_units"] else "--n"
+            flag = "--more" if out["pending_units"] else "--n"      # --n: that many briefs; --more: on top of open ones
             out["next"].append(f"plan {flag} {out['briefs_needed']}")
     elif ctx.loop == "coach":
         due, new = due_cards(ctx)
@@ -1078,7 +1097,11 @@ def cmd_today(ctx, args):
         out["open_jobs"] = [job_brief(j) for j in open_jobs(ctx)]
         out["next"] += [f"job done {j['job_id']} --output ..." for j in out["open_jobs"]]
     out["next"] += [f"log {u} --title ..." for u in out["pending_units"]]
-    out["next"] += [f"rate {u} <1-5>" for u in out["unrated"]]
+    # A unit handed over today has not been used yet: ask for its rating from tomorrow on.
+    fresh = {h["unit_id"] for h in history if h.get("date") == ctx.today.isoformat()}
+    out["next"] += [f"rate {u} <1-5>" for u in out["unrated"] if u not in fresh]
+    if fresh & set(out["unrated"]):
+        out["rate_later"] = sorted(fresh & set(out["unrated"]))
     out["nothing_due"] = not out["next"]
     note = rhythm_note(ctx, beat)
     if note:
@@ -1296,16 +1319,40 @@ def cmd_review(ctx, args):
         for unit, value in cell["by_unit"].items():
             totals[unit] = round(totals.get(unit, 0.0) + value, 4)
         kinds[kind] = cell
+    inside = [e for e in entries if start <= parse_date(e["at"]) <= end]
+    waiting = pending_briefs(ctx)
+    if waiting:
+        unit_id = waiting[0]["unit_id"]
+    else:
+        issued, ids = issue_ids(ctx, 1)
+        unit_id = ids[0]
+        if not args.no_mark:
+            issued["briefs"].append({"unit_id": unit_id, "period": period, "source": "review",
+                                     "window": {"start": start.isoformat(), "end": end.isoformat()}})
+            write_json(ctx.plan_file(), issued)
     if not args.no_mark:
         meta = ctx.meta()
         meta.setdefault("last_review", {})[period] = end.isoformat()
+        meta.setdefault("last_window", {})[period] = {"start": start.isoformat(), "end": end.isoformat()}
         write_json(ctx.path("meta.json"), meta)
-    out = {"period": period, "days": days,
+    out = {"period": period, "unit_id": unit_id, "days": days,
            "window": {"start": start.isoformat(), "end": end.isoformat()},
            "previous_window": {"start": prev_start.isoformat(), "end": prev_end.isoformat(),
                                "days": prev_days},
            "entries": sum(c["count"] for c in current.values()), "kinds": kinds,
-           "totals_by_unit": totals, "marked": not args.no_mark}
+           "totals_by_unit": totals, "marked": not args.no_mark,
+           "list": [{k: e.get(k) for k in ("at", "kind", "value", "unit", "note", "also") if e.get(k) is not None}
+                    for e in inside[-200:]]}
+    if len(inside) > 200:
+        out["list_note"] = ctx.say(f"The list holds the last 200 of {len(inside)} entries.",
+                                   f"列表只放了 {len(inside)} 条里最近的 200 条。")
+    if period == "week" and not args.end and days != 7:
+        out["window_note"] = ctx.say(
+            f"This window is {days} days, not 7: it starts the day after the last review ended, so "
+            "nothing is reviewed twice or left out. Say so, and compare "
+            "daily means, not totals. `--end YYYY-MM-DD` reviews a fixed 7 days.",
+            f"这次的范围是 {days} 天，不是 7 天：从上次回顾结束的后一天算起，这样不会重复"
+            "也不会漏掉。告诉对方这一点，对比时用日均，不要用总数。要固定 7 天就加 `--end YYYY-MM-DD`。")
     if not args.no_mark:
         out["next_due"] = (review_due(ctx)[3] or end).isoformat()
     if not out["entries"]:

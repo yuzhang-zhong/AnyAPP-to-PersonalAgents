@@ -207,8 +207,12 @@ def validate(bp):
     need(isinstance(app.get("name"), str) and app.get("name"), "app.name: required")
     need(app.get("region") in REGIONS, f"app.region: one of {', '.join(REGIONS)}")
     need(isinstance(app.get("category"), str) and app.get("category"), "app.category: required")
-    text("app.usage", app.get("usage"))
-    need(isinstance(app.get("usage_source"), str) and app.get("usage_source"), "app.usage_source: a URL or 'not disclosed'")
+    personal = bp.get("lang") in ("en", "zh")     # written for one person: no usage figure to research
+    if not personal or app.get("usage") is not None:
+        text("app.usage", app.get("usage"))
+    if not personal or app.get("usage_source") is not None:
+        need(isinstance(app.get("usage_source"), str) and app.get("usage_source"),
+             "app.usage_source: a URL or 'not disclosed'")
     text("app.connector", app.get("connector"))
     need(re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(app.get("checked", ""))), "app.checked: YYYY-MM-DD")
     need(bp.get("verdict") in VERDICTS, f"verdict: one of {', '.join(VERDICTS)}")
@@ -222,6 +226,8 @@ def validate(bp):
     nums = [size.get(k) for k in ("min", "default", "max")]
     need(all(isinstance(n, (int, float)) for n in nums) and nums == sorted(nums),
          "unit.size: numbers with min <= default <= max")
+    need(all(isinstance(n, (int, float)) for n in nums) and nums[1] > 0,
+         "unit.size.default: above zero (how big one unit is, in unit.size.unit)")
     need(isinstance(size.get("unit"), str) and size.get("unit"), "unit.size.unit: e.g. minutes, cards, items")
     asks = bp.get("ask_once")
     need(isinstance(asks, list) and 2 <= len(asks) <= 5, "ask_once: 2 to 5 questions")
@@ -287,18 +293,21 @@ def validate(bp):
     text("example.result", example.get("result"))
     left = todo_paths(bp)
     if left:
-        shown = ", ".join(left[:12]) + (f" and {len(left) - 12} more" if len(left) > 12 else "")
-        errs.append(f"{len(left)} TODO still to replace: {shown}")
+        errs.append(f"{len(left)} TODO still to replace: {', '.join(left)}")
     return errs
+
+
+def is_todo(value):
+    return value == "TODO" or value.startswith(("TODO:", "TODO："))
 
 
 def todo_paths(value, path=""):
     """Where the scaffold's TODO markers are still standing, as dotted paths."""
     if isinstance(value, str):
-        return [path] if value == "TODO" or value.startswith("TODO:") else []
+        return [path] if is_todo(value) else []
     if isinstance(value, dict):
         if set(value) == {"en", "zh"} and all(isinstance(v, str) for v in value.values()):
-            return [f"{path}.{k}" for k, v in value.items() if v == "TODO" or v.startswith("TODO:")]
+            return [f"{path}.{k}" for k, v in value.items() if is_todo(v)]
         return [hit for key, item in value.items() for hit in todo_paths(item, f"{path}.{key}" if path else key)]
     if isinstance(value, list):
         return [hit for i, item in enumerate(value) for hit in todo_paths(item, f"{path}[{i}]")]
@@ -410,7 +419,7 @@ def cmd_find(args):
            "similar": [row(bp, args.lang) for bp in similar], "excluded": excluded}
     steps = []
     if hits and hits[0][0] == 0 and not excluded:
-        out["next"] = f"anyapp.py show {hits[0][2]['id']}"
+        out["next"] = f"anyapp.py show {hits[0][2]['id']}" + (" --lang zh" if args.lang == "zh" else "")
         emit(out)
         return
     if excluded:
@@ -476,7 +485,8 @@ def render(bp, lang):
         f"{'用户' if zh else 'Ask'}: {t(bp['example']['ask'], lang)}",
         f"{'结果' if zh else 'Result'}: {t(bp['example']['result'], lang)}",
         "",
-        f"{'用量' if zh else 'Usage'}: {t(app['usage'], lang)} ({app['usage_source']})",
+        *([f"{'用量' if zh else 'Usage'}: {t(app['usage'], lang)} ({app.get('usage_source') or '-'})"]
+          if app.get("usage") else []),
         f"{'官方连接器' if zh else 'Official connector'}: {t(app['connector'], lang)} "
         f"({'核对于' if zh else 'checked'} {app['checked']})",
     ]
@@ -493,60 +503,137 @@ def cmd_show(args):
 
 # ---------------------------------------------------------------- fit gate and new blueprints
 
+FIT_ZH = {
+    "content": "它的价值是可以读、看、听的内容；智能体可以为一个人去查、去做。",
+    "practice": "它的价值是练习和复习；智能体可以出题，并且管好复习的节奏。",
+    "decision": "它的价值是回答一个问题；智能体可以查清楚再摆出来。",
+    "own-files": "它的价值是处理这个人自己的文件；智能体在应用旁边把活干了。",
+    "own-records": "它的价值是把这个人自己的记录看明白；智能体拿导出的记录做回顾。",
+    "people": "它的价值在于别人都在那里（聊天、关系链、卖家市场）。智能体重建不了这个。",
+    "inventory": "它的价值是服务方手里的实时库存（车、房、货、运力）。智能体重建不了这个。",
+    "payments": "它的价值是通过服务方自己的通道转钱。智能体不可以重建这个。",
+    "device": "它的价值在只有这个应用才够得着的硬件或传感器上。",
+}
+FIT_MEANING_ZH = {
+    "content": "可以读、看、听的东西",
+    "practice": "练习、课程、卡片、测验：把一件事练好",
+    "decision": "对一个问题的回答、推荐或计划",
+    "own-files": "处理这个人自己的文件（扫描件、片段、照片、草稿）",
+    "own-records": "把这个人记下或导出的东西看明白（跑步、开销、读书、笔记）",
+    "people": "别人都在那里：聊天、好友、粉丝、卖家、匹配",
+    "inventory": "服务方手里的实时供给：车、房、库存、骑手、座位",
+    "payments": "转钱",
+    "device": "只有这个应用才够得着的硬件或传感器",
+}
+
+
 def cmd_fit(args):
+    zh = args.lang == "zh"
     if args.values or not args.value:
-        emit({"values": {name: {"means": FIT_MEANING[name], "verdict": FIT[name][0], "loop": FIT[name][1]}
-                         for name in FIT},
-              "order": "1. the value decides rebuild, companion or network-bound. 2. for rebuild and companion, "
-                       "an official connector turns the verdict into use-connector. 3. network-bound stays "
-                       "network-bound; a connector is then only the way to reach the real service.",
-              "next": "anyapp.py fit --value VALUE --connector yes|no|unknown"})
+        emit({"values": {name: {"means": (FIT_MEANING_ZH if zh else FIT_MEANING)[name],
+                                "verdict": FIT[name][0], "loop": FIT[name][1]} for name in FIT},
+              "order": ("1. 先由价值决定 rebuild、companion 还是 network-bound。2. 对 rebuild 和 companion，"
+                        "有官方连接器就变成 use-connector；这个宿主接不上它时（--can-connect no）退回 companion。"
+                        "3. network-bound 始终是 network-bound，连接器只是够到真实服务的路。") if zh else
+                       ("1. the value decides rebuild, companion or network-bound. 2. for rebuild and companion, "
+                        "an official connector turns the verdict into use-connector; when this host cannot connect "
+                        "it (--can-connect no) the verdict falls back to companion. 3. network-bound stays "
+                        "network-bound; a connector is then only the way to reach the real service."),
+              "next": "anyapp.py fit --value VALUE --connector yes|no|unknown [--can-connect yes|no]"})
         return
     verdict, loop, reason = FIT[args.value]
+    if zh:
+        reason = FIT_ZH[args.value]
+    out = {}
     if verdict in VERDICTS and args.connector == "yes":
-        verdict, loop = "use-connector", None
-        reason = ("The app already has an official connector or MCP server. Use that; "
-                  "a rebuilt copy would be worse than the real thing.")
-    out = {"verdict": verdict, "loop": loop, "reason": reason}
+        if args.can_connect == "no":
+            # The better road exists but is closed here: work from what the person can paste or export.
+            verdict = "companion"
+            reason = ("这个应用有官方连接器或 MCP 服务，但这个宿主接不上。那就做一个伴随技能，"
+                      "用这个人粘贴或导出的内容来做；并且说一句：等宿主能接上连接器，那条路更好。" if zh else
+                      "The app has an official connector or MCP server, but this host cannot connect it. Build a "
+                      "companion that works from what the person pastes or exports, and say once that the "
+                      "connector is the better road when the host can use it.")
+            out["connector"] = "exists, not connectable here"
+        else:
+            verdict, loop = "use-connector", None
+            reason = ("这个应用已经有官方连接器或 MCP 服务。直接用它；重做一份只会比真的差。" if zh else
+                      "The app already has an official connector or MCP server. Use that; "
+                      "a rebuilt copy would be worse than the real thing.")
+    out = {"verdict": verdict, "loop": loop, "reason": reason, **out}
     if verdict in VERDICTS:
-        out["next"] = f"anyapp.py new <id> --name <App> --loop {loop}"
+        out["next"] = (f"anyapp.py list --loop {loop}  (pick the nearest finished blueprint as a model), then "
+                       f"anyapp.py new <id> --name <App> --loop {loop} --lang {args.lang}")
         if args.connector == "unknown":
-            out["note"] = "Check for an official connector first: the app's developer site and the host's connector directory."
+            out["note"] = ("先查有没有官方连接器：应用的开发者网站，和宿主的连接器目录。" if zh else
+                           "Check for an official connector first: the app's developer site and the host's connector directory.")
     elif verdict == "use-connector":
-        out["next"] = "Connect the official connector. Offer a companion skill only for what the connector cannot do."
+        out["next"] = ("接上官方连接器。只为连接器做不到的部分提供伴随技能。这个宿主接不上它的话："
+                       "anyapp.py fit --value %s --connector yes --can-connect no --lang zh" % args.value if zh else
+                       "Connect the official connector. Offer a companion skill only for what the connector cannot "
+                       "do. If this host cannot connect it: "
+                       "anyapp.py fit --value %s --connector yes --can-connect no" % args.value)
     else:
         if args.connector == "yes":
-            out["route"] = ("Use the connector for the live part (the real people, stock or money). It does not "
+            out["route"] = ("实时的那部分（真实的人、库存、钱）走连接器。它不会让这个应用变得可重建；只做它周围的事。" if zh else
+                            "Use the connector for the live part (the real people, stock or money). It does not "
                             "make the app rebuildable; build only what sits around it.")
-        out["next"] = ("Say plainly that this app cannot be rebuilt, name what the agent can still do "
+        out["next"] = ("直说这个应用重建不了，说出智能体在它周围还能做什么（草稿、对这个人自己导出内容的总结），然后停下。" if zh else
+                       "Say plainly that this app cannot be rebuilt, name what the agent can still do "
                        "around it (drafts, summaries of the person's own exports), and stop.")
     emit(out)
 
 
 SKELETON_STAGES = {
-    "feed": [("plan", [], "TODO: pick the topic for this unit from the brief (`app.py plan`)."),
+    "feed": [("plan", [], "TODO: pick the topic for this unit from the brief (`app.py plan` gives the brief and its `unit_id`)."),
              ("research", ["web"], "TODO: gather material from the sources."),
              ("write", [], "TODO: write the unit at the size and depth in the brief."),
              ("check", [], "TODO: run the checks; fix what fails."),
-             ("render", [], "TODO: render the unit into its final format with kit.py."),
-             ("deliver", [], "TODO: hand it over, log it (`app.py log`), ask for a 1-5 rating.")],
-    "coach": [("intake", [], "TODO: turn the person's material into cards (`app.py card add`)."),
+             ("render", [], "TODO: render the unit into its final format with kit.py (`kit.py formats` lists them)."),
+             ("deliver", [], "TODO: hand it over, log it (`app.py log UNIT_ID --title TEXT`), ask for a 1-5 rating later.")],
+    "coach": [("intake", [], "TODO: turn the person's material into cards (`app.py card add --front A --back B`)."),
               ("plan", [], "TODO: get today's due and new cards (`app.py plan`)."),
-              ("session", [], "TODO: run the session one item at a time; grade each (`app.py grade`)."),
-              ("wrap", [], "TODO: summarise, log the session (`app.py log`), name tomorrow's load.")],
-    "studio": [("intake", ["files"], "TODO: open a job for the files (`app.py job new`)."),
+              ("session", [], "TODO: run the session one item at a time; grade each (`app.py grade CARD_ID again|hard|good|easy`)."),
+              ("wrap", [], "TODO: summarise, log the session (`app.py log UNIT_ID --title TEXT`), name tomorrow's load.")],
+    "studio": [("intake", ["files"], "TODO: open a job for the files (`app.py job new --input FILE [FILE ...]`)."),
                ("make", [], "TODO: do the work on the files."),
                ("check", [], "TODO: run the checks; fix what fails."),
-               ("deliver", [], "TODO: hand over the outputs and close the job (`app.py job done`).")],
-    "ledger": [("capture", [], "TODO: record entries as the person reports them (`app.py add`)."),
-               ("review", [], "TODO: when a review is due (`app.py plan`), compute it (`app.py review`)."),
-               ("write", [], "TODO: write the review: what changed, why, one thing to do next."),
-               ("deliver", [], "TODO: hand it over and log it (`app.py log`).")],
+               ("deliver", [], "TODO: hand over the outputs and close the job (`app.py job done JOB_ID --output FILE [FILE ...]`).")],
+    "ledger": [("capture", [], "TODO: record each entry as the person reports it (`app.py add --kind K --value N --unit U --note TEXT --at YYYY-MM-DD`)."),
+               ("review", [], "TODO: when a review is due (`app.py plan`), compute it (`app.py review` gives the window, the numbers, the entries and a `unit_id`)."),
+               ("write", [], "TODO: write the review from those numbers and entries only: what changed, why, one thing to do next."),
+               ("deliver", [], "TODO: hand it over and log it (`app.py log UNIT_ID --title TEXT`).")],
     "guide": [("clarify", [], "TODO: restate the question and the constraints that decide it."),
               ("research", ["web"], "TODO: gather options and evidence from the sources."),
               ("write", [], "TODO: write the answer in the unit's format."),
               ("check", [], "TODO: run the checks; fix what fails."),
-              ("deliver", [], "TODO: hand it over, log it (`app.py log`), ask for a rating.")],
+              ("deliver", [], "TODO: hand it over, log it (`app.py log UNIT_ID --title TEXT`), ask for a rating later.")],
+}
+
+SKELETON_STAGES_ZH = {
+    "feed": ["TODO：按任务单为这一期选题（`app.py plan` 给出任务单和它的 `unit_id`）。",
+             "TODO：从信息源里收集材料。",
+             "TODO：按任务单要求的篇幅和深度写出这一期。",
+             "TODO：逐条跑检查，不过的改掉。",
+             "TODO：用 kit.py 渲染成最终格式（`kit.py formats` 列出能做的格式）。",
+             "TODO：交付，记一笔（`app.py log UNIT_ID --title 标题`），过后请对方打 1-5 分。"],
+    "coach": ["TODO：把对方给的材料变成卡片（`app.py card add --front 正面 --back 背面`）。",
+              "TODO：取今天到期的和新的卡片（`app.py plan`）。",
+              "TODO：一次一题地进行，每题记分（`app.py grade CARD_ID again|hard|good|easy`）。",
+              "TODO：小结，记下这次练习（`app.py log UNIT_ID --title 标题`），说明明天的量。"],
+    "studio": ["TODO：为这些文件开一个任务（`app.py job new --input 文件 [文件 ...]`）。",
+               "TODO：对文件做处理。",
+               "TODO：逐条跑检查，不过的改掉。",
+               "TODO：交付成品并关闭任务（`app.py job done JOB_ID --output 文件 [文件 ...]`）。"],
+    "ledger": ["TODO：对方每报一条就记一条（`app.py add --kind 类别 --value 数值 --unit 单位 --note 文字 --at YYYY-MM-DD`）。",
+               "TODO：到了回顾的时候（`app.py plan`）就计算（`app.py review` 给出时间窗、数字、条目和 `unit_id`）。",
+               "TODO：只根据这些数字和条目写回顾：变了什么、为什么、下一步做哪一件事。",
+               "TODO：交付并记一笔（`app.py log UNIT_ID --title 标题`）。"],
+    "guide": ["TODO：复述问题，以及决定答案的那些限制条件。",
+              "TODO：从信息源里收集选项和证据。",
+              "TODO：按这一期的格式写出回答。",
+              "TODO：逐条跑检查，不过的改掉。",
+              "TODO：交付，记一笔（`app.py log UNIT_ID --title 标题`），过后请对方打分。"],
 }
 
 
@@ -555,20 +642,20 @@ def cmd_new(args):
         raise Fail("id: lowercase words joined by hyphens")
     one = getattr(args, "lang", None)        # one language: plain strings, half as much to write
     todo = "TODO" if one else {"en": "TODO", "zh": "TODO"}
-    offline = "TODO: what to do offline (ask the person for the material, or say what could not be checked)."
+    offline = {"en": "TODO: what to do offline (ask the person for the material, or say what could not be checked).",
+               "zh": "TODO：不能联网时怎么办（请对方提供材料，或者说明哪些没法核对）。"}
     stages = []
-    for sid, needs, text in SKELETON_STAGES[args.loop]:
-        hint = text if text.startswith("TODO") else "TODO: " + text
-        do = {"en": text, "zh": hint, None: {"en": text, "zh": "TODO"}}[one]
+    for (sid, needs, text), text_zh in zip(SKELETON_STAGES[args.loop], SKELETON_STAGES_ZH[args.loop]):
+        do = {"en": text, "zh": text_zh, None: {"en": text, "zh": text_zh}}[one]
         stage = {"id": sid, "do": do, "needs": needs}
         if needs == ["web"]:
-            stage["fallback"] = {"web": offline if one else {"en": offline, "zh": "TODO"}}
+            stage["fallback"] = {"web": offline[one] if one else dict(offline)}
         stages.append(stage)
     bp = {
         "schema": 2, "id": args.id,
         "app": {"name": args.name, "name_local": None, "aliases": [], "region": args.region,
-                "category": "TODO", "usage": todo, "usage_source": "TODO", "connector": todo,
-                "checked": "TODO"},
+                "category": "TODO", **({} if one else {"usage": todo, "usage_source": "TODO"}),
+                "connector": todo, "checked": "TODO"},
         "verdict": "companion" if args.loop in ("studio", "ledger") else "rebuild",
         "loop": args.loop, "job": todo, "behavior": todo,
         "unit": {"name": todo, "format": "TODO", "size": {"default": 0, "min": 0, "max": 0, "unit": "TODO"}},
@@ -642,7 +729,7 @@ RECIPES = {
 3. Read `recent_notes` in each brief and act on every note. They are the person's own words about earlier units.
 4. Work through the stages below for each brief. Do not skip `check`.
 5. `python3 scripts/app.py log UNIT_ID --title "..." --file PATH --summary "..."` records what was delivered. Repeat `--file` for every file handed over.
-6. Ask for a rating from 1 to 5 and any words: `python3 scripts/app.py rate last 4 --note "too long"`. The next plan uses it.
+6. Once the person has used it, ask for a rating from 1 to 5 and any words: `python3 scripts/app.py rate last 4 --note "too long"`. The next plan uses it. `today` lists a unit under `next` for rating from the day after it was delivered.
 
 A request such as "do one on X next" goes to `python3 scripts/app.py queue add "X"`. Queued requests are served before anything the agent picks.""",
         "zh": """1. `python3 scripts/app.py today`：看今天是否该出新的一份，以及今天已经做了什么。
@@ -650,7 +737,7 @@ A request such as "do one on X next" goes to `python3 scripts/app.py queue add "
 3. 读每张任务单里的 `recent_notes`，逐条照做。那是用户对前几份的原话。
 4. 按下面的步骤把每张任务单做完，不要跳过 `check`。
 5. `python3 scripts/app.py log UNIT_ID --title "..." --file PATH --summary "..."`：记录交付了什么。交付了几个文件，就写几次 `--file`。
-6. 请用户打 1 到 5 分，并随口说两句：`python3 scripts/app.py rate last 4 --note "太长"`。下一次的任务单会用上。
+6. 等用户用过之后，请用户打 1 到 5 分，并随口说两句：`python3 scripts/app.py rate last 4 --note "太长"`。下一次的任务单会用上。`today` 从交付的第二天起才把这一期列进 `next` 里提醒打分。
 
 用户说「下一期讲 X」这类话时，用 `python3 scripts/app.py queue add "X"` 排进队列；队列里的请求排在智能体自己选的主题之前。""",
     },
@@ -681,16 +768,16 @@ A request such as "do one on X next" goes to `python3 scripts/app.py queue add "
 5. `python3 scripts/app.py job list --open`：看还有哪些单子没做完。""",
     },
     "ledger": {
-        "en": """1. When the person reports something, record it: `python3 scripts/app.py add --kind K --value V --unit U --note "..."`. A second measure of the same entry goes in `--also UNIT=VALUE`. For an export file, read it and add one entry per row.
+        "en": """1. When the person reports something, record it: `python3 scripts/app.py add --kind K --value V --unit U --note "..." --at YYYY-MM-DD` (`--at` only when it did not happen today; ask for the date if you cannot tell). A second measure of the same entry goes in `--also UNIT=VALUE`. For a record that is words and not a number, such as a note or an idea, use `--value 1 --unit note` and put the words in `--note`. For an export file, read it and add one entry per row.
 2. `python3 scripts/app.py plan` says whether a review is due and for which window. If the person simply asks for a review, skip this and go to step 3.
-3. `python3 scripts/app.py review` returns the numbers for the window: totals by kind and by unit, change against the period before, and progress against goals. `--period week|month|year` picks another window.
-4. Write the review from those numbers only. Work through the stages below.
-5. `python3 scripts/app.py log UNIT_ID --title "..." --file PATH` records it. Ask for a 1-5 rating: `python3 scripts/app.py rate last 4 --note "..."`.""",
-        "zh": """1. 用户报了一条，就记一条：`python3 scripts/app.py add --kind K --value V --unit U --note "..."`。同一条里的第二个数字写在 `--also UNIT=VALUE`。如果是导出文件，读进来，一行记一条。
+3. `python3 scripts/app.py review` returns the window, its `unit_id`, the numbers (totals by kind and by unit, change against the period before, progress against goals) and `list`, the entries themselves with their notes. The first review ends today when there are entries newer than the last complete week, and a later one starts the day after the last one ended, so nothing is left out or counted twice; `window_note` says when that makes the window shorter than usual. `--period week|month|year` picks another window and `--end YYYY-MM-DD` a fixed one.
+4. Write the review from those numbers and entries only. Work through the stages below.
+5. `python3 scripts/app.py log UNIT_ID --title "..." --file PATH` records it, with the `unit_id` from step 3. Ask for a 1-5 rating: `python3 scripts/app.py rate last 4 --note "..."`.""",
+        "zh": """1. 用户报了一条，就记一条：`python3 scripts/app.py add --kind K --value V --unit U --note "..." --at YYYY-MM-DD`（不是今天发生的才写 `--at`；看不出日期就问一句）。同一条里的第二个数字写在 `--also UNIT=VALUE`。记的是一句话而不是数字（比如一条笔记、一个想法）时，写 `--value 1 --unit 条`，把原话放进 `--note`。如果是导出文件，读进来，一行记一条。
 2. `python3 scripts/app.py plan`：告诉你是否该出回顾了，以及回顾的是哪一段时间。用户只是想要一份回顾时，跳过这一步，直接做第 3 步。
-3. `python3 scripts/app.py review`：给出这段时间的数字，包括按类别和按单位的合计、和上一期相比的变化、目标完成了多少。`--period week|month|year` 可以换时间段。
-4. 回顾只能根据这些数字来写。按下面的步骤做完。
-5. `python3 scripts/app.py log UNIT_ID --title "..." --file PATH`：记录这份回顾。请用户打 1 到 5 分：`python3 scripts/app.py rate last 4 --note "..."`。""",
+3. `python3 scripts/app.py review`：给出这次回顾的时间范围、它的 `unit_id`、数字（按类别和按单位的合计、和上一期相比的变化、目标完成了多少），以及 `list`，也就是这段时间里的每一条记录和备注原文。第一次回顾时，如果有比上一个完整周更新的记录，范围会算到今天；之后每次从上次回顾结束的后一天算起，所以不会漏掉也不会重复，范围因此变短时 `window_note` 会说明。`--period week|month|year` 可以换时间段，`--end YYYY-MM-DD` 可以固定结束日。
+4. 回顾只能根据这些数字和记录来写。按下面的步骤做完。
+5. `python3 scripts/app.py log UNIT_ID --title "..." --file PATH`：记录这份回顾，`UNIT_ID` 用第 3 步给的 `unit_id`。请用户打 1 到 5 分：`python3 scripts/app.py rate last 4 --note "..."`。""",
     },
     "guide": {
         "en": """1. Restate the question in one sentence with the constraints that decide it. Ask only for a constraint that would change the answer.
@@ -740,6 +827,8 @@ def kit_commands(bp):
     blob = json.dumps(bp["stages"], ensure_ascii=False)
     found = [m for m in re.findall(r"kit\.py ([a-z]+)", blob) if m in KIT_LINES and m != "caps"]
     found += list(FORMAT_KIT.get(bp["unit"]["format"], ()))
+    if (bp.get("rhythm") or {}).get("trigger") == "schedule":
+        found.append("ics")                  # the reminder to hand over when the host cannot schedule
     return list(dict.fromkeys(found))
 
 
@@ -769,7 +858,8 @@ def skill_md(bp, lang, name):
     closed = t(bp["behavior"], lang).rstrip()
     if not closed.endswith(("。", ".", "！", "!", "？", "?")):
         closed += say(".", "。")
-    keys = "`、`".join(FIRST_KEYS[loop]) if zh else "`, `".join(FIRST_KEYS[loop])
+    own = [k for k in ((bp.get("state") or {}).get("profile") or {}) if k not in FIRST_KEYS[loop]]
+    keys = ("`、`" if zh else "`, `").join(list(FIRST_KEYS[loop]) + own)
     out = ["---", f"name: {name}", f'description: "{desc}"', "---", "", f"# {label} → {unit}", "",
            closed, "",
            say(f"This skill rebuilds the loop behind {app['name']} for one person. It does not open, scrape or "
@@ -777,13 +867,15 @@ def skill_md(bp, lang, name):
                f"这个技能把{label}背后的那套循环为一个人重建出来。它不打开、不抓取、不操作这个 App，也不使用 App 里的内容。"
                f"用用户自己的语言和用户说话。"),
            "", say("## First run", "## 第一次运行"), "",
-           say("1. `python3 scripts/app.py init` creates the state folder and prints its path as `home`. Then run "
-               "`python3 scripts/kit.py caps --have WHAT_THIS_HOST_HAS --save HOME` with that path, to record what "
+           say("1. Run every command from this skill's own folder. `python3 scripts/app.py init` creates the state "
+               "folder and prints its path as `home`. Then run `python3 scripts/kit.py caps --have "
+               "WHAT_THIS_HOST_HAS --save STATE_FOLDER`, with that path in place of STATE_FOLDER, to record what "
                "this machine can do. After `--have`, list only what you, the agent, really have, from: `web` "
                "(search and fetch), `browser`, `vision`, `schedule`, `message`. Leave `--have` out if you have none. "
                "Speech, ffmpeg, image drawing and OCR are probed for you.",
-               "1. `python3 scripts/app.py init`：建立状态文件夹，并把路径作为 `home` 打印出来。接着带上这个路径运行 "
-               "`python3 scripts/kit.py caps --have WHAT_THIS_HOST_HAS --save HOME`，记下这台机器能做什么。"
+               "1. 所有命令都在这个技能自己的文件夹里运行。`python3 scripts/app.py init`：建立状态文件夹，并把路径作为 `home` "
+               "打印出来。接着运行 `python3 scripts/kit.py caps --have WHAT_THIS_HOST_HAS --save STATE_FOLDER`"
+               "（把 STATE_FOLDER 换成刚才那个路径），记下这台机器能做什么。"
                "`--have` 后面只写你这个智能体确实具备的能力，从这几个里选：`web`（搜索和抓取网页）、`browser`、`vision`、"
                "`schedule`、`message`；一个都没有就不写 `--have`。语音、ffmpeg、画图和 OCR 会自动探测。"),
            say('2. Ask these once, in one message, and accept "you choose":',
@@ -818,8 +910,11 @@ def skill_md(bp, lang, name):
             f"into `style` in the person's own words.",
             f"3. 把回答存起来：`python3 scripts/app.py profile --set key=value`。这里用得上的键是 `{keys}`；"
             f"`python3 scripts/app.py keys` 会列出全部的键和例子。哪个键都装不下的要求，用用户的原话写进 `style`。"))
-    out += [say(f"4. Deliver the first {unit} in the same turn. Setup is not the result.",
-                f"4. 在同一轮里交付第一份成品（{unit}）。设置本身不算结果。"), "",
+    out += [say(f"4. Deliver the first {unit} in the same turn. Setup is not the result. Hand it over in one message: "
+                f"what the last stage below says to send, then one sentence on anything this machine could not do "
+                f"(a `degraded` stage, no schedule), then when the next one comes. Do not send setup notes separately.",
+                f"4. 在同一轮里交付第一份成品（{unit}）。设置本身不算结果。交付只发一条消息：先是下面最后一个步骤要求发的内容，"
+                f"再用一句话说明这台机器做不到的地方（某一步降级了、不能定时），最后说下一份什么时候来。不要另发一条讲设置过程。"), "",
             say("## Every run", "## 每次运行"), "", RECIPES[loop][lang], "", say("## Stages", "## 步骤"), ""]
     for n, stage in enumerate(bp["stages"], 1):
         needs = ", ".join(f"`{c}`" for c in stage.get("needs") or [])
@@ -994,7 +1089,10 @@ def main(argv=None):
     p.add_argument("--json", action="store_true"); p.set_defaults(fn=cmd_show)
     p = sub.add_parser("fit"); p.add_argument("--value", choices=sorted(FIT))
     p.add_argument("--values", action="store_true", help="list the values the gate knows")
-    p.add_argument("--connector", choices=("yes", "no", "unknown"), default="unknown"); p.set_defaults(fn=cmd_fit)
+    p.add_argument("--connector", choices=("yes", "no", "unknown"), default="unknown")
+    p.add_argument("--can-connect", dest="can_connect", choices=("yes", "no", "unknown"), default="unknown",
+                   help="whether this host can connect the official connector; `no` gives the companion road")
+    p.add_argument("--lang", choices=("en", "zh"), default="en"); p.set_defaults(fn=cmd_fit)
     p = sub.add_parser("new"); p.add_argument("id"); p.add_argument("--name", required=True)
     p.add_argument("--loop", choices=LOOPS, required=True); p.add_argument("--region", choices=REGIONS, default="GLOBAL")
     p.add_argument("--out"); p.add_argument("--lang", choices=("en", "zh"),

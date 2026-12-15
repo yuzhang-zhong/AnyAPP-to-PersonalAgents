@@ -23,8 +23,8 @@ to `en`. A blueprint that still contains the letters `TODO` anywhere, in any fie
 | `app.aliases` | optional list of strings, not checked | other spellings that `find` should match |
 | `app.region` | `CN`, `US` or `GLOBAL` | where most of its users are |
 | `app.category` | non-empty string | a few words, for example `audio and podcasts` |
-| `app.usage` | text | a usage figure with its date, or a plain statement that none is published |
-| `app.usage_source` | non-empty string | a URL, or `not disclosed` |
+| `app.usage` | text | a usage figure with its date, or a plain statement that none is published. Optional when the blueprint sets `lang` (written for one person) |
+| `app.usage_source` | non-empty string | a URL, or `not disclosed`. Optional with `lang`, like `app.usage` |
 | `app.connector` | text | whether an official connector or MCP server exists |
 | `app.checked` | `YYYY-MM-DD` | the day the usage and connector facts were checked |
 | `verdict` | `rebuild` or `companion` | `rebuild`: the agent makes the value itself. `companion`: the agent works on the person's own files or records next to the app |
@@ -141,8 +141,8 @@ agent that has its own tool. It rejects any other name.
 
 ## How fallbacks resolve at plan time
 
-1. On the first run the generated skill calls `kit.py caps --have ... --save HOME`, where HOME is
-   the `home` path that `app.py init` printed. This writes `caps.json` into the state folder.
+1. On the first run the generated skill calls `kit.py caps --have ... --save STATE_FOLDER`, where
+   STATE_FOLDER is the `home` path that `app.py init` printed. This writes `caps.json` into the state folder.
 2. `app.py plan` reads `caps.json` and returns every stage with `do` in the person's language,
    its `needs`, and `degraded`.
 3. For each stage, every need that is false in `caps.json` goes into `missing`. The stage gets

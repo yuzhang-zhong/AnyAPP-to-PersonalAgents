@@ -40,9 +40,33 @@ These are the problems the sessions reported, worst first. All eight are fixed i
 
 The same sessions asked for smaller things that 2.1 also adds: a second measure on one log entry (`--also km=5.2`), a length estimate before recording (`tts --estimate`, `--sample`), tables and links in pages, audio linked or embedded so a page plays after it is moved, reminders in calendar files, and a clear message when a schedule or a feed address is missing.
 
+## What did the second round find?
+
+After version 2.1 was merged, a fourth fresh session ran it on two more requests, under the same rules.
+
+| # | Request | Path through the skill | Result |
+|---|---|---|---|
+| 9 | "把 Calm 变成每天睡前给我的一段冥想" (3 minutes, tonight) | catalog blueprint, `feed` | Delivered: a 3 min 1 s recording for a 3-minute request; its 10 pauses are real silence |
+| 10 | flomo notes, with a review every Sunday | not in the catalog: fit gate, new blueprint, validate, scaffold | Partly delivered: the review page was made, and the new blueprint validated about 100 seconds after `find`; but the first review missed that week's notes until the end date was given by hand |
+
+These are the problems it reported. Version 2.2 fixes them, each with a test.
+
+| Problem | Effect | Status in 2.2 |
+|---|---|---|
+| The first weekly review, run before the review day, covered the week that had ended the Sunday before | 4 of the 5 notes logged that week were left out | Fixed. A first review ends today and covers the last seven days. Later reviews start the day after the last one, so no entry is dropped or counted twice. The result says when a window is not seven days. |
+| `review` returned numbers only, and no unit id | The session had to read the state files to quote a note and to log the review | Fixed. `review` returns the entries as `list` and a `unit_id` to log with. |
+| The stage text, `--estimate` and `--sample` gave three different speaking paces | A script sized by the stage text would have run about 45% short on this engine; the session filled the time with pauses | Fixed. The blueprint and the generated skill size a script from `--sample`, which measures the engine that will speak. |
+| The Calm blueprint said a blank line makes a pause | It makes a breath of 0.35 s | Fixed. The stage asks for `[pause 8]` lines. |
+| flomo has an official connector, so the gate answered `use-connector` and stopped | The host could not connect it, and the skill named no other road | Fixed. `fit --connector yes --can-connect no` gives a companion built on what the person pastes or exports. |
+| `fit` had no `--lang` | `fit --lang zh` exited with an error | Fixed. The gate answers in Chinese. |
+| `kit.py page` turned `###` into a section and printed `---` as text | The session removed a `---` line and rendered the page again | Fixed. `###` is a small heading inside its section and `---` is a rule. |
+| A blueprint for one person still needed a sourced usage figure | Research that the person did not ask for | Fixed. With `--lang`, the usage fields are optional. |
+| `new --lang zh` wrote the stage hints in English, and `validate` named 12 of 25 open fields | Slower writing | Fixed. Hints come in the blueprint's language with the real command flags, and `validate` names every open field and rejects a unit size of 0. |
+| `today` asked for a rating minutes after delivery | The person had not used the unit yet | Fixed. A unit is listed for rating from the next day. |
+
 ## What was not tested?
 
-- The fixes above were checked by the test suite and by hand with a local voice model, not by a second round of fresh agent sessions.
+- The 2.1 fixes were checked by the second round. The 2.2 fixes were checked by the test suite and by hand, not by another fresh session.
 - A full agent turn on OpenClaw and Hermes Agent. Both hosts load the skill and three generated skills (validators pass, skills listed as ready), but no model key was available to run a conversation there.
 - A scheduled run. The test host had no scheduler, so rhythm was exercised by asking for a given date.
 - Audio against script, word for word. The host had no speech recognition.

@@ -99,8 +99,8 @@
     {
       "id": "write",
       "do": {
-        "en": "Write for a slow voice, about 100 English words or 170 Chinese characters per minute, with a blank line wherever the voice should pause. Use the second person and the present tense, plain sensory detail and no plot tension, and let the sentences grow longer and quieter toward the end. For breathing, keep to gentle counts such as in for four and out for six, with no long holds, and say that breathing normally is always fine.",
-        "zh": "按很慢的语速来写，每分钟约 170 个汉字或 100 个英文词，需要停顿的地方空一行。用「你」来写，用现在时，多写看到、听到、摸到的东西，不要有悬念和冲突，越到后面句子越长、越轻。呼吸引导只用温和的节拍，比如吸气数四下、呼气数六下，不做长时间屏息，并说明随时可以恢复自然呼吸。"
+        "en": "Write for a slow voice. Start from about 100 English words or 170 Chinese characters for each minute of speech, and put every pause on its own line as `[pause 8]` (seconds); a blank line is only a breath. Voice engines differ by a third or more, so size the script with `kit.py tts --sample`, not by counting. Use the second person and the present tense, plain sensory detail and no plot tension, and let the sentences grow longer and quieter toward the end. For breathing, keep to gentle counts such as in for four and out for six, with no long holds, and say that breathing normally is always fine.",
+        "zh": "按很慢的语速来写。先按每分钟讲话约 170 个汉字或 100 个英文词起稿，需要停顿的地方单独写一行 `[pause 8]`（单位是秒），空行只是换一口气。不同语音引擎的语速能差三分之一以上，所以稿子长短以 `kit.py tts --sample` 量出来的为准，不要靠数字数。用「你」来写，用现在时，多写看到、听到、摸到的东西，不要有悬念和冲突，越到后面句子越长、越轻。呼吸引导只用温和的节拍，比如吸气数四下、呼气数六下，不做长时间屏息，并说明随时可以恢复自然呼吸。"
       },
       "needs": []
     },
@@ -115,8 +115,8 @@
     {
       "id": "voice",
       "do": {
-        "en": "`kit.py tts --in session.md --out tonight.mp3 --rate 0.85` records it in one soft, steady voice, slowed where the voice engine allows. Put each silence on its own line as `[pause 8]` (seconds); every other line is read exactly as written, so leave out stage directions. `--estimate` shows how long the script will run before you record it. Keep the same voice every night unless the person asks for another.",
-        "zh": "`kit.py tts --in session.md --out tonight.mp3 --rate 0.85` 用一个柔和平稳的声音录下来，语音引擎支持的话会放慢语速。每段留白单独写一行 `[pause 8]`（单位是秒）；其余每一行都会原样读出来，所以不要写舞台提示。录之前可以加 `--estimate` 看这份稿子会有多长。每晚用同一个声音，除非用户要求换。"
+        "en": "`kit.py tts --in session.md --out tonight.mp3 --rate 0.85` records it in one soft, steady voice, slowed where the voice engine allows. Put each silence on its own line as `[pause 8]` (seconds); every other line is read exactly as written, so leave out stage directions. Before recording, `--sample` voices the opening, measures this engine's pace and gives `full_estimate_seconds` for the whole script; lengthen or trim until it matches the brief. If the measured pace is still fast for a wind-down, lower `--rate` (0.7 is fine) and say which rate you used. The sample is written beside the output as `tonight.sample.mp3`; do not send it. Keep the same voice every night unless the person asks for another.",
+        "zh": "`kit.py tts --in session.md --out tonight.mp3 --rate 0.85` 用一个柔和平稳的声音录下来，语音引擎支持的话会放慢语速。每段留白单独写一行 `[pause 8]`（单位是秒）；其余每一行都会原样读出来，所以不要写舞台提示。录之前先加 `--sample`：它会录开头一小段，量出这个引擎的实际语速，并给出整份稿子的 `full_estimate_seconds`；照着它加长或删减，直到和任务单对得上。量出来还是偏快的话，把 `--rate` 再调低（0.7 也可以），并说明用的是多少。试听文件会写在成品旁边，名字是 `tonight.sample.mp3`，不要发给用户。每晚用同一个声音，除非用户要求换。"
       },
       "needs": [
         "tts"
@@ -206,8 +206,8 @@
       "zh": "呼吸引导里屏息不超过四秒，并提醒听的人觉得不舒服就恢复自然呼吸。"
     },
     {
-      "en": "The script is within 15 percent of the length in the brief at the slow pace, and the audio file plays to the end.",
-      "zh": "按慢语速计算，稿子长度和任务单要求相差不超过 15%，音频文件能从头播到尾。"
+      "en": "The finished audio is within 15 percent of the length in the brief (measure the file, or use `full_estimate_seconds` from `tts --sample` before recording), and it plays to the end.",
+      "zh": "成品音频的时长和任务单要求相差不超过 15%（量成品文件，或者录之前看 `tts --sample` 给的 `full_estimate_seconds`），并且能从头播到尾。"
     },
     {
       "en": "The setting and the opening line were not used in the last fourteen sessions.",

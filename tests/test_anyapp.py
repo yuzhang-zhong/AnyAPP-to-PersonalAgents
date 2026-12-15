@@ -238,6 +238,22 @@ class Fit(Base):
         self.cli("fit", "--value", "magic", code=2)
 
 
+    def test_closed_connector_has_a_road_and_chinese_reads_chinese(self):
+        closed = self.out("fit", "--value", "own-records", "--connector", "yes", "--can-connect", "no", "--lang", "zh")
+        self.assertEqual((closed["verdict"], closed["loop"]), ("companion", "ledger"))
+        self.assertIn("连接器", closed["reason"])
+        self.assertIn("list --loop ledger", closed["next"])
+        self.assertIn("--lang zh", closed["next"])
+        told = self.out("fit", "--value", "own-records", "--connector", "yes")
+        self.assertEqual(told["verdict"], "use-connector")
+        self.assertIn("--can-connect no", told["next"])                # the way on is named, not left to guess
+        # A network-bound app stays network-bound whatever the host can connect.
+        self.assertEqual(self.out("fit", "--value", "people", "--connector", "yes", "--can-connect", "no")["verdict"],
+                         "network-bound")
+        self.assertIn("重建不了", self.out("fit", "--value", "inventory", "--lang", "zh")["reason"])
+        self.assertIn("练习", self.out("fit", "--values", "--lang", "zh")["values"]["practice"]["means"])
+
+
 class New(Base):
     def test_skeleton_fails_until_todos_are_replaced(self):
         for loop in LOOPS:
@@ -284,6 +300,44 @@ class New(Base):
         text = (Path(skill["path"]) / "SKILL.md").read_text(encoding="utf-8")
         self.assertIn("## 第一次运行", text)
 
+    def test_chinese_skeleton_gives_chinese_hints_and_real_flags(self):
+        bp = json.loads(self.cli("new", "my-notes", "--name", "笔记", "--loop", "ledger", "--lang", "zh").stdout)
+        self.assertNotIn("usage", bp["app"])                          # one person: no usage figure to research
+        does = [stage["do"] for stage in bp["stages"]]
+        self.assertTrue(all(text.startswith("TODO：") for text in does), does)
+        self.assertIn("--at YYYY-MM-DD", does[0])
+        self.assertIn("unit_id", does[1])
+        both = json.loads(self.cli("new", "my-notes", "--name", "Notes", "--loop", "ledger").stdout)
+        self.assertIn("usage", both["app"])
+        self.assertTrue(both["stages"][0]["do"]["zh"].startswith("TODO："))
+        # Every flag a hint names is one the engine takes.
+        helps = {}
+        for loop in LOOPS:
+            for _, _, text in anyapp.SKELETON_STAGES[loop]:
+                for command in re.findall(r"`app\.py ([^`]+)`", text):
+                    words = command.split()
+                    name = words[:2] if words[0] in ("card", "job") else words[:1]
+                    key = " ".join(name)
+                    if key not in helps:
+                        done = subprocess.run([sys.executable, str(RUNTIME / "app.py"), *name, "--help"],
+                                              capture_output=True, text=True)
+                        self.assertEqual(done.returncode, 0, key)
+                        helps[key] = done.stdout
+                    for flag in re.findall(r"--[a-z-]+", command):
+                        self.assertIn(flag, helps[key], f"{key}: {flag}")
+            self.assertEqual(len(anyapp.SKELETON_STAGES[loop]), len(anyapp.SKELETON_STAGES_ZH[loop]), loop)
+
+    def test_validate_names_every_todo_and_wants_a_size(self):
+        bp = json.loads(self.cli("new", "demo", "--name", "Demo", "--loop", "guide").stdout)
+        errs = anyapp.validate(bp)
+        left = anyapp.todo_paths(bp)
+        self.assertGreater(len(left), 12)
+        line = [e for e in errs if "TODO still to replace" in e][0]
+        for path in left:
+            self.assertIn(path, line)
+        self.assertNotIn(" more", line)
+        self.assertTrue(any("unit.size.default: above zero" in e for e in errs), errs)
+
     def test_bad_id_is_refused(self):
         done = self.cli("new", "Bad Id", "--name", "Demo", "--loop", "feed", code=2)
         self.assertIn("error", json.loads(done.stderr))
@@ -294,6 +348,9 @@ class Find(Base):
         got = self.out("find", "喜马拉雅")
         self.assertEqual(got["matches"][0]["id"], "ximalaya")
         self.assertEqual(got["next"], "anyapp.py show ximalaya")
+
+    def test_next_step_keeps_the_language(self):
+        self.assertEqual(self.out("find", "喜马拉雅", "--lang", "zh")["next"], "anyapp.py show ximalaya --lang zh")
 
     def test_by_alias(self):
         aliases = self.example()["app"]["aliases"]
@@ -542,6 +599,15 @@ class Scaffold(Base):
                 with self.subTest(blueprint=path.name, lang=lang):
                     text = anyapp.skill_md(bp, lang, f"my-{bp['id']}")
                     self.check_frontmatter(text, f"{path.name} ({lang})")
+
+
+    def test_ledger_skill_says_how_a_review_is_made(self):
+        self.out("scaffold", "goodreads", "--out", self.tmp / "skills", "--lang", "en")
+        text = (self.tmp / "skills" / "my-goodreads" / "SKILL.md").read_text(encoding="utf-8")
+        for needle in ("--at YYYY-MM-DD", "`unit_id`", "`list`", "--end", "STATE_FOLDER", "next_books",
+                       "scripts/kit.py ics", "Hand it over in one message"):
+            self.assertIn(needle, text)
+        self.assertNotIn("--save HOME", text)
 
 
 class Build(Base):

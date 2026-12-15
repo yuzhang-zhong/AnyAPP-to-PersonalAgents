@@ -565,7 +565,8 @@ def cmd_tts(args):
     guess = round(max(chars / pace(lang, args.rate) + base["pauses"]["seconds"], last_cue), 1)
     if args.estimate:
         return dict(base, ok=True, estimate=True, seconds=guess, chars_per_minute=round(pace(lang, args.rate) * 60),
-                    note="A guess from typical pace. `--sample` voices the opening and measures this engine.")
+                    note="A guess from a typical pace; engines differ by a third or more. `--sample` voices "
+                         "the opening and measures this engine: trust that number, not this one.")
     if args.sample:
         budget, kept = (70 if lang[:2] in PACE else 220), []
         for seg in segments:
@@ -600,7 +601,9 @@ def cmd_tts(args):
             voiced = sum(len(i["text"]) for i in items)
             rate = voiced / seconds if seconds else pace(lang, args.rate)
             result.update(sample=True, sample_chars=voiced, chars_per_minute=round(rate * 60),
-                          full_estimate_seconds=round(max(chars / rate + base["pauses"]["seconds"], last_cue), 1))
+                          full_estimate_seconds=round(max(chars / rate + base["pauses"]["seconds"], last_cue), 1),
+                          note="This file is only the opening, kept for listening to the voice. "
+                               "Run again without --sample for the whole script.")
         if warnings:
             result["warnings"] = warnings
         return result
@@ -632,6 +635,7 @@ PAGE_CSS = """
 font:17px/1.65 system-ui,-apple-system,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
 main{max-width:42rem;margin:0 auto;padding:1.5rem 1.1rem 4rem}h1{font-size:1.7rem;line-height:1.25;margin:.4rem 0}
 h2{font-size:1.15rem;margin:2rem 0 .5rem;padding-top:1rem;border-top:1px solid var(--line)}
+h3{font-size:1rem;margin:1.2rem 0 .3rem}hr{border:0;border-top:1px solid var(--line);margin:1.5rem 0}
 .sub,.foot{color:var(--mute)}.foot{font-size:.85rem;margin-top:3rem}audio{width:100%;margin:1rem 0}
 ul,ol{padding-left:1.4rem}li{margin:.3rem 0}.check{list-style:none;padding:0}a{color:var(--acc)}
 code{background:var(--card);border:1px solid var(--line);border-radius:.3rem;padding:0 .3rem;font-size:.9em}
@@ -659,8 +663,8 @@ def table_cells(line):
 
 
 def page_from_markdown(text):
-    """A small, safe subset: # title, ## sections, paragraphs, - and 1. lists, | tables |,
-    - [ ] checklist, Q:/A: cards. Inline: **bold**, *italic*, `code`, [text](url), bare URLs."""
+    """A small, safe subset: # title, ## sections, ### headings inside a section, --- rules,
+    paragraphs, - and 1. lists, | tables |, - [ ] checklist (gathered at the foot), Q:/A: cards. Inline: **bold**, *italic*, `code`, [text](url), bare URLs."""
     doc = {"title": "", "sections": [], "cards": [], "checklist": []}
     state = {"section": None, "question": None, "para": []}
 
@@ -689,10 +693,16 @@ def page_from_markdown(text):
             flush()
         elif stripped.startswith("# ") and not doc["title"]:
             doc["title"] = stripped[2:].strip()
+        elif re.match(r"^#{3,6} ", stripped):               # a heading inside the section
+            flush()
+            section()["blocks"].append({"h3": stripped.lstrip("#").strip()})
         elif stripped.startswith("#"):
             flush()
             doc["sections"].append({"heading": stripped.lstrip("#").strip(), "blocks": []})
             state["section"] = doc["sections"][-1]
+        elif re.fullmatch(r"(-{3,}|\*{3,}|_{3,})", stripped):
+            flush()
+            section()["blocks"].append({"hr": True})
         elif check:
             flush()
             doc["checklist"].append(check.group(1))
@@ -738,6 +748,10 @@ def render_blocks(section):
     for block in section.get("blocks") or []:
         if block.get("p"):
             parts.append("<p>" + inline(block["p"]).replace("\n", "<br>") + "</p>")
+        if block.get("h3"):
+            parts.append("<h3>" + inline(block["h3"]) + "</h3>")
+        if block.get("hr"):
+            parts.append("<hr>")
         for tag in ("ul", "ol"):
             if block.get(tag):
                 parts.append(f"<{tag}>" + "".join(f"<li>{inline(i)}</li>" for i in block[tag]) + f"</{tag}>")
@@ -1133,7 +1147,9 @@ FORMATS = {
              "example": "# Week 3\n\nOne opening line with **bold** and a [link](https://example.org).\n\n"
                         "## Sessions\n1. Tuesday: easy 30 min\n2. Thursday: intervals\n\n"
                         "| Day | Minutes |\n|---|---|\n| Tue | 30 |\n\nQ: What is a tempo run?\nA: Comfortably hard.\n\n"
-                        "- [ ] Rate this plan\n",
+                        "### A smaller heading inside the section\n\n---\n\n- [ ] Rate this plan\n",
+             "notes": ["`##` starts a section; `###` and deeper are small headings inside it; `---` draws a rule.",
+                       "`- [ ]` lines are gathered into one checklist at the foot of the page."],
              "options": ["--audio episode.mp3 (kept relative when beside the page)", "--embed-audio (one file)"]},
     "deck": {"input": "cards.json [{front, back, tag, example, source}], the engine's own cards.json, or TSV",
              "example": [{"front": "la cuenta", "back": "the bill", "example": "La cuenta, por favor.", "tag": "food"}],
