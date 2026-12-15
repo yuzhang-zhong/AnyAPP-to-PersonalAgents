@@ -54,7 +54,7 @@ footer{color:var(--mute);font-size:.9rem;padding:40px 20px}.hidden{display:none}
 <li><strong>查证</strong> <small>(web)</small> 用法、拼写或事实拿不准的地方，先查清楚再改。<br><small>没有 <code>web</code>: 拿不准的地方保持原样，列到「未核实」里，让用户自己决定。</small></li>
 <li><strong>核对</strong> 运行 <code>kit.py compare --source draft.md --result edited.md --no-longer</code>；状态文件夹里有了 <code>avoid.txt</code> 之后再加上 <code>--avoid</code>（用户要求扩写时去掉 <code>--no-longer</code>）。它列出的少了或多了的数字、查到的禁用词，要么改回来，要么写进提醒。再把改稿和原稿逐句对一遍：凡是会改变意思、人名或承诺的修改，都恢复原文，改成提醒。</li>
 <li><strong>交付</strong> 先给干净的版本，再列最多八条修改、每条一句理由，最后是提醒事项。<code>app.py job done 单号 --output edited.md</code>，再 <code>app.py log</code>。</li>
-<li><strong>学习</strong> 用户接受或退回某条修改时，在 <code>style.md</code> 里加一行：他保留的词、他不用的词，或要尊重的写作习惯。他不用的词同时在旁边的 <code>avoid.txt</code> 里单独写一行，<code>kit.py compare --avoid</code> 读的就是这个文件。用 <code>app.py rate last 分数 --note</code> 记下这次改得怎么样。</li>
+<li><strong>学习</strong> 用户接受或退回某条修改时，在 <code>style.md</code> 里加一行：用户保留的词、用户不用的词，或要尊重的写作习惯。不用的词同时在旁边的 <code>avoid.txt</code> 里单独写一行，<code>kit.py compare --avoid</code> 读的就是这个文件。用 <code>app.py rate last 分数 --note</code> 记下这次改得怎么样。</li>
 </ol>
 <h2>它只问一次的问题</h2><ul><li>贴两三段你自己写的、比较满意的文字，让我先熟悉你的口吻。</li><li>有哪些词或写法，你绝对不想出现在自己的文字里？</li><li>改到什么程度：只改错、收紧一些，还是可以放手重写？</li><li>你用哪种语言写（比如美式还是英式英语）？最常写给谁看？</li></ul>
 <h2>它怎么越用越懂你</h2><p>用户接受了哪些修改、退回了哪些，以及给这次改稿打的 1 到 5 分。</p><p>会调整：文风表：常用词和禁用词、改动的力度、每类文字的正式程度、哪些修改需要解释。</p>

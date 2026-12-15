@@ -41,7 +41,7 @@
   ],
   "sources": [
     {"en": "Established recipes found by web search, compared across at least two versions for quantities and timings.", "zh": "联网找到的成熟做法，至少对比两个版本的用量和时间。"},
-    {"en": "What is in season where the person lives, and what they say is already in the fridge.", "zh": "用户所在地的当季食材，以及他说冰箱里已经有的东西。"},
+    {"en": "What is in season where the person lives, and what they say is already in the fridge.", "zh": "用户所在地的当季食材，以及用户说冰箱里已经有的东西。"},
     {"en": "Earlier menus and their ratings, so favourites return and failures do not.", "zh": "之前的菜单和评分，爱吃的会再出现，翻车的不再排。"}
   ],
   "stages": [

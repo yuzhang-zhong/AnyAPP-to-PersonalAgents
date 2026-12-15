@@ -11,6 +11,9 @@ the catalog or in one with `--lang en` or `--lang zh`. Replace every `TODO`, the
 A text field is either a non-empty string, or an object that has both `en` and `zh`, each a
 non-empty string. Write both languages. The engine shows the person's language and falls back
 to `en`. A blueprint that still contains the letters `TODO` anywhere, in any field, fails.
+The text never says he or she (他, 她) about the person or anyone else whose gender it does not
+know: write the person, they, 用户 or 对方. `validate` names any field that does; the worked
+`example` is left alone, since its story may name someone.
 
 ## Fields
 

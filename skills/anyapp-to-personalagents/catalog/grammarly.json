@@ -132,7 +132,7 @@
       "id": "learn",
       "do": {
         "en": "When the person accepts or rejects a change, add one line to `style.md`: a word they keep, a word they never use, or a habit to respect. A word they never use also goes on a line of its own in `avoid.txt` beside it, which `kit.py compare --avoid` reads. `app.py rate last STARS --note` records how the edit landed.",
-        "zh": "用户接受或退回某条修改时，在 `style.md` 里加一行：他保留的词、他不用的词，或要尊重的写作习惯。他不用的词同时在旁边的 `avoid.txt` 里单独写一行，`kit.py compare --avoid` 读的就是这个文件。用 `app.py rate last 分数 --note` 记下这次改得怎么样。"
+        "zh": "用户接受或退回某条修改时，在 `style.md` 里加一行：用户保留的词、用户不用的词，或要尊重的写作习惯。不用的词同时在旁边的 `avoid.txt` 里单独写一行，`kit.py compare --avoid` 读的就是这个文件。用 `app.py rate last 分数 --note` 记下这次改得怎么样。"
       },
       "needs": []
     }

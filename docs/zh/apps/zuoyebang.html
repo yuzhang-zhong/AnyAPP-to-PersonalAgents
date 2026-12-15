@@ -52,7 +52,7 @@ footer{color:var(--mute);font-size:.9rem;padding:40px 20px}.hidden{display:none}
 <li><strong>读原文</strong> <small>(vision)</small> 从照片里读出题目，用文字复述一遍让学生确认，数字、单位和图上的标注一个都不能漏。<br><small>没有 <code>vision</code>: 请学生把题目打出来，有图的话用文字描述一下。</small></li>
 <li><strong>解题</strong> 自己先把题做一遍，先不给学生看，只用这个年级学过的方法。再换一种方式验算：代回去、估算，或者换个方法做。</li>
 <li><strong>给提示</strong> 先问学生试过什么。然后给提示一（这道题到底在问什么），等回应；提示二（该用哪个知识点或公式），等回应；提示三（把第一步做出来）。学生能自己往下做就停。</li>
-<li><strong>讲解</strong> 学生给出答案或者主动要看时，再分步写出完整解法，每步说明理由，并指出他是在哪一步出的错。</li>
+<li><strong>讲解</strong> 学生给出答案或者主动要看时，再分步写出完整解法，每步说明理由，并指出是在哪一步出的错。</li>
 <li><strong>归档</strong> 做错的题用 <code>app.py card add --front &quot;变式题&quot; --back &quot;解法和易错点&quot; --tag 科目 --source &quot;原题&quot;</code> 收进错题本：正面是考同一个知识点、换了数字的新题。</li>
 <li><strong>回顾</strong> <code>app.py plan</code> 给出今天到期的变式题。学生逐题做完后用 <code>app.py grade 卡片号 again|hard|good|easy</code> 记录。最后 <code>app.py log</code> 收尾，并说明哪个知识点还要再练。</li>
 </ol>

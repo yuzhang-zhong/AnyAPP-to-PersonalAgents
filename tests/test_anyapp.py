@@ -129,6 +129,15 @@ class Validate(Base):
         self.broken(lambda bp: bp["stages"][0].update(do={"en": "English only"}), "stages[0].do: needs text")
         self.broken(lambda bp: bp["unit"].update(name={"en": "episode", "zh": "  "}), "unit.name: needs text")
 
+    def test_he_or_she_about_the_person_is_a_problem(self):
+        self.broken(lambda bp: bp["stages"][0]["do"].update(zh="把清单给用户看，让他划掉已经会的。"),
+                    "stages[0].do.zh: says he or she")
+        self.broken(lambda bp: bp["sources"][0].update(en="Notes she wrote last week."), "sources[0].en: says he or she")
+        bp = self.example()
+        bp["stages"][0]["do"]["zh"] += "其他来源、他们和他人的说法都不算。"
+        bp["example"]["result"]["en"] = "Reply \"let her find the letter\" and chapter two follows it."
+        self.assertEqual(anyapp.validate(bp), [])
+
     def test_unknown_capability(self):
         self.broken(lambda bp: bp["caps"]["preferred"].append("teleport"), "unknown capability 'teleport'")
         self.broken(lambda bp: bp["stages"][0].update(needs=["teleport"]), "unknown capability 'teleport'")

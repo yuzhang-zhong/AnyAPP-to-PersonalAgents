@@ -69,7 +69,7 @@
       "fallback": {
         "web": {
           "en": "Work from the person's bank and any syllabus text they paste. Mark every rule you could not confirm as unconfirmed, and say the set was built without checking the current rules.",
-          "zh": "只用用户的题库和他贴进来的大纲内容。没法确认的规则都标上「未核实」，并说明这套题没有对照现行规定核对过。"
+          "zh": "只用用户的题库和用户贴进来的大纲内容。没法确认的规则都标上「未核实」，并说明这套题没有对照现行规定核对过。"
         }
       }
     },

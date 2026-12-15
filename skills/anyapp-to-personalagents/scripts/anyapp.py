@@ -291,10 +291,33 @@ def validate(bp):
     example = bp.get("example") or {}
     text("example.ask", example.get("ask"))
     text("example.result", example.get("result"))
+    for where in gendered_paths(bp):
+        errs.append(f"{where}: says he or she about someone whose gender is not known; "
+                    "write the person, they, 用户 or 对方")
     left = todo_paths(bp)
     if left:
         errs.append(f"{len(left)} TODO still to replace: {', '.join(left)}")
     return errs
+
+
+GENDERED_EN = re.compile(r"\b(?:he|she|him|his|her|hers|himself|herself)\b", re.I)
+GENDERED_ZH = re.compile(r"(?<![其吉])[他她](?![人们])|她们")
+
+
+def gendered_paths(value, path=""):
+    """Paths of text that call a person he or she. The worked example is left alone: its story may name one."""
+    if isinstance(value, dict):
+        found = []
+        for key, item in value.items():
+            if not path and key == "example":
+                continue
+            found += gendered_paths(item, f"{path}.{key}" if path else key)
+        return found
+    if isinstance(value, list):
+        return [p for i, item in enumerate(value) for p in gendered_paths(item, f"{path}[{i}]")]
+    if isinstance(value, str) and (GENDERED_ZH.search(value) or GENDERED_EN.search(value)):
+        return [path]
+    return []
 
 
 def is_todo(value):

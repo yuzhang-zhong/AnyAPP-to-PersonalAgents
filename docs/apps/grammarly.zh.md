@@ -23,7 +23,7 @@
    - 没有 `web`： 拿不准的地方保持原样，列到「未核实」里，让用户自己决定。
 4. **核对** 运行 `kit.py compare --source draft.md --result edited.md --no-longer`；状态文件夹里有了 `avoid.txt` 之后再加上 `--avoid`（用户要求扩写时去掉 `--no-longer`）。它列出的少了或多了的数字、查到的禁用词，要么改回来，要么写进提醒。再把改稿和原稿逐句对一遍：凡是会改变意思、人名或承诺的修改，都恢复原文，改成提醒。
 5. **交付** 先给干净的版本，再列最多八条修改、每条一句理由，最后是提醒事项。`app.py job done 单号 --output edited.md`，再 `app.py log`。
-6. **学习** 用户接受或退回某条修改时，在 `style.md` 里加一行：他保留的词、他不用的词，或要尊重的写作习惯。他不用的词同时在旁边的 `avoid.txt` 里单独写一行，`kit.py compare --avoid` 读的就是这个文件。用 `app.py rate last 分数 --note` 记下这次改得怎么样。
+6. **学习** 用户接受或退回某条修改时，在 `style.md` 里加一行：用户保留的词、用户不用的词，或要尊重的写作习惯。不用的词同时在旁边的 `avoid.txt` 里单独写一行，`kit.py compare --avoid` 读的就是这个文件。用 `app.py rate last 分数 --note` 记下这次改得怎么样。
 
 ## 它只问一次的问题
 
