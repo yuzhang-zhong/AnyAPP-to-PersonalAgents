@@ -225,11 +225,19 @@ class FeedLoop(Base):
         self.app("log", "20260302-02", "--title", "Quarks", "--topic", "physics", "--tag", "format=solo")
         low = self.app("rate", "20260302-02", "1", "--note", "太短 太难")
         self.assertEqual(low["arm"]["beta"], 2)
-        self.assertEqual((low["size"], low["depth"]), (10, 0))
+        self.assertEqual((low["size"], low["depth"]), (10, -1))     # physics only: history stays deeper
+        self.assertEqual(low["tuned"]["depth"], {"topic": "physics", "from": 0, "to": -1})
         again = self.app("rate", "20260302-02", "4")         # latest rating per unit wins
         self.assertEqual((again["arm"]["alpha"], again["arm"]["beta"]), (3.5, 1))
         stats = self.app("stats")
         self.assertEqual((stats["delivered"], stats["ratings"]), (2, 2))
+        self.assertEqual((stats["depth"], stats["topic_depth"]), (0, {"history": 1, "physics": -1}))
+        self.app("interest", "geology", "0.5")
+        depths = {}
+        for seed in range(30):
+            for brief in self.app("plan", "--n", "3", "--dry-run", seed=seed)["briefs"]:
+                depths[brief["topic"]] = brief["depth"]
+        self.assertEqual(depths, {"history": 1, "physics": -1, "geology": 0})
         self.assertIn("format", stats["tags"])
 
     def test_size_stays_inside_blueprint_limits(self):
@@ -401,7 +409,7 @@ class FeedLoop(Base):
     def test_keys_lists_what_can_be_set(self):
         listed = self.app("keys")
         keys = {row["key"]: row for row in listed["keys"]}
-        for key in ("language", "rhythm", "size", "depth", "style", "hosts", "per_day", "interests"):
+        for key in ("language", "rhythm", "size", "depth", "topic_depth", "style", "hosts", "per_day", "interests"):
             self.assertIn(key, keys)
         self.assertNotIn("new_per_day", keys)                              # a coach setting
         self.assertEqual(keys["per_day"]["now"], 2)

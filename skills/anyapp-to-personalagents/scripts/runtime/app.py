@@ -73,6 +73,11 @@ KEYS = (
      "风格要求，随便写；每份任务单都会带上。", "style=\"two hosts, plain words, no jargon\""),
     ("hosts", ("feed", "guide"), "Voices or presenters, a number or a list; copied into every brief.",
      "主持人或声音，写数量或名单；每份任务单都会带上。", "hosts=2"),
+    ("topic_depth", ("feed", "guide"),
+     "Topic -> depth (-2..2) for that topic alone. A note such as \"too hard\" on a rating moves the depth of "
+     "that unit's topic only; topics with no entry use `depth`.",
+     "主题 -> 只对这个主题生效的深浅（-2..2）。评价里写「太难」「太浅」只调整那一份成品所属主题的深浅；"
+     "没有单独设置的主题用 `depth`。", "topic_depth.physics=-1"),
     ("per_day", ("feed", "guide"), "Units per day the loop is due.", "到期当天做几份。", "per_day=1"),
     ("interests", ("feed", "guide"), "Topic -> weight. -1 never, 0..1 how large a share. Use `interest`.",
      "主题 -> 权重。-1 永不出现，0..1 表示占比。用 `interest` 命令改。", "interests.history=0.8"),
@@ -546,12 +551,31 @@ def size_of(ctx, override=None):
     return {"value": value, "unit": spec.get("unit")}
 
 
-def nudge(ctx, note):
-    """Move size and depth preferences from the words in a rating note."""
+def depth_for(ctx, topic=None):
+    """The depth for one topic: its own entry in topic_depth, else the general depth."""
+    prof = ctx.profile()
+    own = prof.get("topic_depth") or {}
+    return own.get(topic, prof.get("depth", 0)) if topic and isinstance(own, dict) else prof.get("depth", 0)
+
+
+def nudge(ctx, note, topic=None):
+    """Move size and depth preferences from the words in a rating note.
+
+    In feed and guide loops a depth note on a unit with a topic moves that topic's depth only:
+    "too hard" about physics says nothing about history."""
     prof, changes, text = ctx.profile(), {}, (note or "").lower()
     spec = (ctx.bp.get("unit") or {}).get("size") or {}
     for field, sign, words in NUDGES:
         if not any(word in text for word in words):
+            continue
+        if field == "depth" and topic and ctx.loop in ("feed", "guide"):
+            old = int(depth_for(ctx, topic))
+            new = max(-2, min(2, old + sign))
+            if new != old:
+                if not isinstance(prof.get("topic_depth"), dict):
+                    prof["topic_depth"] = {}
+                prof["topic_depth"][topic] = new
+                changes["depth"] = {"topic": topic, "from": old, "to": new}
             continue
         if field == "depth":
             new = max(-2, min(2, int(prof.get("depth", 0)) + sign))
@@ -986,7 +1010,7 @@ def plan_feed(ctx, args):
         episodes[topic] = episodes.get(topic, 0) + 1
         brief = {"unit_id": unit_id, "topic": topic, "source": pick["source"],
                  "why": why(ctx, pick), "unit": ctx.t(unit.get("name")), "format": unit.get("format"),
-                 "size": size_of(ctx, args.size), "depth": ctx.profile().get("depth", 0),
+                 "size": size_of(ctx, args.size), "depth": depth_for(ctx, topic),
                  "series_episode": episodes[topic] if topic else len(history) + len(waiting) + len(briefs) + 1,
                  "avoid_repeating": recent}
         brief.update(voice_of(ctx))
@@ -1147,10 +1171,10 @@ def cmd_rate(ctx, args):
            "topic": entry.get("topic"), "tags": entry.get("tags") or {},
            "date": ctx.today.isoformat()}
     append_jsonl(ctx.path("ratings.jsonl"), row)
-    changes = nudge(ctx, args.note)
+    changes = nudge(ctx, args.note, row["topic"])
     arm = arms(ctx).get(row["topic"]) if row["topic"] else None
     out = {"ok": True, "rated": row, "arm": arm, "tuned": changes,
-           "size": ctx.profile().get("size"), "depth": ctx.profile().get("depth")}
+           "size": ctx.profile().get("size"), "depth": depth_for(ctx, row["topic"])}
     if (args.note or "").strip():
         out["carried_forward"] = True
         if not changes:
@@ -1189,6 +1213,7 @@ def cmd_stats(ctx, args):
                           learned=bool(v.get("learned")))
                      for k, v in sorted(table.items(), key=lambda kv: -kv[1]["mean"])],
             "tags": dims, "size": ctx.profile().get("size"), "depth": ctx.profile().get("depth"),
+            "topic_depth": ctx.profile().get("topic_depth") or {},
             "streak": streak_info(ctx), "cards": {"total": len(cards), "by_box": boxes},
             "entries": len(ctx.entries()),
             "jobs": {"open": sum(j["status"] == "open" for j in jobs), "total": len(jobs)}}
