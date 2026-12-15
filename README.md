@@ -407,7 +407,7 @@ An open-source agent skill, MIT licensed, that turns an app into a skill a perso
 On 15 December 2026 we found no official MCP server or agent connector for any of the 30 apps in the catalog. That is the reason each one is in it. The check and its sources are in [docs/selection.md](docs/selection.md). Apps that do have one are listed as `use-connector`.
 
 **Has it been tested?**
-Yes, in three ways. 103 automated tests pass on Python 3.9 and 3.13. Version 2.0 of the skill and three generated skills loaded on OpenClaw 2026.12.12 and Hermes Agent 0.19.0. And on 15 December 2026 three fresh agent sessions, given only the skill folder and a person's request, handled 8 requests: 5 reached a delivered first unit, 3 of them with real audio, and 3 were correctly refused or pointed to a connector. Those sessions reported eight problems; version 2.1 fixes all eight. What went wrong and how each was fixed is in [docs/field-test.md](docs/field-test.md).
+Yes, in three ways. 104 automated tests pass on Python 3.9 and 3.13. The skill and three generated skills load on OpenClaw 2026.12.12 and Hermes Agent 0.19.0 (checked again with version 2.1). And on 15 December 2026 three fresh agent sessions, given only the skill folder and a person's request, handled 8 requests: 5 reached a delivered first unit, 3 of them with real audio, and 3 were correctly refused or pointed to a connector. Those sessions reported eight problems; version 2.1 fixes all eight. What went wrong and how each was fixed is in [docs/field-test.md](docs/field-test.md).
 
 **Is this an automation tool that controls apps?**
 No. It never signs in to, scrapes or automates an app. It makes new content from public sources and from files you provide.
@@ -439,11 +439,12 @@ skills/anyapp-to-personalagents/
   references/           method, blueprint schema, hosts, catalog pages (en, zh)
   scripts/anyapp.py     list, find, show, fit, new, validate, check, scaffold, build
   scripts/runtime/      app.py (memory and rhythm), kit.py (renderers)
-tests/                  103 tests, standard library only
+tests/                  104 tests, standard library only
 docs/selection.md       evidence for the 30 apps and the exclusions
 docs/flows/             60 workflow diagrams (30 apps, English and Chinese)
 docs/apps/              one page per app
 docs/field-test.md      what three fresh agent sessions did with the skill
+docs/llms.txt           a plain-text map of the project for language models
 tools/build_site.py     draws the diagrams and pages from the catalog
 ```
 

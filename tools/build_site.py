@@ -8,7 +8,7 @@ Reads skills/anyapp-to-personalagents/catalog/*.json and writes:
   docs/index.html, docs/zh/index.html   gallery with search and filters
   docs/apps/<id>.md, <id>.zh.md        one page per app, readable on GitHub
   docs/apps/<id>.html, docs/zh/apps/<id>.html   the same pages for the site
-  docs/sitemap.xml, docs/robots.txt, docs/.nojekyll
+  docs/sitemap.xml, docs/robots.txt, docs/llms.txt, docs/.nojekyll
   README.md, README.zh-CN.md            the block between the flows markers
 
 Standard library only. Run from the repository root:
@@ -712,6 +712,51 @@ def index_page(bps, lang, today):
     return page_shell(lang, title, desc, canonical, alternate, "\n".join(b), ld, depth=1 if zh else 0)
 
 
+def llms_txt(bps):
+    """A plain-text map of the site for language models, in the llms.txt layout."""
+    out = [
+        "# AnyAPP-to-PersonalAgents",
+        "",
+        "> An open-source Agent Skill that turns any app into a skill a personal agent runs for one person. "
+        "Instead of operating the app, the agent rebuilds what the app is for: it researches, writes, renders, "
+        "remembers and delivers on a rhythm. Ships {} worked blueprints for widely used apps in China and the "
+        "United States, a runtime engine with memory, and renderers for audio, pages, flashcards, calendars "
+        "and feeds. MIT licence. Works with OpenClaw, Hermes Agent, Claude Code, Codex and any host that reads "
+        "SKILL.md.".format(len(bps)),
+        "",
+        "An app is treated as a loop, not a screen. Five loops cover the catalog: feed, coach, studio, ledger "
+        "and guide. A fit gate decides first whether an app should be rebuilt, kept as a companion, reached "
+        "through its own connector, or left alone because its value is other people.",
+        "",
+        "## Start here",
+        "",
+        "- [README]({}/blob/main/README.md): what it is, install commands, the 30 workflows, comparison, FAQ".format(REPO),
+        "- [SKILL.md]({}/blob/main/skills/anyapp-to-personalagents/SKILL.md): the procedure an agent follows".format(REPO),
+        "- [Blueprint reference]({}/blob/main/skills/anyapp-to-personalagents/references/blueprint.md): "
+        "the schema, capabilities and renderers".format(REPO),
+        "- [Hosts]({}/blob/main/skills/anyapp-to-personalagents/references/hosts.md): "
+        "install paths and what was tested on each host".format(REPO),
+        "- [Field test]({}/blob/main/docs/field-test.md): eight requests run by fresh agent sessions, "
+        "what went wrong and how it was fixed".format(REPO),
+        "- [How the 30 apps were chosen]({}/blob/main/docs/selection.md): usage figures with sources, "
+        "and the apps left out".format(REPO),
+        "- [README in Simplified Chinese]({}/blob/main/README.zh-CN.md)".format(REPO),
+        "",
+    ]
+    for loop in ORDER:
+        out += ["## {} loop".format(loop.capitalize()), ""]
+        for bp in bps:
+            if bp["loop"] == loop:
+                app = bp["app"]
+                local = " ({})".format(app["name_local"]) if app.get("name_local") else ""
+                out.append("- [{}{}]({}/blob/main/docs/apps/{}.md): {}".format(
+                    app["name"], local, REPO, bp["id"], clean(tx(bp["behavior"], "en")).rstrip(".")))
+        out.append("")
+    out += ["## Optional", "",
+            "- [Citation file]({}/blob/main/CITATION.cff)".format(REPO), ""]
+    return "\n".join(out)
+
+
 def main():
     global BASE
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
@@ -729,6 +774,7 @@ def main():
             wanted = {DOCS / "flows" / "{}{}.svg".format(bp["id"], suffix): flow_svg(bp, lang) for bp in bps}
             wanted[DOCS / "overview{}.svg".format(suffix)] = overview_svg(bps, lang)
             wanted.update({DOCS / "apps" / "{}{}.md".format(bp["id"], suffix): app_md(bp, bps, lang) for bp in bps})
+            wanted[DOCS / "llms.txt"] = llms_txt(bps)
             stale += [str(p.relative_to(ROOT)) for p, text in wanted.items()
                       if not p.is_file() or p.read_text(encoding="utf-8") != text]
             readme = ROOT / ("README.zh-CN.md" if lang == "zh" else "README.md")
@@ -752,6 +798,7 @@ def main():
         (DOCS / rel).write_text(index_page(bps, lang, args.date), encoding="utf-8")
         urls.append("zh/" if lang == "zh" else "")
     (DOCS / ".nojekyll").write_text("", encoding="utf-8")
+    (DOCS / "llms.txt").write_text(llms_txt(bps), encoding="utf-8")
     (DOCS / "robots.txt").write_text("User-agent: *\nAllow: /\n\nSitemap: {}/sitemap.xml\n".format(BASE), encoding="utf-8")
     items = "".join("<url><loc>{}/{}</loc><lastmod>{}</lastmod></url>\n".format(BASE, u, args.date) for u in sorted(urls))
     (DOCS / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + items + "</urlset>\n", encoding="utf-8")

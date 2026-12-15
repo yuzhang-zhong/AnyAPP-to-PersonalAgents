@@ -37,6 +37,17 @@ class SiteTests(unittest.TestCase):
             for target in shown + re.findall(r'<a href="(docs/apps/[^"]+)"', text):
                 self.assertTrue((ROOT / target).is_file(), target)
 
+    def test_llms_txt_lists_every_app_and_its_links_resolve(self):
+        text = (DOCS / "llms.txt").read_text(encoding="utf-8")
+        self.assertTrue(text.startswith("# AnyAPP-to-PersonalAgents\n\n> "))
+        links = re.findall(r"\]\((https://[^)\s]+)\)", text)
+        prefix = "https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/main/"
+        for link in links:
+            self.assertTrue(link.startswith(prefix), link)
+            self.assertTrue((ROOT / link[len(prefix):]).is_file(), link)
+        for app in IDS:
+            self.assertIn("docs/apps/%s.md)" % app, text)
+
     def test_generated_files_are_current(self):
         done = subprocess.run([sys.executable, str(ROOT / "tools" / "build_site.py"), "--check"],
                               capture_output=True, text=True)
