@@ -49,7 +49,7 @@
       "id": "outline",
       "do": {
         "en": "Read the document and list the 20 to 40 facts, definitions, steps and distinctions worth remembering for the person's purpose, each with its page or section. Show the list and let them strike out what they already know.",
-        "zh": "读完资料，按用户的目的列出 20 到 40 个值得记住的事实、定义、步骤和容易混淆的区别，每条注明页码或小节。把清单给用户看，让他划掉已经会的。"
+        "zh": "读完资料，按用户的目的列出 20 到 40 个值得记住的事实、定义、步骤和容易混淆的区别，每条注明页码或小节。把清单给用户看，请用户划掉已经会的。"
       },
       "needs": ["files"],
       "fallback": {

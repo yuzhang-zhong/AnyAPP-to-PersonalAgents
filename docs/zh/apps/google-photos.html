@@ -50,7 +50,7 @@ footer{color:var(--mute);font-size:.9rem;padding:40px 20px}.hidden{display:none}
 <h2>具体分哪几步</h2>
 <ol class="steps">
 <li><strong>收材料</strong> <small>(files)</small> <code>app.py job new --input 照片...</code> 开一单，并给每张照片记下校验值。<code>kit.py photos --images 照片... --out photos.json</code> 按拍摄时间排好、按天分组，并标出比其他照片糊得多的（<code>soft</code>）和跟前面某张几乎一样的（<code>like</code>）。</li>
-<li><strong>挑选</strong> <small>(vision)</small> 每张照片都看一遍，<code>photos.json</code> 里的标记只当提示，取舍要自己看了再定。去掉糊的、闭眼的和几乎一样的，每天留下最好的几张，总数不超过设定的张数，并确认必须出现的人和时刻都在。<br><small>没有 <code>vision</code>: 只按时间来挑：连拍的只留一张，每天均匀取几张。把选中的文件名列给用户，请他先换上自己最喜欢的，再往下做。</small></li>
+<li><strong>挑选</strong> <small>(vision)</small> 每张照片都看一遍，<code>photos.json</code> 里的标记只当提示，取舍要自己看了再定。去掉糊的、闭眼的和几乎一样的，每天留下最好的几张，总数不超过设定的张数，并确认必须出现的人和时刻都在。<br><small>没有 <code>vision</code>: 只按时间来挑：连拍的只留一张，每天均匀取几张。把选中的文件名列给用户，请用户先换上自己最喜欢的，再往下做。</small></li>
 <li><strong>配字幕</strong> 给选中的每张照片写一句简短说明：在哪里、有谁、值得记住的一个细节。只写照片里看得到的，或用户告诉过你的。</li>
 <li><strong>出页面</strong> 把选中的照片复制到相册文件夹，在里面写一份 <code>album.md</code>：每天一个 <code>## </code> 标题，下面每张照片一行 <code>![说明](photo.jpg)</code>，按顺序排。<code>kit.py page --in album.md --out album.html</code> 生成相册页，结果里的 <code>missing_images</code> 必须是空的。用户想要一个能直接发出去的文件时，加上 <code>--embed-images</code>。</li>
 <li><strong>出视频</strong> <small>(ffmpeg)</small> <code>kit.py video --images 选中的照片... --out recap.mp4 --seconds 2.5</code> 按顺序把选中的照片做成回顾短片。<br><small>没有 <code>ffmpeg</code>: 不做短片，说明这台机器没装 ffmpeg，只交付相册页。</small></li>

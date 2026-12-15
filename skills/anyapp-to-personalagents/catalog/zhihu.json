@@ -41,7 +41,7 @@
   "sources": [
     {"en": "Primary evidence found by web search: studies, official statistics, original documents, practitioners writing under their own names.", "zh": "联网找到的一手证据：研究论文、官方统计、原始文件、实名从业者写的文章。"},
     {"en": "The strongest published statement of each position, in the words of someone who holds it.", "zh": "每种立场最有分量的公开表述，出自真正持这个立场的人。"},
-    {"en": "The person's own situation, when the question is about a decision they face.", "zh": "如果问题关系到用户自己的决定，还要用上他的具体情况。"}
+    {"en": "The person's own situation, when the question is about a decision they face.", "zh": "如果问题关系到用户自己的决定，还要用上用户的具体情况。"}
   ],
   "stages": [
     {

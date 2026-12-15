@@ -78,7 +78,7 @@
       "id": "intake",
       "do": {
         "en": "Read the text and pick the words and phrases this person probably does not know, judged by their level and by the cards they already have. Show the list and let them strike out the ones they know.",
-        "zh": "读用户给的文本，结合他的水平和已有卡片，挑出他多半不认识的词和短语。把词表给他看，认识的让他划掉。"
+        "zh": "读用户给的文本，结合用户的水平和已有卡片，挑出用户多半不认识的词和短语。把词表给用户看，认识的请用户划掉。"
       },
       "needs": []
     },
@@ -150,7 +150,7 @@
   "feedback": {
     "signal": {
       "en": "Each word is graded again, hard, good or easy, and the words the person strikes from a proposed list show their real level.",
-      "zh": "每个词记为 again、hard、good 或 easy；用户从候选词表里划掉哪些词，也反映出他的真实水平。"
+      "zh": "每个词记为 again、hard、good 或 easy；用户从候选词表里划掉哪些词，也反映出用户的真实水平。"
     },
     "tunes": [
       {

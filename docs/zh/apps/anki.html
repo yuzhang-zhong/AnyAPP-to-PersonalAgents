@@ -49,7 +49,7 @@ footer{color:var(--mute);font-size:.9rem;padding:40px 20px}.hidden{display:none}
 <p><strong>你说：</strong> 这是我统计学课本第 6 章的 PDF，1 月 18 日考试。帮我做一副我真能背完的 Anki 卡片。</p><p><strong>你拿到：</strong> 从第 6 章做出 31 张卡，每张带页码，比如「95% 置信区间里的 95% 描述的是什么？」（第 214 页）。每晚 20:00 在对话里复习，每天学 8 张新卡，四天学完整副；答错的卡在 1、2、4、7、15、30 天后再出现。另附可以导入 Anki 的 ch6-inference.tsv 和一份可打印的卡片表。</p>
 <h2>具体分哪几步</h2>
 <ol class="steps">
-<li><strong>列提纲</strong> <small>(files)</small> 读完资料，按用户的目的列出 20 到 40 个值得记住的事实、定义、步骤和容易混淆的区别，每条注明页码或小节。把清单给用户看，让他划掉已经会的。<br><small>没有 <code>files</code>: 请用户把正文一节一节贴进对话，出处用小节标题代替页码。</small></li>
+<li><strong>列提纲</strong> <small>(files)</small> 读完资料，按用户的目的列出 20 到 40 个值得记住的事实、定义、步骤和容易混淆的区别，每条注明页码或小节。把清单给用户看，请用户划掉已经会的。<br><small>没有 <code>files</code>: 请用户把正文一节一节贴进对话，出处用小节标题代替页码。</small></li>
 <li><strong>做卡片</strong> 每条写成一张卡：正面的问题只有一个答案，背面不超过 40 个汉字或 25 个英文词，超过三项的列表拆成几张。存成 <code>new-cards.json</code>，里面是一个列表，每项有 front、back、tag（这副卡片的名称）和 source（书名、小节和页码），用 <code>app.py card import new-cards.json --max-words 25</code> 导入，它会列出重复的卡、缺正面或背面的行，以及背面太长的卡；开始复习前把这些缩短或拆开；之后要补单张卡片，用 <code>app.py card add --front &quot;...&quot; --back &quot;...&quot; --tag 名称 --source &quot;书名 第12页&quot;</code>。</li>
 <li><strong>查证</strong> 把每张卡放回它出自的那段原文旁边再读一遍。答案在原文里找不到的、问题有两种答法的、和别的卡重复的，改掉或删掉。</li>
 <li><strong>练一轮</strong> <code>app.py plan</code> 给出今天到期的卡和可以新学的卡。一次只出一张的正面，等用户回答，再给背面，用 <code>app.py grade 卡片号 again|hard|good|easy</code> 记录；同一张卡错了两次，就先改写或拆开，再让它回来。</li>

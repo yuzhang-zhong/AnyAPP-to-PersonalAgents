@@ -41,7 +41,7 @@
   "sources": [
     {"en": "Official pages found by web search: the venue, the transport operator, the brand, the booking page, for opening hours and prices.", "zh": "联网找到的官方页面：场馆、交通运营方、品牌、预订页，用来确认营业时间和价格。"},
     {"en": "Independent reviews and local reporting, at least two per pick.", "zh": "独立的评价和本地报道，每个推荐至少两处。"},
-    {"en": "The person's own constraints for this decision, and guides made for them before.", "zh": "用户这次给的限制条件，以及之前为他做过的攻略。"}
+    {"en": "The person's own constraints for this decision, and guides made for them before.", "zh": "用户这次给的限制条件，以及之前为用户做过的攻略。"}
   ],
   "stages": [
     {

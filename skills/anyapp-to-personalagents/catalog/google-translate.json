@@ -42,7 +42,7 @@
   "sources": [
     {"en": "The document the person hands over, as a file.", "zh": "用户交过来的文件。"},
     {"en": "The personal glossary and style notes in `glossary.md` in the state folder, built from the person's own terms and corrections.", "zh": "状态文件夹里的 `glossary.md`：个人术语表和文风笔记，来自用户给的固定译法和历次修改。"},
-    {"en": "Translations or original writing the person shares, as a model of how they write in the target language.", "zh": "用户提供的旧译文或自己写的东西，用来参照他在目标语言里的写法。"},
+    {"en": "Translations or original writing the person shares, as a model of how they write in the target language.", "zh": "用户提供的旧译文或自己写的东西，用来参照用户在目标语言里的写法。"},
     {"en": "Established names found by web search: an organisation's own name in the target language, the published title of a law, a standard or a book.", "zh": "联网查到的通行译名：机构自己在目标语言里用的名称，法律、标准和书籍已经出版的译名。"}
   ],
   "stages": [

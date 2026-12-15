@@ -100,7 +100,7 @@
       "fallback": {
         "vision": {
           "en": "Pick by time alone: one photo from each burst and an even spread across each day. Show the list by file name and ask the person to swap in their favourites before going on.",
-          "zh": "只按时间来挑：连拍的只留一张，每天均匀取几张。把选中的文件名列给用户，请他先换上自己最喜欢的，再往下做。"
+          "zh": "只按时间来挑：连拍的只留一张，每天均匀取几张。把选中的文件名列给用户，请用户先换上自己最喜欢的，再往下做。"
         }
       }
     },

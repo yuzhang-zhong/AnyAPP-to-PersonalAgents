@@ -78,7 +78,7 @@
       "id": "explain",
       "do": {
         "en": "After the student answers or asks for it, show the full solution in numbered steps with the reason for each, and name the exact step where their attempt went wrong.",
-        "zh": "学生给出答案或者主动要看时，再分步写出完整解法，每步说明理由，并指出他是在哪一步出的错。"
+        "zh": "学生给出答案或者主动要看时，再分步写出完整解法，每步说明理由，并指出是在哪一步出的错。"
       },
       "needs": []
     },

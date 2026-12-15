@@ -146,7 +146,7 @@
       "id": "adapt",
       "do": {
         "en": "When the person reports the run, ask for a 1-5 rating and record it with `app.py rate UNIT STARS --note \"28 min, effort 7, too hard\"`; words such as too long or too hard change the next session. If they report pain, injury, dizziness or chest discomfort, plan no hard running, say this is not medical advice and tell them to see a doctor before running again.",
-        "zh": "用户报告跑步情况后，请他打 1 到 5 分，用 `app.py rate 单元号 分数 --note \"28 分钟，吃力程度 7，太难\"` 记下来；「太长」「太难」这类话会改变下一次的安排。如果提到疼痛、受伤、头晕或胸闷，就不再安排有强度的跑步，说明这不是医疗建议，并提醒先看医生再继续跑。"
+        "zh": "用户报告跑步情况后，请用户打 1 到 5 分，用 `app.py rate 单元号 分数 --note \"28 分钟，吃力程度 7，太难\"` 记下来；「太长」「太难」这类话会改变下一次的安排。如果提到疼痛、受伤、头晕或胸闷，就不再安排有强度的跑步，说明这不是医疗建议，并提醒先看医生再继续跑。"
       },
       "needs": []
     }

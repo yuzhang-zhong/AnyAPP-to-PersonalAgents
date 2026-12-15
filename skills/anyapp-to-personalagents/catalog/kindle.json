@@ -40,7 +40,7 @@
   ],
   "sources": [
     {"en": "The person's own highlights and notes: `My Clippings.txt` or a pasted export, each entry with its book, location and date.", "zh": "用户自己的划线和批注：`My Clippings.txt` 或粘贴来的导出内容，每条都带书名、位置和日期。"},
-    {"en": "The notes the person typed next to a highlight, taken as the best sign of what matters to them.", "zh": "用户在划线旁边写下的批注，这是判断他看重什么的最好依据。"},
+    {"en": "The notes the person typed next to a highlight, taken as the best sign of what matters to them.", "zh": "用户在划线旁边写下的批注，这是判断用户看重什么的最好依据。"},
     {"en": "The cards already in the deck and how each was graded.", "zh": "卡组里已有的卡片，以及每张卡之前的掌握情况。"}
   ],
   "stages": [
