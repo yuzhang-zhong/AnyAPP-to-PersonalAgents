@@ -1,0 +1,735 @@
+{
+  "schema": 2,
+  "checked": "2026-12-15",
+  "apps": [
+    {
+      "name": "WeChat",
+      "name_local": "微信",
+      "aliases": [
+        "Weixin",
+        "微信支付",
+        "WeChat Pay",
+        "公众号",
+        "小程序"
+      ],
+      "region": "CN",
+      "verdict": "network-bound",
+      "reason": {
+        "en": "The value is the people, groups, official accounts and mini programs that live inside WeChat. None of that exists outside it, so there is no loop to rebuild.",
+        "zh": "微信的价值在于里面的人、群、公众号和小程序，这些在微信之外不存在，没有可以重建的循环。"
+      },
+      "source": "general knowledge",
+      "instead": {
+        "en": "Nothing is rebuilt; the agent can draft a message for the person to send, or summarise an export or screenshots the person provides.",
+        "zh": "不做重建；智能体可以替用户起草一条由用户自己发出的消息，或者总结用户提供的导出内容和截图。"
+      }
+    },
+    {
+      "name": "WhatsApp",
+      "name_local": null,
+      "aliases": [
+        "Whats App"
+      ],
+      "region": "GLOBAL",
+      "verdict": "network-bound",
+      "reason": {
+        "en": "The value is the person's contacts and chats. An agent cannot stand in for the people on the other end.",
+        "zh": "价值在于用户的联系人和聊天，智能体替代不了对面的人。"
+      },
+      "source": "general knowledge",
+      "instead": {
+        "en": "Nothing is rebuilt; the agent can draft a reply for the person to send, or summarise a chat export the person provides.",
+        "zh": "不做重建；智能体可以起草一条由用户自己发出的回复，或者总结用户导出的聊天记录。"
+      }
+    },
+    {
+      "name": "Douyin",
+      "name_local": "抖音",
+      "aliases": [
+        "Douyin short video",
+        "抖音短视频"
+      ],
+      "region": "CN",
+      "verdict": "network-bound",
+      "reason": {
+        "en": "The feed is other people's videos, live streams and shops. An agent cannot make that feed. No official MCP was found; community servers exist.",
+        "zh": "信息流里是别人拍的视频、直播和店铺，智能体造不出这个信息流。没有找到官方 MCP，只有社区做的。"
+      },
+      "source": "https://www.digitaling.com/articles/1643879.html",
+      "instead": {
+        "en": "Nothing is rebuilt; for making your own short videos see the jianying blueprint, and for learning from video see bilibili and youtube.",
+        "zh": "不做重建；想自己做短视频看 jianying 蓝图，想从视频里学东西看 bilibili 和 youtube 蓝图。"
+      }
+    },
+    {
+      "name": "TikTok",
+      "name_local": null,
+      "aliases": [
+        "Tik Tok"
+      ],
+      "region": "GLOBAL",
+      "verdict": "network-bound",
+      "reason": {
+        "en": "The feed is other people's videos. The only official connector found is TikTok for Business, which manages ad campaigns, not the consumer app.",
+        "zh": "信息流里是别人的视频。找到的唯一官方连接器是 TikTok for Business，用来管理广告，不是面向普通用户的。"
+      },
+      "source": "Claude connector directory, looked up 2026-12-15",
+      "instead": {
+        "en": "Nothing is rebuilt; advertisers can use the official TikTok for Business connector, and the youtube blueprint covers learning from a video you choose.",
+        "zh": "不做重建；广告主可以用官方的 TikTok for Business 连接器，从自己选的视频里学东西可以看 youtube 蓝图。"
+      }
+    },
+    {
+      "name": "Meituan",
+      "name_local": "美团",
+      "aliases": [
+        "美团外卖",
+        "Meituan Waimai",
+        "大众点评",
+        "Dianping"
+      ],
+      "region": "CN",
+      "verdict": "network-bound",
+      "reason": {
+        "en": "The value is live inventory: restaurants, riders, group deals and rooms held by the service. No official MCP was found.",
+        "zh": "价值在于平台手里的实时供给：餐馆、骑手、团购和房间。没有找到官方 MCP。"
+      },
+      "source": "https://eu.36kr.com/zh/p/4053377095390343",
+      "instead": {
+        "en": "Nothing is rebuilt; the agent can plan the week's meals (see xiachufang) or compare options the person pastes in, and the person places the order.",
+        "zh": "不做重建；智能体可以排一周的菜单（见 xiachufang 蓝图），或者比较用户贴进来的选项，下单由用户自己来。"
+      }
+    },
+    {
+      "name": "Taobao",
+      "name_local": "淘宝",
+      "aliases": [
+        "手机淘宝",
+        "Tmall",
+        "天猫",
+        "淘宝闪购"
+      ],
+      "region": "CN",
+      "verdict": "network-bound",
+      "reason": {
+        "en": "The value is a marketplace of sellers, live stock and payment. The official MCP servers opened in August 2026 are for merchants and service providers, not shoppers.",
+        "zh": "价值在于卖家、实时库存和支付组成的市场。2026 年 8 月开放的官方 MCP 是给商家和服务商用的，不面向买家。"
+      },
+      "source": "https://news.qq.com/rain/a/20260805A08ROK00",
+      "instead": {
+        "en": "Nothing is rebuilt; the agent can write a buying guide from public sources (see xiaohongshu), and the person shops and pays.",
+        "zh": "不做重建；智能体可以根据公开资料写一份选购攻略（见 xiaohongshu 蓝图），逛和付款由用户自己来。"
+      }
+    },
+    {
+      "name": "Uber",
+      "name_local": null,
+      "aliases": [
+        "Uber Eats",
+        "优步"
+      ],
+      "region": "US",
+      "verdict": "network-bound",
+      "reason": {
+        "en": "The value is live inventory: drivers and cars near you, and a payment at the end.",
+        "zh": "价值在于实时供给：你附近的司机和车，最后还有一笔支付。"
+      },
+      "source": "general knowledge",
+      "instead": {
+        "en": "Nothing is rebuilt; the agent can work out when to leave and what to tell the driver, and the person requests the ride.",
+        "zh": "不做重建；智能体可以算好几点出发、要跟司机说什么，叫车由用户自己来。"
+      }
+    },
+    {
+      "name": "DiDi",
+      "name_local": "滴滴出行",
+      "aliases": [
+        "滴滴",
+        "Didi Chuxing",
+        "滴滴打车"
+      ],
+      "region": "CN",
+      "verdict": "network-bound",
+      "reason": {
+        "en": "The value is live inventory: drivers and cars near you, and a payment at the end.",
+        "zh": "价值在于实时供给：你附近的司机和车，最后还有一笔支付。"
+      },
+      "source": "general knowledge",
+      "instead": {
+        "en": "Nothing is rebuilt; the agent can work out when to leave and what to tell the driver, and the person requests the ride.",
+        "zh": "不做重建；智能体可以算好几点出发、要跟司机说什么，叫车由用户自己来。"
+      }
+    },
+    {
+      "name": "Instagram",
+      "name_local": null,
+      "aliases": [
+        "Instagram Reels"
+      ],
+      "region": "GLOBAL",
+      "verdict": "network-bound",
+      "reason": {
+        "en": "The value is the people you follow and who follow you. An agent cannot rebuild a social graph.",
+        "zh": "价值在于你关注的人和关注你的人，智能体重建不了社交关系。"
+      },
+      "source": "general knowledge",
+      "instead": {
+        "en": "Nothing is rebuilt; the agent can draft captions for the person to post, or turn the person's own photos into an album (see google-photos).",
+        "zh": "不做重建；智能体可以起草由用户自己发布的配文，或者把用户自己的照片做成相册（见 google-photos 蓝图）。"
+      }
+    },
+    {
+      "name": "Tinder",
+      "name_local": null,
+      "aliases": [
+        "探探",
+        "Tantan",
+        "Bumble",
+        "Hinge"
+      ],
+      "region": "GLOBAL",
+      "verdict": "network-bound",
+      "reason": {
+        "en": "The value is other people being there, and they expect to be talking to a person.",
+        "zh": "价值在于对面有真人，而且对方期待和自己说话的是一个人。"
+      },
+      "source": "general knowledge",
+      "instead": {
+        "en": "Nothing is rebuilt, and the agent does not chat as the person; it can suggest wording that the person sends in their own name.",
+        "zh": "不做重建，智能体也不替用户聊天；它可以给出措辞建议，由用户以自己的名义发出。"
+      }
+    },
+    {
+      "name": "Alipay",
+      "name_local": "支付宝",
+      "aliases": [
+        "Ant Group Alipay",
+        "蚂蚁支付宝",
+        "花呗",
+        "余额宝"
+      ],
+      "region": "CN",
+      "verdict": "network-bound",
+      "reason": {
+        "en": "The value is moving money, and an agent must not rebuild payment rails. Alipay's official payment MCP is merchant-side: it lets a developer or merchant create, query and refund payments, and it does not reach a consumer's wallet.",
+        "zh": "价值在于资金流转，智能体不应该重建支付通道。支付宝的官方支付 MCP 面向商家：开发者或商家用它创建、查询和退款，碰不到个人用户的钱包。"
+      },
+      "source": "https://m.jiemian.com/article/12614334.html",
+      "instead": {
+        "en": "Nothing is rebuilt; merchants can use the official payment MCP, and the agent can review a bill export the person provides (see rocket-money).",
+        "zh": "不做重建；商家可以用官方的支付 MCP，个人可以把账单导出来交给智能体做回顾（见 rocket-money 蓝图）。"
+      }
+    },
+    {
+      "name": "Reddit",
+      "name_local": null,
+      "aliases": [
+        "subreddit"
+      ],
+      "region": "US",
+      "verdict": "network-bound",
+      "reason": {
+        "en": "The value is the community: people posting, voting and answering. No official consumer MCP was found as of December 2026.",
+        "zh": "价值在于社区本身：有人发帖、投票、回答。截至 2026 年 12 月没有找到面向普通用户的官方 MCP。"
+      },
+      "source": "https://cryptobriefing.com/reddit-mcp-server-ai-agents-ads/",
+      "instead": {
+        "en": "Nothing is rebuilt; for one researched answer that maps where people disagree, see the zhihu blueprint.",
+        "zh": "不做重建；想要一份查证过、标出分歧的回答，可以看 zhihu 蓝图。"
+      }
+    },
+    {
+      "name": "Amap",
+      "name_local": "高德地图",
+      "aliases": [
+        "Gaode",
+        "高德",
+        "AutoNavi",
+        "Gaode Maps"
+      ],
+      "region": "CN",
+      "verdict": "use-connector",
+      "reason": {
+        "en": "Amap publishes an official MCP server with geocoding, routing, place search and weather. It needs a developer key and serves map data, not your saved places.",
+        "zh": "高德有官方 MCP，提供地理编码、路线规划、地点搜索和天气。需要开发者 Key，给的是地图数据，不是你的收藏。"
+      },
+      "source": "https://lbs.amap.com/api/mcp-server/summary",
+      "instead": {
+        "en": "Connect the official Amap MCP server and let the agent plan routes with it.",
+        "zh": "接上高德官方 MCP，让智能体用它规划路线。"
+      }
+    },
+    {
+      "name": "Baidu Maps",
+      "name_local": "百度地图",
+      "aliases": [
+        "Baidu Map",
+        "百度地图导航"
+      ],
+      "region": "CN",
+      "verdict": "use-connector",
+      "reason": {
+        "en": "Baidu Maps publishes an official MCP server. It needs a developer key and serves map data, not user data.",
+        "zh": "百度地图有官方 MCP。需要开发者 Key，给的是地图数据，不是用户数据。"
+      },
+      "source": "https://github.com/baidu-maps/mcp",
+      "instead": {
+        "en": "Connect the official Baidu Maps MCP server.",
+        "zh": "接上百度地图官方 MCP。"
+      }
+    },
+    {
+      "name": "WPS Office",
+      "name_local": "WPS",
+      "aliases": [
+        "金山办公",
+        "Kingsoft Office",
+        "WPS 365",
+        "金山文档"
+      ],
+      "region": "CN",
+      "verdict": "use-connector",
+      "reason": {
+        "en": "The WPS Open Platform documents an official MCP server. Whether it covers personal accounts or only WPS 365 could not be read.",
+        "zh": "WPS 开放平台有官方 MCP 的使用文档。它覆盖个人账号还是只支持 WPS 365，没能读到。"
+      },
+      "source": "https://open.wps.cn/documents/app-integration-dev/mcp-server/use-guide.html",
+      "instead": {
+        "en": "Use the official WPS MCP server; documents are also ordinary files that any agent can read and write.",
+        "zh": "用 WPS 官方 MCP；文档本身也是普通文件，任何智能体都能直接读写。"
+      }
+    },
+    {
+      "name": "Feishu",
+      "name_local": "飞书",
+      "aliases": [
+        "Lark",
+        "Larksuite",
+        "飞书文档"
+      ],
+      "region": "CN",
+      "verdict": "use-connector",
+      "reason": {
+        "en": "Lark publishes an official OpenAPI MCP server, plus an official CLI and an OpenClaw plugin. It is a work tool: the data belongs to the tenant and needs admin consent.",
+        "zh": "飞书有官方的 OpenAPI MCP，还有官方 CLI 和 OpenClaw 插件。它是工作工具，数据归企业租户，需要管理员同意。"
+      },
+      "source": "https://open.larksuite.com/document/uAjLw4CM/ukTMukTMukTM/mcp_integration/mcp_installation.md",
+      "instead": {
+        "en": "Connect the official Feishu / Lark MCP server.",
+        "zh": "接上飞书官方 MCP。"
+      }
+    },
+    {
+      "name": "DingTalk",
+      "name_local": "钉钉",
+      "aliases": [
+        "Ding Talk",
+        "阿里钉钉"
+      ],
+      "region": "CN",
+      "verdict": "use-connector",
+      "reason": {
+        "en": "DingTalk publishes an official MCP server for contacts, calendar, to-dos, robot messages and check-in, plus an official CLI.",
+        "zh": "钉钉有官方 MCP，覆盖通讯录、日历、待办、机器人消息和打卡，另有官方 CLI。"
+      },
+      "source": "https://github.com/open-dingtalk/dingtalk-mcp",
+      "instead": {
+        "en": "Connect the official DingTalk MCP server.",
+        "zh": "接上钉钉官方 MCP。"
+      }
+    },
+    {
+      "name": "Tonghuashun",
+      "name_local": "同花顺",
+      "aliases": [
+        "iFinD",
+        "10jqka",
+        "同花顺炒股"
+      ],
+      "region": "CN",
+      "verdict": "use-connector",
+      "reason": {
+        "en": "Tonghuashun launched the official iFinD MCP in March 2026 with market, fund, macro and filing data. It needs an iFinD terminal key, so it is the professional data terminal and not the consumer app account. An agent must never trade.",
+        "zh": "同花顺在 2026 年 3 月上线了官方 iFinD MCP，提供行情、基金、宏观和公告数据。需要 iFinD 终端的 Key，所以对应的是专业数据终端，不是 App 里的个人账号。智能体绝不替人交易。"
+      },
+      "source": "https://stock.10jqka.com.cn/20260312/c675239015.shtml",
+      "instead": {
+        "en": "Use the official iFinD MCP for data; placing or changing a trade stays with the person.",
+        "zh": "数据用官方 iFinD MCP；下单和改单只能由用户自己来。"
+      }
+    },
+    {
+      "name": "Meitu",
+      "name_local": "美图秀秀",
+      "aliases": [
+        "美图",
+        "Meitu Xiuxiu",
+        "MiracleVision",
+        "奇想智能"
+      ],
+      "region": "CN",
+      "verdict": "use-connector",
+      "reason": {
+        "en": "Listed as official by a directory; not confirmed on Meitu's own site. The listing describes image generation, retouching, background removal and image-to-video tools from Meitu's AI open platform.",
+        "zh": "有目录站把它列为官方服务，但没有在美图自己的网站上确认。目录里写的是美图 AI 开放平台的生图、修图、抠图和图生视频工具。"
+      },
+      "source": "https://a2a-mcp.org/entry/meitu-mcp-zh",
+      "instead": {
+        "en": "Check Meitu's AI open platform for the MCP service before building anything; if it is not there, a studio blueprint is the right shape.",
+        "zh": "先到美图 AI 开放平台确认这个 MCP 服务；如果没有，再按 studio 循环写一份蓝图。"
+      }
+    },
+    {
+      "name": "Spotify",
+      "name_local": null,
+      "aliases": [
+        "Spotify Music"
+      ],
+      "region": "GLOBAL",
+      "verdict": "use-connector",
+      "reason": {
+        "en": "Spotify launched an official Claude connector on 23 April 2026 for search, playlists, library and playback.",
+        "zh": "Spotify 在 2026 年 4 月 23 日上线了官方 Claude 连接器，可以搜索、建歌单、管理音乐库和控制播放。"
+      },
+      "source": "https://newsroom.spotify.com/2026-04-23/claude-integration/",
+      "instead": {
+        "en": "Connect the official Spotify connector.",
+        "zh": "接上 Spotify 官方连接器。"
+      }
+    },
+    {
+      "name": "Audible",
+      "name_local": null,
+      "aliases": [
+        "Amazon Audible"
+      ],
+      "region": "US",
+      "verdict": "use-connector",
+      "reason": {
+        "en": "Audible has an official Claude connector. It is narrow: one tool for recommendations and previews, with no access to your library, position or notes.",
+        "zh": "Audible 有官方 Claude 连接器，但很窄：只有一个推荐和试听的工具，读不到你的书库、进度和笔记。"
+      },
+      "source": "https://9to5google.com/2026/04/24/claude-connectors-spotify-uber-turbotax-more/",
+      "instead": {
+        "en": "Use the official connector for recommendations; for audio made for you, see the ximalaya and dedao blueprints.",
+        "zh": "推荐用官方连接器；想要为你定制的音频，看 ximalaya 和 dedao 蓝图。"
+      }
+    },
+    {
+      "name": "Strava",
+      "name_local": null,
+      "aliases": [],
+      "region": "GLOBAL",
+      "verdict": "use-connector",
+      "reason": {
+        "en": "Strava runs an official remote MCP server. It is read-only and for subscribers.",
+        "zh": "Strava 有官方的远程 MCP，只读，订阅用户可用。"
+      },
+      "source": "https://support.strava.com/en-us/articles/15401531-strava-mcp-connector",
+      "instead": {
+        "en": "Connect the official Strava MCP; without a subscription, the keep and nike-run-club blueprints work from what you report.",
+        "zh": "接上 Strava 官方 MCP；没有订阅的话，keep 和 nike-run-club 蓝图可以根据你报告的数据来做。"
+      }
+    },
+    {
+      "name": "MyFitnessPal",
+      "name_local": null,
+      "aliases": [
+        "My Fitness Pal"
+      ],
+      "region": "US",
+      "verdict": "use-connector",
+      "reason": {
+        "en": "MyFitnessPal has an official app inside ChatGPT (announced January 2026). No connector for other hosts was found.",
+        "zh": "MyFitnessPal 在 ChatGPT 里有官方应用（2026 年 1 月发布）。没有找到面向其他宿主的连接器。"
+      },
+      "source": "https://thehealthcaretechnologyreport.com/myfitnesspal-integrates-nutrition-app-into-new-chatgpt-health-experience/",
+      "instead": {
+        "en": "Use the official ChatGPT app where you have it; elsewhere a ledger blueprint over your own CSV export is the right shape.",
+        "zh": "能用 ChatGPT 官方应用就用它；其他地方可以按 ledger 循环，基于你自己导出的 CSV 来做。"
+      }
+    },
+    {
+      "name": "YNAB",
+      "name_local": null,
+      "aliases": [
+        "You Need A Budget"
+      ],
+      "region": "US",
+      "verdict": "use-connector",
+      "reason": {
+        "en": "YNAB runs an official MCP endpoint; you choose read-only or read and write when you authorize it.",
+        "zh": "YNAB 有官方 MCP，授权时可以选只读或可读写。"
+      },
+      "source": "https://support.ynab.com/en_us/mcp-S1wvNaXAMe.md",
+      "instead": {
+        "en": "Connect the official YNAB MCP.",
+        "zh": "接上 YNAB 官方 MCP。"
+      }
+    },
+    {
+      "name": "Tripadvisor",
+      "name_local": null,
+      "aliases": [
+        "Trip Advisor"
+      ],
+      "region": "GLOBAL",
+      "verdict": "use-connector",
+      "reason": {
+        "en": "Tripadvisor has an official Claude connector for hotel search and comparison. It covers the public catalogue, not your trips or saves.",
+        "zh": "Tripadvisor 有官方 Claude 连接器，用来搜索和比较酒店。它查的是公开目录，不是你的行程和收藏。"
+      },
+      "source": "https://9to5google.com/2026/04/24/claude-connectors-spotify-uber-turbotax-more/",
+      "instead": {
+        "en": "Use the official connector for hotels; for a one-person travel guide see the xiaohongshu blueprint.",
+        "zh": "订酒店用官方连接器；想要一份为你一个人写的旅行攻略，看 xiaohongshu 蓝图。"
+      }
+    },
+    {
+      "name": "Quizlet",
+      "name_local": null,
+      "aliases": [],
+      "region": "US",
+      "verdict": "use-connector",
+      "reason": {
+        "en": "Quizlet has an official connector that generates flashcards, and a native ChatGPT app.",
+        "zh": "Quizlet 有生成抽认卡的官方连接器，在 ChatGPT 里也有原生应用。"
+      },
+      "source": "Claude connector directory, looked up 2026-12-15",
+      "instead": {
+        "en": "Use the official Quizlet connector; for spaced review of your own material see the anki blueprint.",
+        "zh": "用 Quizlet 官方连接器；想对自己的材料做间隔复习，看 anki 蓝图。"
+      }
+    },
+    {
+      "name": "Coursera",
+      "name_local": null,
+      "aliases": [],
+      "region": "GLOBAL",
+      "verdict": "use-connector",
+      "reason": {
+        "en": "Coursera has an official connector for searching courses and videos and reading course material.",
+        "zh": "Coursera 有官方连接器，可以搜索课程和视频、读取课程资料。"
+      },
+      "source": "Claude connector directory, looked up 2026-12-15",
+      "instead": {
+        "en": "Connect the official Coursera connector.",
+        "zh": "接上 Coursera 官方连接器。"
+      }
+    },
+    {
+      "name": "Khan Academy",
+      "name_local": null,
+      "aliases": [
+        "Khanmigo",
+        "可汗学院"
+      ],
+      "region": "US",
+      "verdict": "use-connector",
+      "reason": {
+        "en": "Khan Academy has an official app in ChatGPT with its math question bank for teachers (February 2026). No connector for other hosts was found.",
+        "zh": "可汗学院在 ChatGPT 里有官方应用，提供面向老师的数学题库（2026 年 2 月）。没有找到面向其他宿主的连接器。"
+      },
+      "source": "https://blog.khanacademy.org/from-chat-to-classroom-explore-khan-academys-math-questions-in-chatgpt/",
+      "instead": {
+        "en": "Use the official ChatGPT app where you have it; for a step-by-step tutor with a mistake book see the zuoyebang blueprint.",
+        "zh": "能用 ChatGPT 官方应用就用它；想要一步步提示加错题本，看 zuoyebang 蓝图。"
+      }
+    },
+    {
+      "name": "Canva",
+      "name_local": null,
+      "aliases": [
+        "可画"
+      ],
+      "region": "GLOBAL",
+      "verdict": "use-connector",
+      "reason": {
+        "en": "Canva has an official connector for searching, reading, importing, exporting and autofilling designs.",
+        "zh": "Canva 有官方连接器，可以搜索、读取、导入、导出设计，还能自动填充模板。"
+      },
+      "source": "Claude connector directory, looked up 2026-12-15",
+      "instead": {
+        "en": "Connect the official Canva connector.",
+        "zh": "接上 Canva 官方连接器。"
+      }
+    },
+    {
+      "name": "Notion",
+      "name_local": null,
+      "aliases": [],
+      "region": "GLOBAL",
+      "verdict": "use-connector",
+      "reason": {
+        "en": "Notion runs an official hosted MCP server.",
+        "zh": "Notion 有官方托管的 MCP。"
+      },
+      "source": "Claude connector directory, looked up 2026-12-15",
+      "instead": {
+        "en": "Connect the official Notion MCP.",
+        "zh": "接上 Notion 官方 MCP。"
+      }
+    },
+    {
+      "name": "Gmail",
+      "name_local": null,
+      "aliases": [
+        "Google Mail",
+        "谷歌邮箱"
+      ],
+      "region": "GLOBAL",
+      "verdict": "use-connector",
+      "reason": {
+        "en": "Google publishes an official Gmail MCP server as part of Google Workspace.",
+        "zh": "Google 在 Workspace 里提供官方的 Gmail MCP。"
+      },
+      "source": "https://developers.google.com/workspace/guides/configure-mcp-servers?hl=en",
+      "instead": {
+        "en": "Connect the official Gmail MCP.",
+        "zh": "接上 Gmail 官方 MCP。"
+      }
+    },
+    {
+      "name": "Google Maps",
+      "name_local": null,
+      "aliases": [
+        "谷歌地图"
+      ],
+      "region": "GLOBAL",
+      "verdict": "use-connector",
+      "reason": {
+        "en": "Google publishes an official MCP server, Maps Grounding Lite, for place search, routes and weather. It needs an API key and does not expose your saved lists or history.",
+        "zh": "Google 有官方 MCP（Maps Grounding Lite），可以搜地点、算路线、查天气。需要 API Key，读不到你的收藏和历史。"
+      },
+      "source": "https://developers.google.com/maps/ai/grounding-lite/reference/mcp",
+      "instead": {
+        "en": "Connect the official Google Maps MCP.",
+        "zh": "接上 Google Maps 官方 MCP。"
+      }
+    },
+    {
+      "name": "Pinterest",
+      "name_local": null,
+      "aliases": [],
+      "region": "GLOBAL",
+      "verdict": "use-connector",
+      "reason": {
+        "en": "Pinterest announced an official MCP server in September 2026. Its stated scope is data and ads; whether it exposes a person's boards is not confirmed.",
+        "zh": "Pinterest 在 2026 年 9 月发布了官方 MCP，说明的范围是数据和广告；能不能读到个人的画板还没有确认。"
+      },
+      "source": "https://community.pinterest.biz/t/introducing-the-pinterest-mcp-server/51358.md",
+      "instead": {
+        "en": "Use the official Pinterest MCP for business data; a personal board is still made by hand in the app.",
+        "zh": "商业数据用 Pinterest 官方 MCP；个人画板还是在 App 里手动做。"
+      }
+    },
+    {
+      "name": "AllTrails",
+      "name_local": null,
+      "aliases": [
+        "All Trails"
+      ],
+      "region": "US",
+      "verdict": "use-connector",
+      "reason": {
+        "en": "AllTrails has an official Claude connector for finding trails and reading trail details. It covers the public catalogue, not your recordings or lists.",
+        "zh": "AllTrails 有官方 Claude 连接器，可以找路线、看路线详情。它查的是公开目录，不是你的记录和清单。"
+      },
+      "source": "https://9to5google.com/2026/04/24/claude-connectors-spotify-uber-turbotax-more/",
+      "instead": {
+        "en": "Connect the official AllTrails connector.",
+        "zh": "接上 AllTrails 官方连接器。"
+      }
+    },
+    {
+      "name": "AccuWeather",
+      "name_local": null,
+      "aliases": [
+        "Accu Weather"
+      ],
+      "region": "US",
+      "verdict": "use-connector",
+      "reason": {
+        "en": "AccuWeather announced an official Claude connector in October 2026 with current, hourly and daily forecasts and alerts.",
+        "zh": "AccuWeather 在 2026 年 10 月发布了官方 Claude 连接器，提供实时、逐小时、逐日预报和预警。"
+      },
+      "source": "https://corporate.accuweather.com/newsroom/press-releases/",
+      "instead": {
+        "en": "Connect the official AccuWeather connector; the moji-weather blueprint turns any forecast into a brief for your own day.",
+        "zh": "接上 AccuWeather 官方连接器；moji-weather 蓝图可以把任意预报变成针对你这一天的简报。"
+      }
+    },
+    {
+      "name": "Evernote",
+      "name_local": null,
+      "aliases": [
+        "印象笔记"
+      ],
+      "region": "GLOBAL",
+      "verdict": "use-connector",
+      "reason": {
+        "en": "Evernote offers an official MCP server to all paid users.",
+        "zh": "Evernote 向所有付费用户提供官方 MCP。"
+      },
+      "source": "https://help.evernote.com/hc/en-us/articles/51596325640339-Evernote-MCP-Model-Context-Protocol",
+      "instead": {
+        "en": "Connect the official Evernote MCP.",
+        "zh": "接上 Evernote 官方 MCP。"
+      }
+    },
+    {
+      "name": "Todoist",
+      "name_local": null,
+      "aliases": [],
+      "region": "GLOBAL",
+      "verdict": "use-connector",
+      "reason": {
+        "en": "Todoist lists an official MCP server and integrations with Claude and ChatGPT.",
+        "zh": "Todoist 官网列出了官方 MCP，以及和 Claude、ChatGPT 的集成。"
+      },
+      "source": "https://www.todoist.com",
+      "instead": {
+        "en": "Connect the official Todoist MCP.",
+        "zh": "接上 Todoist 官方 MCP。"
+      }
+    },
+    {
+      "name": "CapCut",
+      "name_local": null,
+      "aliases": [
+        "CapCut international",
+        "CapCut x ChatGPT",
+        "CapCut Skills"
+      ],
+      "region": "GLOBAL",
+      "verdict": "use-connector",
+      "reason": {
+        "en": "CapCut (the international app) ships an official ChatGPT and Codex plugin installed through a skill file. CapCut says it is not an MCP server. No official connector was found for Jianying, the China app, which is why jianying is in the catalog.",
+        "zh": "CapCut（国际版）有官方的 ChatGPT 和 Codex 插件，通过一个 skill 文件安装；CapCut 自己说明它不是 MCP。国内版剪映没有找到官方连接器，所以目录里收了 jianying。"
+      },
+      "source": "https://www.capcut.com/tools/capcut-x-codex",
+      "instead": {
+        "en": "Use the official CapCut plugin where it is offered; elsewhere the jianying blueprint makes a rough cut with ffmpeg.",
+        "zh": "能用 CapCut 官方插件就用它；其他地方可以用 jianying 蓝图，靠 ffmpeg 出粗剪。"
+      }
+    },
+    {
+      "name": "Adobe Lightroom",
+      "name_local": null,
+      "aliases": [
+        "Lightroom"
+      ],
+      "region": "GLOBAL",
+      "verdict": "use-connector",
+      "reason": {
+        "en": "Adobe's official creativity connector, launched in April 2026, names Lightroom among its apps.",
+        "zh": "Adobe 在 2026 年 4 月上线的官方创意连接器，把 Lightroom 列在支持的应用里。"
+      },
+      "source": "https://blog.adobe.com/en/publish/2026/04/28/adobe-for-creativity-connector",
+      "instead": {
+        "en": "Connect the official Adobe connector.",
+        "zh": "接上 Adobe 官方连接器。"
+      }
+    }
+  ]
+}

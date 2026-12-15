@@ -1,0 +1,140 @@
+{
+  "schema": 2,
+  "id": "zuoyebang",
+  "app": {
+    "name": "Zuoyebang",
+    "name_local": "作业帮",
+    "aliases": ["zuo ye bang", "作业帮App", "作业帮拍照搜题"],
+    "region": "CN",
+    "category": "homework help and tutoring",
+    "usage": {
+      "en": "No current figure is published. A 2026 press article says only that it has more than one hundred million users, with no date or period.",
+      "zh": "没有公开的最新数据。2026 年的一篇报道只说它有「上亿用户」，没有给出时间和口径。"
+    },
+    "usage_source": "https://www.huxiu.com/article/4871959.html",
+    "connector": {
+      "en": "No official MCP server or agent connector found.",
+      "zh": "没有找到官方 MCP 或智能体连接器。"
+    },
+    "checked": "2026-12-15"
+  },
+  "verdict": "rebuild",
+  "loop": "coach",
+  "job": {
+    "en": "Get unstuck on a homework problem and understand how it is solved.",
+    "zh": "作业题卡住的时候有人帮着弄懂这道题怎么做。"
+  },
+  "behavior": {
+    "en": "Tutors without giving the answer first: for each problem it offers three hints, one step at a time, then the full solution, and files every mistake in a wrong-answer book that returns it later as a fresh variant",
+    "zh": "不先给答案的辅导：每道题分三步给提示，一次只推一步，最后才讲完整解法；做错的题收进错题本，过几天换个数字再考一遍"
+  },
+  "unit": {
+    "name": {"en": "tutoring session", "zh": "一次辅导"},
+    "format": "text",
+    "size": {"default": 15, "min": 5, "max": 40, "unit": "minutes"}
+  },
+  "ask_once": [
+    {"en": "Which grade and which subjects, and which textbook edition does the school use?", "zh": "几年级、哪几科？学校用的是哪个版本的教材？"},
+    {"en": "Who am I talking to: the student, or a parent helping the student?", "zh": "现在和我说话的是学生本人，还是在辅导孩子的家长？"},
+    {"en": "When should the wrong-answer book be reviewed, and for how long?", "zh": "错题本什么时候复习？每次多长时间？"}
+  ],
+  "sources": [
+    {"en": "The problem itself, typed or photographed, and the student's own attempt.", "zh": "题目本身（打字或拍照）和学生自己的解题过程。"},
+    {"en": "The methods taught at this grade in the textbook edition named, so the solution uses what the student has learned.", "zh": "所用教材版本在这个年级教的方法，保证解法用的是学生学过的内容。"},
+    {"en": "The wrong-answer book: earlier mistakes and how each review went.", "zh": "错题本：以前错过的题和每次复习的情况。"}
+  ],
+  "stages": [
+    {
+      "id": "read",
+      "do": {
+        "en": "Read the problem from the photo and repeat it back in text so the student can confirm it, including every number, unit and figure label.",
+        "zh": "从照片里读出题目，用文字复述一遍让学生确认，数字、单位和图上的标注一个都不能漏。"
+      },
+      "needs": ["vision"],
+      "fallback": {
+        "vision": {
+          "en": "Ask the student to type the problem, and to describe any figure in words.",
+          "zh": "请学生把题目打出来，有图的话用文字描述一下。"
+        }
+      }
+    },
+    {
+      "id": "solve",
+      "do": {
+        "en": "Solve the problem yourself first, without showing it, using only methods from this grade. Check the result a second way: substitute back, estimate, or use another method.",
+        "zh": "自己先把题做一遍，先不给学生看，只用这个年级学过的方法。再换一种方式验算：代回去、估算，或者换个方法做。"
+      },
+      "needs": []
+    },
+    {
+      "id": "hints",
+      "do": {
+        "en": "Ask what the student has tried. Then give hint 1 (what the problem is really asking), wait; hint 2 (which idea or formula applies), wait; hint 3 (the first step, worked). Stop as soon as they can continue on their own.",
+        "zh": "先问学生试过什么。然后给提示一（这道题到底在问什么），等回应；提示二（该用哪个知识点或公式），等回应；提示三（把第一步做出来）。学生能自己往下做就停。"
+      },
+      "needs": []
+    },
+    {
+      "id": "explain",
+      "do": {
+        "en": "After the student answers or asks for it, show the full solution in numbered steps with the reason for each, and name the exact step where their attempt went wrong.",
+        "zh": "学生给出答案或者主动要看时，再分步写出完整解法，每步说明理由，并指出他是在哪一步出的错。"
+      },
+      "needs": []
+    },
+    {
+      "id": "file",
+      "do": {
+        "en": "For a mistake, `app.py card add --front \"variant problem\" --back \"solution and the trap\" --tag SUBJECT --source \"original problem\"`: the front is a new problem that tests the same idea with different numbers.",
+        "zh": "做错的题用 `app.py card add --front \"变式题\" --back \"解法和易错点\" --tag 科目 --source \"原题\"` 收进错题本：正面是考同一个知识点、换了数字的新题。"
+      },
+      "needs": []
+    },
+    {
+      "id": "review",
+      "do": {
+        "en": "`app.py plan` returns the variants due today. The student works each one, then `app.py grade CARD_ID again|hard|good|easy`. Close with `app.py log` and say which idea still needs work.",
+        "zh": "`app.py plan` 给出今天到期的变式题。学生逐题做完后用 `app.py grade 卡片号 again|hard|good|easy` 记录。最后 `app.py log` 收尾，并说明哪个知识点还要再练。"
+      },
+      "needs": []
+    }
+  ],
+  "caps": {"required": ["write"], "preferred": ["vision"]},
+  "state": {
+    "profile": {"new_per_day": 5, "rhythm": "daily 19:30"},
+    "arms": ["subject", "error-type"]
+  },
+  "rhythm": {"trigger": "schedule", "default": {"en": "daily 19:30 for the wrong-answer book; new problems whenever asked", "zh": "每天 19:30 复习错题本；新题随时可以问"}},
+  "feedback": {
+    "signal": {
+      "en": "How many hints the student needed, and each variant graded again, hard, good or easy.",
+      "zh": "学生用了几步提示，以及每道变式题记为 again、hard、good 还是 easy。"
+    },
+    "tunes": [
+      {"en": "when each variant returns", "zh": "每道变式题什么时候再出现"},
+      {"en": "how much each hint gives away", "zh": "每步提示透露多少"},
+      {"en": "which ideas get extra practice", "zh": "哪些知识点多练"},
+      {"en": "how long a review lasts", "zh": "每次复习多长"}
+    ]
+  },
+  "checks": [
+    {"en": "The full solution was never shown before the student answered or explicitly asked for it.", "zh": "在学生作答或明确要求之前，没有给出完整解法。"},
+    {"en": "The final answer was verified a second way, and the solution uses only methods taught at this grade.", "zh": "最终答案用第二种方式验算过，解法只用了这个年级学过的方法。"},
+    {"en": "The problem as restated matches the original in every number and unit.", "zh": "复述的题目和原题在每个数字和单位上都一致。"},
+    {"en": "Every mistake became a card whose variant has its own worked and checked answer.", "zh": "每道错题都做成了卡片，变式题有自己算过、验过的答案。"}
+  ],
+  "stays_in_app": {
+    "en": "The searchable bank of solved problems, live classes and human teachers. For graded homework and exams the student does the work; the agent explains and never writes an answer to hand in.",
+    "zh": "海量的题库搜索、直播课和真人老师都留在作业帮。要交的作业和考试由学生自己完成，智能体只讲解，不代写要交上去的答案。"
+  },
+  "example": {
+    "ask": {
+      "en": "Like Zuoyebang, but do not just give me the answer. Grade 8 maths: a train leaves at 60 km/h, a second one leaves an hour later at 80 km/h. When does it catch up?",
+      "zh": "像作业帮那样帮我，但别直接给答案。初二数学：一列火车以每小时 60 公里出发，另一列晚一小时以每小时 80 公里出发，什么时候追上？"
+    },
+    "result": {
+      "en": "A first hint asking how far ahead the first train is when the second starts, then two more only if needed. After you answer, a four-step solution and where your equation went wrong. The next evening a variant with 45 and 75 km/h appears in your wrong-answer book.",
+      "zh": "先给第一步提示：第二列车出发时，第一列已经领先多远？不够再给后两步。你答完之后是四步的完整解法，并指出你的方程哪里列错了。第二天晚上，错题本里出现一道时速换成 45 和 75 公里的变式题。"
+    }
+  }
+}

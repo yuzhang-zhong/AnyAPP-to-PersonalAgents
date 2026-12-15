@@ -1,0 +1,4 @@
+interface:
+  display_name: "AnyApp to Personal Agents"
+  short_description: "Turn any app into a skill your agent runs for you, rebuilt for one person"
+  default_prompt: "Use $anyapp-to-personalagents to turn the app I name into a skill you run for me, then deliver the first result."

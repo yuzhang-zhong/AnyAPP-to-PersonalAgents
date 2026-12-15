@@ -1,0 +1,154 @@
+{
+  "schema": 2,
+  "id": "jianying",
+  "app": {
+    "name": "Jianying",
+    "name_local": "剪映",
+    "aliases": ["Jianying Pro", "jian ying", "CapCut China edition", "剪映专业版", "剪映App", "CapCut 国内版"],
+    "region": "CN",
+    "category": "video editing",
+    "usage": {
+      "en": "No current user figure for Jianying was found. A QuestMobile report on the first half of 2026 mentions the app but gives no monthly figure.",
+      "zh": "没有找到剪映最新的用户数字。QuestMobile 关于 2026 年上半年的一份报告提到了它，但没有给出月活。"
+    },
+    "usage_source": "not disclosed",
+    "connector": {
+      "en": "No official MCP server or agent connector found for Jianying. Community MCP servers that work with Jianying or CapCut drafts exist; none is official. CapCut, the international edition, has an official ChatGPT plugin installed as a skill, which its own page says is not offered as a CapCut MCP server.",
+      "zh": "没有找到剪映的官方 MCP 或智能体连接器。社区里有处理剪映、CapCut 草稿的 MCP 服务器，都不是官方的。国际版 CapCut 有一个以技能形式安装的官方 ChatGPT 插件，它自己的页面说明这不是以 CapCut MCP 的名义提供的。"
+    },
+    "checked": "2026-12-15"
+  },
+  "verdict": "companion",
+  "loop": "studio",
+  "job": {
+    "en": "Turn a pile of raw clips into a video worth posting without spending the evening on the timeline.",
+    "zh": "把一堆拍好的素材剪成一条拿得出手的视频，不用一晚上都耗在时间线上。"
+  },
+  "behavior": {
+    "en": "Makes the rough cut from your own clips: you hand over the footage with a transcript or a description, and it returns a cut list, a captions file, title cards and, where ffmpeg exists, an assembled draft video for you to finish in the app",
+    "zh": "用你自己的素材出一版粗剪：交来视频片段，附上台词稿或一段说明，它给出剪辑表、字幕文件和标题卡；机器上有 ffmpeg 的话，再拼出一条草稿视频，剩下的精修你回剪映做"
+  },
+  "unit": {
+    "name": {"en": "rough cut", "zh": "一版粗剪"},
+    "format": "video",
+    "size": {"default": 60, "min": 15, "max": 600, "unit": "seconds"}
+  },
+  "ask_once": [
+    {"en": "Where are the clips, and is there a transcript, or can you describe in a few lines what happens in each?", "zh": "素材在哪个文件夹？有没有台词稿？没有的话，用几句话说说每段拍了什么。"},
+    {"en": "What is the video for, who watches it, and how long should it run?", "zh": "这条视频是做什么用的、给谁看、想剪多长？"},
+    {"en": "Vertical or horizontal, and in which language should the captions be?", "zh": "竖屏还是横屏？字幕用什么语言？"},
+    {"en": "Is there a moment that must be in, or one that must stay out?", "zh": "有没有一定要留的镜头，或者一定不能出现的？"}
+  ],
+  "sources": [
+    {"en": "The person's own clips: MP4 or MOV files they shot or have the right to use.", "zh": "用户自己的素材：自己拍的，或者有权使用的 MP4、MOV 文件。"},
+    {"en": "A transcript with times, or the person's description of each clip.", "zh": "带时间的台词稿，或者用户对每段素材的说明。"},
+    {"en": "Earlier jobs and their ratings, so pace and caption style stay the way the person likes them.", "zh": "之前做过的单子和评分，让节奏和字幕风格保持用户喜欢的样子。"}
+  ],
+  "stages": [
+    {
+      "id": "intake",
+      "do": {
+        "en": "`app.py job new --input CLIPS...` opens the job and records a checksum of every clip. Read the transcript or description and note the target length and orientation. Never edit, move or delete the originals.",
+        "zh": "`app.py job new --input 素材...` 开一单，并给每段素材记下校验值。读一遍台词稿或说明，记下目标时长和横竖屏。原素材绝不修改、挪动或删除。"
+      },
+      "needs": ["files"]
+    },
+    {
+      "id": "log",
+      "do": {
+        "en": "Look at frames from each clip and write a shot log: file, start and end time of each usable stretch, what happens, what is said, and any flaw such as shake, blur or bad sound.",
+        "zh": "每段素材抽几帧看一遍，写一份场记：文件名、每个可用片段的起止时间、画面里发生了什么、说了什么，以及抖动、虚焦、收音差这类毛病。"
+      },
+      "needs": ["vision"],
+      "fallback": {
+        "vision": {
+          "en": "Build the shot log from the transcript or the person's description alone, mark every entry as not seen, and ask the person to confirm the start and end of the three moments that matter most.",
+          "zh": "只根据台词稿或用户的说明来写场记，每一条都标明「没看过画面」，并请用户确认最要紧的三个镜头从哪里开始、到哪里结束。"
+        }
+      }
+    },
+    {
+      "id": "cut",
+      "do": {
+        "en": "Write `cutlist.csv`, one row per shot in order: clip file, in time, out time, length and why it is there. Put the strongest moment in the first three seconds and keep the total within the target length. Then write `captions.srt` from the transcript, timed against the new timeline, at most two short lines per caption.",
+        "zh": "写出 `cutlist.csv`，按顺序每个镜头一行：素材文件、入点、出点、时长、为什么用它。最抓人的画面放在前三秒，总时长不超过目标。再根据台词稿写 `captions.srt`，时间按剪完后的时间线算，每条字幕最多两行短句。"
+      },
+      "needs": []
+    },
+    {
+      "id": "cards",
+      "do": {
+        "en": "Write the title card and any section cards as `titles.json`, a few words each, and draw them with `kit.py cards --in titles.json --out cards`. Pass `--width` and `--height` to match the orientation.",
+        "zh": "把片头标题和需要的分段标题写进 `titles.json`，每张几个字，用 `kit.py cards --in titles.json --out cards` 画成图片。用 `--width` 和 `--height` 调成和视频一样的横竖屏比例。"
+      },
+      "needs": ["image"],
+      "fallback": {
+        "image": {
+          "en": "Skip the images. List the title text and where each title goes in `cutlist.csv` so the person can type it into a text template in the app.",
+          "zh": "不出图片。把标题文字和各自出现的位置写进 `cutlist.csv`，用户回剪映套一个文字模板打上去就行。"
+        }
+      }
+    },
+    {
+      "id": "assemble",
+      "do": {
+        "en": "Cut each row of the cut list out of its clip with ffmpeg into a new file, place the title cards as stills, and join everything in order into `draft.mp4` at one resolution and frame rate. Keep `captions.srt` beside it as a separate file.",
+        "zh": "用 ffmpeg 按剪辑表把每个镜头从素材里截成新文件，标题卡作为静帧插进去，再按顺序拼成 `draft.mp4`，分辨率和帧率统一。`captions.srt` 作为单独的文件放在旁边。"
+      },
+      "needs": ["ffmpeg"],
+      "fallback": {
+        "ffmpeg": {
+          "en": "Do not assemble a video. Deliver the cut list, the captions file and the title cards, say that ffmpeg is not installed on this machine, and explain that the cut list can be followed row by row in the app.",
+          "zh": "不拼视频。交付剪辑表、字幕文件和标题卡，说明这台机器没有装 ffmpeg，用户可以照着剪辑表在剪映里一行一行地剪。"
+        }
+      }
+    },
+    {
+      "id": "deliver",
+      "do": {
+        "en": "Report the running time, what was left out and why, and what is still to finish in the app: music, transitions, effects, colour. `app.py job done JOB --output cutlist.csv captions.srt ...`, then `app.py log` and ask for a 1-5 rating.",
+        "zh": "汇报成片时长、哪些素材没用以及原因，再列出还要回剪映做的事：配乐、转场、特效、调色。`app.py job done 单号 --output cutlist.csv captions.srt ...`，再 `app.py log`，然后请用户打 1 到 5 分。"
+      },
+      "needs": []
+    }
+  ],
+  "caps": {"required": ["write", "files"], "preferred": ["ffmpeg", "vision", "image"]},
+  "state": {
+    "profile": {"orientation": "vertical", "caption_language": "zh", "hook_seconds": 3},
+    "arms": ["kind", "pace"]
+  },
+  "rhythm": {"trigger": "on-demand", "default": {"en": "whenever there is new footage", "zh": "有新素材的时候"}},
+  "feedback": {
+    "signal": {
+      "en": "The person moves, trims or drops a shot, rewrites a caption, or rates the cut from 1 to 5.",
+      "zh": "用户调了镜头顺序、改了长短、删了某个镜头、改了某句字幕，或者给这版粗剪打了 1 到 5 分。"
+    },
+    "tunes": [
+      {"en": "how fast the cuts come", "zh": "镜头切得多快"},
+      {"en": "how the video opens", "zh": "开头怎么起"},
+      {"en": "caption length and line breaks", "zh": "字幕的长短和断句"},
+      {"en": "how many title cards and what they say", "zh": "标题卡用几张、写什么"}
+    ]
+  },
+  "checks": [
+    {"en": "No original clip was changed or moved: `app.py job done` reports originals_intact true.", "zh": "原素材没有被改动或挪走：`app.py job done` 的结果里 originals_intact 为 true。"},
+    {"en": "Every row of the cut list names a real input file, with in and out times inside that clip's length.", "zh": "剪辑表每一行写的都是真实存在的输入文件，入点和出点都在那段素材的时长之内。"},
+    {"en": "The cut list adds up to within 10 percent of the target length, and the draft video, if one was made, matches that total.", "zh": "剪辑表的总时长和目标相差不超过 10%；拼了草稿视频的话，视频时长和这个总数一致。"},
+    {"en": "Every caption line is taken from the transcript; nothing is put in a speaker's mouth, and with no transcript the captions file holds only titles marked as written by the agent.", "zh": "每句字幕都出自台词稿，没有替任何人编话；没有台词稿时，字幕文件里只有标明由智能体所写的标题。"},
+    {"en": "Captions do not overlap, are in time order, and each stays on screen for at least one second.", "zh": "字幕之间没有重叠，按时间先后排列，每条至少停留一秒。"}
+  ],
+  "stays_in_app": {
+    "en": "Templates, effects, transitions, the music library, automatic captions from speech, frame-level trimming, export and posting. The agent hands over a rough cut and its files; it never opens Jianying, never touches a draft folder and never posts anything.",
+    "zh": "模板、特效、转场、音乐库、语音识别字幕、逐帧精修、导出和发布都留在剪映。智能体交出一版粗剪和配套文件，不打开剪映，不碰草稿文件夹，也不替你发布任何内容。"
+  },
+  "example": {
+    "ask": {
+      "en": "I shot 14 clips at the Saturday market and wrote down what I said in each. Give me a 60-second vertical rough cut with Chinese captions, and I will add music in Jianying.",
+      "zh": "周六逛集市拍了 14 段素材，每段说了什么我都记下来了。帮我出一版 60 秒的竖屏粗剪，配中文字幕，音乐我自己回剪映加。"
+    },
+    "result": {
+      "en": "A `cutlist.csv` with 17 shots from 11 of the 14 clips adding up to 58 seconds, a `captions.srt` with 21 lines, 3 title cards as PNG files and a `draft.mp4`. A note says clips 4, 9 and 12 were left out for wind noise, and that music and transitions are still to do in the app.",
+      "zh": "一份 `cutlist.csv`，从 14 段素材里用了 11 段，共 17 个镜头，合计 58 秒；一份 21 条的 `captions.srt`；3 张 PNG 标题卡；一条 `draft.mp4`。另附说明：第 4、9、12 段风噪太大没有用，配乐和转场还要回剪映做。"
+    }
+  }
+}

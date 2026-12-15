@@ -1,0 +1,147 @@
+{
+  "schema": 2,
+  "id": "dedao",
+  "app": {
+    "name": "Dedao",
+    "name_local": "得到",
+    "aliases": ["得到App", "iGet", "Get App", "de dao", "得到听书"],
+    "region": "CN",
+    "category": "knowledge courses and book digests",
+    "usage": {
+      "en": "No current user figure is published; the searches run for this catalog found none.",
+      "zh": "没有公开的最新用户数，为这份目录做的检索也没有查到。"
+    },
+    "usage_source": "not disclosed",
+    "connector": {
+      "en": "No official MCP server or agent connector found.",
+      "zh": "没有找到官方 MCP 或智能体连接器。"
+    },
+    "checked": "2026-12-15"
+  },
+  "verdict": "rebuild",
+  "loop": "feed",
+  "job": {
+    "en": "Get the core of a serious book in the time of one commute, and keep something from it afterwards.",
+    "zh": "用一趟通勤的时间听懂一本正经书的核心，听完还能留下点东西。"
+  },
+  "behavior": {
+    "en": "Works through the books and big ideas you name: for each one it writes and voices a 20-minute digest and a one-page knowledge card, then picks the next from your list",
+    "zh": "照着你点的书和大问题一本一本往下做：每本写稿、配音，出一期 20 分钟的解读和一页知识卡，再从你的书单里挑下一本"
+  },
+  "unit": {
+    "name": {"en": "book digest", "zh": "一期解读"},
+    "format": "audio",
+    "size": {"default": 20, "min": 10, "max": 30, "unit": "minutes"}
+  },
+  "ask_once": [
+    {"en": "Which books or big ideas are on your list? Three is enough to start, and you can add more any time.", "zh": "书单上有哪些书或者想弄懂的大问题？先说三个就够，以后随时可以加。"},
+    {"en": "Why are you reading them: for work, for a decision you face, or out of curiosity?", "zh": "为什么想读这些：工作要用、手头有个决定要做，还是单纯好奇？"},
+    {"en": "When do you listen, and how often should a new digest arrive?", "zh": "一般什么时候听？多久出一期合适？"},
+    {"en": "Do you own the book or have notes on it? If so, share the file or your highlights.", "zh": "手里有这本书或者读书笔记吗？有的话把文件或划线发过来。"}
+  ],
+  "sources": [
+    {"en": "The book itself when the person supplies it, or their own notes and highlights.", "zh": "用户提供的原书，或者用户自己的笔记和划线。"},
+    {"en": "Public material found by web search: the author's talks and papers, the publisher's table of contents, serious reviews, criticism from the field.", "zh": "联网找到的公开材料：作者的演讲和论文、出版社公布的目录、严肃书评、同行的批评。"},
+    {"en": "Earlier digests in this library, so each new one can connect to what the person already heard.", "zh": "这里已经做过的解读，新的一期可以和听过的内容接上。"}
+  ],
+  "stages": [
+    {
+      "id": "plan",
+      "do": {
+        "en": "Take the brief from `app.py plan`; a book the person queued with `app.py queue add` comes first. Write the one question this digest will answer for them.",
+        "zh": "读 `app.py plan` 给的任务单，用户用 `app.py queue add` 点过的书排在最前。写下这一期要替用户回答的那一个问题。"
+      },
+      "needs": []
+    },
+    {
+      "id": "research",
+      "do": {
+        "en": "Read the supplied text, or gather at least three independent public sources on the book. Note the author's main claim, the three strongest arguments and the best objection, each with its source.",
+        "zh": "读用户给的原文；没有原文就找至少三个相互独立的公开来源。记下作者的核心主张、最有力的三个论证和最像样的一条反对意见，每条都写明出处。"
+      },
+      "needs": ["web"],
+      "fallback": {
+        "web": {
+          "en": "Work only from the text or notes the person supplied. If there are none, say this digest rests on recall alone, keep to what the book is well known for, and ask for the text.",
+          "zh": "只用用户给的原文或笔记来写。什么都没有时，说明这一期只凭已有印象，内容限于这本书广为人知的部分，并请用户提供原文。"
+        }
+      }
+    },
+    {
+      "id": "write",
+      "do": {
+        "en": "Write a script for the ear in your own words: the question, the claim, three arguments with one concrete case each, the objection, and what the person can do with it. Then write the knowledge card: the claim in one sentence, three key ideas, one action, sources.",
+        "zh": "用自己的话写一份给耳朵听的稿子：问题、主张、三个论证各配一个具体案例、反对意见、这本书对用户有什么用。再写知识卡：一句话主张、三个要点、一个可以去做的动作、来源。"
+      },
+      "needs": []
+    },
+    {
+      "id": "check",
+      "do": {
+        "en": "Compare the script with the notes. Remove any claim with no source, any passage that follows the book's wording closely, and any opinion of yours presented as the author's.",
+        "zh": "把稿子和资料笔记对一遍。没有出处的说法、贴着原书行文走的段落、把自己的看法说成作者观点的地方，都删掉或改掉。"
+      },
+      "needs": []
+    },
+    {
+      "id": "voice",
+      "do": {
+        "en": "`kit.py tts --in script.md --out digest.mp3`, then `kit.py page --in card.md --out card.html --audio digest.mp3` for the knowledge card with the player on top.",
+        "zh": "`kit.py tts --in script.md --out digest.mp3` 配音，再用 `kit.py page --in card.md --out card.html --audio digest.mp3` 出知识卡，播放器放在最上面。"
+      },
+      "needs": ["tts"],
+      "fallback": {
+        "tts": {
+          "en": "Deliver the script and the card as one page with `kit.py page`, and say no voice engine is installed on this machine.",
+          "zh": "用 `kit.py page` 把稿子和知识卡做成一页交付，并说明这台机器没有装语音引擎。"
+        }
+      }
+    },
+    {
+      "id": "deliver",
+      "do": {
+        "en": "Send the audio and the card with one line on why this book now. `app.py log` it with `--tag field=...`, then ask for a 1-5 rating and whether to go deeper on this book or move on.",
+        "zh": "发出音频和知识卡，用一句话说明为什么现在听这一本。`app.py log` 记录时带上 `--tag field=...`，再请用户打 1 到 5 分，问一句这本要不要再深挖一期。"
+      },
+      "needs": []
+    }
+  ],
+  "caps": {"required": ["write"], "preferred": ["web", "tts"]},
+  "state": {
+    "profile": {"per_day": 1, "rhythm": "weekdays 07:30"},
+    "arms": ["field", "style"]
+  },
+  "rhythm": {"trigger": "schedule", "default": {"en": "weekdays 07:30", "zh": "工作日 07:30"}},
+  "feedback": {
+    "signal": {
+      "en": "A 1-5 rating per digest, plus words such as too shallow, too long, or one more on this book.",
+      "zh": "每期 1 到 5 分，加上「太浅」「太长」「这本再来一期」这类一句话。"
+    },
+    "tunes": [
+      {"en": "which fields the next books come from", "zh": "接下来的书从哪些领域挑"},
+      {"en": "digest length", "zh": "每期时长"},
+      {"en": "depth", "zh": "讲多深"},
+      {"en": "whether a book gets a second digest", "zh": "一本书要不要做第二期"}
+    ]
+  },
+  "checks": [
+    {"en": "Every claim attributed to the author traces to a noted source, and the card lists the sources.", "zh": "归到作者名下的每个观点都能对上记下的出处，知识卡里列出来源。"},
+    {"en": "No run of more than two sentences follows the book's own wording; quotations are short and marked.", "zh": "没有连续两句以上照着原书行文走；引用很短，并且标明是引用。"},
+    {"en": "The script runs within 15 percent of the length in the brief.", "zh": "稿子长度和任务单要求相差不超过 15%。"},
+    {"en": "The card fits on one page and names one thing the person can do this week.", "zh": "知识卡不超过一页，并且写了一件这周就能做的事。"}
+  ],
+  "stays_in_app": {
+    "en": "Dedao's paid courses, its own book digests and its e-books. The agent writes a new digest from the book and public sources; it never copies or re-voices a Dedao lesson.",
+    "zh": "得到的付费课程、听书栏目和电子书都留在得到。智能体根据原书和公开资料重新写一期解读，不复制、不重配得到的任何一讲。"
+  },
+  "example": {
+    "ask": {
+      "en": "Do a Dedao-style digest of Thinking, Fast and Slow for my commute, then keep going down my reading list.",
+      "zh": "照得到听书那样，把《思考，快与慢》给我讲一期，通勤路上听，然后顺着我的书单往下做。"
+    },
+    "result": {
+      "en": "A 20-minute audio digest built around the question \"when can I trust my gut?\", a one-page card with three ideas and one habit to try, sources listed. The next weekday brings the next book on your list.",
+      "zh": "一期 20 分钟的音频，围绕「什么时候可以相信直觉」来讲；一页知识卡，三个要点加一个可以试的习惯，附来源。下一个工作日接着出书单上的下一本。"
+    }
+  }
+}

@@ -1,0 +1,142 @@
+{
+  "schema": 2,
+  "id": "anki",
+  "app": {
+    "name": "Anki",
+    "name_local": null,
+    "aliases": ["AnkiDroid", "AnkiMobile", "AnkiWeb", "Anki 记忆卡", "暗记"],
+    "region": "GLOBAL",
+    "category": "flashcards and spaced repetition",
+    "usage": {
+      "en": "AnkiDroid reports about 4.0 million unique users and 4.48 million devices on Google Play at the end of 2025, up about 0.8 million during the year (AnkiDroid's 2025 summary on the Anki forum). No figure was found for desktop Anki or AnkiMobile.",
+      "zh": "AnkiDroid 在 2025 年底约有 400 万独立用户、448 万台设备（Google Play 口径），全年增加约 80 万（AnkiDroid 在 Anki 论坛发布的 2025 年度总结）。桌面版 Anki 和 AnkiMobile 没有查到数字。"
+    },
+    "usage_source": "https://forums.ankiweb.net/t/ankidroid-2025-wrapped/68014",
+    "connector": {
+      "en": "No official MCP server or agent connector found. Anki is open source and has no vendor connector. Community MCP servers built on the AnkiConnect add-on are known to exist; none is official, and they were not re-checked.",
+      "zh": "没有找到官方 MCP 或智能体连接器。Anki 是开源项目，没有厂商出的连接器。社区里有基于 AnkiConnect 插件做的 MCP 服务器，都不是官方的，这次也没有重新核实。"
+    },
+    "checked": "2026-12-15"
+  },
+  "verdict": "rebuild",
+  "loop": "coach",
+  "job": {
+    "en": "Remember what you studied for months, not days.",
+    "zh": "学过的东西能记上几个月，而不是过几天就忘。"
+  },
+  "behavior": {
+    "en": "Turns any document into a deck you will actually finish: 20 to 40 atomic cards from a chapter or PDF, each checked against the source, with a daily review in chat and an export that Anki imports. If you use Anki, the deck goes there; if you do not, the agent is the reviewer",
+    "zh": "把任何一份资料变成一副你真能背完的卡片：从一章书或一个 PDF 里做出 20 到 40 张一卡一个知识点的卡片，每张都对照原文核对过，每天在对话里复习，还能导出成 Anki 可以导入的文件。用 Anki 的人把卡片导进去；不用的人，由智能体陪你复习"
+  },
+  "unit": {
+    "name": {"en": "review session", "zh": "一次复习"},
+    "format": "text",
+    "size": {"default": 10, "min": 5, "max": 20, "unit": "minutes"}
+  },
+  "ask_once": [
+    {"en": "Which document or chapter, and what do you need it for: an exam, your job, or plain interest?", "zh": "要背哪份资料或哪一章？是为了考试、工作，还是单纯感兴趣？"},
+    {"en": "Is there a date by which you need to know it?", "zh": "有没有一个必须记住的截止日期？"},
+    {"en": "Do you already use Anki? If you do I will export the deck for you to import; if not I will run the reviews here.", "zh": "你平时用 Anki 吗？用的话我导出卡片给你导入，不用的话就在这里陪你复习。"},
+    {"en": "How many minutes a day can you give, and at what time?", "zh": "每天能拿出几分钟，什么时间复习？"}
+  ],
+  "sources": [
+    {"en": "The document the person hands over: a textbook chapter, a PDF, lecture notes or an article.", "zh": "用户交过来的资料：课本的一章、一个 PDF、课堂笔记或一篇文章。"},
+    {"en": "Nothing from outside the document: a card states only what its source states.", "zh": "不用资料以外的内容：卡片上只写原文里有的东西。"},
+    {"en": "The person's answers in review, which show the cards that are badly worded, too hard or not worth keeping.", "zh": "用户复习时的作答情况，从中能看出哪些卡片问得不清楚、太难，或者不值得留。"}
+  ],
+  "stages": [
+    {
+      "id": "outline",
+      "do": {
+        "en": "Read the document and list the 20 to 40 facts, definitions, steps and distinctions worth remembering for the person's purpose, each with its page or section. Show the list and let them strike out what they already know.",
+        "zh": "读完资料，按用户的目的列出 20 到 40 个值得记住的事实、定义、步骤和容易混淆的区别，每条注明页码或小节。把清单给用户看，让他划掉已经会的。"
+      },
+      "needs": ["files"],
+      "fallback": {
+        "files": {
+          "en": "Ask the person to paste the text one section at a time, and record section headings in place of page numbers.",
+          "zh": "请用户把正文一节一节贴进对话，出处用小节标题代替页码。"
+        }
+      }
+    },
+    {
+      "id": "cards",
+      "do": {
+        "en": "Write one card per item: a front that has exactly one answer, a back of 25 words or fewer (about 40 Chinese characters), and any list longer than three items split into separate cards. Save them as `new-cards.json`, a list of objects with front, back, tag (the deck name) and source (title, section and page), and run `app.py card import new-cards.json`; add a single card later with `app.py card add --front \"...\" --back \"...\" --tag DECK --source \"title p.12\"`.",
+        "zh": "每条写成一张卡：正面的问题只有一个答案，背面不超过 40 个汉字或 25 个英文词，超过三项的列表拆成几张。存成 `new-cards.json`，里面是一个列表，每项有 front、back、tag（这副卡片的名称）和 source（书名、小节和页码），用 `app.py card import new-cards.json` 导入；之后要补单张卡片，用 `app.py card add --front \"...\" --back \"...\" --tag 名称 --source \"书名 第12页\"`。"
+      },
+      "needs": []
+    },
+    {
+      "id": "verify",
+      "do": {
+        "en": "Reread every card beside the passage it came from. Fix or delete any card whose answer the source does not state, whose question could be answered two ways, or which repeats another card.",
+        "zh": "把每张卡放回它出自的那段原文旁边再读一遍。答案在原文里找不到的、问题有两种答法的、和别的卡重复的，改掉或删掉。"
+      },
+      "needs": []
+    },
+    {
+      "id": "session",
+      "do": {
+        "en": "`app.py plan` returns the cards due today and the new ones that fit. Show one front at a time, wait for the answer, show the back and record `app.py grade CARD_ID again|hard|good|easy`; a card missed twice is reworded or split before it comes back.",
+        "zh": "`app.py plan` 给出今天到期的卡和可以新学的卡。一次只出一张的正面，等用户回答，再给背面，用 `app.py grade 卡片号 again|hard|good|easy` 记录；同一张卡错了两次，就先改写或拆开，再让它回来。"
+      },
+      "needs": []
+    },
+    {
+      "id": "export",
+      "do": {
+        "en": "For people who use Anki, copy this deck's cards (those with its tag) from `cards.json` in the state folder into `NAME.json` and run `kit.py deck --in NAME.json --out NAME`, which writes NAME.tsv for Anki's File > Import and NAME.html to print. After the import, ask whether reviews move to Anki or stay in chat, so that no card is reviewed in two places.",
+        "zh": "用 Anki 的人：从状态文件夹的 `cards.json` 里把这副卡片（带它的标签的那些）抄到 `名称.json`，运行 `kit.py deck --in 名称.json --out 名称`，得到可以在 Anki 里用「文件 > 导入」导入的 `名称.tsv` 和一份可打印的 `名称.html`。导入之后问清楚以后在 Anki 里复习还是继续在对话里复习，免得同一张卡两边都背。"
+      },
+      "needs": []
+    },
+    {
+      "id": "wrap",
+      "do": {
+        "en": "Say how many cards were reviewed, which were missed, how many are due tomorrow and how many of the deck have not been introduced yet. `app.py log` the session with `--tag deck=NAME`.",
+        "zh": "说清楚今天复习了几张、错了哪几张、明天有几张到期、这副卡片还有几张没学过。用 `app.py log` 记录这次复习，带上 `--tag deck=名称`。"
+      },
+      "needs": []
+    }
+  ],
+  "caps": {"required": ["write"], "preferred": ["files"]},
+  "state": {
+    "profile": {"new_per_day": 8, "rhythm": "daily 20:00", "deck_min": 20, "deck_max": 40},
+    "arms": ["deck"]
+  },
+  "rhythm": {"trigger": "schedule", "default": {"en": "daily 20:00", "zh": "每天 20:00"}},
+  "feedback": {
+    "signal": {
+      "en": "Each card is graded again, hard, good or easy, and the person can also say a card is confusing, too easy or not worth keeping.",
+      "zh": "每张卡记为 again、hard、good 或 easy；用户也可以直接说某张卡「看不懂」「太简单」或者「不用留」。"
+    },
+    "tunes": [
+      {"en": "when each card returns", "zh": "每张卡什么时候再出现"},
+      {"en": "how many new cards a day", "zh": "每天学几张新卡"},
+      {"en": "which cards are reworded, split or retired", "zh": "哪些卡要改写、拆开或者拿掉"},
+      {"en": "session length", "zh": "每次复习多久"}
+    ]
+  },
+  "checks": [
+    {"en": "A deck made from one chapter has between 20 and 40 cards, unless the person asked for a different number.", "zh": "一章做出来的卡片在 20 到 40 张之间，除非用户另有要求。"},
+    {"en": "Every card records the page or section it came from, and its answer is stated in that passage.", "zh": "每张卡都记了出自哪一页或哪一节，答案能在那段原文里找到。"},
+    {"en": "Each card tests one fact: the front has one correct answer and the back is 25 words or fewer (about 40 Chinese characters).", "zh": "每张卡只考一个知识点：正面只有一个正确答案，背面不超过 40 个汉字或 25 个英文词。"},
+    {"en": "Every card shown in a session was graded with `app.py grade`.", "zh": "复习里出过的每张卡都用 `app.py grade` 记了结果。"},
+    {"en": "The exported .tsv has as many rows as the deck has cards.", "zh": "导出的 .tsv 行数和这副卡片的张数一致。"}
+  ],
+  "stays_in_app": {
+    "en": "Anki's own scheduler, sync between devices, add-ons, image and audio cards, and shared decks. The agent writes and checks the cards and can run plain text reviews; it never opens your Anki collection or your AnkiWeb account.",
+    "zh": "Anki 自己的调度算法、多设备同步、插件、图片和音频卡片、共享牌组都留在 Anki。智能体负责写卡、核对，也能陪你做纯文字的复习；它不会打开你的 Anki 牌组，也不碰你的 AnkiWeb 账户。"
+  },
+  "example": {
+    "ask": {
+      "en": "Here is chapter 6 of my statistics textbook as a PDF. The exam is on 18 January. Make me Anki cards I will actually get through.",
+      "zh": "这是我统计学课本第 6 章的 PDF，1 月 18 日考试。帮我做一副我真能背完的 Anki 卡片。"
+    },
+    "result": {
+      "en": "31 cards from chapter 6, each with its page number, such as \"What does the 95% in a 95% confidence interval describe?\" (p. 214). Eight new cards each evening at 20:00 with review in chat, so the whole deck is introduced in four days and missed cards return after 1, 2, 4, 7, 15 and 30 days. Plus ch6-inference.tsv to import into Anki and a printable sheet.",
+      "zh": "从第 6 章做出 31 张卡，每张带页码，比如「95% 置信区间里的 95% 描述的是什么？」（第 214 页）。每晚 20:00 在对话里复习，每天学 8 张新卡，四天学完整副；答错的卡在 1、2、4、7、15、30 天后再出现。另附可以导入 Anki 的 ch6-inference.tsv 和一份可打印的卡片表。"
+    }
+  }
+}

@@ -1,0 +1,130 @@
+---
+name: anyapp-to-personalagents
+description: "Turn any app into a skill a personal agent runs for one person. Instead of operating the app, the agent rebuilds what the app is for: it researches, writes, renders, remembers and delivers on a rhythm. Use when the user names an app and wants their own version of it, for example 'turn Ximalaya into my own podcast station', 'make me a Duolingo for my Osaka trip', '把喜马拉雅变成我自己的播客', '给我做一个只属于我的 Keep', or asks what their agent could do in place of an app. Ships 30 ready blueprints for widely used apps in China and the US, a fit gate that says when an app cannot be rebuilt (WeChat) or already has an official connector, and a generator that writes a standalone skill with memory, spaced review and feedback learning."
+license: MIT
+version: 2.0.0
+---
+
+# AnyApp to Personal Agents
+
+An app is a loop: a job someone hires it for, a unit it hands over, sources, a recipe, memory, and a rhythm. A personal agent does not need to tap through the app. It can run the loop itself, for one person, and often do it better because it knows that person.
+
+This skill does three things:
+
+1. **Fit gate.** Decide whether an app can be rebuilt at all.
+2. **Blueprint.** Describe the rebuilt loop: 30 are ready in `catalog/`, and any other app gets one from a skeleton.
+3. **Scaffold.** Write a standalone skill for that app, with an engine that remembers, schedules and learns, then deliver the first result in the same turn.
+
+Never sign in to, scrape or automate the app, and never copy its paid or licensed content. Everything is made new from public sources and from what the person gives you.
+
+All commands below run from this skill's folder. `python3 scripts/anyapp.py --help` lists them. They print JSON.
+
+## 1. Read the request
+
+Find two things in what the person said: **the app**, and **what they want out of it**. "Turn Ximalaya into my own station about economics" names both. If they only name the app, take the job from the blueprint and say what you assumed. If they name no app ("what can you do instead of my apps?"), show the catalog: `python3 scripts/anyapp.py list --lang zh` or `--lang en`.
+
+Answer in the person's language. Blueprints carry English and Chinese; pass `--lang zh` for a Chinese speaker.
+
+## 2. Look the app up
+
+```bash
+python3 scripts/anyapp.py find "喜马拉雅"
+```
+
+- **A match**: `python3 scripts/anyapp.py show ID --lang zh` prints the blueprint. Go to step 4.
+- **Excluded**: the result says why, and what you can still do. Tell the person in one or two sentences and offer that. Do not build a copy.
+- **Nothing**: go to step 3.
+
+## 3. Fit gate, for an app that is not listed
+
+Ask one question: **what does the person get from this app that they would miss?**
+
+| The value is | Verdict | What to do |
+|---|---|---|
+| content to read, watch or hear | `rebuild` as a **feed** | make it for them, on a rhythm |
+| practice and review | `rebuild` as a **coach** | write the exercises, keep the schedule |
+| an answer to a question or a decision | `rebuild` as a **guide** | research it and lay it out |
+| work done on their own files | `companion` as a **studio** | do the work next to the app |
+| sense made of their own records | `companion` as a **ledger** | review what they export or report |
+| other people being there (chat, friends, sellers) | `network-bound` | cannot be rebuilt; say so |
+| live inventory, rides, rooms, deliveries | `network-bound` | cannot be rebuilt; say so |
+| moving money | `network-bound` | must not be rebuilt; say so |
+
+Then check whether the app has an official connector or MCP server (its developer site, the host's connector directory). If it has one, the verdict is `use-connector`: connect that, and build only what the connector cannot do.
+
+```bash
+python3 scripts/anyapp.py fit --value practice --connector no
+```
+
+For `rebuild` or `companion`, make a blueprint:
+
+```bash
+python3 scripts/anyapp.py new my-app --name "App Name" --loop coach --out /tmp/my-app.json
+```
+
+Replace every `TODO`. `references/method.md` gives the seven questions to answer and `references/blueprint.md` explains each field. Then `python3 scripts/anyapp.py validate /tmp/my-app.json` until it is clean. Use the file path wherever a command below takes an ID.
+
+Most apps are a mix. Rebuild the part that is content, practice, a decision or the person's own material, and name the part that stays in the app. Douyin's feed of other people's videos is network-bound; "explain one thing to me in a one-minute video every morning" is a feed you can build.
+
+## 4. Check what this machine can do
+
+```bash
+python3 scripts/anyapp.py check ID --have web,schedule --lang zh
+```
+
+After `--have`, list only what you, the agent, really have: `web` (search and fetch), `browser`, `vision`, `schedule`, `message`. The rest is probed (speech, ffmpeg, image drawing, OCR).
+
+- `runnable: false`: a required capability is missing. Say which one and stop.
+- A stage with a `fallback`: the loop still runs with a lower-grade output. Tell the person in one line what will be different, for example "no voice engine here, so episodes come as read-aloud pages", and carry on.
+
+## 5. Scaffold the app's own skill
+
+```bash
+python3 scripts/anyapp.py scaffold ID --out SKILLS_DIR --lang zh
+```
+
+`SKILLS_DIR` is where this host keeps skills, so the new skill is found next time (`references/hosts.md` lists the folder for OpenClaw, Hermes, Claude Code and Codex). If you cannot write there, use a folder in the workspace and tell the person where it is.
+
+The result is a folder `my-ID/` with its own `SKILL.md`, the blueprint, and two scripts: `app.py` (profile, planning, history, ratings, spaced review, ledger reviews, job records) and `kit.py` (speech, pages, card images, slideshow video, Anki decks, calendar files, podcast feeds).
+
+If the person wants one result and no habit ("just this once"), skip the scaffold: follow the blueprint's stages by hand and deliver.
+
+## 6. Run it now
+
+Open the new `SKILL.md` and follow its **First run** section in this same turn:
+
+1. Ask the blueprint's `ask_once` questions in one message. Accept "you choose" and pick sensible defaults.
+2. Make and deliver the first unit. Setup is not a result; the person asked for the thing.
+3. Ask for a rating from 1 to 5. The engine uses it for the next one.
+
+If the blueprint has a schedule and the host can schedule, set it up and say how to stop it. If the host cannot, say so; the skill then runs whenever the person asks, and `python3 scripts/app.py today` reports what is due.
+
+## Rules that hold for every app
+
+- **Make, do not take.** New content from public sources and the person's own material. No scraping, no sign-ins, no re-voicing or copying of the app's shows, courses, question banks or recipes.
+- **Name sources** for facts, and say what could not be checked.
+- **The person's files stay theirs.** Studio loops never change an input file. State lives in `~/.anyapp/<id>/`; say where it is, and that `app.py export` shows it and `app.py reset --yes` deletes it.
+- **Nothing leaves without a yes.** These skills draft, plan and render. They do not post, send, pay, book or apply.
+- **Health, money and law**: give information, not a diagnosis or advice to act on; stop and point to a professional on pain, distress or anything with legal weight.
+- **Degrade out loud.** When a tool is missing, use the stage's fallback and say what changed.
+
+## The 30 ready blueprints
+
+`references/catalog.md` (English) and `references/catalog.zh.md` (中文) list each app with the behavior it becomes. A few:
+
+| App | Becomes |
+|---|---|
+| Ximalaya 喜马拉雅 | a private podcast station: researched, written and voiced each morning, in series |
+| Duolingo | a language course built from your own trip, job or show, with spaced review |
+| Keep | a training log that plans next week from what you actually did |
+| Xiaohongshu 小红书 | a one-person guide for one decision, as swipeable cards |
+| Kindle | your highlights as themed notes and a review habit |
+| Rocket Money | a subscriptions audit and monthly review from your own bank export |
+| CamScanner 扫描全能王 | a pile of scans filed, named and indexed |
+
+## More
+
+- `references/method.md`: how to unbundle an app into a loop, with worked examples.
+- `references/blueprint.md`: every blueprint field and the engine commands for each loop.
+- `references/hosts.md`: install and skill folders per host.
+- `catalog/_excluded.json`: apps left out, with the reason and the date checked.

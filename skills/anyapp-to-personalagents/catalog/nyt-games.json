@@ -1,0 +1,141 @@
+{
+  "schema": 2,
+  "id": "nyt-games",
+  "app": {
+    "name": "NYT Games",
+    "name_local": null,
+    "aliases": ["New York Times Games", "NYT Crossword", "Wordle", "Connections", "Spelling Bee", "The Mini", "纽约时报游戏", "纽约时报填字游戏"],
+    "region": "US",
+    "category": "daily word puzzles",
+    "usage": {
+      "en": "Games were played over 11.2 billion times in 2025, Wordle alone 4.2 billion times (AP story, January 2026). No Games-only user or subscriber figure is published; The New York Times as a whole had 13.76 million subscribers, 13.22 million of them digital-only, in the third quarter of 2026 (reported 4 November 2026).",
+      "zh": "2025 年全年这些游戏被玩了超过 112 亿次，其中 Wordle 42 亿次（美联社 2026 年 1 月报道）。游戏业务的用户数和订阅数没有单独公布；《纽约时报》全公司 2026 年第三季度有 1376 万订阅用户，其中纯数字订阅 1322 万（2026 年 11 月 4 日公布）。"
+    },
+    "usage_source": "https://wtop.com/consumer-news/2026/01/this-just-in-from-the-new-york-times-its-first-2-player-game-and-an-evolving-business-model/ ; https://www.niemanlab.org/2026/11/the-new-york-times-stays-on-track-to-reach-15-million-subscribers-by-the-end-of-2027/",
+    "connector": {
+      "en": "No official MCP server or agent connector found.",
+      "zh": "没有找到官方 MCP 或智能体连接器。"
+    },
+    "checked": "2026-12-15"
+  },
+  "verdict": "rebuild",
+  "loop": "feed",
+  "job": {
+    "en": "A small daily puzzle, hard enough to be satisfying and short enough to finish over coffee.",
+    "zh": "每天一道小谜题，难度刚好有成就感，喝杯咖啡的工夫能做完。"
+  },
+  "behavior": {
+    "en": "Sets you a personal puzzle every day: a mini crossword, a word ladder or a groups-of-four grid written from your own interests at your vocabulary level, delivered as one page with the solution at the end and tuned by how long you took",
+    "zh": "每天给你出一道专属谜题：迷你填字、词梯（每步只改一个字母）或者十六词分四组的方格，内容取自你自己的兴趣，用词贴合你的词汇水平；做成一个页面，答案放在最后，难度按你花的时间来调"
+  },
+  "unit": {
+    "name": {"en": "daily puzzle", "zh": "一道每日谜题"},
+    "format": "page",
+    "size": {"default": 8, "min": 3, "max": 20, "unit": "minutes"}
+  },
+  "ask_once": [
+    {"en": "Which subjects should the puzzles draw on? Name three to six: your field, hobbies, places, shows.", "zh": "谜题从哪些领域取材？说三到六个：你的专业、爱好、去过的地方、在追的剧都行。"},
+    {"en": "Which language, and how wide is your vocabulary in it: everyday, well-read or specialist?", "zh": "用哪种语言出题？你在这门语言里的词汇量大概是日常水平、读书多，还是专业级？"},
+    {"en": "Which kinds do you like (mini crossword, word ladder, groups of four), and how many minutes should one take?", "zh": "喜欢哪几种：迷你填字、词梯，还是四组分类？一道题做几分钟合适？"}
+  ],
+  "sources": [
+    {"en": "The person's interests and the vocabulary of their field, as they gave them.", "zh": "用户自己说的兴趣和所在领域的常用词。"},
+    {"en": "A dictionary and reference sources found by web search, to confirm every answer and every fact in a clue.", "zh": "联网查到的词典和参考资料，用来核对每个答案和提示里的每个事实。"},
+    {"en": "The history of puzzles, solve times and ratings, so that no answer or theme comes back too soon.", "zh": "之前的谜题、用时和评分记录，避免同一个答案或主题太快重复。"}
+  ],
+  "stages": [
+    {
+      "id": "plan",
+      "do": {
+        "en": "Take the brief from `app.py plan`: the interest to draw on, the target solve time and the difficulty. Pick the type, rotating between mini crossword, word ladder and groups of four unless the ratings favor one.",
+        "zh": "读 `app.py plan` 给的任务单：从哪个兴趣取材、目标用时多少、难度如何。再定题型，迷你填字、词梯、四组分类轮着来；评分明显偏向某一种时就多出那一种。"
+      },
+      "needs": []
+    },
+    {
+      "id": "build",
+      "do": {
+        "en": "Write the puzzle from scratch: a 5 by 5 crossword in which every across and down entry is a real word with a clue of your own, a ladder of four to seven steps that changes one letter at a time, or 16 entries that sort into four groups of four with one tempting overlap. Take at least a third of the answers from the person's interest.",
+        "zh": "从零开始出题：5×5 的填字，横竖每个词都是真实存在的词，提示自己写；或者四到七步的词梯，每步只改一个字母；或者十六个词，能分成四组、每组四个，其中留一处容易分错的地方。至少三分之一的答案取自用户的兴趣。"
+      },
+      "needs": []
+    },
+    {
+      "id": "verify",
+      "do": {
+        "en": "Confirm the spelling and meaning of every answer in a dictionary, and every fact used in a clue in a reference source.",
+        "zh": "用词典核对每个答案的拼写和词义，用参考资料核对提示里用到的每个事实。"
+      },
+      "needs": ["web"],
+      "fallback": {
+        "web": {
+          "en": "Use only common words and facts you are sure of, and replace any clue that rests on a fact you cannot confirm.",
+          "zh": "只用有把握的常见词和事实；提示里有没法确认的事实，就换一条。"
+        }
+      }
+    },
+    {
+      "id": "solve",
+      "do": {
+        "en": "Solve the puzzle cold from what the solver will see: every crossing letter agrees, every ladder step is a real word, and the 16 entries sort into the four groups in only one way. Rebuild until there is exactly one solution, and confirm that no grid, clue or word group is taken from a published puzzle.",
+        "zh": "只看用户会看到的内容，自己从头做一遍：交叉处的字母对得上，词梯每一步都是真词，十六个词只有一种分法能分成这四组。有问题就重出，直到恰好只有一个解；同时确认格子、提示和分组都没有取自任何已发表的谜题。"
+      },
+      "needs": []
+    },
+    {
+      "id": "render",
+      "do": {
+        "en": "Write `puzzle.json` with the grid as lines of text, the clues as lists and the solution as a flip card at the end, then run `kit.py page --in puzzle.json --out puzzle.html`.",
+        "zh": "写 `puzzle.json`：格子用一行行文字表示，提示做成列表，答案做成最后的一张翻面卡片；然后运行 `kit.py page --in puzzle.json --out puzzle.html`。"
+      },
+      "needs": []
+    },
+    {
+      "id": "deliver",
+      "do": {
+        "en": "Send the page with one line on today's theme and `app.py log` it with `--tag type=crossword` or the type it was. Ask for the solve time and a 1-5 rating, then `app.py rate last STARS --note \"6 min, too easy\"`.",
+        "zh": "发出页面，用一句话点出今天的主题，用 `app.py log` 记录并带上 `--tag type=crossword` 这样的题型标签。问用户用了多久、打几分，再 `app.py rate last 分数 --note \"6 分钟，太简单\"`。"
+      },
+      "needs": []
+    }
+  ],
+  "caps": {"required": ["write"], "preferred": ["web"]},
+  "state": {
+    "profile": {"per_day": 1, "rhythm": "daily 07:30", "types": "crossword, ladder, groups", "vocabulary": "well-read"},
+    "arms": ["type"]
+  },
+  "rhythm": {"trigger": "schedule", "default": {"en": "daily 07:30", "zh": "每天 07:30"}},
+  "feedback": {
+    "signal": {
+      "en": "The solve time against the target, a 1-5 rating, and words such as too easy, too hard or more like this.",
+      "zh": "实际用时和目标用时的差距、1 到 5 分的评分，加上「太简单」「太难」「多来点这种」这类一句话。"
+    },
+    "tunes": [
+      {"en": "how hard the words and clues are", "zh": "用词和提示的难度"},
+      {"en": "the target solve time", "zh": "目标用时"},
+      {"en": "which puzzle types appear more", "zh": "哪种题型多出"},
+      {"en": "which interests the themes come from", "zh": "主题多从哪个兴趣里取"}
+    ]
+  },
+  "checks": [
+    {"en": "The puzzle has exactly one solution, and the solution on the page solves it.", "zh": "谜题恰好只有一个解，页面上给的答案能解开它。"},
+    {"en": "Every answer is a real word or name confirmed in a dictionary or reference, at the person's vocabulary level.", "zh": "每个答案都是在词典或参考资料里核对过的真实词语或名称，难度符合用户的词汇水平。"},
+    {"en": "The puzzle is original: no grid, clue or word group is copied from the New York Times or any other published puzzle, and the page does not use their names or look.", "zh": "谜题是原创的：格子、提示和分组都没有照搬《纽约时报》或其他已发表的谜题，页面也不用它们的名称和样式。"},
+    {"en": "No answer repeats one used in the last 30 puzzles.", "zh": "答案和最近 30 道题里用过的不重复。"},
+    {"en": "The solution comes last on the page and stays hidden until tapped.", "zh": "答案排在页面最后，不点开就看不到。"}
+  ],
+  "stays_in_app": {
+    "en": "Wordle, Connections, Spelling Bee and the Crossword themselves, their editors' puzzles, your streaks and the friends you compare with. This is a second puzzle about your own world; it never reproduces or predicts theirs.",
+    "zh": "Wordle、Connections、Spelling Bee 和填字游戏本身，编辑出的题、你的连胜记录、一起比成绩的朋友，都留在 NYT Games。这里是另一道围绕你自己世界的题，不复制也不预测他们的题。"
+  },
+  "example": {
+    "ask": {
+      "en": "Make me a daily puzzle of my own, like the NYT ones but about birdwatching, Spanish cooking and typography. The Mini takes me about two minutes.",
+      "zh": "给我做一道属于我自己的每日谜题，像纽约时报那种，但内容是观鸟、西班牙菜和字体排印。我做 The Mini 大概两分钟。"
+    },
+    "result": {
+      "en": "One page every morning at 07:30: on Monday a 5 by 5 crossword with WREN and SERIF in the grid, on Tuesday a five-step word ladder, on Wednesday 16 kitchen and type words to sort into four groups. The solution is a card at the end, and after you report \"4 min, too easy\" the next clues get harder.",
+      "zh": "每天早上 07:30 一个页面：周一是一道 5×5 填字，格子里有 WREN 和 SERIF；周二是一道五步的词梯；周三是十六个厨房和字体方面的词，要分成四组。答案是页面最后的一张卡片；你说一句「4 分钟，太简单」，之后的提示就会难一些。"
+    }
+  }
+}

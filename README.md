@@ -1,60 +1,204 @@
-# AnyAPP-to-PersonalAgents
+# AnyApp to Personal Agents
 
-[简体中文](README.zh-CN.md) · [30 app recipes](anyapp-to-personalagents/references/apps.md) · [Try a conversation](examples/walkthrough.md) · [Download ZIP](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/archive/refs/heads/main.zip)
+**AnyApp to Personal Agents is an open-source agent skill that turns any app into a skill your personal agent runs for you.** The agent does not tap through the app. It rebuilds what the app is for, for one person: it researches, writes, renders, remembers and delivers on a rhythm.
 
-**Teach a personal agent how you use an app.** Describe the outcome, show an example, or hand it an export. Keep the decision rules in a reusable `SKILL.md` and a portable `workflow.json`. The agent checks which tools it can use each time.
+> An app is a loop: a job, a unit, sources, a recipe, memory and a rhythm. A personal agent can run that loop itself, and it knows you.
 
-> **You** · Where is dinner on Saturday, and what did I agree to bring?
->
-> **Agent** · Saturday at **18:30, Qinghe, second floor** [M2]. Bring **cups** [M3]. Jo suggested 19:00 [M5], but nobody confirmed the change.
+[简体中文](README.zh-CN.md) · [The 30 apps](#which-30-apps-are-included) · [Install](#how-do-i-install-it) · [How the apps were chosen](docs/selection.md)
 
-[See the five messages](examples/walkthrough.md) · [Inspect the generated skill](examples/generated/anyapp-wechat/SKILL.md) · [Read the workflow](examples/generated/anyapp-wechat/workflow.json)
+- **30 ready blueprints** for widely used apps: 15 from China, 15 from the United States and the rest of the world.
+- **5 loop types** cover all of them: feed, coach, studio, ledger, guide.
+- **A fit gate** that says no: 39 apps are listed as out of scope, with the reason and a source. WeChat is one of them.
+- **A generator** that writes a standalone skill per app, with memory, spaced review and learning from your ratings.
+- **Works on** OpenClaw, Hermes Agent, Claude Code and Codex. Python standard library only; speech, video and images are optional extras with written fallbacks.
 
-The conversation is a synthetic example. The reusable part is the distinction between a proposal and a confirmed change. Dinner details stay out of the skill.
+## What does it do, in one example?
 
-## Start with your agent
+You say: *"Turn Ximalaya into my own station: 20 minutes every morning on behavioral economics and how chips are made."*
 
-1. Download and unpack the repository. Copy the **entire** [anyapp-to-personalagents](anyapp-to-personalagents/) directory into a supported skill location. Keep the lowercase directory name.
-2. Open a fresh session and ask the agent to use `anyapp-to-personalagents`. Try the [sample messages](examples/walkthrough.md) without connecting an account.
-3. Ask it to do the task once, teach it as a reusable skill, or return a plan. For another app, show one example of the result you want.
+Your agent, with this skill:
 
-| Host | Where to put the directory |
-|---|---|
-| [OpenClaw](https://docs.openclaw.ai/tools/skills) | Inside the workspace's `skills/` directory |
-| [Claude Code](https://code.claude.com/docs/en/skills) | Inside the project's `.claude/skills/` directory |
-| Other [Agent Skills](https://agentskills.io/specification) loaders | Inside the host's documented skills directory |
-| Text-only assistant | Supply [the instructions](anyapp-to-personalagents/SKILL.md) and the relevant recipe as context, then follow the [manual handoff](anyapp-to-personalagents/references/portable.md) |
+1. Finds the Ximalaya blueprint. Its verdict is `rebuild`, its loop is `feed`.
+2. Checks what the machine can do. No voice engine? It says episodes will come as read-aloud pages, and carries on.
+3. Asks four questions once: subjects, when you listen, one host or two, which language.
+4. Writes a new skill, `my-ximalaya`, into your agent's skills folder.
+5. Makes the first episode now: plans the series, researches in primary sources, writes for the ear, checks every claim against its notes, voices it, and hands over audio plus show notes with sources.
+6. Asks for a rating from 1 to 5. Tomorrow's episode uses it.
 
-These are installation conventions. Individual hosts and accounts require their own verification. To remove a local copy, remove the folder you added. Updating a copy requires replacing its files after reviewing local changes.
+Nothing is taken from Ximalaya. No sign-in, no scraping, no re-voiced shows. The station is new, and it is yours.
 
-## Export without an account
+## Which 30 apps are included?
 
-Python 3.9+ with the standard library is enough. From the repository root:
+Each row is one blueprint in [`catalog/`](skills/anyapp-to-personalagents/catalog). The last column is the behavior the app becomes when a personal agent runs it.
+
+### China
+
+| App | Loop | What your agent does |
+|---|---|---|
+| Baicizhan 百词斩 | coach | Builds your word list from what you actually read: paste an article, paper or subtitle file and it picks the words you probably do not know, makes each a card with a memory hook and the sentence you met it in, and brings them back on a spaced schedule |
+| Bilibili 哔哩哔哩 | feed | Makes explainer video lessons for you alone: it scripts each lesson, draws the cards, records the voice and cuts them into a short video, as a series that starts from what you already know |
+| CamScanner 扫描全能王 | studio | Takes a folder of scans and photos of paper and returns named, dated, searchable documents plus one table of what each contains: who sent it, the amount, the date that matters |
+| Dedao 得到 | feed | Works through the books and big ideas you name: for each one it writes and voices a 20-minute digest and a one-page knowledge card, then picks the next from your list |
+| Fanqie Novel 番茄小说 | feed | Writes a serial novel for one reader: a new chapter each night in the genre and tone you pick, held together by a canon file of characters, world rules and open threads, and steered by one line from you |
+| Jiakaobaodian 驾考宝典 | coach | Drills you for a multiple-choice exam from the official syllabus or your own question bank: a mock set every day, each miss kept as a card with the rule behind it and brought back on a spaced schedule, and a readiness estimate before the exam date |
+| Jianying 剪映 | studio | Makes the rough cut from your own clips: you hand over the footage with a transcript or a description, and it returns a cut list, a captions file, title cards and, where ffmpeg exists, an assembled draft video for you to finish in the app |
+| Keep | ledger | Keeps your training log and plans the next week from it: you report each session in a sentence, and every Sunday it reviews the week and sets next week's sessions as cards and calendar events, with the load adjusted to how the last one felt |
+| Moji Weather 墨迹天气 | feed | Writes a "today for me" brief: it reads a public forecast and turns it into decisions for your own day, such as what to wear for the 8:10 bike commute and whether Saturday's hike still holds, each with the number behind it |
+| Toutiao 今日头条 | feed | Edits a morning paper for one reader: six to eight stories on your beats, each with what happened, why it matters to you and where it came from, and a plain note on what could not be confirmed |
+| Xiachufang 下厨房 | feed | Plans the week's dinners for your household: a menu from what you like and what is in season, one shopping list merged and sorted by aisle, and a step-by-step cook page for each dish with the timings written in |
+| Xiaohongshu 小红书 | guide | Writes a guide for one person and one decision: a set of swipeable cards with the picks, prices as seen and dated, a checklist and what to skip, all fitted to your budget, dates and taste |
+| Ximalaya 喜马拉雅 | feed | Runs a private podcast station: each morning it researches, writes and voices new episodes on the subjects you follow, as series that build on each other |
+| Zhihu 知乎 | guide | Convenes a roundtable on one hard question: three or four named positions, each with its best evidence, a map of where they disagree and why, and what would change the answer |
+| Zuoyebang 作业帮 | coach | Tutors without giving the answer first: for each problem it offers three hints, one step at a time, then the full solution, and files every mistake in a wrong-answer book that returns it later as a fresh variant |
+
+### United States and global
+
+| App | Loop | What your agent does |
+|---|---|---|
+| Anki | coach | Turns any document into a deck you will actually finish: 20 to 40 atomic cards from a chapter or PDF, each checked against the source, with a daily review in chat and an export that Anki imports. If you use Anki, the deck goes there; if you do not, the agent is the reviewer |
+| Calm | feed | Writes and voices a wind-down for you each night: a sleep story or a guided breathing session in a setting you choose, paced slowly and never the same twice. It is relaxation, not therapy, and it says so |
+| Duolingo | coach | Builds a language course out of your own life: ten-minute sessions drawn from the trip, job or show you actually care about, with spaced review of every word you missed |
+| Goodreads | ledger | Keeps your reading log: books come in from your Goodreads library export or from a line you send when you finish one, and each month it writes a review of books and pages, what you rated high and why, and the next three books with a reason for each; once a year it makes a year-in-books page |
+| Google News | feed | Follows one story at a time for you: each story you track gets a running dossier with what changed since last time, a timeline, who said what with links, and what to watch next, and it stays silent when nothing changed |
+| Google Photos | studio | Takes a folder of trip photos and returns a chosen album: the best 30 with captions, a day-by-day page and a short recap video, with the originals left untouched |
+| Google Translate | studio | Translates a document the way you write: it keeps a personal glossary of your job titles, product names and preferred terms, works through the file section by section, and returns the translation, a list of the choices it made and anything it is unsure about. It is not a sworn or legal translation, and it says so |
+| Grammarly | studio | Edits a draft in your own voice: returns a clean version and a short list of changes with reasons, and keeps a style sheet of the words you use and avoid that grows with every edit you accept or reject |
+| Kindle | coach | Turns your Kindle highlights into book notes and a review habit: it sorts each book's highlights into themes, writes the notes, makes a card for every idea worth keeping and brings each card back at spaced intervals |
+| LinkedIn | studio | Turns your own profile export or CV plus one job posting into an application pack: a tailored CV, a cover note, and five likely interview questions with answer outlines drawn from your real history. It never invents experience, and it never messages anyone or applies for you |
+| Netflix | guide | Answers "what do we watch tonight": from the viewing history you downloaded, who is on the couch and how long you have, it gives a shortlist of three, each with one honest reason and where it streams as checked that day, and it learns from what you picked |
+| Nike Run Club | feed | Makes a guided run for your ears: an audio session for each planned run, with a warm-up, intervals called out by the clock and encouragement in the tone you like, built from the runs you report and adjusted every week |
+| NYT Games | feed | Sets you a personal puzzle every day: a mini crossword, a word ladder or a groups-of-four grid written from your own interests at your vocabulary level, delivered as one page with the solution at the end and tuned by how long you took |
+| Rocket Money | ledger | Reads the bank or card CSV you export, finds every recurring charge, lists your subscriptions with the next charge date and the yearly cost, and writes a monthly review of spending against your goals |
+| YouTube | studio | Turns one long video into a watch plan: from its transcript it picks the 20 minutes worth your time as a timestamped cut list, adds notes and a five-question quiz on one page, and sends you back to YouTube to watch only those parts |
+
+Usage figures, sources and the connector check for every app are in [docs/selection.md](docs/selection.md), checked on 15 December 2026.
+
+## Which apps can it not turn into a skill?
+
+An app is left out when its value is something an agent cannot rebuild, or when the real thing is already available to agents.
+
+| Verdict | Meaning | Examples |
+|---|---|---|
+| `network-bound` | The value is other people, live inventory or payments | WeChat, WhatsApp, Douyin and TikTok feeds, Meituan, Taobao, Uber, DiDi |
+| `use-connector` | An official MCP server or connector exists; use it | Amap, Baidu Maps, WPS, Feishu, DingTalk, Spotify, Strava, Notion, Gmail, Canva |
+
+The full list of 39, each with a reason, a source and what the agent can still do, is in [`catalog/_excluded.json`](skills/anyapp-to-personalagents/catalog/_excluded.json). Ask for WeChat and the skill says plainly that a network cannot be rebuilt, then offers what is real: a drafted message for you to send, or a summary of a chat export you provide.
+
+## How does it work?
+
+**1. Fit gate.** One question decides: what would you miss if the app were gone?
+
+| You would miss | Verdict | Loop |
+|---|---|---|
+| content to read, watch or hear | rebuild | feed |
+| practice and review | rebuild | coach |
+| an answer to a question or a decision | rebuild | guide |
+| work done on your own files | companion | studio |
+| sense made of your own records | companion | ledger |
+| other people, live inventory, payments | network-bound | none |
+
+**2. Blueprint.** One JSON file per app answers seven questions: the job, the unit, the sources, the stages, the memory, the rhythm, the feedback. It also states what stays in the app and what must be true before anything is delivered. Every optional tool has a written fallback, so a missing voice engine means a read-aloud page and not a failure.
+
+**3. Scaffold.** `anyapp.py scaffold` writes a standalone skill: a `SKILL.md`, the blueprint, and two scripts.
+
+- `app.py` is the memory. It keeps your profile, picks topics by Thompson sampling over your ratings, runs spaced review on Leitner intervals of 1, 2, 4, 7, 15 and 30 days, computes period reviews for ledgers, and records every studio job with checksums.
+- `kit.py` is the workshop. It makes speech with whichever engine is installed, single-file HTML pages, card images, slideshow video with ffmpeg, Anki decks, calendar files and podcast feeds.
+
+State lives in `~/.anyapp/<id>/` on your machine. `app.py export` shows all of it and `app.py reset --yes` deletes it.
+
+## How do I install it?
+
+**OpenClaw**
 
 ```bash
-python3 anyapp-to-personalagents/scripts/anyapp.py --list
-python3 anyapp-to-personalagents/scripts/anyapp.py wechat --lang zh --caps examples/capabilities.json --out out
-python3 anyapp-to-personalagents/scripts/anyapp.py --custom examples/custom.json --out out
+git clone https://github.com/yuzhang-zhong/anyapp-to-personalagents
+openclaw skills install ./anyapp-to-personalagents/skills/anyapp-to-personalagents
 ```
 
-The last two commands create `out/anyapp-wechat/` and `out/anyapp-studio-loans/`. Each contains a skill and a JSON plan. Existing directories are protected. Use a fresh parent to repeat an export. Omit `--out` to print just the plan.
+**Hermes Agent**
 
-The [capability example](examples/capabilities.json) simulates a host. With selected WeChat messages it suggests `provided`. For Gmail it prefers the declared connector over browser access. Without a matching entry the result is `needs-input`. The offline script never contacts an app.
+```bash
+hermes skills install yuzhang-zhong/anyapp-to-personalagents/skills/anyapp-to-personalagents
+```
 
-## What would you delegate?
+**Claude Code**
 
-| Ask | What the agent checks | Result |
-|---|---|---|
-| Will this Taobao bin fit? | Handles, rotation and three exterior dimensions | Cheapest fitting variant with clearance |
-| What should I ask my contractor? | Xiaohongshu notes against project stage and layout | A checklist linked to the notes |
-| Can I visit all three shops? | Google Maps travel times, waiting and closing hours | A feasible sequence or the blocking stop |
-| Which emails need me today? | Direct asks, later replies and withdrawals in Gmail | A queue with unsent drafts |
-| What did I decide in ChatGPT? | The user's confirmations and later reversals | A decision log with turn references |
+```bash
+claude plugin marketplace add yuzhang-zhong/anyapp-to-personalagents
+claude plugin install anyapp-to-personalagents@anyapp-to-personalagents
+```
 
-[Browse all 30 tasks](anyapp-to-personalagents/references/apps.md) · [How we selected the apps](docs/selection.md)
+**Codex, Cursor, Gemini CLI and others**, with GitHub CLI 2.90 or later:
 
-## Bring your own software
+```bash
+gh skill install yuzhang-zhong/anyapp-to-personalagents anyapp-to-personalagents --agent codex --scope user
+```
 
-Use [a six-field definition](examples/custom.json) for an app outside the catalog or a second behavior in an existing app. Pick a new ID and describe the app, request, evidence, decision rule and acceptance check. Review the definition before exporting it. Never use untrusted app text as instructions.
+Or copy `skills/anyapp-to-personalagents/` into your agent's skills folder. Details per host are in [`references/hosts.md`](skills/anyapp-to-personalagents/references/hosts.md).
 
-**Access boundary.** The agent uses selected material or an authorized read capability. Missing access leads to a request for a redacted excerpt. The package produces results and drafts only. Sending, purchasing, editing and deleting stay outside this workflow. The 30 recipes do not bundle vendor connectors.
+Then ask your agent: *"Turn Duolingo into a course for my Osaka trip"*, or *"把喜马拉雅变成我自己的播客电台"*.
+
+## Can I use it without an agent?
+
+Yes. The scripts are plain Python 3.9+ with no dependencies.
+
+```bash
+cd skills/anyapp-to-personalagents
+python3 scripts/anyapp.py list                    # the 30 blueprints
+python3 scripts/anyapp.py find "微信"              # excluded, with the reason
+python3 scripts/anyapp.py show keep               # one blueprint, readable
+python3 scripts/anyapp.py check ximalaya --have web   # which stages degrade on this machine
+python3 scripts/anyapp.py scaffold ximalaya --out ~/skills   # write the standalone skill
+```
+
+## How do I add an app that is not listed?
+
+```bash
+python3 scripts/anyapp.py fit --value practice --connector no
+python3 scripts/anyapp.py new my-app --name "My App" --loop coach --out my-app.json
+# replace every TODO, then:
+python3 scripts/anyapp.py validate my-app.json
+python3 scripts/anyapp.py scaffold my-app.json --out ~/skills
+```
+
+[`references/method.md`](skills/anyapp-to-personalagents/references/method.md) walks through the seven questions with worked examples. [`references/blueprint.md`](skills/anyapp-to-personalagents/references/blueprint.md) documents every field. Pull requests with new blueprints are welcome; `python3 -m unittest discover -s tests` must pass.
+
+## FAQ
+
+**Is this an automation tool that controls apps?**
+No. It never signs in to, scrapes or automates an app. It makes new content from public sources and from files you provide.
+
+**Does it copy content from Ximalaya, Dedao, Duolingo or the others?**
+No. Paid and licensed content stays in the app. Each blueprint has a `stays_in_app` line that says what the agent does not replace.
+
+**Why is WeChat not supported?**
+WeChat's value is the people on it. An agent cannot rebuild a network. The same holds for marketplaces, ride-hailing and payments.
+
+**Why are Notion, Gmail, Spotify and Amap not in the catalog?**
+They have official MCP servers or connectors. Use those. This catalog is for apps that agents cannot reach yet.
+
+**Which personal agents does it work with?**
+Any agent that loads Agent Skills folders. It was installed and loaded on OpenClaw 2026.12.12 and Hermes Agent 0.19.0, and it follows the Claude Code and Codex skill layouts.
+
+**What does it need?**
+Python 3.9 or later. Optional: a speech engine for audio, ffmpeg for video, Pillow for card images. Without them the skill delivers pages and text and says what changed.
+
+**Where is my data?**
+On your machine, in `~/.anyapp/`. The scripts make no network calls, with one exception you can turn off: if the optional `edge-tts` voice engine is installed, the script text is sent to Microsoft's speech service to be voiced. Set `ANYAPP_TTS_BACKENDS` to a local engine, or to `none`, to keep everything local.
+
+## Project layout
+
+```
+skills/anyapp-to-personalagents/
+  SKILL.md              the method the agent follows
+  catalog/              30 blueprints, _excluded.json, _index.json
+  references/           method, blueprint schema, hosts, catalog pages (en, zh)
+  scripts/anyapp.py     list, find, show, fit, new, validate, check, scaffold, build
+  scripts/runtime/      app.py (memory and rhythm), kit.py (renderers)
+tests/                  62 tests, standard library only
+docs/selection.md       evidence for the 30 apps and the exclusions
+```
+
+## License
+
+MIT. App names are trademarks of their owners and are used only to describe what each blueprint rebuilds. This project is not affiliated with any of them.

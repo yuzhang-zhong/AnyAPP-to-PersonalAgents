@@ -1,0 +1,218 @@
+{
+  "schema": 2,
+  "id": "rocket-money",
+  "app": {
+    "name": "Rocket Money",
+    "name_local": null,
+    "aliases": [
+      "Truebill",
+      "rocketmoney",
+      "订阅管理 Rocket Money"
+    ],
+    "region": "US",
+    "category": "personal finance",
+    "usage": {
+      "en": "More than 10 million members and over 2.5 billion dollars saved for them (company About page, undated, read December 2026).",
+      "zh": "会员超过 1000 万，累计为会员省下 25 亿美元以上（公司官网「关于」页，未注明日期，2026 年 12 月读取）。"
+    },
+    "usage_source": "https://rocketmoney.com/about",
+    "connector": {
+      "en": "No official MCP server or agent connector found. The company describes an assistant inside the app; that is part of the app, not a connector.",
+      "zh": "没有找到官方 MCP 或智能体连接器。公司提到 App 里有自带的助手，那是 App 的一部分，不是连接器。"
+    },
+    "checked": "2026-12-15"
+  },
+  "verdict": "companion",
+  "loop": "ledger",
+  "job": {
+    "en": "Know where the money goes each month and stop paying for things you forgot about.",
+    "zh": "弄清楚每个月钱花到哪儿去了，别再为早就忘了的东西付钱。"
+  },
+  "behavior": {
+    "en": "Reads the bank or card CSV you export, finds every recurring charge, lists your subscriptions with the next charge date and the yearly cost, and writes a monthly review of spending against your goals",
+    "zh": "读你自己导出的银行或信用卡 CSV，找出所有周期性扣款，列出每项订阅的下次扣款日和一年要花多少，每月再写一份对照目标的支出回顾"
+  },
+  "unit": {
+    "name": {
+      "en": "monthly money review",
+      "zh": "一份月度支出回顾"
+    },
+    "format": "page",
+    "size": {
+      "default": 1,
+      "min": 1,
+      "max": 3,
+      "unit": "pages"
+    }
+  },
+  "ask_once": [
+    {
+      "en": "Which accounts will you export, and can you get them as CSV?",
+      "zh": "你打算导出哪几个账户的流水？能导成 CSV 吗？"
+    },
+    {
+      "en": "Which categories do you want to watch, and is there a monthly limit for any of them?",
+      "zh": "你想盯哪几类支出？有没有哪一类要设每月上限？"
+    },
+    {
+      "en": "Which subscriptions do you already know you want to keep?",
+      "zh": "哪些订阅你已经确定要留着？"
+    }
+  ],
+  "sources": [
+    {
+      "en": "Transaction CSV files the person exports from their bank, card or Rocket Money.",
+      "zh": "用户从银行、信用卡或 Rocket Money 导出的交易 CSV 文件。"
+    },
+    {
+      "en": "The ledger of earlier months in the state folder, for comparison.",
+      "zh": "状态文件夹里之前几个月的账本，用来做对比。"
+    },
+    {
+      "en": "A merchant's own help page found by web search, for how to cancel.",
+      "zh": "联网查到的商家官方帮助页，用来确认怎么取消。"
+    }
+  ],
+  "stages": [
+    {
+      "id": "capture",
+      "do": {
+        "en": "Read the CSV. For each row, `app.py add --kind CATEGORY --value AMOUNT --unit USD --at DATE --note MERCHANT`. Skip rows already in the ledger and transfers between the person's own accounts.",
+        "zh": "读 CSV。每一行用 `app.py add --kind 类别 --value 金额 --unit USD --at 日期 --note 商家` 记一笔。账本里已有的行、用户自己账户之间的转账都跳过。"
+      },
+      "needs": [
+        "files"
+      ]
+    },
+    {
+      "id": "recurring",
+      "do": {
+        "en": "Find charges from the same merchant at a steady interval and a similar amount. For each, record the amount, the interval, the next expected date and the cost per year in `subscriptions.csv`.",
+        "zh": "找出同一商家、间隔稳定、金额相近的扣款。每一项把金额、周期、预计下次扣款日和一年的花费记到 `subscriptions.csv`。"
+      },
+      "needs": []
+    },
+    {
+      "id": "review",
+      "do": {
+        "en": "When `app.py plan` says a review is due, `app.py review --period month` returns totals by category, the change from last month and progress against goals.",
+        "zh": "`app.py plan` 提示该做回顾时，用 `app.py review --period month` 取出各类别合计、和上月相比的变化，以及目标完成情况。"
+      },
+      "needs": []
+    },
+    {
+      "id": "write",
+      "do": {
+        "en": "Write the review from those numbers only: three things that changed, the subscriptions table sorted by yearly cost, and one thing worth doing. `kit.py page` renders it and `kit.py ics` adds the next charge dates as calendar events.",
+        "zh": "只根据这些数字写回顾：三处变化、按年花费排序的订阅表、一件值得做的事。用 `kit.py page` 出成页面，用 `kit.py ics` 把下次扣款日做成日历事件。"
+      },
+      "needs": []
+    },
+    {
+      "id": "cancel-notes",
+      "do": {
+        "en": "For each subscription the person wants gone, look up how that merchant takes cancellations and draft the note or list the steps. Do not send anything.",
+        "zh": "用户想停掉的订阅，逐个查清商家接受哪种取消方式，起草取消信或列出步骤。什么都不要发出去。"
+      },
+      "needs": [
+        "web"
+      ],
+      "fallback": {
+        "web": {
+          "en": "Draft a plain cancellation note with the charge date and amount, and say that the merchant's own cancellation steps could not be checked.",
+          "zh": "起草一封写明扣款日期和金额的普通取消信，并说明没能核实该商家的具体取消步骤。"
+        }
+      }
+    },
+    {
+      "id": "deliver",
+      "do": {
+        "en": "Send the review and the drafts, say which rows could not be categorised, then `app.py log` and ask for a 1-5 rating.",
+        "zh": "发出回顾和草稿，说明哪些行没能归类，再 `app.py log`，然后请用户打 1 到 5 分。"
+      },
+      "needs": []
+    }
+  ],
+  "caps": {
+    "required": [
+      "write",
+      "files"
+    ],
+    "preferred": [
+      "web"
+    ]
+  },
+  "state": {
+    "profile": {
+      "review_period": "month",
+      "currency": "USD",
+      "rhythm": "monthly"
+    },
+    "arms": [
+      "category"
+    ]
+  },
+  "rhythm": {
+    "trigger": "schedule",
+    "default": {
+      "en": "monthly, on the 1st",
+      "zh": "每月 1 日"
+    }
+  },
+  "feedback": {
+    "signal": {
+      "en": "The person corrects a category, marks a subscription as keep or cancel, or rates the review.",
+      "zh": "用户改正某笔的类别、把某项订阅标成保留或取消，或者给回顾打分。"
+    },
+    "tunes": [
+      {
+        "en": "which category each merchant belongs to",
+        "zh": "每个商家归到哪一类"
+      },
+      {
+        "en": "the monthly limits",
+        "zh": "各类的每月上限"
+      },
+      {
+        "en": "which subscriptions are flagged",
+        "zh": "哪些订阅会被点出来"
+      },
+      {
+        "en": "how long the review is",
+        "zh": "回顾写多长"
+      }
+    ]
+  },
+  "checks": [
+    {
+      "en": "The sum of the entries added equals the sum of the CSV rows read, minus the rows skipped and listed.",
+      "zh": "记进账本的金额合计，等于读到的 CSV 行合计减去已列明跳过的行。"
+    },
+    {
+      "en": "Every subscription in the table is backed by at least two charges in the data, with their dates shown.",
+      "zh": "表里每一项订阅都有至少两笔扣款记录作依据，并写明日期。"
+    },
+    {
+      "en": "Every number in the review comes from `app.py review` or the subscriptions table; none is estimated.",
+      "zh": "回顾里的每个数字都来自 `app.py review` 或订阅表，没有估算的。"
+    },
+    {
+      "en": "Nothing was sent, cancelled or paid; the drafts are marked as drafts.",
+      "zh": "没有发出、取消或支付任何东西；草稿都标明是草稿。"
+    }
+  ],
+  "stays_in_app": {
+    "en": "Linking bank accounts, live balances, bill negotiation and cancelling on your behalf. The agent never asks for a bank login and never moves money; it reads the file you export.",
+    "zh": "绑定银行账户、实时余额、代为砍价、代你取消订阅，这些都留在 Rocket Money。智能体不会要你的银行登录信息，也不会动你的钱，只读你导出的文件。"
+  },
+  "example": {
+    "ask": {
+      "en": "Here's my Chase card CSV for the last six months. What am I subscribed to, and what should I cancel?",
+      "zh": "这是我 Chase 信用卡最近六个月的 CSV。我都订了些什么？哪些该停掉？"
+    },
+    "result": {
+      "en": "A table of 14 recurring charges that come to 2,316 dollars a year, with next charge dates as calendar events, three you have not used since August marked, and a draft cancellation note for each of the three.",
+      "zh": "一张表列出 14 项周期性扣款，一年合计 2316 美元，下次扣款日做成了日历事件；其中三项从八月起就没再用过，已标出来，并各附一封取消信草稿。"
+    }
+  }
+}
