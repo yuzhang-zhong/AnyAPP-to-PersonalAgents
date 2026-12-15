@@ -102,9 +102,11 @@ The Moji Weather blueprint asks for a brief in which every line is a decision wi
 
 Reading the generated Chinese skills showed that 14 blueprints called the person 他 (he), as in 「把词表给他看」. A generated skill is meant for anyone, so the text should not assume a gender, and the same slip in a new blueprint would copy itself into every skill made from it. Version 2.17 rewrites those lines with 用户 (the person) and makes `anyapp.py validate` name any field that says he or she, in English or Chinese, leaving the worked example alone because its story may name someone. This has a test; no fresh session has run it.
 
+The Toutiao blueprint's checks ask that every story name its source and report time, come from the last 24 hours or be marked as an update, say so when it rests on one source, and not repeat a recent edition. The agent was left to hold all of that in its head while writing six to eight stories. Version 2.18 adds `kit.py paper`: the agent puts the stories in `stories.json` with their sources and times, and the command ages each story from its newest report, marks single-source stories in the text, finds the same report used twice, two stories that are alike and titles like those in recent editions, counts the stories against the brief, lists headlines with a question, a superlative or a teaser for review, and writes `paper.md` with sources, times and the could-not-confirm list. This has a test; no fresh session has run it.
+
 ## What was not tested?
 
-- The 2.1 fixes were checked by the second round. The changes in 2.2 to 2.17 were checked by the test suite and by hand, not by another fresh session.
+- The 2.1 fixes were checked by the second round. The changes in 2.2 to 2.18 were checked by the test suite and by hand, not by another fresh session.
 - A guide skill or the Jianying skill in a fresh session. Those blueprints were only walked through by the maintainer.
 - A rough cut from real footage. `kit.py cut` was run on generated test clips: a landscape clip with sound, a portrait clip without, and a still.
 - A full agent turn on OpenClaw and Hermes Agent. Both hosts load the skill and three generated skills (validators pass, skills listed as ready), but no model key was available to run a conversation there.

@@ -1461,6 +1461,49 @@ class KitScripts(Base):
         self.assertEqual(loose["decisions"][0]["wear"], "a warm jacket")
         self.assertIn("Take rain gear.", loose["brief"])
 
+    def test_paper_checks_sources_ages_and_repeats_and_writes_the_paper(self):
+        stories = self.tmp / "stories.json"
+        stories.write_text(json.dumps({"title": "12 月 16 日早报", "unconfirmed": ["网传某银行裁员 30%，没有一手来源。"],
+                                       "stories": [
+            {"headline": "央行下调存款准备金率 0.25 个百分点", "what": "人民银行宣布 12 月 20 日起降准。",
+             "why": "你的房贷是浮动利率。",
+             "sources": [{"outlet": "新华社", "time": "2026-12-15T18:02+08:00", "url": "https://example.cn/a"},
+                         {"outlet": "财新", "time": "2026-12-15T18:30+08:00", "url": "https://example.cn/b"}]},
+            {"headline": "史上最强寒潮来袭？", "sources": [{"outlet": "中国天气网", "time": "2026-12-15T21:00+08:00"}]},
+            {"headline": "苹果发布 iOS 27.2 更新", "sources": [{"outlet": "The Verge", "time": "2026-12-13T09:00+08:00"}]},
+            {"headline": "央行下调存款准备金率0.25个百分点",
+             "sources": [{"outlet": "新华社", "time": "2026-12-15T18:02+08:00", "url": "https://example.cn/a"}]},
+            {"headline": "深圳地铁 16 号线二期开通", "update": True,
+             "sources": [{"outlet": "深圳特区报", "time": "2026-12-14T08:00+08:00"}]},
+            {"headline": "无来源的一条", "sources": [{"outlet": "某网站"}]}]}, ensure_ascii=False),
+            encoding="utf-8")
+        recent = self.script("- 苹果发布 iOS 27.2 更新\n- 深圳地铁 16 号线二期下月开通\n", "recent.txt")
+        out = self.kit("paper", "--in", stories, "--now", "2026-12-16T07:00+08:00", "--max", "5", "--recent", recent,
+                       "--need-unconfirmed", "--out", self.tmp / "paper.md")
+        self.assertFalse(out["ok"])
+        self.assertEqual([(p["problem"], p.get("story", p.get("stories"))) for p in out["problems"]], [
+            ("too_many_stories", 6), ("old_story", 3), ("repeats_recent", 3), ("same_report_twice", [1, 4]),
+            ("duplicate_story", [1, 4]), ("source_without_time", 6)])
+        self.assertEqual(out["single_source"], [2, 3, 4, 5, 6])
+        self.assertEqual(out["stories"][0]["age_hours"], 12.5)
+        self.assertEqual(out["review_headlines"], [{"story": 2, "headline": "史上最强寒潮来袭？", "words": ["史上", "最", "？"]}])
+        paper = (self.tmp / "paper.md").read_text(encoding="utf-8")
+        self.assertIn("**和你的关系：** 你的房贷是浮动利率。", paper)
+        self.assertIn("来源：[新华社 2026-12-15 18:02](https://example.cn/a)；[财新 2026-12-15 18:30](https://example.cn/b)\n",
+                      paper)
+        self.assertIn("## 深圳地铁 16 号线二期开通（后续）", paper)
+        self.assertIn("来源：中国天气网 2026-12-15 21:00（单一来源）", paper)
+        self.assertTrue(paper.rstrip().endswith("## 没能确认的\n\n- 网传某银行裁员 30%，没有一手来源。"))
+        plain = self.tmp / "plain.json"
+        plain.write_text(json.dumps([{"headline": "City council passes the 2027 budget", "sources": [
+            {"outlet": "Local Paper", "time": "2026-12-15T20:00"}, {"outlet": "City Hall", "time": "2026-12-15T19:00"}]}]),
+            encoding="utf-8")
+        calm = self.kit("paper", "--in", plain, "--now", "2026-12-16T07:00", "--need-unconfirmed")
+        self.assertEqual([p["problem"] for p in calm["problems"]], ["no_unconfirmed_list"])
+        self.assertEqual(calm["single_source"], [])
+        self.assertIn("Sources: Local Paper 2026-12-15 20:00; City Hall 2026-12-15 19:00", calm["markdown"])
+        self.assertIn("note", self.kit("paper", "--in", plain))
+
     def test_shopping_adds_up_ingredients_across_recipes(self):
         eggs = self.script("# 番茄炒蛋\n\n## 用料\n- 鸡蛋 3 个\n- 番茄两个\n- 猪肉 2 两\n- 盐 适量\n\n## 步骤\n1. 打蛋 2 分钟\n",
                            "tomato-eggs.md")

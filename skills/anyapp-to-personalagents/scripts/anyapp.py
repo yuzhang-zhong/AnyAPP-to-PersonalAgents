@@ -846,6 +846,9 @@ KIT_LINES = {
                  "把几道菜的用料合成一张购物清单，同一样食材的用量加在一起"),
     "costs": ("a check: each price times its count, the total and the share per person against the budget, and a cost card",
               "核对费用：每个价格乘数量、合计、每人分摊和预算对比，并写出费用卡"),
+    "paper": ("a check that also writes: each story's sources and report times, old stories, repeats and "
+              "single sources, and the paper as Markdown",
+              "一项检查，顺带写稿：每条的来源和报道时间、过期的、重复的、单一来源的，并写出 Markdown 版的早报"),
     "weather": ("a check: each decision point's forecast hours, clothes and rain gear by the person's thresholds, "
                 "go or reconsider for plans, warnings first, and a first brief",
                 "一项检查：按每个时间点取预报，按用户的标准定穿衣和雨具，计划照常还是再想想，预警放最前，并写出简报初稿"),
