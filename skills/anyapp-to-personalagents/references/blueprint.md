@@ -73,7 +73,7 @@ Every loop has `init`, `profile`, `interest`, `queue`, `plan`, `log`, `rate`, `s
 
 | Loop | `app.py plan` returns | Commands the loop relies on |
 |---|---|---|
-| `feed` | one brief per unit (`per_day` of them, or `--n`): unit id, topic, why it was picked, size, depth, titles to avoid repeating. `plan --ask "X"` adds a brief for a request made just now | `queue add`, `interest`, `log`, `rate` |
+| `feed` | one brief per unit (`per_day` of them, or `--n`): unit id, topic, why it was picked, size, depth, titles to avoid repeating. `plan --ask "X"` adds a brief for a request made just now. A brief also carries `so_far` (title and summary of earlier units on its topic) and, once an outline is stored with `series set TOPIC --title T --episode ... --episode ...`, `series` (episode n of N, `this`, `next`; `finished` when the outline is used up). An outline stored after `plan` shows on the next `plan` or `plan --show` | `queue add`, `interest`, `series set`, `log`, `rate` |
 | `guide` | the same briefs as `feed`; runs on demand. `plan --ask "QUESTION"` gives the question its own brief (`asked` is its unit id, the brief carries it as `request`) and lists requests saved earlier as `saved` | `plan --ask`, `queue add`, `log`, `rate` |
 | `coach` | one session brief: cards that are due, new cards up to `new_per_day`, the streak | `card add`, `card import`, `due`, `grade`, `log` |
 | `ledger` | a `review` block (due or not, period, window) and one brief when a review is due | `add`, `review`, `log`, `rate` |

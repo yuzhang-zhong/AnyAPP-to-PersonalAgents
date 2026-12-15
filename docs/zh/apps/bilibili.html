@@ -49,7 +49,7 @@ footer{color:var(--mute);font-size:.9rem;padding:40px 20px}.hidden{display:none}
 <p><strong>你说：</strong> B 站收藏了一堆线性代数视频都没看。给我做一个自己的系列：每节四分钟，一周三节，从高中数学讲起。</p><p><strong>你拿到：</strong> 每周一、三、五 20:00 一条四分钟的竖屏视频，第一节是「向量是什么：用你的通勤路线来讲」，十张卡片配旁白，结尾一道练习，附带来源的笔记。</p>
 <h2>具体分哪几步</h2>
 <ol class="steps">
-<li><strong>规划</strong> 读 <code>app.py plan</code> 给的任务单。确定这节课在系列里的位置，写下唯一的学习目标：看完以后用户能做到某一件具体的事。</li>
+<li><strong>规划</strong> 读 <code>app.py plan</code> 给的任务单。同一个主题的课组成一个系列。任务单里没有 <code>series</code>，或者 <code>series.finished</code> 为 true 时，先从用户已经会的地方起步，写一份四到八节课的提纲，存起来：<code>app.py series set &quot;主题&quot; --title &quot;系列名&quot; --episode &quot;...&quot; --episode &quot;...&quot;</code>；再运行 <code>app.py plan --show</code>，任务单里就有这节课在系列里的位置。讲 <code>series.this</code> 写的那一节，接着 <code>so_far</code> 往下讲，写下唯一的学习目标：看完以后用户能做到某一件具体的事。</li>
 <li><strong>查资料</strong> <small>(web)</small> 为这节课找两个以上靠得住的来源，记下事实、常用例子和常见错误，每条注明出处。<br><small>没有 <code>web</code>: 只讲有把握的定论或用户给的材料，并在课程笔记里说明这节课没有联网查证。</small></li>
 <li><strong>写脚本</strong> 把这节课写成 6 到 12 张卡片。每张有几个字的标题、屏幕上最多三行短句，以及对应的旁白，每张约 20 秒。用一个问题开头，结尾回顾并留一道练习。</li>
 <li><strong>核对</strong> 把卡片和旁白对着资料笔记读一遍。没有出处的事实、五秒内读不完的卡片、跳过了系列里还没讲的前置内容的地方，都改掉。</li>

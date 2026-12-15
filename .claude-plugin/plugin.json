@@ -1,7 +1,7 @@
 {
   "name": "anyapp-to-personalagents",
   "description": "Turn any app into a skill your personal agent runs for you: it rebuilds what the app is for, for one person, instead of operating the app.",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "author": {
     "name": "yuzhang-zhong",
     "url": "https://github.com/yuzhang-zhong"

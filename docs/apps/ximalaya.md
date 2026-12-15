@@ -17,7 +17,7 @@ Fill commutes and chores with audio that teaches something, without choosing wha
 
 ## What are the steps?
 
-1. **Plan** Take the brief from `app.py plan`. For each topic, choose the next step of its series: episode 1 lays the map, later episodes go one layer deeper. Write a one-line promise for the episode.
+1. **Plan** Take the brief from `app.py plan`. Every topic runs as a series. When a brief has no `series`, or `series.finished` is true, first write an outline of four to eight episodes that build on each other (episode 1 lays the map, each later one goes a layer deeper) and store it: `app.py series set "TOPIC" --title "SERIES TITLE" --episode "..." --episode "..."`; `app.py plan --show` then shows the brief with its place. Make the episode named in `series.this`; `so_far` lists what earlier episodes covered and `series.next` what to leave for the next one. Write a one-line promise for the episode.
 2. **Research** (`web`) Find three or more independent sources for the episode. Note every fact with its source. Prefer primary sources over summaries.
    - Without `web`: Work from what you know and from files the person gave. Open the episode by saying it was made without fresh research, and keep to settled knowledge.
 3. **Write** Write a script for the ear: short sentences, one idea at a time, a concrete example every two minutes, a recap at the end and a hook for the next episode. About 150 English words or 260 Chinese characters per minute.

@@ -14,6 +14,9 @@ Every loop
   profile [--set k=v] [--caps FILE]      show or change settings; store a capability probe
   interest NAME WEIGHT                   -1 never, 0..1 how large a share
   queue add TEXT [--tag T] | list | drop ID      explicit requests, served first
+  series set TOPIC --title T --episode E... [--from N] | list | drop TOPIC
+                                         an outline for a topic: each brief then says which
+                                         episode it is, what came before and what comes next
   plan [--n N] [--more N] [--ask TEXT] [--size S] [--show] [--dry-run]
                                          briefs for the next unit(s). Safe to repeat: units that are
                                          planned and not yet logged come back with the same ids
@@ -472,6 +475,44 @@ def issue_ids(ctx, count):
     return issued, [f"{ctx.today:%Y%m%d}-{start + i:02d}" for i in range(count)]
 
 
+def outlines(ctx):
+    return read_json(ctx.path("series.json"), {})
+
+
+def with_series(ctx, briefs):
+    """Give each brief its place in its topic's series: `so_far` from history, `series` from the outline.
+
+    Worked out when the briefs are shown, not when they are issued, so an outline stored after
+    `plan` (the usual order on a first run) shows up on the next `plan` or `plan --show`.
+    """
+    history, stored, ahead = ctx.history(), outlines(ctx), {}
+    logged = {h["unit_id"] for h in history}
+    for brief in briefs:
+        topic = brief.get("topic")
+        if not topic or brief.get("unit_id") in logged:
+            continue
+        past = [h for h in history if h.get("topic") == topic]
+        if past:
+            brief["so_far"] = [{"title": h.get("title"), "summary": h.get("summary"), "date": h.get("date")}
+                               for h in past[-5:]]
+        place = len(past) + ahead.get(topic, 0)
+        ahead[topic] = ahead.get(topic, 0) + 1
+        outline = stored.get(topic)
+        if not outline:
+            continue
+        episodes, at = outline["episodes"], max(0, place - outline.get("start", 0))
+        if at < len(episodes):
+            brief["series"] = {"title": outline["title"], "episode": at + 1, "of": len(episodes),
+                               "this": episodes[at], "next": episodes[at + 1] if at + 1 < len(episodes) else None}
+        else:
+            brief["series"] = {"title": outline["title"], "of": len(episodes), "finished": True,
+                               "hint": ctx.say("This series is complete. Write the outline of the next one and "
+                                               "store it with `series set`, or carry on without an outline.",
+                                               "这个系列已经讲完。写出下一个系列的提纲，用 `series set` 存起来；"
+                                               "不想要提纲也可以直接接着做。")}
+    return briefs
+
+
 def pending_briefs(ctx, day=None):
     """Units planned for the day that have not been logged yet."""
     logged = {h["unit_id"] for h in ctx.history()}
@@ -813,6 +854,55 @@ def cmd_queue_add(ctx, args):
     return {"ok": True, "item": item, "waiting": sum(i["status"] == "queued" for i in queue["items"])}
 
 
+def series_rows(ctx):
+    history, rows = ctx.history(), []
+    for topic, outline in outlines(ctx).items():
+        done = max(0, sum(1 for h in history if h.get("topic") == topic) - outline.get("start", 0))
+        episodes = outline["episodes"]
+        rows.append({"topic": topic, "title": outline["title"], "episodes": episodes,
+                     "delivered": min(done, len(episodes)), "of": len(episodes),
+                     "next": episodes[done] if done < len(episodes) else None, "set": outline.get("set")})
+    return rows
+
+
+def cmd_series_set(ctx, args):
+    topic = args.topic.strip()
+    episodes = [e.strip() for e in args.episode or [] if e.strip()]
+    if not topic or len(episodes) < 2:
+        raise Fail(ctx.say("a series needs a topic and at least two --episode titles",
+                           "一个系列要有主题，并且至少两个 --episode 标题"))
+    if len(set(episodes)) != len(episodes):
+        raise Fail(ctx.say("two episodes have the same title", "有两集的标题一样"))
+    first = args.start or 1
+    if not 1 <= first <= len(episodes):
+        raise Fail(ctx.say(f"--from must be between 1 and {len(episodes)}", f"--from 要在 1 和 {len(episodes)} 之间"))
+    stored = outlines(ctx)
+    delivered = sum(1 for h in ctx.history() if h.get("topic") == topic)
+    stored[topic] = {"title": (args.title or topic).strip(), "episodes": episodes,
+                     "start": delivered - (first - 1), "set": ctx.now()}
+    write_json(ctx.path("series.json"), stored)
+    result = {"ok": True, "series": next(r for r in series_rows(ctx) if r["topic"] == topic)}
+    if topic not in (ctx.profile().get("interests") or {}):
+        result["note"] = ctx.say(f"\"{topic}\" is not among the interests, so the engine will not pick it by itself: "
+                                 f"add it with `interest \"{topic}\" 1`, or ask for it with `plan --ask ... --topic`.",
+                                 f"「{topic}」不在兴趣里，引擎不会自己选到它：用 `interest \"{topic}\" 1` 加进去，"
+                                 f"或者用 `plan --ask ... --topic` 点名要。")
+    return result
+
+
+def cmd_series_list(ctx, args):
+    return {"series": series_rows(ctx)}
+
+
+def cmd_series_drop(ctx, args):
+    stored = outlines(ctx)
+    if args.topic not in stored:
+        raise Fail(ctx.say(f"no series for {args.topic}", f"「{args.topic}」没有系列提纲"))
+    del stored[args.topic]
+    write_json(ctx.path("series.json"), stored)
+    return {"ok": True, "dropped": args.topic, "series": series_rows(ctx)}
+
+
 def cmd_queue_list(ctx, args):
     return {"items": ctx.queue()["items"]}
 
@@ -832,6 +922,8 @@ def cmd_plan(ctx, args):
     if getattr(args, "show", False):
         logged = {h["unit_id"] for h in ctx.history()}
         out["briefs"] = [dict(b, logged=b.get("unit_id") in logged) for b in ctx.issued()["briefs"]]
+        if ctx.loop not in ("coach", "ledger", "studio"):
+            with_series(ctx, out["briefs"])
         out["shown"] = True
         return out
     args.dry = bool(getattr(args, "dry_run", False))
@@ -912,6 +1004,7 @@ def plan_feed(ctx, args):
     out = [dict(b, reused=True) for b in waiting] + briefs
     for brief in out:
         brief["recent_notes"] = recent_notes(ctx, brief.get("topic"))
+    with_series(ctx, out)
     result = {"briefs": out, "reused": len(waiting), "added": len(briefs)}
     if getattr(args, "ask", None) is not None:
         result["asked"] = asked or briefs[0]["unit_id"]        # the brief that answers this question
@@ -1158,7 +1251,7 @@ def cmd_export(ctx, args):
         plans = {p.stem: read_json(p) for p in sorted(ctx.path("plans").glob("*.json"))}
     return {"blueprint_id": ctx.bp["id"], "exported_at": ctx.now(), "profile": ctx.profile(),
             "caps": read_json(ctx.path("caps.json")), "meta": ctx.meta(), "queue": ctx.queue(),
-            "plans": plans, "history": ctx.history(),
+            "series": outlines(ctx), "plans": plans, "history": ctx.history(),
             "ratings": read_jsonl(ctx.path("ratings.jsonl")), "cards": ctx.cards(),
             "reviews": read_jsonl(ctx.path("reviews.jsonl")), "entries": ctx.entries(),
             "jobs": ctx.jobs()}
@@ -1494,6 +1587,14 @@ def build_parser():
     sp.add_argument("--tag", help="topic this request counts toward")
     add(queue, "list", cmd_queue_list, "show the queue")
     add(queue, "drop", cmd_queue_drop, "remove a request").add_argument("id")
+    series = group("series", "an outline per topic, so each unit knows its place")
+    sp = add(series, "set", cmd_series_set, "store (or replace) the outline for a topic")
+    sp.add_argument("topic")
+    sp.add_argument("--title", help="the name of the series (default: the topic)")
+    sp.add_argument("--episode", action="append", metavar="TITLE", help="one per episode, in order")
+    sp.add_argument("--from", dest="start", type=int, metavar="N", help="start at episode N (default 1)")
+    add(series, "list", cmd_series_list, "every outline and how far it has come")
+    add(series, "drop", cmd_series_drop, "forget the outline for a topic").add_argument("topic")
 
     sp = add(sub, "plan", cmd_plan, "briefs for the next unit(s) with stages and checks")
     sp.add_argument("--n", type=int, help="how many units the day should have (coach: card limit). "

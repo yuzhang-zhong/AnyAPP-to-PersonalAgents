@@ -135,6 +135,42 @@ class FeedLoop(Base):
         self.app("profile", "--set", "language=zh")
         self.assertEqual(self.app("plan")["stages"][0]["do"], "找资料")
 
+    def test_a_series_outline_gives_each_brief_its_place(self):
+        self.app("init", "--interest", "history=1", "--set", "per_day=1")
+        first = self.app("plan")["briefs"][0]
+        self.assertNotIn("series", first)                      # no outline yet: the stage text says to write one
+        self.assertIn("error", self.fails(APP, "series", "set", "history", "--episode", "only one"))
+        stored = self.app("series", "set", "history", "--title", "Money in China", "--episode", "The map",
+                          "--episode", "Paper money", "--episode", "Silver")
+        self.assertEqual((stored["series"]["delivered"], stored["series"]["next"]), (0, "The map"))
+        self.assertNotIn("note", stored)
+        shown = self.app("plan", "--show")["briefs"][0]        # stored after planning: the same brief now has it
+        self.assertEqual(shown["unit_id"], first["unit_id"])
+        self.assertEqual(shown["series"], {"title": "Money in China", "episode": 1, "of": 3, "this": "The map",
+                                           "next": "Paper money"})
+        self.app("log", first["unit_id"], "--title", "The map", "--summary", "Coins, bolts of silk, then paper")
+        second = self.app("plan", date="2026-03-03")["briefs"][0]
+        self.assertEqual((second["series"]["episode"], second["series"]["this"]), (2, "Paper money"))
+        self.assertEqual(second["so_far"], [{"title": "The map", "summary": "Coins, bolts of silk, then paper",
+                                             "date": "2026-03-02"}])
+        two = self.app("plan", "--n", "2", date="2026-03-03")["briefs"]
+        self.assertEqual([b["series"].get("this") for b in two], ["Paper money", "Silver"])   # two the same day
+        for brief, title in zip(two, ("Paper money", "Silver")):
+            self.app("log", brief["unit_id"], "--title", title, date="2026-03-03")
+        done = self.app("plan", date="2026-03-04")["briefs"][0]["series"]
+        self.assertTrue(done["finished"])
+        self.assertIn("series set", done["hint"])
+        self.assertEqual(self.app("series", "list")["series"][0]["delivered"], 3)
+        again = self.app("series", "set", "history", "--episode", "Banks", "--episode", "Credit", date="2026-03-04")
+        self.assertEqual((again["series"]["title"], again["series"]["next"]), ("history", "Banks"))
+        self.assertEqual(self.app("plan", date="2026-03-04")["briefs"][0]["series"]["episode"], 1)
+        late = self.app("series", "set", "tea", "--episode", "Leaf", "--episode", "Trade", "--from", "2")
+        self.assertEqual(late["series"]["next"], "Trade")
+        self.assertIn("interest", late["note"])
+        self.assertIn("tea", self.app("export")["series"])
+        self.assertEqual([r["topic"] for r in self.app("series", "drop", "tea")["series"]], ["history"])
+        self.assertIn("error", self.fails(APP, "series", "drop", "tea"))
+
     def test_queue_is_served_first(self):
         self.app("init", "--interest", "history=1", "--interest", "physics=1")
         self.app("queue", "add", "Why the Song dynasty used paper money")

@@ -1,6 +1,6 @@
 # AnyApp to Personal Agents: turn any app into a skill your personal agent runs
 
-[![tests](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/actions/workflows/test.yml/badge.svg)](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/actions/workflows/test.yml) Version 2.4.0 · updated 15 December 2026 · MIT license
+[![tests](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/actions/workflows/test.yml/badge.svg)](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/actions/workflows/test.yml) Version 2.5.0 · updated 15 December 2026 · MIT license
 
 **AnyApp to Personal Agents is an open-source agent skill that turns any app into a skill your personal agent runs for you.** The agent does not tap through the app. It rebuilds what the app is for, for one person: it researches, writes, renders, remembers and delivers on a rhythm.
 
@@ -316,7 +316,7 @@ flowchart LR
 
 **3. Scaffold.** `anyapp.py scaffold` writes a standalone skill: a `SKILL.md`, the blueprint, and two scripts.
 
-- `app.py` is the memory. It keeps your profile, picks topics by Thompson sampling over your ratings, runs spaced review on Leitner intervals of 1, 2, 4, 7, 15 and 30 days, computes period reviews for ledgers, and records every studio job with checksums.
+- `app.py` is the memory. It keeps your profile, picks topics by Thompson sampling over your ratings, holds the outline of each series so an episode knows what came before it, runs spaced review on Leitner intervals of 1, 2, 4, 7, 15 and 30 days, computes period reviews for ledgers, and records every studio job with checksums.
 - `kit.py` is the workshop. It makes speech with whichever engine is installed, single-file HTML pages, card images, slideshow video and rough cuts with ffmpeg, Anki decks, calendar files and podcast feeds.
 
 State lives in `~/.anyapp/<id>/` on your machine. `app.py export` shows all of it and `app.py reset --yes` deletes it.
@@ -407,7 +407,7 @@ An open-source agent skill, MIT licensed, that turns an app into a skill a perso
 On 15 December 2026 we found no official MCP server or agent connector for any of the 30 apps in the catalog. That is the reason each one is in it. The check and its sources are in [docs/selection.md](docs/selection.md). Apps that do have one are listed as `use-connector`.
 
 **Has it been tested?**
-Yes, in three ways. 119 automated tests pass on Python 3.9 and 3.13. The skill and three generated skills load on OpenClaw 2026.12.12 and Hermes Agent 0.19.0 (checked again with version 2.4). And on 15 December 2026 three fresh agent sessions, given only the skill folder and a person's request, handled 8 requests: 5 reached a delivered first unit, 3 of them with real audio, and 3 were correctly refused or pointed to a connector. Those sessions reported eight problems; version 2.1 fixes all eight. A fourth fresh session then ran version 2.1 on two more requests, a bedtime meditation and an app outside the catalog, and what it found is fixed in 2.2. Version 2.3 fixes three more problems, found by walking through the three question-answering skills (Zhihu, Xiaohongshu, Netflix) by hand, and version 2.4 gives the Jianying skill a tool that checks a cut list and joins the rough cut, in place of ffmpeg commands written by the agent. What went wrong and how each was fixed is in [docs/field-test.md](docs/field-test.md).
+Yes, in three ways. 120 automated tests pass on Python 3.9 and 3.13. The skill and three generated skills load on OpenClaw 2026.12.12 and Hermes Agent 0.19.0 (checked again with version 2.5). And on 15 December 2026 three fresh agent sessions, given only the skill folder and a person's request, handled 8 requests: 5 reached a delivered first unit, 3 of them with real audio, and 3 were correctly refused or pointed to a connector. Those sessions reported eight problems; version 2.1 fixes all eight. A fourth fresh session then ran version 2.1 on two more requests, a bedtime meditation and an app outside the catalog, and what it found is fixed in 2.2. Version 2.3 fixes three more problems, found by walking through the three question-answering skills (Zhihu, Xiaohongshu, Netflix) by hand, and version 2.4 gives the Jianying skill a tool that checks a cut list and joins the rough cut, in place of ffmpeg commands written by the agent. Version 2.5 gives a podcast or lesson series a stored outline, so each episode knows which one it is and what came before. What went wrong and how each was fixed is in [docs/field-test.md](docs/field-test.md).
 
 **Is this an automation tool that controls apps?**
 No. It never signs in to, scrapes or automates an app. It makes new content from public sources and from files you provide.
@@ -439,7 +439,7 @@ skills/anyapp-to-personalagents/
   references/           method, blueprint schema, hosts, catalog pages (en, zh)
   scripts/anyapp.py     list, find, show, fit, new, validate, check, scaffold, build
   scripts/runtime/      app.py (memory and rhythm), kit.py (renderers)
-tests/                  119 tests, standard library only
+tests/                  120 tests, standard library only
 docs/selection.md       evidence for the 30 apps and the exclusions
 docs/flows/             60 workflow diagrams (30 apps, English and Chinese)
 docs/apps/              one page per app
@@ -450,7 +450,7 @@ tools/build_site.py     draws the diagrams and pages from the catalog
 
 ## How do I cite it?
 
-Use [`CITATION.cff`](CITATION.cff), or: Zhong, Y. (2026). *AnyApp to Personal Agents* (version 2.4.0). https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
+Use [`CITATION.cff`](CITATION.cff), or: Zhong, Y. (2026). *AnyApp to Personal Agents* (version 2.5.0). https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
 
 ## License
 
