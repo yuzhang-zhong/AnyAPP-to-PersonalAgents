@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>把NYT Games变成 personal agent 的 Skill：步骤和工作流</title>
+<meta name="description" content="NYT Games：每天给你出一道专属谜题：迷你填字、词梯（每步只改一个字母）或者十六词分四组的方格，内容取自你自己的兴趣，用词贴合你的词汇水平；做成一个页面，答案放在最后，难度按你花的时间来调。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。">
+<link rel="canonical" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/nyt-games.html">
+<link rel="alternate" hreflang="en" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/nyt-games.html">
+<link rel="alternate" hreflang="zh-CN" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/nyt-games.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="把NYT Games变成 personal agent 的 Skill：步骤和工作流">
+<meta property="og:description" content="NYT Games：每天给你出一道专属谜题：迷你填字、词梯（每步只改一个字母）或者十六词分四组的方格，内容取自你自己的兴趣，用词贴合你的词汇水平；做成一个页面，答案放在最后，难度按你花的时间来调。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。">
+<meta property="og:url" content="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/nyt-games.html">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--ink:#111827;--mute:#6b7280;--line:#e5e7eb;--bg:#f9fafb}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+a{color:#1d4ed8}header,main,footer{max-width:1040px;margin:0 auto;padding:0 20px}
+header{padding-top:28px}h1{font-size:1.9rem;line-height:1.25;margin:.2em 0}h2{margin-top:2em}
+.lead{font-size:1.1rem;color:#374151}.nav{font-size:.95rem;color:var(--mute)}.nav a{margin-right:14px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0;align-items:center}
+.controls input{flex:1 1 240px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:1rem}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:.9rem}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin:16px 0}
+.card h3{margin:0 0 4px;font-size:1.2rem}.card h3 small{color:var(--mute);font-weight:400;margin-left:8px}
+.card p{margin:.3em 0 .8em;color:#374151}.card img,.flow{width:100%;height:auto;display:block}
+.tag{display:inline-block;font-size:.78rem;border-radius:999px;padding:2px 10px;margin-right:6px;border:1px solid currentColor}
+ol.steps li{margin:.5em 0}code{background:#f3f4f6;padding:1px 5px;border-radius:5px;font-size:.92em}
+pre{background:#111827;color:#f9fafb;padding:14px;border-radius:12px;overflow:auto}pre code{background:none;color:inherit}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+footer{color:var(--mute);font-size:.9rem;padding:40px 20px}.hidden{display:none}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "把NYT Games变成 personal agent 的 Skill：步骤和工作流", "description": "NYT Games：每天给你出一道专属谜题：迷你填字、词梯（每步只改一个字母）或者十六词分四组的方格，内容取自你自己的兴趣，用词贴合你的词汇水平；做成一个页面，答案放在最后，难度按你花的时间来调。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。", "inLanguage": "zh-CN", "dateModified": "2026-12-15", "mainEntityOfPage": "https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/nyt-games.html", "about": {"@type": "SoftwareSourceCode", "name": "AnyApp to Personal Agents", "codeRepository": "https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents", "license": "https://opensource.org/licenses/MIT", "programmingLanguage": "Python"}}</script>
+</head>
+<body>
+<header>
+<p class="nav"><a href="../../">全部 30 个 App</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/nyt-games.html">English</a></p>
+</header>
+<main>
+<h1>把NYT Games变成 personal agent 自己跑的 Skill</h1>
+<p class="lead"><strong>用开源的 AnyApp to Personal Agents，agent 不去操作NYT Games，而是把它的用处重建出来：</strong> 每天给你出一道专属谜题：迷你填字、词梯（每步只改一个字母）或者十六词分四组的方格，内容取自你自己的兴趣，用词贴合你的词汇水平；做成一个页面，答案放在最后，难度按你花的时间来调。</p>
+<p><span class="tag" style="color:#2563eb">信息流循环</span><span class="tag">美国</span><span class="tag">page</span></p>
+<img class="flow" src="../../flows/nyt-games.zh.svg" alt="NYT Games 的工作流图" width="1000">
+<h2>它替你做的是哪件事</h2>
+<p>每天一道小谜题，难度刚好有成就感，喝杯咖啡的工夫能做完。</p>
+<h2>你说什么，拿到什么</h2>
+<p><strong>你说：</strong> 给我做一道属于我自己的每日谜题，像纽约时报那种，但内容是观鸟、西班牙菜和字体排印。我做 The Mini 大概两分钟。</p><p><strong>你拿到：</strong> 每天早上 07:30 一个页面：周一是一道 5×5 填字，格子里有 WREN 和 SERIF；周二是一道五步的词梯；周三是十六个厨房和字体方面的词，要分成四组。答案是页面最后的一张卡片；你说一句「4 分钟，太简单」，之后的提示就会难一些。</p>
+<h2>具体分哪几步</h2>
+<ol class="steps">
+<li><strong>规划</strong> 读 <code>app.py plan</code> 给的任务单：从哪个兴趣取材、目标用时多少、难度如何。再定题型，迷你填字、词梯、四组分类轮着来；评分明显偏向某一种时就多出那一种。</li>
+<li><strong>搭建</strong> 从零开始出题：5×5 的填字，横竖每个词都是真实存在的词，提示自己写；或者四到七步的词梯，每步只改一个字母；或者十六个词，能分成四组、每组四个，其中留一处容易分错的地方。至少三分之一的答案取自用户的兴趣。</li>
+<li><strong>查证</strong> <small>(web)</small> 用词典核对每个答案的拼写和词义，用参考资料核对提示里用到的每个事实。<br><small>没有 <code>web</code>: 只用有把握的常见词和事实；提示里有没法确认的事实，就换一条。</small></li>
+<li><strong>解题</strong> 只看用户会看到的内容，自己从头做一遍：交叉处的字母对得上，词梯每一步都是真词，十六个词只有一种分法能分成这四组。有问题就重出，直到恰好只有一个解；同时确认格子、提示和分组都没有取自任何已发表的谜题。</li>
+<li><strong>渲染</strong> 写 <code>puzzle.json</code>：格子用一行行文字表示，提示做成列表，答案做成最后的一张翻面卡片；然后运行 <code>kit.py page --in puzzle.json --out puzzle.html</code>。</li>
+<li><strong>交付</strong> 发出页面，用一句话点出今天的主题，用 <code>app.py log</code> 记录并带上 <code>--tag type=crossword</code> 这样的题型标签。问用户用了多久、打几分，再 <code>app.py rate last 分数 --note &quot;6 分钟，太简单&quot;</code>。</li>
+</ol>
+<h2>它只问一次的问题</h2><ul><li>谜题从哪些领域取材？说三到六个：你的专业、爱好、去过的地方、在追的剧都行。</li><li>用哪种语言出题？你在这门语言里的词汇量大概是日常水平、读书多，还是专业级？</li><li>喜欢哪几种：迷你填字、词梯，还是四组分类？一道题做几分钟合适？</li></ul>
+<h2>它怎么越用越懂你</h2><p>实际用时和目标用时的差距、1 到 5 分的评分，加上「太简单」「太难」「多来点这种」这类一句话。</p><p>会调整：用词和提示的难度、目标用时、哪种题型多出、主题多从哪个兴趣里取。</p>
+<h2>交付前它核对什么</h2><ul><li>谜题恰好只有一个解，页面上给的答案能解开它。</li><li>每个答案都是在词典或参考资料里核对过的真实词语或名称，难度符合用户的词汇水平。</li><li>谜题是原创的：格子、提示和分组都没有照搬《纽约时报》或其他已发表的谜题，页面也不用它们的名称和样式。</li><li>答案和最近 30 道题里用过的不重复。</li><li>答案排在页面最后，不点开就看不到。</li></ul>
+<h2>哪些事还得用NYT Games</h2><p>Wordle、Connections、Spelling Bee 和填字游戏本身，编辑出的题、你的连胜记录、一起比成绩的朋友，都留在 NYT Games。这里是另一道围绕你自己世界的题，不复制也不预测他们的题。</p>
+<h2>agent 需要什么能力</h2><p>必需： <code>write</code>. 有了更好： <code>web</code>. 缺少可选能力时，按上面写的替代办法做，并且会告诉你。</p>
+<h2>怎么用</h2>
+<p>装好这个 Skill 后，把上面那句话说给你的 agent。也可以自己生成：</p>
+<pre><code>git clone https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
+cd AnyAPP-to-PersonalAgents
+python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold nyt-games --out SKILLS_DIR --lang zh</code></pre>
+<p><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/main/skills/anyapp-to-personalagents/catalog/nyt-games.json">查看完整蓝图（JSON）</a></p>
+<h2>为什么收录NYT Games</h2><table><tr><th>使用情况</th><td>2025 年全年这些游戏被玩了超过 112 亿次，其中 Wordle 42 亿次（美联社 2026 年 1 月报道）。游戏业务的用户数和订阅数没有单独公布；《纽约时报》全公司 2026 年第三季度有 1376 万订阅用户，其中纯数字订阅 1322 万（2026 年 11 月 4 日公布）。 <a rel="nofollow noopener" href="https://wtop.com/consumer-news/2026/01/this-just-in-from-the-new-york-times-its-first-2-player-game-and-an-evolving-business-model/ ; https://www.niemanlab.org/2026/11/the-new-york-times-stays-on-track-to-reach-15-million-subscribers-by-the-end-of-2027/">来源</a></td></tr><tr><th>官方连接器</th><td>没有找到官方 MCP 或智能体连接器。 (核对于 2026-12-15)</td></tr></table>
+<h2>同一种循环的其他 App</h2><p><a href="bilibili.html">哔哩哔哩</a> · <a href="dedao.html">得到</a> · <a href="fanqie.html">番茄小说</a> · <a href="moji-weather.html">墨迹天气</a> · <a href="toutiao.html">今日头条</a> · <a href="xiachufang.html">下厨房</a> · <a href="ximalaya.html">喜马拉雅</a> · <a href="calm.html">Calm</a> · <a href="google-news.html">Google News</a> · <a href="nike-run-club.html">Nike Run Club</a></p>
+</main>
+<footer>AnyApp to Personal Agents 是 MIT 许可的开源项目，与文中任何 App 或公司无关联，App 名称只用来说明它重建的是哪件事。</footer>
+</body>
+</html>

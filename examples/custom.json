@@ -1,8 +1,0 @@
-{
-  "id": "studio-loans",
-  "app": "Studio Ledger",
-  "ask": "Which pieces of equipment are still out at closing time?",
-  "input": "Selected checkout and return rows with item ID, event time, time zone and closing cutoff",
-  "rule": "Sort events per item up to the cutoff. Pair each checkout with its next return. Flag ties and repeated checkouts as ambiguous",
-  "deliver": "List open loans by item ID with checkout row, cutoff and unresolved event pairs. Exclude borrower names"
-}

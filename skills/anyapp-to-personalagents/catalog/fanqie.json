@@ -1,0 +1,142 @@
+{
+  "schema": 2,
+  "id": "fanqie",
+  "app": {
+    "name": "Fanqie Novel",
+    "name_local": "番茄小说",
+    "aliases": ["Fanqie", "Tomato Novel", "fan qie xiao shuo", "番茄免费小说", "番茄小说App", "番茄"],
+    "region": "CN",
+    "category": "web novels and audiobooks",
+    "usage": {
+      "en": "A trade article reports 245 million monthly active users in September 2025, up 11.4 percent year on year, and about 145 million daily active users in 2026 with no month given. The article names no data source for either figure, and the monthly figure is more than a year old.",
+      "zh": "一篇行业文章称 2025 年 9 月月活 2.45 亿，同比增长 11.4%；2026 年日活约 1.45 亿，没有注明月份。文章没有说明这两个数字的数据来源，月活数字距今已超过一年。"
+    },
+    "usage_source": "https://www.woshipm.com/operate/6480718.html",
+    "connector": {
+      "en": "No official MCP server or agent connector found.",
+      "zh": "没有找到官方 MCP 或智能体连接器。"
+    },
+    "checked": "2026-12-15"
+  },
+  "verdict": "rebuild",
+  "loop": "feed",
+  "job": {
+    "en": "Have a next chapter waiting every night, without hunting for a book worth following.",
+    "zh": "每晚都有下一章可追，不用到处找一本值得追的书。"
+  },
+  "behavior": {
+    "en": "Writes a serial novel for one reader: a new chapter each night in the genre and tone you pick, held together by a canon file of characters, world rules and open threads, and steered by one line from you",
+    "zh": "只为你一个人连载一本小说：每晚一章，题材和调子你来定，人物、世界规则和没收的线都记在一份设定档里，前后对得上；想让剧情往哪走，说一句就行"
+  },
+  "unit": {
+    "name": {"en": "chapter", "zh": "一章"},
+    "format": "text",
+    "size": {"default": 6, "min": 3, "max": 15, "unit": "minutes"}
+  },
+  "ask_once": [
+    {"en": "What genre and what tone? You can name two or three stories you loved; they set the feel and are never copied.", "zh": "想看什么题材、什么调子？可以说两三本你喜欢的书，只借它们的感觉，不会照着写。"},
+    {"en": "Who is the lead and what do they want? One sentence is enough, or leave it to me.", "zh": "主角是谁、想要什么？一句话就够，也可以交给我定。"},
+    {"en": "What should this story never contain? For example gore, a lead who only suffers, or a cliffhanger every single night.", "zh": "有什么不想看到的？比如血腥、一路虐主，或者每章都卡在最紧张的地方。"},
+    {"en": "What time should the chapter arrive, how many minutes of reading, and do you want it read aloud?", "zh": "每晚几点更新，一章读几分钟，要不要配成音频？"}
+  ],
+  "sources": [
+    {"en": "The reader's own choices: genre, tone, the lead, the never list, and every one-line request in the queue.", "zh": "读者自己定的东西：题材、调子、主角、不想看到的内容，以及队列里每一条一句话的要求。"},
+    {"en": "The canon file `canon.md` and every chapter written so far, kept in the state folder.", "zh": "设定档 `canon.md` 和已经写出的每一章，都放在状态文件夹里。"},
+    {"en": "The agent's own invention. Nothing comes from Fanqie or any published novel: no characters, no plots, no passages.", "zh": "智能体自己的构思。不取用番茄小说或任何已发表作品里的人物、情节和文字。"}
+  ],
+  "stages": [
+    {
+      "id": "plan",
+      "do": {
+        "en": "Take the brief from `app.py plan`; a queued request is the reader's steer for tonight and comes first. Read `canon.md` and the end of the last chapter, then outline three to five beats that move one open thread forward and end on a reason to come back.",
+        "zh": "读 `app.py plan` 给的任务单；队列里的要求就是读者给今晚这一章指的方向，优先照办。读一遍 `canon.md` 和上一章的结尾，列出三到五个情节点，把一条还没收的线往前推，结尾留一个明天想接着看的理由。"
+      },
+      "needs": []
+    },
+    {
+      "id": "write",
+      "do": {
+        "en": "Write the chapter in the chosen genre and tone at the length in the brief, about 230 English words or 400 Chinese characters per minute of reading. Open inside a scene, keep each character's way of speaking as the canon describes it, and give the chapter a number and a title.",
+        "zh": "按定好的题材和调子写这一章，长度照任务单，每分钟阅读量约 400 个汉字或 230 个英文词。开头直接进场景，每个人物说话的口气和设定档里写的一致，标上第几章和章节名。"
+      },
+      "needs": []
+    },
+    {
+      "id": "check",
+      "do": {
+        "en": "Read the chapter against `canon.md`: names, ages, relationships, world rules, the timeline and who knows what. Fix every contradiction, and cut anything on the reader's never list and anything that echoes a published novel.",
+        "zh": "对着 `canon.md` 把这一章读一遍：姓名、年龄、人物关系、世界规则、时间线、谁知道什么。有矛盾的地方都改掉；读者说过不要的内容，以及和已发表小说雷同的地方，一律删掉。"
+      },
+      "needs": []
+    },
+    {
+      "id": "canon",
+      "do": {
+        "en": "Update `canon.md`: add each new character, place and rule with the chapter that set it, mark threads opened or closed, and add a one-line summary of this chapter. Never rewrite an earlier fact; if the story has to change one, write down the reason inside the story.",
+        "zh": "更新 `canon.md`：新出现的人物、地点和规则都注明出自第几章，开了哪条线、收了哪条线也记上，再加一句本章概要。已经写定的设定不回头改；剧情确实要变，就写明故事里的原因。"
+      },
+      "needs": []
+    },
+    {
+      "id": "voice",
+      "do": {
+        "en": "If the reader asked for audio, `kit.py tts --in chapter-040.md --out chapter-040.mp3` reads the chapter in one steady narrator voice. Add `--lang zh` or `--lang en` when the language guess is wrong.",
+        "zh": "读者要音频的话，用 `kit.py tts --in chapter-040.md --out chapter-040.mp3` 把这一章读出来，全程一个平稳的旁白声音。语言猜错了就加上 `--lang zh` 或 `--lang en`。"
+      },
+      "needs": ["tts"],
+      "fallback": {
+        "tts": {
+          "en": "Deliver the chapter as a read-aloud page with `kit.py page` and say that no voice engine is installed. `pip install edge-tts` adds one.",
+          "zh": "用 `kit.py page` 把这一章做成可朗读的页面交付，并说明这台机器没有装语音引擎；`pip install edge-tts` 可以装一个。"
+        }
+      }
+    },
+    {
+      "id": "deliver",
+      "do": {
+        "en": "Send the chapter with its number and title, plus the audio if there is one. Record it with `app.py log UNIT_ID --title \"...\" --file chapter-040.md`, ask for a 1-5 rating and one line on what should happen next, and store that line with `app.py queue add`.",
+        "zh": "发出这一章，带上第几章和章节名，有音频就一起发。用 `app.py log 单元号 --title \"...\" --file chapter-040.md` 记录，请读者打 1 到 5 分，再问一句接下来想看什么，把这句话用 `app.py queue add` 存进队列。"
+      },
+      "needs": []
+    }
+  ],
+  "caps": {"required": ["write"], "preferred": ["tts"]},
+  "state": {
+    "profile": {"per_day": 1, "rhythm": "daily 22:00", "audio": false, "canon_file": "canon.md"},
+    "arms": ["thread", "tone"]
+  },
+  "rhythm": {"trigger": "schedule", "default": {"en": "daily 22:00", "zh": "每天 22:00"}},
+  "feedback": {
+    "signal": {
+      "en": "A 1-5 rating per chapter, words such as too long or too slow, and the one-line requests the reader queues for the next chapter.",
+      "zh": "每章 1 到 5 分，「太长」「太慢」这样的一句话，以及读者为下一章排进队列的要求。"
+    },
+    "tunes": [
+      {"en": "what happens in the next chapter", "zh": "下一章写什么"},
+      {"en": "chapter length", "zh": "每章多长"},
+      {"en": "pace and tone", "zh": "节奏和调子"},
+      {"en": "which threads and characters get more room", "zh": "哪条线、哪个人物多写一些"}
+    ]
+  },
+  "checks": [
+    {"en": "No name, age, relationship, world rule or date in the chapter contradicts `canon.md`.", "zh": "这一章里的姓名、年龄、人物关系、世界规则和日期，没有一处和 `canon.md` 矛盾。"},
+    {"en": "If the reader queued a request, the chapter carries it out and the request can be pointed to in the text.", "zh": "读者排了要求的话，这一章照办了，而且能在正文里指出是哪一段。"},
+    {"en": "`canon.md` was updated after this chapter and lists every thread that is still open.", "zh": "写完这一章后 `canon.md` 已经更新，所有还没收的线都列在里面。"},
+    {"en": "Length is within 15 percent of the brief, and nothing on the reader's never list appears.", "zh": "长度和任务单要求相差不超过 15%，读者说过不要的内容一样都没有出现。"},
+    {"en": "No character, plot or passage is taken from Fanqie or any published novel.", "zh": "没有任何人物、情节或文字取自番茄小说或其他已发表的小说。"}
+  ],
+  "stays_in_app": {
+    "en": "The library of novels by real authors, the audiobooks, the rankings and the comment threads. The agent writes one new story for you; it never copies, summarises or continues a novel you are reading there.",
+    "zh": "真人作者写的海量小说、有声书、排行榜和评论区都留在番茄小说。智能体只为你写一本新的故事，不复制、不缩写、也不续写你在那里追的任何一本书。"
+  },
+  "example": {
+    "ask": {
+      "en": "Every novel I follow on Fanqie gets abandoned halfway. Write one just for me: a historical mystery with a woman coroner as the lead, one chapter every night at ten, nothing too tragic.",
+      "zh": "在番茄追的小说老是写到一半就断更。给我写一本只给我看的：古风悬疑，女主是仵作，每晚十点更一章，别太虐。"
+    },
+    "result": {
+      "en": "At 22:00 each night a chapter of about 2,400 Chinese characters, starting with \"Chapter 1: The third coffin\", and a `canon.md` that already lists 5 characters, 4 world rules and 3 open threads. Reply \"let her find the letter tomorrow\" and chapter 2 does exactly that. An MP3 of each chapter if a voice engine is installed.",
+      "zh": "每晚 22:00 一章，约 2400 字，从「第一章 第三口棺材」开始；`canon.md` 里已经记下 5 个人物、4 条世界规则和 3 条没收的线。回一句「明天让她找到那封信」，第二章就照这个写。装了语音引擎的话，每章再附一个 MP3。"
+    }
+  }
+}

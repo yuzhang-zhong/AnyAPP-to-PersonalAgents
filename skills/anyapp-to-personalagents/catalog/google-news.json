@@ -1,0 +1,143 @@
+{
+  "schema": 2,
+  "id": "google-news",
+  "app": {
+    "name": "Google News",
+    "name_local": null,
+    "aliases": ["Google 新闻", "谷歌新闻", "googlenews", "news.google.com"],
+    "region": "US",
+    "category": "news aggregation",
+    "usage": {
+      "en": "No current user figure is published or was found.",
+      "zh": "没有公开的最新用户数，也没有查到。"
+    },
+    "usage_source": "not disclosed",
+    "connector": {
+      "en": "No official MCP server or agent connector found. Google's own MCP server list (docs.cloud.google.com/mcp/supported-products, updated 2026-12-11) has no News server.",
+      "zh": "没有找到官方 MCP 或智能体连接器。Google 自己的 MCP 服务器列表（docs.cloud.google.com/mcp/supported-products，2026-12-11 更新）里没有新闻这一项。"
+    },
+    "checked": "2026-12-15"
+  },
+  "verdict": "rebuild",
+  "loop": "feed",
+  "job": {
+    "en": "Keep up with a developing story without rereading the same news every day.",
+    "zh": "盯住一件还在发展的事，不用每天把同样的消息再看一遍。"
+  },
+  "behavior": {
+    "en": "Follows one story at a time for you: each story you track gets a running dossier with what changed since last time, a timeline, who said what with links, and what to watch next, and it stays silent when nothing changed",
+    "zh": "替你一件一件地盯新闻：你要跟的每件事各有一份持续更新的档案，写明上次之后有什么变化、时间线、谁说了什么（附链接）、接下来该看什么；没有变化就不打扰你"
+  },
+  "unit": {
+    "name": {"en": "story update", "zh": "一次事件更新"},
+    "format": "page",
+    "size": {"default": 200, "min": 80, "max": 500, "unit": "words"}
+  },
+  "ask_once": [
+    {"en": "Which stories do you want followed? Name each one as an event or a question, such as a court case, a bill or a merger, not as a broad subject.", "zh": "要跟哪几件事？请说成具体的事件或问题，比如一场官司、一项法案、一桩并购，不要只说一个大领域。"},
+    {"en": "Why does each one matter to you? This decides which changes are worth a message.", "zh": "每件事和你有什么关系？这决定哪些变化值得发消息告诉你。"},
+    {"en": "Which outlets do you trust, and are there any you do not want used?", "zh": "你信得过哪些媒体？有没有不想用的？"},
+    {"en": "When should updates arrive, and in which language?", "zh": "更新什么时候发给你，用哪种语言？"}
+  ],
+  "sources": [
+    {"en": "Original reports and primary documents found by web search: statements, filings, rulings, official pages, and reporting from outlets that name their sources.", "zh": "联网找到的原始报道和一手文件：声明、申报文件、裁决书、官方页面，以及交代了消息来源的媒体报道。"},
+    {"en": "Each story's own dossier in the state folder, so that only what is new since the last check is reported.", "zh": "状态文件夹里每件事自己的档案，这样只报上次核对之后的新变化。"},
+    {"en": "Links and files the person sends about a story.", "zh": "用户发来的相关链接和文件。"}
+  ],
+  "stages": [
+    {
+      "id": "plan",
+      "do": {
+        "en": "Each tracked story is an interest, added with `app.py interest \"NAME\" 1`. Run `app.py plan --n N`, with N the number of tracked stories, to get the unit ids, then open every story's file under `dossiers/` in the state folder and note its last check date and watch list; check each story once, even if the briefs name one twice.",
+        "zh": "每件要跟的事是一个兴趣项，用 `app.py interest \"名称\" 1` 添加。运行 `app.py plan --n N`（N 是在跟的事件数）拿到任务号，再打开状态文件夹 `dossiers/` 下每件事的档案，记下上次核对的日期和待观察事项；即使任务单里同一件事出现两次，每件事也只查一遍、都要查到。"
+      },
+      "needs": []
+    },
+    {
+      "id": "gather",
+      "do": {
+        "en": "For each story, search for what has been reported since the last check and open the original reports and primary documents. Note each new fact or statement with its date, who said it, the outlet and the link.",
+        "zh": "每件事都搜一下上次核对之后有什么新报道，打开原始报道和一手文件来读。每条新事实或新表态都记下日期、谁说的、哪家媒体和链接。"
+      },
+      "needs": ["web"],
+      "fallback": {
+        "web": {
+          "en": "Send one line saying that no fresh check was possible today and that each dossier stands as of its last check date. Never report \"nothing changed\" without having checked.",
+          "zh": "发一句话说明今天没能联网核对，各份档案的内容截至各自上次核对的日期。没有查过，就不能说「没有变化」。"
+        }
+      }
+    },
+    {
+      "id": "compare",
+      "do": {
+        "en": "Decide what is actually new against the dossier: a new fact, a statement by a named party, a date set or moved, or a correction of something reported earlier. If nothing is, add a dated \"checked, no change\" line to the dossier and stop for that story without sending anything.",
+        "zh": "对照档案判断哪些才算新变化：一条新事实、某一方具名的表态、一个新定下或改动的日期，或者对之前报道的更正。都没有的话，在档案里加一行带日期的「已核对，无变化」，这件事到此为止，什么都不发。"
+      },
+      "needs": []
+    },
+    {
+      "id": "write",
+      "do": {
+        "en": "Update the dossier: \"What changed since DATE\" at the top in five sentences or fewer, new timeline entries with dates and links, who said what with links, and what to watch next with the dates that are known. Record a correction beside the line it corrects instead of overwriting it.",
+        "zh": "更新档案：最上面是「某日以来的变化」，不超过五句话；时间线补上新条目，带日期和链接；「谁说了什么」各附链接；「接下来看什么」写上已知的日期。有更正就记在被更正的那一行旁边，不要直接覆盖。"
+      },
+      "needs": []
+    },
+    {
+      "id": "check",
+      "do": {
+        "en": "Reread every new line against the page it links to: names, numbers, dates, and quotes word for word. Attribute any claim that is disputed or rests on a single source, and remove any link you did not open.",
+        "zh": "把每一行新内容和它链接的页面对一遍：人名、数字、日期，引语要一字不差。有争议的说法和只有单一来源的说法要写明是谁说的，没有真正打开过的链接删掉。"
+      },
+      "needs": []
+    },
+    {
+      "id": "deliver",
+      "do": {
+        "en": "`kit.py page --in dossier.md --out dossier.html`, then send the what-changed lines together with the page. `app.py log UNIT_ID --title \"...\" --topic \"NAME\" --tag story=...`, and ask for a 1-5 rating and whether to keep following; `app.py interest \"NAME\" -1` ends a story.",
+        "zh": "`kit.py page --in dossier.md --out dossier.html` 出页面，把「有什么变化」那几句和页面一起发出去。用 `app.py log 任务号 --title \"...\" --topic \"名称\" --tag story=...` 记录，请用户打 1 到 5 分，并问一句还要不要继续跟；不跟了就 `app.py interest \"名称\" -1`。"
+      },
+      "needs": []
+    }
+  ],
+  "caps": {"required": ["write"], "preferred": ["web"]},
+  "state": {
+    "profile": {"per_day": 3, "rhythm": "daily 07:30", "max_stories": 8},
+    "arms": ["story"]
+  },
+  "rhythm": {"trigger": "schedule", "default": {"en": "daily 07:30", "zh": "每天 07:30"}},
+  "feedback": {
+    "signal": {
+      "en": "A 1-5 rating per update, plus words such as not worth a message, too long, or stop following this.",
+      "zh": "每次更新 1 到 5 分，加上「这点事不用告诉我」「太长」「这件不用跟了」这类一句话。"
+    },
+    "tunes": [
+      {"en": "how large a change must be to earn a message", "zh": "多大的变化才值得发消息"},
+      {"en": "update length", "zh": "每次更新写多长"},
+      {"en": "which stories stay on the list", "zh": "哪些事继续跟"},
+      {"en": "which outlets are consulted first", "zh": "优先看哪些媒体"}
+    ]
+  },
+  "checks": [
+    {"en": "Every line under \"what changed\" is new since the last check date written in the dossier.", "zh": "「有什么变化」里的每一句，都是档案所记上次核对日期之后的新情况。"},
+    {"en": "Every timeline entry and every statement has a date and a link to a page that was opened.", "zh": "每条时间线、每条表态都有日期，并且链接到一个真正打开看过的页面。"},
+    {"en": "Quotes are word for word from the linked source; disputed or single-source claims are attributed, not stated as fact.", "zh": "引语和链接的原文一字不差；有争议或只有单一来源的说法写明出处，不当成事实来陈述。"},
+    {"en": "If nothing changed, nothing was sent, and the dossier has a dated \"checked, no change\" line.", "zh": "没有变化时什么都没发，档案里有一行带日期的「已核对，无变化」。"},
+    {"en": "If no web check was possible, the message says so and claims neither a change nor \"no change\".", "zh": "没能联网核对时，消息里说明了这一点，没有报告任何变化，也没有说「无变化」。"},
+    {"en": "The dossier is written in the agent's own words; apart from short attributed quotes it copies no article text.", "zh": "档案是智能体用自己的话写的；除了注明出处的简短引语，不照搬报道原文。"}
+  ],
+  "stays_in_app": {
+    "en": "The front page of everything, local news and weather, Full Coverage across publishers, and the articles themselves. The agent links to the reporting; it never reproduces an article or goes around a paywall, and for news breaking in the next few minutes the app is faster.",
+    "zh": "包罗万象的头版、本地新闻和天气、汇集各家报道的「完整报道」，还有文章本身，都留在 Google 新闻。智能体只给出报道的链接，不转载文章，也不绕过付费墙；要看几分钟内的突发消息，还是 App 更快。"
+  },
+  "example": {
+    "ask": {
+      "en": "Follow two things for me: the planning appeal over the riverside stadium in my city, and the dock workers' strike at our port. Only tell me when something actually changes.",
+      "zh": "帮我盯两件事：我们市河滨体育场的规划复议，还有港口码头工人的罢工。真有变化再告诉我。"
+    },
+    "result": {
+      "en": "Two dossiers, checked every morning at 07:30. On most days you hear nothing. On the day a hearing date is set you get a 150-word update: what changed since 9 December, three new timeline entries with links, what the developer and the residents' group each said, and the two dates to watch next.",
+      "zh": "两份档案，每天 07:30 核对一次。大多数日子你什么都不会收到。等到听证日期定下来的那天，你会收到一条 150 词左右的更新：12 月 9 日以来有什么变化、三条带链接的时间线新条目、开发商和居民团体各自说了什么，以及接下来要留意的两个日期。"
+    }
+  }
+}

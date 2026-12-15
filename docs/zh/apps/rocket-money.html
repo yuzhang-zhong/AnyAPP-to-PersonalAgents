@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>把Rocket Money变成 personal agent 的 Skill：步骤和工作流</title>
+<meta name="description" content="Rocket Money：读你自己导出的银行或信用卡 CSV，找出所有周期性扣款，列出每项订阅的下次扣款日和一年要花多少，每月再写一份对照目标的支出回顾。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。">
+<link rel="canonical" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/rocket-money.html">
+<link rel="alternate" hreflang="en" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/rocket-money.html">
+<link rel="alternate" hreflang="zh-CN" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/rocket-money.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="把Rocket Money变成 personal agent 的 Skill：步骤和工作流">
+<meta property="og:description" content="Rocket Money：读你自己导出的银行或信用卡 CSV，找出所有周期性扣款，列出每项订阅的下次扣款日和一年要花多少，每月再写一份对照目标的支出回顾。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。">
+<meta property="og:url" content="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/rocket-money.html">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--ink:#111827;--mute:#6b7280;--line:#e5e7eb;--bg:#f9fafb}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+a{color:#1d4ed8}header,main,footer{max-width:1040px;margin:0 auto;padding:0 20px}
+header{padding-top:28px}h1{font-size:1.9rem;line-height:1.25;margin:.2em 0}h2{margin-top:2em}
+.lead{font-size:1.1rem;color:#374151}.nav{font-size:.95rem;color:var(--mute)}.nav a{margin-right:14px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0;align-items:center}
+.controls input{flex:1 1 240px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:1rem}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:.9rem}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin:16px 0}
+.card h3{margin:0 0 4px;font-size:1.2rem}.card h3 small{color:var(--mute);font-weight:400;margin-left:8px}
+.card p{margin:.3em 0 .8em;color:#374151}.card img,.flow{width:100%;height:auto;display:block}
+.tag{display:inline-block;font-size:.78rem;border-radius:999px;padding:2px 10px;margin-right:6px;border:1px solid currentColor}
+ol.steps li{margin:.5em 0}code{background:#f3f4f6;padding:1px 5px;border-radius:5px;font-size:.92em}
+pre{background:#111827;color:#f9fafb;padding:14px;border-radius:12px;overflow:auto}pre code{background:none;color:inherit}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+footer{color:var(--mute);font-size:.9rem;padding:40px 20px}.hidden{display:none}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "把Rocket Money变成 personal agent 的 Skill：步骤和工作流", "description": "Rocket Money：读你自己导出的银行或信用卡 CSV，找出所有周期性扣款，列出每项订阅的下次扣款日和一年要花多少，每月再写一份对照目标的支出回顾。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。", "inLanguage": "zh-CN", "dateModified": "2026-12-15", "mainEntityOfPage": "https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/rocket-money.html", "about": {"@type": "SoftwareSourceCode", "name": "AnyApp to Personal Agents", "codeRepository": "https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents", "license": "https://opensource.org/licenses/MIT", "programmingLanguage": "Python"}}</script>
+</head>
+<body>
+<header>
+<p class="nav"><a href="../../">全部 30 个 App</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/rocket-money.html">English</a></p>
+</header>
+<main>
+<h1>把Rocket Money变成 personal agent 自己跑的 Skill</h1>
+<p class="lead"><strong>用开源的 AnyApp to Personal Agents，agent 不去操作Rocket Money，而是把它的用处重建出来：</strong> 读你自己导出的银行或信用卡 CSV，找出所有周期性扣款，列出每项订阅的下次扣款日和一年要花多少，每月再写一份对照目标的支出回顾。</p>
+<p><span class="tag" style="color:#b45309">账本循环</span><span class="tag">美国</span><span class="tag">page</span></p>
+<img class="flow" src="../../flows/rocket-money.zh.svg" alt="Rocket Money 的工作流图" width="1000">
+<h2>它替你做的是哪件事</h2>
+<p>弄清楚每个月钱花到哪儿去了，别再为早就忘了的东西付钱。</p>
+<h2>你说什么，拿到什么</h2>
+<p><strong>你说：</strong> 这是我 Chase 信用卡最近六个月的 CSV。我都订了些什么？哪些该停掉？</p><p><strong>你拿到：</strong> 一张表列出 14 项周期性扣款，一年合计 2316 美元，下次扣款日做成了日历事件；其中三项从八月起就没再用过，已标出来，并各附一封取消信草稿。</p>
+<h2>具体分哪几步</h2>
+<ol class="steps">
+<li><strong>记录</strong> <small>(files)</small> 读 CSV。每一行用 <code>app.py add --kind 类别 --value 金额 --unit USD --at 日期 --note 商家</code> 记一笔。账本里已有的行、用户自己账户之间的转账都跳过。</li>
+<li><strong>找固定支出</strong> 找出同一商家、间隔稳定、金额相近的扣款。每一项把金额、周期、预计下次扣款日和一年的花费记到 <code>subscriptions.csv</code>。</li>
+<li><strong>回顾</strong> <code>app.py plan</code> 提示该做回顾时，用 <code>app.py review --period month</code> 取出各类别合计、和上月相比的变化，以及目标完成情况。</li>
+<li><strong>写稿</strong> 只根据这些数字写回顾：三处变化、按年花费排序的订阅表、一件值得做的事。用 <code>kit.py page</code> 出成页面，用 <code>kit.py ics</code> 把下次扣款日做成日历事件。</li>
+<li><strong>退订指引</strong> <small>(web)</small> 用户想停掉的订阅，逐个查清商家接受哪种取消方式，起草取消信或列出步骤。什么都不要发出去。<br><small>没有 <code>web</code>: 起草一封写明扣款日期和金额的普通取消信，并说明没能核实该商家的具体取消步骤。</small></li>
+<li><strong>交付</strong> 发出回顾和草稿，说明哪些行没能归类，再 <code>app.py log</code>，然后请用户打 1 到 5 分。</li>
+</ol>
+<h2>它只问一次的问题</h2><ul><li>你打算导出哪几个账户的流水？能导成 CSV 吗？</li><li>你想盯哪几类支出？有没有哪一类要设每月上限？</li><li>哪些订阅你已经确定要留着？</li></ul>
+<h2>它怎么越用越懂你</h2><p>用户改正某笔的类别、把某项订阅标成保留或取消，或者给回顾打分。</p><p>会调整：每个商家归到哪一类、各类的每月上限、哪些订阅会被点出来、回顾写多长。</p>
+<h2>交付前它核对什么</h2><ul><li>记进账本的金额合计，等于读到的 CSV 行合计减去已列明跳过的行。</li><li>表里每一项订阅都有至少两笔扣款记录作依据，并写明日期。</li><li>回顾里的每个数字都来自 app.py review 或订阅表，没有估算的。</li><li>没有发出、取消或支付任何东西；草稿都标明是草稿。</li></ul>
+<h2>哪些事还得用Rocket Money</h2><p>绑定银行账户、实时余额、代为砍价、代你取消订阅，这些都留在 Rocket Money。智能体不会要你的银行登录信息，也不会动你的钱，只读你导出的文件。</p>
+<h2>agent 需要什么能力</h2><p>必需： <code>write, files</code>. 有了更好： <code>web</code>. 缺少可选能力时，按上面写的替代办法做，并且会告诉你。</p>
+<h2>怎么用</h2>
+<p>装好这个 Skill 后，把上面那句话说给你的 agent。也可以自己生成：</p>
+<pre><code>git clone https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
+cd AnyAPP-to-PersonalAgents
+python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold rocket-money --out SKILLS_DIR --lang zh</code></pre>
+<p><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/main/skills/anyapp-to-personalagents/catalog/rocket-money.json">查看完整蓝图（JSON）</a></p>
+<h2>为什么收录Rocket Money</h2><table><tr><th>使用情况</th><td>会员超过 1000 万，累计为会员省下 25 亿美元以上（公司官网「关于」页，未注明日期，2026 年 12 月读取）。 <a rel="nofollow noopener" href="https://rocketmoney.com/about">来源</a></td></tr><tr><th>官方连接器</th><td>没有找到官方 MCP 或智能体连接器。公司提到 App 里有自带的助手，那是 App 的一部分，不是连接器。 (核对于 2026-12-15)</td></tr></table>
+<h2>同一种循环的其他 App</h2><p><a href="keep.html">Keep</a> · <a href="goodreads.html">Goodreads</a></p>
+</main>
+<footer>AnyApp to Personal Agents 是 MIT 许可的开源项目，与文中任何 App 或公司无关联，App 名称只用来说明它重建的是哪件事。</footer>
+</body>
+</html>

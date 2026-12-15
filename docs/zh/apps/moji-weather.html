@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>把墨迹天气变成 personal agent 的 Skill：步骤和工作流</title>
+<meta name="description" content="墨迹天气：每天给你一份「今天怎么过」的简报：读公开的天气预报，把它变成针对你这一天的决定，比如 8:10 骑车上班穿什么、周六的爬山还去不去，每个决定后面都带着依据的数字。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。">
+<link rel="canonical" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/moji-weather.html">
+<link rel="alternate" hreflang="en" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/moji-weather.html">
+<link rel="alternate" hreflang="zh-CN" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/moji-weather.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="把墨迹天气变成 personal agent 的 Skill：步骤和工作流">
+<meta property="og:description" content="墨迹天气：每天给你一份「今天怎么过」的简报：读公开的天气预报，把它变成针对你这一天的决定，比如 8:10 骑车上班穿什么、周六的爬山还去不去，每个决定后面都带着依据的数字。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。">
+<meta property="og:url" content="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/moji-weather.html">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--ink:#111827;--mute:#6b7280;--line:#e5e7eb;--bg:#f9fafb}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+a{color:#1d4ed8}header,main,footer{max-width:1040px;margin:0 auto;padding:0 20px}
+header{padding-top:28px}h1{font-size:1.9rem;line-height:1.25;margin:.2em 0}h2{margin-top:2em}
+.lead{font-size:1.1rem;color:#374151}.nav{font-size:.95rem;color:var(--mute)}.nav a{margin-right:14px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0;align-items:center}
+.controls input{flex:1 1 240px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:1rem}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:.9rem}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin:16px 0}
+.card h3{margin:0 0 4px;font-size:1.2rem}.card h3 small{color:var(--mute);font-weight:400;margin-left:8px}
+.card p{margin:.3em 0 .8em;color:#374151}.card img,.flow{width:100%;height:auto;display:block}
+.tag{display:inline-block;font-size:.78rem;border-radius:999px;padding:2px 10px;margin-right:6px;border:1px solid currentColor}
+ol.steps li{margin:.5em 0}code{background:#f3f4f6;padding:1px 5px;border-radius:5px;font-size:.92em}
+pre{background:#111827;color:#f9fafb;padding:14px;border-radius:12px;overflow:auto}pre code{background:none;color:inherit}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+footer{color:var(--mute);font-size:.9rem;padding:40px 20px}.hidden{display:none}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "把墨迹天气变成 personal agent 的 Skill：步骤和工作流", "description": "墨迹天气：每天给你一份「今天怎么过」的简报：读公开的天气预报，把它变成针对你这一天的决定，比如 8:10 骑车上班穿什么、周六的爬山还去不去，每个决定后面都带着依据的数字。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。", "inLanguage": "zh-CN", "dateModified": "2026-12-15", "mainEntityOfPage": "https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/moji-weather.html", "about": {"@type": "SoftwareSourceCode", "name": "AnyApp to Personal Agents", "codeRepository": "https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents", "license": "https://opensource.org/licenses/MIT", "programmingLanguage": "Python"}}</script>
+</head>
+<body>
+<header>
+<p class="nav"><a href="../../">全部 30 个 App</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/moji-weather.html">English</a></p>
+</header>
+<main>
+<h1>把墨迹天气 (Moji Weather)变成 personal agent 自己跑的 Skill</h1>
+<p class="lead"><strong>用开源的 AnyApp to Personal Agents，agent 不去操作墨迹天气，而是把它的用处重建出来：</strong> 每天给你一份「今天怎么过」的简报：读公开的天气预报，把它变成针对你这一天的决定，比如 8:10 骑车上班穿什么、周六的爬山还去不去，每个决定后面都带着依据的数字。</p>
+<p><span class="tag" style="color:#2563eb">信息流循环</span><span class="tag">中国</span><span class="tag">text</span></p>
+<img class="flow" src="../../flows/moji-weather.zh.svg" alt="墨迹天气 的工作流图" width="1000">
+<h2>它替你做的是哪件事</h2>
+<p>知道今天的天气对我接下来要做的事意味着什么。</p>
+<h2>你说什么，拿到什么</h2>
+<p><strong>你说：</strong> 每天早上打开墨迹天气，看完还得自己琢磨。我在北京，8:10 骑车上班。每天 6:45 直接告诉我穿什么、要不要带雨具，还有周六爬香山还去不去。</p><p><strong>你拿到：</strong> 06:45 收到四行简报：「8:10 骑车：3°C，体感零下 1°C，北风 4 级，穿防风外套、戴手套。19:00 前没有雨，雨衣不用带。空气质量指数 62，骑车没问题。周六爬香山目前可以：降水概率 20%，周五 18:00 再确认一次。」最后一行是预报来源和 06:00 的发布时间。</p>
+<h2>具体分哪几步</h2>
+<ol class="steps">
+<li><strong>规划</strong> 读 <code>app.py plan</code> 给的任务单。任务单里的主题就是今天放在最前面的那个决定；队列里有要求（比如周六爬山）就先回答它。再根据用户资料列出今天要做决定的几个时间点，各自写上地点和钟点。</li>
+<li><strong>看预报</strong> <small>(web)</small> 查出清单上每个地点、每个钟点的公开预报：气温、体感温度、降水概率和雨量、风力、空气质量，以及正在生效的官方预警。记下来源和发布时间。<br><small>没有 <code>web</code>: 请用户把今天这几个地点的预报贴过来，照着它来写。用户贴不了，就只发一句「今天的预报没能查到」，不凭印象给任何建议。</small></li>
+<li><strong>给建议</strong> 根据对应钟点的预报和用户资料里他自己的标准，把每个时间点变成一个决定：通勤穿几层、带不带雨具；每个计划是照常、改时间还是取消。两天以后的计划只说「目前可以」，并写明哪天再确认。</li>
+<li><strong>写稿</strong> 写简报：每个决定一行，先说决定，再写钟点和依据的数字。有官方预警就放在最前面，再提一句今天最可能变的是什么，末尾写上来源和发布时间。全文不超过 250 个汉字或 150 个英文词。</li>
+<li><strong>核对</strong> 把简报里的每个数字和记下的预报对一遍，每个钟点和用户的日程对一遍。依据的预报超过十二小时，或者根本没有预报依据的那一行，直接删掉。</li>
+<li><strong>交付</strong> 用纯文字把简报发出去。<code>app.py log 单元号 --title &quot;...&quot; --summary &quot;...&quot;</code> 记录；晚上请用户打 1 到 5 分，问一句穿衣建议是偏厚了还是偏薄了，再用 <code>app.py rate last 分数 --note &quot;...&quot;</code> 存下来。</li>
+</ol>
+<h2>它只问一次的问题</h2><ul><li>你住在哪、在哪上班？平时几点出门、怎么去？</li><li>平常一周有哪些事和天气有关：跑步、阳台晾衣服、接送孩子、周末出游？</li><li>你比一般人怕冷还是怕热？空气质量差到什么程度会改计划？</li><li>简报几点发给你？</li></ul>
+<h2>它怎么越用越懂你</h2><p>每份简报 1 到 5 分，加上「今天穿少了」「雨衣白带了」「太啰嗦」这样的一句话。</p><p>会调整：穿衣建议偏厚还是偏薄、降水概率到多少才建议带雨具、哪些决定每天都要说、简报写几行。</p>
+<h2>交付前它核对什么</h2><ul><li>简报里的每个气温、概率、风力和空气质量数值，都和记下的那个地点、那个钟点的预报一致。</li><li>简报写明了预报的来源和发布时间，而且预报发布不超过十二小时。</li><li>用户常去的地点有官方预警生效时，简报把它放在第一行，写明发布单位，并且不给出与预警相反的出行建议。</li><li>每一行都是针对这位用户今天的一个决定，而不是泛泛地描述天气。</li><li>没查到预报时，消息里如实说明，不包含任何建议。</li></ul>
+<h2>哪些事还得用墨迹天气</h2><p>实时雷达图、按你所在位置推送的分钟级降雨提醒、台风路径和预警推送都留在墨迹天气。智能体一天只读一两次已发布的预报；眼下正在变的天气，还是看 App 或官方预警。</p>
+<h2>agent 需要什么能力</h2><p>必需： <code>write</code>. 有了更好： <code>web</code>. 缺少可选能力时，按上面写的替代办法做，并且会告诉你。</p>
+<h2>怎么用</h2>
+<p>装好这个 Skill 后，把上面那句话说给你的 agent。也可以自己生成：</p>
+<pre><code>git clone https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
+cd AnyAPP-to-PersonalAgents
+python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold moji-weather --out SKILLS_DIR --lang zh</code></pre>
+<p><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/main/skills/anyapp-to-personalagents/catalog/moji-weather.json">查看完整蓝图（JSON）</a></p>
+<h2>为什么收录墨迹天气</h2><table><tr><th>使用情况</th><td>没有找到经过核实的最新数字。2026 年 10 月 9 日的一篇报道称月活 1.6 亿、用户规模 7 亿，两个数字都没有注明时间和来源，可信度低。 <a rel="nofollow noopener" href="https://www.ctdsb.net/s522_202610/1629453.html">来源</a></td></tr><tr><th>官方连接器</th><td>没有找到官方 MCP 或智能体连接器。 (核对于 2026-12-15)</td></tr></table>
+<h2>同一种循环的其他 App</h2><p><a href="bilibili.html">哔哩哔哩</a> · <a href="dedao.html">得到</a> · <a href="fanqie.html">番茄小说</a> · <a href="toutiao.html">今日头条</a> · <a href="xiachufang.html">下厨房</a> · <a href="ximalaya.html">喜马拉雅</a> · <a href="calm.html">Calm</a> · <a href="google-news.html">Google News</a> · <a href="nike-run-club.html">Nike Run Club</a> · <a href="nyt-games.html">NYT Games</a></p>
+</main>
+<footer>AnyApp to Personal Agents 是 MIT 许可的开源项目，与文中任何 App 或公司无关联，App 名称只用来说明它重建的是哪件事。</footer>
+</body>
+</html>

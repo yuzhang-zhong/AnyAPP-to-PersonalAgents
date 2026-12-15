@@ -1,0 +1,141 @@
+{
+  "schema": 2,
+  "id": "toutiao",
+  "app": {
+    "name": "Toutiao",
+    "name_local": "今日头条",
+    "aliases": ["头条", "Jinri Toutiao", "今日头条App", "tou tiao"],
+    "region": "CN",
+    "category": "news feed",
+    "usage": {
+      "en": "No current figure is published. QuestMobile coverage from autumn 2026 ranks it among Douyin Group's apps without giving a number.",
+      "zh": "没有公开的最新数据。2026 年秋季 QuestMobile 的相关报道只提到它在抖音集团各 App 里的排位，没有给出数字。"
+    },
+    "usage_source": "not disclosed",
+    "connector": {
+      "en": "No official MCP server or agent connector found.",
+      "zh": "没有找到官方 MCP 或智能体连接器。"
+    },
+    "checked": "2026-12-15"
+  },
+  "verdict": "rebuild",
+  "loop": "feed",
+  "job": {
+    "en": "Know what happened today in the things I follow, in a few minutes.",
+    "zh": "花几分钟知道今天我关心的那些事有什么新动静。"
+  },
+  "behavior": {
+    "en": "Edits a morning paper for one reader: six to eight stories on your beats, each with what happened, why it matters to you and where it came from, and a plain note on what could not be confirmed",
+    "zh": "为你一个人编一份晨报：六到八条你关注领域的新闻，每条写清发生了什么、和你有什么关系、消息从哪来，没能核实的地方直接说明"
+  },
+  "unit": {
+    "name": {"en": "morning paper", "zh": "一份晨报"},
+    "format": "page",
+    "size": {"default": 7, "min": 4, "max": 10, "unit": "stories"}
+  },
+  "ask_once": [
+    {"en": "Which beats should the paper cover? Name three to six: an industry, a company, a city, a policy area, a sport.", "zh": "晨报盯哪几个方向？说三到六个：一个行业、一家公司、一座城市、某类政策、某项运动都行。"},
+    {"en": "What do you do, and what decisions does news feed into? This decides the \"why it matters\" line.", "zh": "你做什么工作？看新闻主要是为了哪些决定？这决定「和你有什么关系」那一句怎么写。"},
+    {"en": "What time should it arrive, and how many stories at most?", "zh": "几点送到？最多几条？"},
+    {"en": "Any outlets you trust most, and anything you never want to see?", "zh": "有没有最信得过的媒体？有没有完全不想看到的内容？"}
+  ],
+  "sources": [
+    {"en": "Original reporting and primary documents found by web search: official announcements, filings, court and regulator notices, the outlet that broke the story.", "zh": "联网找到的原始报道和一手材料：官方公告、财报和披露文件、法院和监管部门的通告、最先报出这条消息的媒体。"},
+    {"en": "Outlets the person named as trusted.", "zh": "用户点名信任的媒体。"},
+    {"en": "Earlier editions, so a running story is updated instead of retold.", "zh": "之前几期晨报，持续发展的事件只写新进展，不从头再讲。"}
+  ],
+  "stages": [
+    {
+      "id": "plan",
+      "do": {
+        "en": "Take the brief from `app.py plan`: today's beats, the number of stories, and titles from recent editions to avoid repeating.",
+        "zh": "读 `app.py plan` 给的任务单：今天盯哪些方向、出几条、最近几期写过的标题有哪些，别重复。"
+      },
+      "needs": []
+    },
+    {
+      "id": "gather",
+      "do": {
+        "en": "Search each beat for what changed in the last 24 hours. For each candidate story, open the original report and note the time, the outlet and any second source that confirms it.",
+        "zh": "每个方向查过去 24 小时有什么变化。每条候选新闻都打开原始报道，记下时间、媒体，以及有没有第二个来源能印证。"
+      },
+      "needs": ["web"],
+      "fallback": {
+        "web": {
+          "en": "Say plainly that no fresh news is possible without web access, and deliver a background explainer on one followed beat instead, marked as not news.",
+          "zh": "直接说明没有联网就做不了当天新闻，改成就某个关注方向写一篇背景解读，并标明这不是新闻。"
+        }
+      }
+    },
+    {
+      "id": "select",
+      "do": {
+        "en": "Keep the stories that change something for this reader. Drop duplicates, reposts without a source and anything older than a day unless it is a real update to a running story.",
+        "zh": "只留对这位读者确实有影响的。重复的、没有来源的转载、超过一天的旧闻都去掉，除非是持续事件的实质进展。"
+      },
+      "needs": []
+    },
+    {
+      "id": "write",
+      "do": {
+        "en": "For each story write a headline that states the fact, two or three sentences on what happened, one sentence on why it matters to this person, and the sources with times. End the paper with a short list of what could not be confirmed.",
+        "zh": "每条写一个直接陈述事实的标题、两三句话交代发生了什么、一句话说明和这位读者的关系，并附来源和时间。全篇最后列出没能核实的内容。"
+      },
+      "needs": []
+    },
+    {
+      "id": "check",
+      "do": {
+        "en": "Reread every number, name and date against the source page. Reword any headline that promises more than the story says.",
+        "zh": "把每个数字、人名、日期对着来源页面再核一遍。标题说得比正文多的，改回去。"
+      },
+      "needs": []
+    },
+    {
+      "id": "deliver",
+      "do": {
+        "en": "`kit.py page --in paper.md --out paper.html`, send it with the top story in one line, and `app.py log` with `--tag beat=...` for the lead story. Ask which story was most useful and for a 1-5 rating.",
+        "zh": "`kit.py page --in paper.md --out paper.html` 出页面，发出时用一句话点出头条；`app.py log` 记录，并用 `--tag beat=...` 标上头条所属方向。问一句哪条最有用，请用户打 1 到 5 分。"
+      },
+      "needs": []
+    }
+  ],
+  "caps": {"required": ["write"], "preferred": ["web"]},
+  "state": {
+    "profile": {"per_day": 1, "rhythm": "daily 07:00"},
+    "arms": ["beat", "source"]
+  },
+  "rhythm": {"trigger": "schedule", "default": {"en": "daily 07:00", "zh": "每天 07:00"}},
+  "feedback": {
+    "signal": {
+      "en": "A 1-5 rating per edition, which story the person found most useful, and words such as too many or less of this.",
+      "zh": "每期 1 到 5 分，用户说哪条最有用，以及「太多了」「这类少来点」这样的一句话。"
+    },
+    "tunes": [
+      {"en": "which beats get more stories", "zh": "哪些方向多给几条"},
+      {"en": "how many stories per edition", "zh": "每期几条"},
+      {"en": "how much background each story carries", "zh": "每条带多少背景"},
+      {"en": "which outlets are preferred", "zh": "优先用哪些媒体"}
+    ]
+  },
+  "checks": [
+    {"en": "Every story names its source and the time of the report, and the report is from the last 24 hours or is marked as an update.", "zh": "每条都写明来源和报道时间；报道在过去 24 小时内，否则标明是后续进展。"},
+    {"en": "A story resting on a single source says so.", "zh": "只有一个来源的新闻，文中写明只有单一来源。"},
+    {"en": "No headline uses a question, a superlative or a cliffhanger that the story does not support.", "zh": "标题不用正文撑不起来的疑问句、最高级或悬念。"},
+    {"en": "The paper has no more stories than the brief allows, and none repeats a recent edition without new facts.", "zh": "条数不超过任务单的上限，没有哪条在没有新事实的情况下重复最近几期。"}
+  ],
+  "stays_in_app": {
+    "en": "The endless feed, short videos, comments, the creators you follow and breaking alerts by the minute. The paper comes once a day and ends.",
+    "zh": "刷不完的信息流、短视频、评论区、你关注的创作者和分钟级的突发推送都留在今日头条。晨报一天一份，看完就结束。"
+  },
+  "example": {
+    "ask": {
+      "en": "Replace my Toutiao habit with one morning paper: new-energy vehicles, Shenzhen property policy and the Premier League, seven stories at most, at 7.",
+      "zh": "别让我再刷头条了，每天早上 7 点给我一份晨报：新能源车、深圳楼市政策、英超，最多七条。"
+    },
+    "result": {
+      "en": "At 07:00 a page with seven stories, each with a factual headline, what happened, why it matters to someone who sells auto parts, and sources with times. The last section lists two reports it could not confirm.",
+      "zh": "每天 07:00 一页七条新闻，每条有陈述事实的标题、事情经过、对做汽车配件销售的你意味着什么，并附来源和时间。最后一栏列出两条没能核实的消息。"
+    }
+  }
+}

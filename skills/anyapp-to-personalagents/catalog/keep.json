@@ -1,0 +1,145 @@
+{
+  "schema": 2,
+  "id": "keep",
+  "app": {
+    "name": "Keep",
+    "name_local": "Keep",
+    "aliases": ["Keep健身", "Keep运动", "keep app", "卡路里科技"],
+    "region": "CN",
+    "category": "fitness and training",
+    "usage": {
+      "en": "18.6 million average monthly active users in the first half of 2026, down from 22.5 million (company interim results).",
+      "zh": "2026 年上半年平均月活 1860 万，此前为 2250 万（公司中期业绩）。"
+    },
+    "usage_source": "https://stock.10jqka.com.cn/20260824/c679229249.shtml",
+    "connector": {
+      "en": "No official MCP server or agent connector found.",
+      "zh": "没有找到官方 MCP 或智能体连接器。"
+    },
+    "checked": "2026-12-15"
+  },
+  "verdict": "rebuild",
+  "loop": "ledger",
+  "job": {
+    "en": "Keep exercising week after week without having to work out what to do next.",
+    "zh": "一周一周练下去，不用自己琢磨下一步该练什么。"
+  },
+  "behavior": {
+    "en": "Keeps your training log and plans the next week from it: you report each session in a sentence, and every Sunday it reviews the week and sets next week's sessions as cards and calendar events, with the load adjusted to how the last one felt",
+    "zh": "替你记训练日志，并据此排下一周：每次练完说一句，每周日它回顾这一周，把下周的训练排成一张张训练卡和日历事项，强度按上周的感受来调"
+  },
+  "unit": {
+    "name": {"en": "weekly review and plan", "zh": "一份周回顾和下周计划"},
+    "format": "page",
+    "size": {"default": 4, "min": 2, "max": 7, "unit": "sessions"}
+  },
+  "ask_once": [
+    {"en": "What are you training for, and by when?", "zh": "练是为了什么？想在什么时候达到？"},
+    {"en": "Which days and how many minutes can you really give each week, and what equipment do you have?", "zh": "每周哪几天能练、每次能拿出多少分钟？手边有什么器械？"},
+    {"en": "What have you done in the last month? This sets the starting load.", "zh": "最近一个月练了些什么？这决定起步强度。"},
+    {"en": "Any injury, pain or medical advice that limits what you should do?", "zh": "有没有伤病、疼痛，或者医生说过不能做的动作？"}
+  ],
+  "sources": [
+    {"en": "The person's own reports of each session: kind, minutes, effort from 1 to 10, anything that hurt.", "zh": "用户每次训练后的自述：练了什么、多少分钟、1 到 10 的吃力程度、有没有哪里不舒服。"},
+    {"en": "The log so far and earlier weekly reviews.", "zh": "到目前为止的日志和之前的周回顾。"},
+    {"en": "Published training guidance found by web search, such as public health activity guidelines and coaching references, for progression rules.", "zh": "联网找到的公开训练指引，比如公共卫生机构的运动建议和教练参考资料，用来定进阶规则。"}
+  ],
+  "stages": [
+    {
+      "id": "capture",
+      "do": {
+        "en": "When the person reports a session, record two entries: `app.py add --kind run --value 35 --unit min --note \"...\"` with the kind they did, and `app.py add --kind effort --value 6` for how hard it felt. If they mention pain, record it in the note and follow the pain rule in the checks.",
+        "zh": "用户报告一次训练后记两条：`app.py add --kind run --value 35 --unit min --note \"...\"`，kind 写实际练的项目；再用 `app.py add --kind effort --value 6` 记下吃力程度。提到疼痛就写进 note，并按检查项里的疼痛规则处理。"
+      },
+      "needs": []
+    },
+    {
+      "id": "review",
+      "do": {
+        "en": "`app.py plan` says whether the weekly review is due. If it is, `app.py review` returns minutes per kind, the change from the week before, mean effort and progress against goals.",
+        "zh": "`app.py plan` 会说明周回顾是否到期。到期就运行 `app.py review`，得到每类训练的分钟数、和上一周相比的变化、平均吃力程度以及目标完成情况。"
+      },
+      "needs": []
+    },
+    {
+      "id": "write",
+      "do": {
+        "en": "Write the review from those numbers only: what was done, what changed, one thing that went well. Then plan next week: raise total minutes by at most 10 percent, hold or cut if mean effort was above 8 or sessions were missed, and write each session as a card with warm-up, main set and cool-down.",
+        "zh": "只根据这些数字写回顾：练了什么、有什么变化、哪一点做得好。再排下一周：总时长最多加 10%；平均吃力程度超过 8 或者有缺练就持平或减量。每次训练写成一张卡，包含热身、主项和放松。"
+      },
+      "needs": []
+    },
+    {
+      "id": "guidance",
+      "do": {
+        "en": "Check the progression and any unfamiliar exercise against a published training reference, and name it in the plan.",
+        "zh": "对照公开的训练参考资料核对进阶幅度和不熟悉的动作，并在计划里写明参考了什么。"
+      },
+      "needs": ["web"],
+      "fallback": {
+        "web": {
+          "en": "Keep to common exercises and the 10 percent rule, and say the plan was not checked against a reference this week.",
+          "zh": "只用常见动作，按 10% 的规则来排，并说明这周的计划没有对照参考资料核对。"
+        }
+      }
+    },
+    {
+      "id": "render",
+      "do": {
+        "en": "`kit.py page --in week.md --out week.html` for the review and session cards, and `kit.py ics --in sessions.json --out next-week.ics` so the sessions land on the calendar on the days the person can train.",
+        "zh": "`kit.py page --in week.md --out week.html` 出回顾和训练卡，`kit.py ics --in sessions.json --out next-week.ics` 把各次训练排进日历，日期用用户能练的那几天。"
+      },
+      "needs": []
+    },
+    {
+      "id": "deliver",
+      "do": {
+        "en": "Send the page and the calendar file with next week's first session in one line. `app.py log` the review and ask for a 1-5 rating of the plan.",
+        "zh": "发出页面和日历文件，用一句话说下周第一次练什么。`app.py log` 记录这次回顾，请用户给计划打 1 到 5 分。"
+      },
+      "needs": []
+    }
+  ],
+  "caps": {"required": ["write"], "preferred": ["web"]},
+  "state": {
+    "profile": {
+      "review_period": "week",
+      "rhythm": "weekly sun 20:00",
+      "goals": {"effort": {"target": 8, "per": "entry", "direction": "at_most"}}
+    },
+    "arms": ["kind"]
+  },
+  "rhythm": {"trigger": "schedule", "default": {"en": "weekly sun 20:00", "zh": "每周日 20:00"}},
+  "feedback": {
+    "signal": {
+      "en": "The effort the person reports after each session, sessions done against sessions planned, and a 1-5 rating of each weekly plan.",
+      "zh": "每次练完报的吃力程度、实际完成和计划次数的对比，以及给每份周计划打的 1 到 5 分。"
+    },
+    "tunes": [
+      {"en": "next week's total minutes", "zh": "下周的总时长"},
+      {"en": "how hard each session is", "zh": "每次训练的强度"},
+      {"en": "the mix of training kinds", "zh": "各类训练的搭配"},
+      {"en": "which days sessions fall on", "zh": "训练排在哪几天"}
+    ]
+  },
+  "checks": [
+    {"en": "Every number in the review comes from `app.py review`; nothing is estimated.", "zh": "回顾里的每个数字都来自 `app.py review`，没有估算。"},
+    {"en": "Next week's total minutes are no more than 10 percent above this week's, and lower if effort averaged above 8.", "zh": "下周总时长比这周最多高 10%；平均吃力程度超过 8 时要更低。"},
+    {"en": "Every planned session fits the days, minutes and equipment the person gave.", "zh": "计划里的每次训练都符合用户给的日期、时长和器械条件。"},
+    {"en": "If the person reported pain, injury, dizziness or chest discomfort, the plan drops the affected work, says this is not medical advice and tells them to see a doctor before continuing.", "zh": "用户提到疼痛、受伤、头晕或胸部不适时，计划里去掉相关训练，写明这不是医疗建议，并提醒先看医生再继续。"}
+  ],
+  "stays_in_app": {
+    "en": "Follow-along video classes, GPS tracking and heart-rate data from a band or watch, badges and the community. The agent plans and reviews; it cannot watch your form or measure your run.",
+    "zh": "跟练视频课、GPS 轨迹、手环和手表的心率数据、徽章和社区都留在 Keep。智能体负责排计划和做回顾，看不到你的动作，也量不了你跑了多远。"
+  },
+  "example": {
+    "ask": {
+      "en": "Be my Keep plan. I want to run 5 km without stopping by March, I can train Tuesday, Thursday and Saturday for 40 minutes, and I have dumbbells at home.",
+      "zh": "当我的 Keep 计划：想在三月前能不停地跑完 5 公里，周二、周四、周六各能练 40 分钟，家里有哑铃。"
+    },
+    "result": {
+      "en": "After each session you send one line such as \"ran 30 minutes, effort 6\". Every Sunday at 20:00 you get a review (this week 95 minutes, up 8 percent, average effort 6.3) and next week's three session cards, already on your calendar.",
+      "zh": "每次练完发一句「跑了 30 分钟，吃力程度 6」。每周日 20:00 收到一份回顾（本周 95 分钟，比上周多 8%，平均吃力程度 6.3）和下周的三张训练卡，日历里已经排好。"
+    }
+  }
+}

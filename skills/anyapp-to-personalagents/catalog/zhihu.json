@@ -1,0 +1,132 @@
+{
+  "schema": 2,
+  "id": "zhihu",
+  "app": {
+    "name": "Zhihu",
+    "name_local": "知乎",
+    "aliases": ["zhi hu", "知乎App", "知乎问答"],
+    "region": "CN",
+    "category": "questions and expert answers",
+    "usage": {
+      "en": "No current monthly user figure is published. The company reports 14.1 million average monthly subscribing members in the third quarter of 2026.",
+      "zh": "没有公开的最新月活。公司披露 2026 年第三季度月均订阅会员 1410 万。"
+    },
+    "usage_source": "https://stock.10jqka.com.cn/20261124/c682171617.shtml",
+    "connector": {
+      "en": "No official MCP server confirmed. Zhihu runs a data open platform and a command-line tool for developers; third-party wrappers of that platform exist.",
+      "zh": "没有确认到官方 MCP。知乎有面向开发者的数据开放平台和命令行工具，另有第三方基于它做的封装。"
+    },
+    "checked": "2026-12-15"
+  },
+  "verdict": "rebuild",
+  "loop": "guide",
+  "job": {
+    "en": "Understand a hard question by reading how informed people answer it and where they disagree.",
+    "zh": "看懂行的人怎么回答、分歧在哪，把一个难问题想明白。"
+  },
+  "behavior": {
+    "en": "Convenes a roundtable on one hard question: three or four named positions, each with its best evidence, a map of where they disagree and why, and what would change the answer",
+    "zh": "就一个难问题开一场圆桌：摆出三四种有名有姓的立场，各自给出最硬的证据，画清分歧在哪、为什么分歧，再说明什么情况下答案会变"
+  },
+  "unit": {
+    "name": {"en": "roundtable answer", "zh": "一份圆桌回答"},
+    "format": "page",
+    "size": {"default": 900, "min": 500, "max": 1500, "unit": "words"}
+  },
+  "ask_once": [
+    {"en": "What is your background, so the answer starts at the right level?", "zh": "你是做什么的？这样回答可以从合适的深度讲起。"},
+    {"en": "Do you usually want a recommendation at the end, or only the map of positions?", "zh": "一般希望最后给出建议，还是只把各方立场摆清楚？"},
+    {"en": "Which kinds of sources do you trust most: papers, practitioners, official data?", "zh": "你最信哪类来源：论文、一线从业者，还是官方数据？"}
+  ],
+  "sources": [
+    {"en": "Primary evidence found by web search: studies, official statistics, original documents, practitioners writing under their own names.", "zh": "联网找到的一手证据：研究论文、官方统计、原始文件、实名从业者写的文章。"},
+    {"en": "The strongest published statement of each position, in the words of someone who holds it.", "zh": "每种立场最有分量的公开表述，出自真正持这个立场的人。"},
+    {"en": "The person's own situation, when the question is about a decision they face.", "zh": "如果问题关系到用户自己的决定，还要用上他的具体情况。"}
+  ],
+  "stages": [
+    {
+      "id": "clarify",
+      "do": {
+        "en": "Restate the question in one sentence and name what kind it is: a matter of fact, a forecast, or a choice of values. Ask only for a detail that would change which positions matter. Then take the brief from `app.py plan`.",
+        "zh": "用一句话复述问题，并指出它属于哪一类：事实问题、预测问题，还是价值取舍。只有某个细节会改变该请哪些立场上桌时才追问。然后读 `app.py plan` 给的任务单。"
+      },
+      "needs": []
+    },
+    {
+      "id": "research",
+      "do": {
+        "en": "Find three or four positions that informed people actually hold, including the one you find least convincing. For each, note who holds it, its best evidence and its weakest point, with sources.",
+        "zh": "找出懂行的人确实持有的三四种立场，包括你自己最不认同的那种。每种记下谁在主张、最硬的证据、最弱的一环，并注明来源。"
+      },
+      "needs": ["web"],
+      "fallback": {
+        "web": {
+          "en": "Lay out the positions from what you know, name them by school of thought instead of by person, and open by saying no sources were checked for this answer.",
+          "zh": "凭已有知识摆出各方立场，用学派或阵营来称呼而不点具体的人，并在开头说明这份回答没有查证来源。"
+        }
+      }
+    },
+    {
+      "id": "write",
+      "do": {
+        "en": "Write the answer: the short version in three sentences, then each position stated as its holders would state it, then the disagreement map that says whether each dispute is about facts, forecasts or values, then what evidence would change the answer. Add a recommendation only if the person asked for one.",
+        "zh": "写出回答：先用三句话给短版本；再逐一陈述各方立场，要写得让持这个立场的人自己也认可；然后是分歧图，说明每处争议争的是事实、预测还是价值；最后写什么证据出现会改变答案。用户要建议时才加建议。"
+      },
+      "needs": []
+    },
+    {
+      "id": "check",
+      "do": {
+        "en": "Test each position: would someone who holds it accept this wording? Remove any source you did not open, and any sentence that settles a value dispute by assertion.",
+        "zh": "逐个立场检验：持这个立场的人会接受这样的表述吗？没有真正打开过的来源删掉，靠断言了结价值分歧的句子也删掉。"
+      },
+      "needs": []
+    },
+    {
+      "id": "deliver",
+      "do": {
+        "en": "`kit.py page --in answer.md --out answer.html`, send it with the short version in the message. `app.py log` with `--tag domain=...` and ask for a 1-5 rating and which position they want pushed further.",
+        "zh": "`kit.py page --in answer.md --out answer.html` 出页面，发消息时把短版本直接写上。`app.py log` 记录时带上 `--tag domain=...`，请用户打 1 到 5 分，问一句想把哪种立场再往下追。"
+      },
+      "needs": []
+    }
+  ],
+  "caps": {"required": ["write"], "preferred": ["web"]},
+  "state": {
+    "profile": {"per_day": 1, "recommend": true},
+    "arms": ["domain"]
+  },
+  "rhythm": {"trigger": "on-demand", "default": {"en": "when a question comes up", "zh": "有问题想弄明白的时候"}},
+  "feedback": {
+    "signal": {
+      "en": "A 1-5 rating per answer, plus words such as too long, too basic, or just tell me what you would do.",
+      "zh": "每份回答 1 到 5 分，加上「太长」「太基础」「直接说你会怎么选」这类一句话。"
+    },
+    "tunes": [
+      {"en": "answer length", "zh": "回答多长"},
+      {"en": "starting level", "zh": "从多深讲起"},
+      {"en": "whether a recommendation is included", "zh": "要不要给建议"},
+      {"en": "which kinds of sources lead", "zh": "优先用哪类来源"}
+    ]
+  },
+  "checks": [
+    {"en": "At least three positions are presented, each with a named holder or school and at least one source that was opened.", "zh": "至少摆出三种立场，每种都有具体的主张者或学派，并且至少有一个真正打开看过的来源。"},
+    {"en": "Each disagreement is labelled as being about facts, forecasts or values.", "zh": "每处分歧都标明争的是事实、预测还是价值。"},
+    {"en": "The answer states what evidence would change it.", "zh": "回答里写了出现什么证据会改变结论。"},
+    {"en": "The agent's own view, if given, is marked as its own and kept apart from the positions.", "zh": "智能体自己的看法如果写了，要标明是自己的，并且和各方立场分开。"}
+  ],
+  "stays_in_app": {
+    "en": "Real people answering from experience, the comment threads under their answers, following authors, and asking the crowd. The agent never invents a personal experience or answers as if it were a named person.",
+    "zh": "真人凭亲身经历写的回答、回答下面的讨论、关注答主、向大家提问，这些都留在知乎。智能体不编造个人经历，也不冒充任何具体的人作答。"
+  },
+  "example": {
+    "ask": {
+      "en": "Give me the Zhihu roundtable on this: I am 32 and work in backend engineering. Is a part-time master's degree still worth it?",
+      "zh": "像知乎圆桌那样回答我：32 岁，做后端开发，现在读在职硕士还值不值？"
+    },
+    "result": {
+      "en": "A page with a three-sentence short answer, four positions (the credential view, the opportunity-cost view, the career-switch view, the employer-policy view) with sources, a map showing that two of the disputes are about forecasts and one about values, and the three facts about your own case that would decide it.",
+      "zh": "一页回答：三句话的短版本；四种立场（学历门槛派、机会成本派、转行跳板派、看雇主政策派）各带来源；一张分歧图，指出其中两处争的是预测、一处争的是价值；最后列出你自己情况里能决定答案的三个事实。"
+    }
+  }
+}

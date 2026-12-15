@@ -1,0 +1,227 @@
+{
+  "schema": 2,
+  "id": "google-photos",
+  "app": {
+    "name": "Google Photos",
+    "name_local": "谷歌相册",
+    "aliases": [
+      "Google 相册",
+      "googlephotos",
+      "gphotos"
+    ],
+    "region": "US",
+    "category": "photos and memories",
+    "usage": {
+      "en": "More than 1.5 billion people use Google Photos each month, and it stores over 9 trillion photos and videos (Google, 28 May 2025; no newer official figure found).",
+      "zh": "每月有超过 15 亿人使用 Google 相册，里面存了 9 万亿多张照片和视频（Google 官方，2025 年 5 月 28 日；之后没有找到更新的官方数字）。"
+    },
+    "usage_source": "https://blog.google/products/photos/google-photos-10-years-tips-tricks/",
+    "connector": {
+      "en": "No official MCP server or agent connector found. Google's own MCP server list, updated 2026-12-11, has no Photos server.",
+      "zh": "没有找到官方 MCP 或智能体连接器。Google 自己的 MCP 服务器列表（2026-12-11 更新）里没有相册。"
+    },
+    "checked": "2026-12-15"
+  },
+  "verdict": "companion",
+  "loop": "studio",
+  "job": {
+    "en": "Turn a camera roll nobody looks at into something worth showing people.",
+    "zh": "把没人翻的相机胶卷，变成拿得出手给人看的东西。"
+  },
+  "behavior": {
+    "en": "Takes a folder of trip photos and returns a chosen album: the best 30 with captions, a day-by-day page and a short recap video, with the originals left untouched",
+    "zh": "把一趟旅行的照片文件夹整理成一本挑好的相册：选出最好的 30 张并配上说明，按天排成一页，再剪一段回顾短片，原片一张不动"
+  },
+  "unit": {
+    "name": {
+      "en": "album",
+      "zh": "一本相册"
+    },
+    "format": "page",
+    "size": {
+      "default": 30,
+      "min": 10,
+      "max": 80,
+      "unit": "photos"
+    }
+  },
+  "ask_once": [
+    {
+      "en": "Where is the folder of photos, and where should the album go?",
+      "zh": "照片在哪个文件夹？相册做好放到哪里？"
+    },
+    {
+      "en": "Who is the album for: you, family, or the friends who came along?",
+      "zh": "这本相册给谁看：自己、家人，还是一起去的朋友？"
+    },
+    {
+      "en": "Which people or moments must be in it?",
+      "zh": "哪些人、哪些时刻一定要有？"
+    },
+    {
+      "en": "Do you want the recap video, and how long?",
+      "zh": "要不要回顾短片？要的话多长？"
+    }
+  ],
+  "sources": [
+    {
+      "en": "The person's own photos: a folder on disk, or an album downloaded with Google Takeout.",
+      "zh": "用户自己的照片：硬盘上的文件夹，或用 Google Takeout 导出的相册。"
+    },
+    {
+      "en": "The date and time each photo was taken, read from the file.",
+      "zh": "每张照片的拍摄日期和时间，从文件里读。"
+    },
+    {
+      "en": "What the person says about the trip: places, names, the story of a day.",
+      "zh": "用户自己讲的旅行经过：去了哪里、谁是谁、某一天发生了什么。"
+    }
+  ],
+  "stages": [
+    {
+      "id": "intake",
+      "do": {
+        "en": "`app.py job new --input PHOTOS...` opens the job and records a checksum of every photo. Sort them by the time they were taken and group them by day.",
+        "zh": "`app.py job new --input 照片...` 开一单，并给每张照片记下校验值。按拍摄时间排好，再按天分组。"
+      },
+      "needs": [
+        "files"
+      ]
+    },
+    {
+      "id": "choose",
+      "do": {
+        "en": "Look at every photo. Drop blurred shots, closed eyes and near-duplicates, then keep the best ones for each day up to the size in the profile, making sure the must-have people and moments are in.",
+        "zh": "每张照片都看一遍。去掉糊的、闭眼的和几乎一样的，每天留下最好的几张，总数不超过设定的张数，并确认必须出现的人和时刻都在。"
+      },
+      "needs": [
+        "vision"
+      ],
+      "fallback": {
+        "vision": {
+          "en": "Pick by time alone: one photo from each burst and an even spread across each day. Show the list by file name and ask the person to swap in their favourites before going on.",
+          "zh": "只按时间来挑：连拍的只留一张，每天均匀取几张。把选中的文件名列给用户，请他先换上自己最喜欢的，再往下做。"
+        }
+      }
+    },
+    {
+      "id": "caption",
+      "do": {
+        "en": "Write one short caption per chosen photo: where, who, and the one detail worth remembering. Use only what the photo shows or the person told you.",
+        "zh": "给选中的每张照片写一句简短说明：在哪里、有谁、值得记住的一个细节。只写照片里看得到的，或用户告诉过你的。"
+      },
+      "needs": []
+    },
+    {
+      "id": "page",
+      "do": {
+        "en": "Copy the chosen photos into the album folder, then `kit.py page` builds one page with a section per day, the photos in order and their captions.",
+        "zh": "把选中的照片复制到相册文件夹，再用 `kit.py page` 生成一页：每天一节，照片按顺序排，配上说明。"
+      },
+      "needs": []
+    },
+    {
+      "id": "video",
+      "do": {
+        "en": "`kit.py video --images CHOSEN... --out recap.mp4 --seconds 2.5` makes the recap from the chosen photos in order.",
+        "zh": "`kit.py video --images 选中的照片... --out recap.mp4 --seconds 2.5` 按顺序把选中的照片做成回顾短片。"
+      },
+      "needs": [
+        "ffmpeg"
+      ],
+      "fallback": {
+        "ffmpeg": {
+          "en": "Skip the video, say that ffmpeg is not installed on this machine, and deliver the page alone.",
+          "zh": "不做短片，说明这台机器没装 ffmpeg，只交付相册页。"
+        }
+      }
+    },
+    {
+      "id": "deliver",
+      "do": {
+        "en": "Say how many photos were chosen out of how many and which days are thin. `app.py job done JOB --output ...`, then `app.py log` and ask for a 1-5 rating.",
+        "zh": "说明从多少张里选了多少张、哪几天照片偏少。`app.py job done 单号 --output ...`，再 `app.py log`，然后请用户打 1 到 5 分。"
+      },
+      "needs": []
+    }
+  ],
+  "caps": {
+    "required": [
+      "write",
+      "files"
+    ],
+    "preferred": [
+      "vision",
+      "ffmpeg"
+    ]
+  },
+  "state": {
+    "profile": {
+      "per_album": 30,
+      "video_seconds": 75
+    },
+    "arms": [
+      "audience",
+      "subject"
+    ]
+  },
+  "rhythm": {
+    "trigger": "on-demand",
+    "default": {
+      "en": "after a trip or an event",
+      "zh": "一趟旅行或一次活动结束之后"
+    }
+  },
+  "feedback": {
+    "signal": {
+      "en": "The person swaps photos in or out, rewrites a caption, or rates the album from 1 to 5.",
+      "zh": "用户换进或换出照片、改写某句说明，或者给相册打 1 到 5 分。"
+    },
+    "tunes": [
+      {
+        "en": "what counts as a keeper: people, scenery or food",
+        "zh": "什么样的照片算好：人、风景还是吃的"
+      },
+      {
+        "en": "how many photos an album holds",
+        "zh": "一本相册放多少张"
+      },
+      {
+        "en": "caption length and tone",
+        "zh": "说明的长短和语气"
+      }
+    ]
+  },
+  "checks": [
+    {
+      "en": "No original was changed or moved: `app.py job done` reports originals_intact true.",
+      "zh": "原片没有被改动或挪走：`app.py job done` 的结果里 originals_intact 为 true。"
+    },
+    {
+      "en": "Every caption names only people and places the person confirmed or the photo plainly shows.",
+      "zh": "每句说明里的人名和地名，要么用户确认过，要么照片里一眼看得出来。"
+    },
+    {
+      "en": "Every day of the trip that has photos has at least one in the album.",
+      "zh": "旅行中拍了照的每一天，相册里至少有一张。"
+    },
+    {
+      "en": "The page opens offline and every image on it loads.",
+      "zh": "相册页断网也能打开，上面每张图都能显示。"
+    }
+  ],
+  "stays_in_app": {
+    "en": "Backup, search across your whole library, face grouping and shared albums. Google Photos keeps everything; the agent turns one folder into something finished.",
+    "zh": "备份、在全部照片里搜索、按人脸分组、共享相册，这些还是用 Google 相册。它负责把所有照片存好，智能体负责把其中一个文件夹做成成品。"
+  },
+  "example": {
+    "ask": {
+      "en": "These are 412 photos from Lisbon in October. Make an album for my parents and a one-minute video.",
+      "zh": "这是十月去里斯本拍的 412 张照片，帮我做一本给爸妈看的相册，再剪一段一分钟的视频。"
+    },
+    "result": {
+      "en": "An album page with 30 photos over 6 days, each with a one-line caption, a 75-second recap.mp4, and a note that day 4 had only rain photos. All 412 originals are unchanged.",
+      "zh": "一页相册，6 天共 30 张照片，每张配一句说明；一段 75 秒的 recap.mp4；并提醒第 4 天只有下雨时拍的几张。412 张原片都没动过。"
+    }
+  }
+}

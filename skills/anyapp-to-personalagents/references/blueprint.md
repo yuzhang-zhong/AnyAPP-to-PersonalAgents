@@ -1,0 +1,191 @@
+# Blueprint schema v2
+
+A blueprint is one JSON file that describes the loop behind one app, rebuilt for one person.
+`anyapp.py new ID --name NAME --loop LOOP --out FILE` writes a skeleton. Replace every `TODO`,
+then run `anyapp.py validate FILE`. This page lists every field and the exact rules that
+`validate` enforces. `anyapp.py show ximalaya --json` prints a complete example.
+
+## Text fields
+
+A text field is either a non-empty string, or an object that has both `en` and `zh`, each a
+non-empty string. Write both languages. The engine shows the person's language and falls back
+to `en`. A blueprint that still contains the letters `TODO` anywhere, in any field, fails.
+
+## Fields
+
+| Field | Rule | What it is for |
+|---|---|---|
+| `schema` | must be `2` | schema version |
+| `id` | lowercase words joined by hyphens (`^[a-z0-9]+(?:-[a-z0-9]+)*$`); in the catalog the file name must be `<id>.json` | names the state folder `~/.anyapp/<id>/` and the default skill name `my-<id>` |
+| `app.name` | non-empty string | the app's usual name |
+| `app.name_local` | optional string or `null`, not checked | local name, used by `find` and in titles |
+| `app.aliases` | optional list of strings, not checked | other spellings that `find` should match |
+| `app.region` | `CN`, `US` or `GLOBAL` | where most of its users are |
+| `app.category` | non-empty string | a few words, for example `audio and podcasts` |
+| `app.usage` | text | a usage figure with its date, or a plain statement that none is published |
+| `app.usage_source` | non-empty string | a URL, or `not disclosed` |
+| `app.connector` | text | whether an official connector or MCP server exists |
+| `app.checked` | `YYYY-MM-DD` | the day the usage and connector facts were checked |
+| `verdict` | `rebuild` or `companion` | `rebuild`: the agent makes the value itself. `companion`: the agent works on the person's own files or records next to the app |
+| `loop` | `feed`, `coach`, `studio`, `ledger` or `guide` | which engine behavior the skill uses (see below) |
+| `job` | text | what people use the app for, in one sentence |
+| `behavior` | text | what the agent does instead. Start with a verb. It opens the generated skill description |
+| `stays_in_app` | text | what the skill does not replace |
+| `unit.name` | text | one delivered thing: episode, session, review |
+| `unit.format` | `audio`, `video`, `page`, `cards`, `deck`, `text`, `file`, `image`, `calendar` or `table` | the final form of a unit |
+| `unit.size` | `min`, `default`, `max` are numbers with min <= default <= max; `unit` is a non-empty string such as `minutes` | the default size and the limits that feedback may never cross |
+| `ask_once` | list of 2 to 5 text items | questions for the first run only |
+| `sources` | list of at least 1 text item | where material may come from |
+| `caps.required` | list of capability names; must include `write` | without these the skill cannot run |
+| `caps.preferred` | list of capability names; none may also be in `required` | better with these, still runs without |
+| `stages` | list of 3 to 8 objects | the work, in order (see Stages) |
+| `state.profile` | object (may be empty) | defaults copied into the person's profile on first run |
+| `state.arms` | optional list of slugs | extra things to learn from ratings, for example `style` |
+| `rhythm.trigger` | `schedule`, `on-demand` or `event` | when the loop runs |
+| `rhythm.default` | text, required when the trigger is `schedule` | the default timing, for example `daily 07:00` |
+| `feedback.signal` | text | what the person is asked for after a unit |
+| `feedback.tunes` | non-empty list (write text items) | what that signal changes |
+| `checks` | list of 2 to 6 text items | tests a unit must pass before delivery |
+| `example.ask` | text | a request a person would type. It closes the generated skill description |
+| `example.result` | text | what they get back |
+
+The generated description is cut at 1000 characters. `<` and `>` are removed from it and `"`
+becomes `'`, so keep `behavior` and `example.ask` short and free of those characters.
+
+## Stages
+
+Each stage is an object:
+
+- `id`: a slug, unique in the blueprint.
+- `do`: text. One instruction to the agent. Name the exact `app.py` or `kit.py` command when there is one.
+- `needs`: optional list of capability names. Every name must appear in `caps.required` or `caps.preferred`.
+- `fallback`: an object keyed by capability name. Every key must be in this stage's `needs`, and every
+  value is text. A need that is in `caps.preferred` must have a fallback. A need that is in
+  `caps.required` does not need one.
+
+A fallback says what to do without the tool and what to tell the person. It must still produce a unit.
+
+## The five loops
+
+Every loop has `init`, `profile`, `interest`, `queue`, `plan`, `log`, `rate`, `stats`, `today`,
+`streak`, `export` and `reset`. The table shows what `plan` returns and which extra commands matter.
+
+| Loop | `app.py plan` returns | Commands the loop relies on |
+|---|---|---|
+| `feed` | one brief per unit (`per_day` of them, or `--n`): unit id, topic, why it was picked, size, depth, titles to avoid repeating | `queue add`, `interest`, `log`, `rate` |
+| `guide` | the same briefs as `feed`; runs on demand | `queue add`, `log`, `rate` |
+| `coach` | one session brief: cards that are due, new cards up to `new_per_day`, the streak | `card add`, `card import`, `due`, `grade`, `log` |
+| `ledger` | a `review` block (due or not, period, window) and one brief when a review is due | `add`, `review`, `log`, `rate` |
+| `studio` | no briefs; the list of open jobs | `job new`, `job done`, `job list`, `log`, `rate` |
+
+Notes on the engine:
+
+- Topics: queued requests are served first. After that the engine picks among the person's
+  interests, favoring topics they rated well and making an immediate repeat less likely.
+- `rate UNIT_ID|last STARS --note "..."` takes 1 to 5 stars. Notes such as "too long", "too short",
+  "too hard" or "too shallow" (or 太长, 太短, 太难, 太浅) move the size by 12 percent inside
+  `unit.size.min` and `max`, or the depth by one step from -2 to 2.
+- `grade CARD_ID again|hard|good|easy` moves a card through review intervals of 1, 2, 4, 7, 15 and 30 days.
+- `review` compares the period (`week` or `month`) with the one before and checks goals.
+- `job new` records a checksum of every input, and `job done` reports any input that changed.
+- `today` says what is due and which commands to run next. A scheduler should call it first.
+
+Profile keys the engine reads from `state.profile`: `per_day` (feed and guide, default 1),
+`new_per_day` (coach, default 10), `review_period` (`week` or `month`), `goals` (ledger, keyed by
+entry kind: a number is a daily minimum, or `{"target": N, "per": "day|week|total|entry",
+"direction": "at_least|at_most"}`), `rhythm`, `size`, `depth`, `language`. Any other key is stored
+for the agent to read.
+
+Rhythm text is read by `today` to decide whether a unit is due. It understands `weekdays`
+(工作日) as Monday to Friday, `monthly` (每月) as the 1st, `weekly` with day names such as
+`weekly mon wed fri` (每周一、周三) as those days, or Monday when no day is named, and treats
+anything else as every day. Use those words. "Every Sunday" contains none of them, so it reads
+as every day. A time written `HH:MM` is reported as `at`. `state.profile.rhythm`, when set,
+is read instead of `rhythm.default`. The engine treats `event` like `on-demand`: nothing is
+ever due by the calendar.
+
+`state.arms` names tags. When a unit is logged with `log ... --tag style=dialogue`, its rating is
+grouped under that tag and `stats` reports the mean stars per value.
+
+## Capabilities
+
+`kit.py caps` probes the machine and merges what the agent declares with `--have`.
+
+| Name | True when | Meaning |
+|---|---|---|
+| `write` | always | the agent can write text and save files in its workspace |
+| `files` | always | the agent can read and write the person's local files |
+| `tts` | a speech backend is usable (edge-tts, sherpa-onnx, piper, say, espeak-ng or espeak), or declared | text can be turned into speech |
+| `ffmpeg` | `ffmpeg` is on the PATH | mixed audio segments can be joined and images turned into a video |
+| `image` | Pillow can be imported, or declared | PNG cards can be drawn, or the agent has its own image tool |
+| `ocr` | `tesseract` is on the PATH, or declared | text can be read out of images |
+| `schedule` | `crontab` or `cron` is on the PATH, or declared | something can run the skill at a set time |
+| `web` | declared | the agent can search the web and fetch pages |
+| `browser` | declared | the agent can drive a browser |
+| `vision` | declared | the agent can look at images |
+| `message` | declared | the agent can send the person a message on its own |
+
+`web`, `browser`, `vision`, `schedule` and `message` belong to the agent, so the agent declares
+them: `kit.py caps --have web,schedule`. `--have` also accepts `image`, `ocr` and `tts` for an
+agent that has its own tool. It rejects any other name.
+
+## How fallbacks resolve at plan time
+
+1. On the first run the generated skill calls `kit.py caps --have ... --save HOME`, where HOME is
+   the `home` path that `app.py init` printed. This writes `caps.json` into the state folder.
+2. `app.py plan` reads `caps.json` and returns every stage with `do` in the person's language,
+   its `needs`, and `degraded`.
+3. For each stage, every need that is false in `caps.json` goes into `missing`. The stage gets
+   `degraded: true`, a `fallback` object with the text for each missing capability that has one,
+   and a `blocked` list with the missing capabilities that have none. Only a required capability
+   can end up in `blocked`.
+4. The plan also carries `caps_known` and a top-level `degraded`.
+5. If no `caps.json` exists, `caps_known` is false and no stage is degraded. The engine then
+   assumes every tool is present, so run the probe first.
+
+The agent follows the `fallback` text for a degraded stage and tells the person what was
+different. `anyapp.py check ID --have web,...` shows the same result before a skill is
+scaffolded: `runnable`, `missing_required`, `full_quality` and one entry per stage.
+
+## Worked example: one filled stage
+
+The skeleton gives a feed blueprint this stage:
+
+```json
+{"id": "research", "do": {"en": "TODO: gather material from the sources.", "zh": "TODO"},
+ "needs": ["web"], "fallback": {"web": {"en": "TODO: what to do offline ...", "zh": "TODO"}}}
+```
+
+Filled in for a weekly reading digest, with `"caps": {"required": ["write"], "preferred": ["web"]}`:
+
+```json
+{
+  "id": "research",
+  "do": {
+    "en": "Find three or more independent sources for the topic in the brief. Note each fact with its source and date.",
+    "zh": "为任务单里的主题找三个以上相互独立的来源，每个事实记下出处和日期。"
+  },
+  "needs": ["web"],
+  "fallback": {
+    "web": {
+      "en": "Work from the files the person gave and from settled knowledge. Say at the top that nothing was checked online.",
+      "zh": "只用用户给的文件和已有定论的知识来写，并在开头说明没有联网查证。"
+    }
+  }
+}
+```
+
+`web` is preferred, so the fallback is required. On a machine where the agent did not declare
+`web`, `app.py plan` returns this stage as:
+
+```json
+{"id": "research", "do": "Find three or more independent sources ...", "needs": ["web"],
+ "degraded": true, "missing": ["web"],
+ "fallback": {"web": "Work from the files the person gave ..."}, "blocked": []}
+```
+
+## Before you scaffold
+
+1. `anyapp.py validate FILE` prints `"ok": true`.
+2. `anyapp.py check FILE --have ...` shows `runnable: true`.
+3. `anyapp.py scaffold FILE --out DIR` writes the skill. See `hosts.md` for the right `DIR`.

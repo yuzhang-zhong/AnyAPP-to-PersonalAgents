@@ -1,0 +1,141 @@
+{
+  "schema": 2,
+  "id": "xiachufang",
+  "app": {
+    "name": "Xiachufang",
+    "name_local": "下厨房",
+    "aliases": ["xia chu fang", "下厨房App", "下厨房菜谱"],
+    "region": "CN",
+    "category": "recipes and home cooking",
+    "usage": {
+      "en": "No current user figure is published; the searches run for this catalog found none.",
+      "zh": "没有公开的最新用户数，为这份目录做的检索也没有查到。"
+    },
+    "usage_source": "not disclosed",
+    "connector": {
+      "en": "No official MCP server or agent connector found.",
+      "zh": "没有找到官方 MCP 或智能体连接器。"
+    },
+    "checked": "2026-12-15"
+  },
+  "verdict": "rebuild",
+  "loop": "feed",
+  "job": {
+    "en": "Decide what to cook, buy the right things once, and get dinner on the table without thinking it through every evening.",
+    "zh": "定下吃什么、一次把菜买对，不用每天傍晚再发愁晚饭。"
+  },
+  "behavior": {
+    "en": "Plans the week's dinners for your household: a menu from what you like and what is in season, one shopping list merged and sorted by aisle, and a step-by-step cook page for each dish with the timings written in",
+    "zh": "给你家排一周的晚饭：按你们爱吃的和当季的菜出菜单，把要买的合成一张按货架分区的购物清单，每道菜再配一页分步做法，时间都写在步骤里"
+  },
+  "unit": {
+    "name": {"en": "weekly menu", "zh": "一周菜单"},
+    "format": "page",
+    "size": {"default": 5, "min": 3, "max": 7, "unit": "dinners"}
+  },
+  "ask_once": [
+    {"en": "Does anyone at the table have an allergy or a food they must not eat? These are treated as hard limits.", "zh": "家里有人对什么过敏，或者有绝对不能吃的东西吗？这些会当作硬性限制。"},
+    {"en": "How many people eat, and how many dinners should I plan each week?", "zh": "几个人吃饭？一周要排几顿晚饭？"},
+    {"en": "What do you like to eat, what do you dislike, and how much time do you have on a weeknight?", "zh": "爱吃什么、不爱吃什么？工作日晚上能花多少时间做饭？"},
+    {"en": "What equipment is in the kitchen, and which day do you shop?", "zh": "厨房里有哪些锅具电器？一般哪天去买菜？"}
+  ],
+  "sources": [
+    {"en": "Established recipes found by web search, compared across at least two versions for quantities and timings.", "zh": "联网找到的成熟做法，至少对比两个版本的用量和时间。"},
+    {"en": "What is in season where the person lives, and what they say is already in the fridge.", "zh": "用户所在地的当季食材，以及他说冰箱里已经有的东西。"},
+    {"en": "Earlier menus and their ratings, so favourites return and failures do not.", "zh": "之前的菜单和评分，爱吃的会再出现，翻车的不再排。"}
+  ],
+  "stages": [
+    {
+      "id": "plan",
+      "do": {
+        "en": "Take the brief from `app.py plan`: number of dinners, tastes that rated well and dishes from recent weeks to avoid. Choose the dishes so that perishable ingredients are shared across the week and the quick ones fall on busy nights.",
+        "zh": "读 `app.py plan` 给的任务单：排几顿、哪些口味评分高、最近几周做过哪些菜要避开。选菜时让不耐放的食材在几道菜里共用，快手菜排在忙的那几天。"
+      },
+      "needs": []
+    },
+    {
+      "id": "research",
+      "do": {
+        "en": "For each dish, compare two or more established recipes and settle quantities for this household, cooking times and safe internal temperatures for meat, poultry and fish.",
+        "zh": "每道菜对比两个以上的成熟做法，按这家的人数定用量，定下烹饪时间，肉、禽、鱼还要查清安全的中心温度。"
+      },
+      "needs": ["web"],
+      "fallback": {
+        "web": {
+          "en": "Use only dishes you know well, keep to standard home methods, and say the quantities and timings were not checked against a published recipe.",
+          "zh": "只排自己有把握的家常菜，用常规做法，并说明用量和时间没有对照公开菜谱核对。"
+        }
+      }
+    },
+    {
+      "id": "write",
+      "do": {
+        "en": "Write three things: the menu by day, one shopping list with duplicate items merged, totals in units a shop sells and grouped by aisle, and a cook page per dish with numbered steps, each with its time and what to do while waiting.",
+        "zh": "写三样东西：按天排的菜单；一张购物清单，相同食材合并，用量换算成超市卖的单位，按货架分区；每道菜一页做法，步骤编号，每步写明时间，以及等的时候可以顺手做什么。"
+      },
+      "needs": []
+    },
+    {
+      "id": "check",
+      "do": {
+        "en": "Search every ingredient list for each allergen and forbidden food, including sauces and stock. Confirm every ingredient in a recipe is on the shopping list or marked as already at home, and each dish fits the time and equipment given.",
+        "zh": "逐项在所有配料里查找过敏原和忌口食材，酱料和高汤也要查。确认每道菜的每样配料都在购物清单上，或标明家里已有；每道菜都符合给定的时间和厨具。"
+      },
+      "needs": []
+    },
+    {
+      "id": "render",
+      "do": {
+        "en": "`kit.py page --in menu.md --out menu.html` for the menu and shopping list as a checklist, and one `kit.py page` per dish for the cook pages.",
+        "zh": "`kit.py page --in menu.md --out menu.html` 出菜单和可勾选的购物清单，每道菜再各用一次 `kit.py page` 出做法页。"
+      },
+      "needs": []
+    },
+    {
+      "id": "deliver",
+      "do": {
+        "en": "Send the menu and the list on shopping day with the estimated number of items. `app.py log` the week with `--tag cuisine=...`, and after each dinner ask for a 1-5 rating: `app.py rate last 4 --note \"...\"`.",
+        "zh": "在买菜那天发出菜单和清单，说明大概要买多少样。`app.py log` 记录这一周，带上 `--tag cuisine=...`；每顿吃完请用户打 1 到 5 分：`app.py rate last 4 --note \"...\"`。"
+      },
+      "needs": []
+    }
+  ],
+  "caps": {"required": ["write"], "preferred": ["web"]},
+  "state": {
+    "profile": {"per_day": 1, "rhythm": "weekly sat 10:00", "servings": 2},
+    "arms": ["cuisine", "effort"]
+  },
+  "rhythm": {"trigger": "schedule", "default": {"en": "weekly sat 10:00", "zh": "每周六 10:00"}},
+  "feedback": {
+    "signal": {
+      "en": "A 1-5 rating per week or per dish, plus words such as too much work, make it again, or the kids would not eat it.",
+      "zh": "每周或每道菜 1 到 5 分，加上「太费事」「下次还做」「孩子不吃」这类一句话。"
+    },
+    "tunes": [
+      {"en": "which cuisines and dishes return", "zh": "哪些菜系和菜会再排"},
+      {"en": "how much effort a weeknight dish may take", "zh": "工作日的菜可以多费事"},
+      {"en": "how many dinners a week", "zh": "一周排几顿"},
+      {"en": "portion sizes", "zh": "每道菜的分量"}
+    ]
+  },
+  "checks": [
+    {"en": "No dish contains an allergen or forbidden food the person named, checked ingredient by ingredient.", "zh": "没有任何一道菜含有用户说的过敏原或忌口食材，逐样配料核对过。"},
+    {"en": "Every ingredient in every recipe is on the shopping list or marked as already at home, with quantities that add up.", "zh": "每道菜的每样配料都在购物清单上或标明家里已有，用量加起来对得上。"},
+    {"en": "Every step that involves heat has a time, and meat, poultry and fish have a doneness test or temperature.", "zh": "每个动火的步骤都写了时间；肉、禽、鱼写了判断熟没熟的方法或温度。"},
+    {"en": "No dish repeats one from the last two weeks unless the person asked for it again.", "zh": "不重复最近两周做过的菜，除非用户要求再做。"}
+  ],
+  "stays_in_app": {
+    "en": "Browsing other cooks' photos and recipes, posting your own dish, the community and the shop. The agent writes its own recipe text; it never copies a recipe or a photo from Xiachufang.",
+    "zh": "逛别人的作品和菜谱、晒自己做的菜、社区和市集，这些都留在下厨房。智能体自己写做法，不照搬下厨房上的菜谱文字和图片。"
+  },
+  "example": {
+    "ask": {
+      "en": "Do what I use Xiachufang for, but for the whole week: five dinners for three, one of us is allergic to peanuts, 40 minutes at most on weeknights, we shop on Saturday.",
+      "zh": "我平时靠下厨房找菜，这次直接帮我排一周：三个人五顿晚饭，家里有人花生过敏，工作日最多做 40 分钟，周六买菜。"
+    },
+    "result": {
+      "en": "Every Saturday at 10:00: a five-dinner menu with no peanuts or peanut oil, a shopping list of about 24 items in five aisles, and five cook pages. Tuesday's braised chicken with potatoes has eight steps and a note to wash the greens while it simmers for 20 minutes.",
+      "zh": "每周六 10:00 收到：五顿晚饭的菜单，不含花生和花生油；一张约 24 样、分五个区的购物清单；五页做法。周二的土豆烧鸡分八步，并提醒炖 20 分钟的时候可以顺手洗青菜。"
+    }
+  }
+}

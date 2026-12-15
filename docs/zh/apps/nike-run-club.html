@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>把Nike Run Club变成 personal agent 的 Skill：步骤和工作流</title>
+<meta name="description" content="Nike Run Club：给你做戴着耳机听的跑步指导：每次计划好的跑步配一段音频，有热身、按时间报的间歇，还有你喜欢的那种鼓励方式；内容根据你报告的跑步情况来编，每周调整一次。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。">
+<link rel="canonical" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/nike-run-club.html">
+<link rel="alternate" hreflang="en" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/nike-run-club.html">
+<link rel="alternate" hreflang="zh-CN" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/nike-run-club.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="把Nike Run Club变成 personal agent 的 Skill：步骤和工作流">
+<meta property="og:description" content="Nike Run Club：给你做戴着耳机听的跑步指导：每次计划好的跑步配一段音频，有热身、按时间报的间歇，还有你喜欢的那种鼓励方式；内容根据你报告的跑步情况来编，每周调整一次。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。">
+<meta property="og:url" content="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/nike-run-club.html">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--ink:#111827;--mute:#6b7280;--line:#e5e7eb;--bg:#f9fafb}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+a{color:#1d4ed8}header,main,footer{max-width:1040px;margin:0 auto;padding:0 20px}
+header{padding-top:28px}h1{font-size:1.9rem;line-height:1.25;margin:.2em 0}h2{margin-top:2em}
+.lead{font-size:1.1rem;color:#374151}.nav{font-size:.95rem;color:var(--mute)}.nav a{margin-right:14px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0;align-items:center}
+.controls input{flex:1 1 240px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:1rem}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:.9rem}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin:16px 0}
+.card h3{margin:0 0 4px;font-size:1.2rem}.card h3 small{color:var(--mute);font-weight:400;margin-left:8px}
+.card p{margin:.3em 0 .8em;color:#374151}.card img,.flow{width:100%;height:auto;display:block}
+.tag{display:inline-block;font-size:.78rem;border-radius:999px;padding:2px 10px;margin-right:6px;border:1px solid currentColor}
+ol.steps li{margin:.5em 0}code{background:#f3f4f6;padding:1px 5px;border-radius:5px;font-size:.92em}
+pre{background:#111827;color:#f9fafb;padding:14px;border-radius:12px;overflow:auto}pre code{background:none;color:inherit}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+footer{color:var(--mute);font-size:.9rem;padding:40px 20px}.hidden{display:none}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "把Nike Run Club变成 personal agent 的 Skill：步骤和工作流", "description": "Nike Run Club：给你做戴着耳机听的跑步指导：每次计划好的跑步配一段音频，有热身、按时间报的间歇，还有你喜欢的那种鼓励方式；内容根据你报告的跑步情况来编，每周调整一次。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。", "inLanguage": "zh-CN", "dateModified": "2026-12-15", "mainEntityOfPage": "https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/nike-run-club.html", "about": {"@type": "SoftwareSourceCode", "name": "AnyApp to Personal Agents", "codeRepository": "https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents", "license": "https://opensource.org/licenses/MIT", "programmingLanguage": "Python"}}</script>
+</head>
+<body>
+<header>
+<p class="nav"><a href="../../">全部 30 个 App</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/nike-run-club.html">English</a></p>
+</header>
+<main>
+<h1>把Nike Run Club变成 personal agent 自己跑的 Skill</h1>
+<p class="lead"><strong>用开源的 AnyApp to Personal Agents，agent 不去操作Nike Run Club，而是把它的用处重建出来：</strong> 给你做戴着耳机听的跑步指导：每次计划好的跑步配一段音频，有热身、按时间报的间歇，还有你喜欢的那种鼓励方式；内容根据你报告的跑步情况来编，每周调整一次。</p>
+<p><span class="tag" style="color:#2563eb">信息流循环</span><span class="tag">美国</span><span class="tag">audio</span></p>
+<img class="flow" src="../../flows/nike-run-club.zh.svg" alt="Nike Run Club 的工作流图" width="1000">
+<h2>它替你做的是哪件事</h2>
+<p>出门跑步时耳边有个声音告诉你下一步做什么，陪你把这一次跑完。</p>
+<h2>你说什么，拿到什么</h2>
+<p><strong>你说：</strong> 当我的 Nike Run Club：周二、周四、周六早上能跑，每次 30 分钟左右，想在四月前第一次跑完 5 公里。声音平静一点，话别太多。</p><p><strong>你拿到：</strong> 每次跑步前收到 run.mp3 和一页口令表。比如周四的 30 分钟：热身 5 分钟，然后 6 组「快跑 2 分钟、慢跑 2 分钟」，到点报时，最后放松。你报告「28 分钟，吃力程度 7」之后，下周的安排会跟着调整。</p>
+<h2>具体分哪几步</h2>
+<ol class="steps">
+<li><strong>规划</strong> 从 <code>app.py plan</code> 给的任务单里读出这次的时长和难度，再按设置里的每周安排决定跑哪一种：轻松跑、间歇跑还是长距离。这周的总时长最多比上周报告的多 10%；吃力程度超过 8 或者有缺跑，就持平或减量。</li>
+<li><strong>写指导</strong> <small>(web)</small> 对照公开的跑步参考资料核对这次课的结构和这周的进阶幅度，并在口令表里写明参考了什么。<br><small>没有 <code>web</code>: 只安排轻松跑、走跑结合和简单的间歇，按 10% 的规则来，并说明这次课没有对照参考资料核对。</small></li>
+<li><strong>写脚本</strong> 写口令表，每一行都带时间点：热身、每组间歇的开始和结束、过半提醒、放松，中间穿插几句符合用户口味的鼓励。开头先说一句：这不是医疗建议，出现疼痛、头晕或胸闷就停下。</li>
+<li><strong>配音</strong> <small>(tts, ffmpeg)</small> 每条口令各跑一次 <code>kit.py tts --in cue-NN.txt --out cue-NN.mp3</code>，再用 ffmpeg 把这些片段按各自的时间点铺在静音上，让 <code>run.mp3</code> 和整次跑步一样长，到点就开口。<br><small>没有 <code>tts</code>: 把口令表做成页面交付（<code>kit.py page --in cues.md --out run.html</code>），用户看着手表照着跑，并说明这台机器没有装语音引擎。 没有 <code>ffmpeg</code>: 用 <code>kit.py tts --in cues.md --out briefing.mp3</code> 把整张口令表读成一段简短的跑前说明，出发前听一遍，跑的时候按口令表页面掌握时间。</small></li>
+<li><strong>交付</strong> 发出音频和口令表页面（<code>kit.py page --in cues.md --out run.html</code>），用一句话说明今天这次跑是为了什么。用 <code>app.py log</code> 记录，带上 <code>--tag kind=intervals</code> 这样的类型标签。</li>
+<li><strong>适配</strong> 用户报告跑步情况后，请他打 1 到 5 分，用 <code>app.py rate 单元号 分数 --note &quot;28 分钟，吃力程度 7，太难&quot;</code> 记下来；「太长」「太难」这类话会改变下一次的安排。如果提到疼痛、受伤、头晕或胸闷，就不再安排有强度的跑步，说明这不是医疗建议，并提醒先看医生再继续跑。</li>
+</ol>
+<h2>它只问一次的问题</h2><ul><li>跑步是为了什么？想在什么时候做到：第一次跑完 5 公里、10 公里跑得更快，还是每周能跑三次就好？</li><li>每周哪几天能跑、每次能跑多少分钟？最近一个月跑了些什么？</li><li>有没有伤病、疼痛，或者医生对跑步提过什么限制？</li><li>声音要什么风格：平静、活泼、严格还是幽默？话多一点还是少一点？</li></ul>
+<h2>它怎么越用越懂你</h2><p>用户每次跑完的报告（多少分钟、1 到 10 的吃力程度、有没有哪里不舒服），加上给这次指导打的 1 到 5 分，以及「太长」「太难」「少说点」这类一句话。</p><p>会调整：每次跑多久、间歇的强度、轻松跑、间歇跑和长距离的搭配、声音说多少话、用什么语气。</p>
+<h2>交付前它核对什么</h2><ul><li>每条口令都有时间点，时间按顺序排列，最后一条结束在计划的时长上。</li><li>音频文件存在、能播放；完整时长的版本里随机抽三条口令，开口时间和口令表相差不超过五秒。</li><li>这周计划的总时长比上周报告的最多高 10%；吃力程度超过 8 时要更低。</li><li>每次指导开头都说明这不是医疗建议，出现疼痛、头晕或胸闷要停下。</li><li>用户报告过疼痛或受伤后，下一份计划里没有强度跑，并提醒先看医生再继续。</li></ul>
+<h2>哪些事还得用Nike Run Club</h2><p>GPS 距离和配速、手表的心率、Nike 自己的跑步指导和教练、挑战、徽章和好友都留在 Nike Run Club。智能体量不了你跑了多远，也听不到你的呼吸，只能根据你的报告来安排；它也不会照搬 Nike 的音频。</p>
+<h2>agent 需要什么能力</h2><p>必需： <code>write</code>. 有了更好： <code>web, tts, ffmpeg</code>. 缺少可选能力时，按上面写的替代办法做，并且会告诉你。</p>
+<h2>怎么用</h2>
+<p>装好这个 Skill 后，把上面那句话说给你的 agent。也可以自己生成：</p>
+<pre><code>git clone https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
+cd AnyAPP-to-PersonalAgents
+python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold nike-run-club --out SKILLS_DIR --lang zh</code></pre>
+<p><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/main/skills/anyapp-to-personalagents/catalog/nike-run-club.json">查看完整蓝图（JSON）</a></p>
+<h2>为什么收录Nike Run Club</h2><table><tr><th>使用情况</th><td>Nike 没有公布最新的用户数。唯一查到的是第三方估算：iOS 安装量 6990 万（AppGoblin，2026 年 12 月 14 日抓取）。这是模型估出来的，不是 Nike 的数字。 <a rel="nofollow noopener" href="https://appgoblin.info/apps/387771637">来源</a></td></tr><tr><th>官方连接器</th><td>没有找到官方 MCP 或智能体连接器。 (核对于 2026-12-15)</td></tr></table>
+<h2>同一种循环的其他 App</h2><p><a href="bilibili.html">哔哩哔哩</a> · <a href="dedao.html">得到</a> · <a href="fanqie.html">番茄小说</a> · <a href="moji-weather.html">墨迹天气</a> · <a href="toutiao.html">今日头条</a> · <a href="xiachufang.html">下厨房</a> · <a href="ximalaya.html">喜马拉雅</a> · <a href="calm.html">Calm</a> · <a href="google-news.html">Google News</a> · <a href="nyt-games.html">NYT Games</a></p>
+</main>
+<footer>AnyApp to Personal Agents 是 MIT 许可的开源项目，与文中任何 App 或公司无关联，App 名称只用来说明它重建的是哪件事。</footer>
+</body>
+</html>

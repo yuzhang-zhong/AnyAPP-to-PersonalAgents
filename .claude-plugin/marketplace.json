@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "anyapp-to-personalagents",
+  "owner": {"name": "yuzhang-zhong", "url": "https://github.com/yuzhang-zhong"},
+  "description": "Install AnyApp to Personal Agents as a Claude plugin.",
+  "plugins": [
+    {
+      "name": "anyapp-to-personalagents",
+      "source": "./",
+      "description": "Turn any app into a skill your personal agent runs for you: it rebuilds what the app is for, for one person, instead of operating the app.",
+      "homepage": "https://github.com/yuzhang-zhong/anyapp-to-personalagents",
+      "repository": "https://github.com/yuzhang-zhong/anyapp-to-personalagents",
+      "license": "MIT",
+      "keywords": ["agent-skills", "personal-agent", "app-to-skill", "blueprint", "catalog"]
+    }
+  ]
+}

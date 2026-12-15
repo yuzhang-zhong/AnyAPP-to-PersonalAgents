@@ -1,0 +1,141 @@
+{
+  "schema": 2,
+  "id": "youtube",
+  "app": {
+    "name": "YouTube",
+    "name_local": null,
+    "aliases": ["You Tube", "YT", "油管", "YouTube 视频"],
+    "region": "US",
+    "category": "video",
+    "usage": {
+      "en": "YouTube publishes no total monthly user figure; its press page says logged-in users are \"in the billions\". Over 2 billion logged-in viewers watch music videos each month (YouTube, 23 October 2025), and YouTube Music and Premium have 125 million subscribers including trials (YouTube, 5 March 2025). Both figures were read on a secondary page that cites YouTube's blog.",
+      "zh": "YouTube 不公布总月活，官方媒体页只说登录用户「数以十亿计」。每月有超过 20 亿登录用户观看音乐视频（YouTube，2025 年 10 月 23 日）；YouTube Music 和 Premium 的订阅用户为 1.25 亿，含试用（YouTube，2025 年 3 月 5 日）。这两个数字是从一个引用 YouTube 官方博客的二手页面上读到的。"
+    },
+    "usage_source": "https://www.digitalapplied.com/blog/youtube-statistics-2026-platform-data-points",
+    "connector": {
+      "en": "No official MCP server or agent connector found. Google's own MCP server list, updated 2026-12-11, has no YouTube server. A third-party connector from vidIQ for YouTube research is in Anthropic's directory, and community transcript servers exist; none is from YouTube.",
+      "zh": "没有找到官方 MCP 或智能体连接器。Google 自己的 MCP 服务器列表（2026-12-11 更新）里没有 YouTube。Anthropic 的目录里有第三方 vidIQ 做的 YouTube 研究连接器，社区也有读取字幕的服务器，都不是 YouTube 官方出品。"
+    },
+    "checked": "2026-12-15"
+  },
+  "verdict": "companion",
+  "loop": "studio",
+  "job": {
+    "en": "Get what matters out of a long video without giving it the whole evening.",
+    "zh": "不用搭上一整晚，也能把一个长视频里有用的部分看到、记住。"
+  },
+  "behavior": {
+    "en": "Turns one long video into a watch plan: from its transcript it picks the 20 minutes worth your time as a timestamped cut list, adds notes and a five-question quiz on one page, and sends you back to YouTube to watch only those parts",
+    "zh": "把一个长视频变成一份观看计划：根据字幕文本挑出最值得看的 20 分钟，列成带时间戳的片段清单，配上笔记和五道小测题，做成一个页面，你回到 YouTube 只看这几段就行"
+  },
+  "unit": {
+    "name": {"en": "watch plan", "zh": "一份观看计划"},
+    "format": "page",
+    "size": {"default": 20, "min": 5, "max": 60, "unit": "minutes"}
+  },
+  "ask_once": [
+    {"en": "What do you want from this video: the main argument, the how-to steps, or the answer to one specific question?", "zh": "看这个视频是想得到什么：主要观点、操作步骤，还是某个具体问题的答案？"},
+    {"en": "How many minutes can you give it? The default is 20.", "zh": "打算花多少分钟看？默认 20 分钟。"},
+    {"en": "What do you already know about the subject, so the plan can skip the basics?", "zh": "这个话题你已经了解多少？了解的部分计划里可以跳过。"}
+  ],
+  "sources": [
+    {"en": "The transcript the person supplies, with timestamps: a file, pasted text, or the text copied from the video's \"Show transcript\" panel.", "zh": "用户提供的带时间戳的字幕文本：文件、粘贴的文字，或者从视频的转写文稿面板（Show transcript）里复制出来的内容。"},
+    {"en": "The public captions of a video the person links, when the host has a tool that can read them.", "zh": "用户给了链接、宿主又有工具能读取时，这个视频的公开字幕。"},
+    {"en": "Earlier watch plans and their ratings, to learn how dense the person likes a plan.", "zh": "之前的观看计划和评分，用来了解用户喜欢多紧凑的计划。"}
+  ],
+  "stages": [
+    {
+      "id": "fetch",
+      "do": {
+        "en": "If the person sent a link instead of a transcript, read the video's title, channel, length and public captions with timestamps, and save the captions as `transcript.txt`. Read text only: never download the video or its audio.",
+        "zh": "用户给的是链接而不是字幕文本时，读取视频的标题、频道、时长和带时间戳的公开字幕，把字幕存成 `transcript.txt`。只读文字，绝不下载视频或音频。"
+      },
+      "needs": ["web"],
+      "fallback": {
+        "web": {
+          "en": "Ask the person to open the transcript panel under the video (\"Show transcript\"), copy it with the timestamps, and paste it here or send it as a file.",
+          "zh": "请用户打开视频下方的转写文稿面板（Show transcript），连同时间戳一起复制，粘贴过来或者存成文件发来。"
+        }
+      }
+    },
+    {
+      "id": "intake",
+      "do": {
+        "en": "Save pasted text as `transcript.txt`, then `app.py job new --input transcript.txt` opens the job and records the file's checksum. Check that the timestamps run to the end of the video; if there are none, ask for a transcript that has them.",
+        "zh": "粘贴来的文字先存成 `transcript.txt`，再用 `app.py job new --input transcript.txt` 开一单并记下文件的校验值。确认时间戳一直标到视频结尾；完全没有时间戳的话，请用户换一份带时间戳的。"
+      },
+      "needs": ["files"]
+    },
+    {
+      "id": "map",
+      "do": {
+        "en": "Split the transcript into segments where the subject changes, each with a start time, an end time and one line on what is said. Mark each segment as core, supporting or skippable for what the person wants from the video.",
+        "zh": "在话题转换的地方把字幕切成若干段，每段记下开始时间、结束时间和一句话的内容概括。再按用户想从视频里得到的东西，把每段标成核心、辅助或可跳过。"
+      },
+      "needs": []
+    },
+    {
+      "id": "cut",
+      "do": {
+        "en": "Choose segments in their original order until they add up to the target length, within one minute. For each cut write the start, the end, the duration and one line on why it is worth watching, then say in one line what was left out.",
+        "zh": "按原来的先后顺序选段，直到总时长达到目标，误差不超过一分钟。每段写明开始时间、结束时间、时长和一句值得看的理由，最后用一句话交代没选进来的内容。"
+      },
+      "needs": []
+    },
+    {
+      "id": "notes",
+      "do": {
+        "en": "Write six to ten notes in your own words, each with the timestamp where it is said and at most one short quoted sentence. Then write five quiz questions that can be answered from the chosen cuts alone, each with its answer and timestamp.",
+        "zh": "用自己的话写六到十条笔记，每条标出对应的时间戳，原话最多引一个短句。再出五道只看选中片段就能答的小测题，每题附答案和时间戳。"
+      },
+      "needs": []
+    },
+    {
+      "id": "deliver",
+      "do": {
+        "en": "Put the cut list, the notes and the quiz (as `Q:` and `A:` lines, which become flip cards) into `plan.md` and run `kit.py page --in plan.md --out watch-plan.html`. Then `app.py job done JOB --output watch-plan.html`, `app.py log` it with `--tag subject=...`, and ask for a 1-5 rating.",
+        "zh": "把片段清单、笔记和小测题（写成 `Q:`、`A:` 两行，页面上会变成翻面卡片）放进 `plan.md`，运行 `kit.py page --in plan.md --out watch-plan.html`。然后 `app.py job done 单号 --output watch-plan.html`，用 `app.py log` 记录并带上 `--tag subject=...`，请用户打 1 到 5 分。"
+      },
+      "needs": []
+    }
+  ],
+  "caps": {"required": ["write", "files"], "preferred": ["web"]},
+  "state": {
+    "profile": {"quiz_questions": 5, "notes_max": 10},
+    "arms": ["subject", "purpose"]
+  },
+  "rhythm": {"trigger": "on-demand", "default": {"en": "when a long video is waiting", "zh": "有长视频要看的时候"}},
+  "feedback": {
+    "signal": {
+      "en": "A 1-5 rating per plan, words such as too long, too thin or the quiz was too easy, and which cuts the person says they skipped.",
+      "zh": "每份计划 1 到 5 分，加上「太长」「太单薄」「题太简单」这类一句话，以及用户说自己跳过了哪几段。"
+    },
+    "tunes": [
+      {"en": "the target length", "zh": "目标时长"},
+      {"en": "how much background is kept", "zh": "保留多少背景铺垫"},
+      {"en": "how many notes there are", "zh": "笔记写几条"},
+      {"en": "how hard the quiz is", "zh": "小测题的难度"}
+    ]
+  },
+  "checks": [
+    {"en": "Every start and end time in the cut list exists in the transcript; the cuts are in order and do not overlap.", "zh": "片段清单里的每个开始和结束时间都能在字幕里找到；片段按顺序排列，互不重叠。"},
+    {"en": "The cuts add up to the target length, within one minute.", "zh": "各片段时长相加等于目标时长，误差不超过一分钟。"},
+    {"en": "Every note and every quiz answer points to a timestamp inside a chosen cut, and the answer can be found there.", "zh": "每条笔记、每道题的答案都指向选中片段内的时间戳，并且在那里确实找得到。"},
+    {"en": "The quiz has exactly the number of questions in the profile, and each has one clear answer.", "zh": "小测题的数量和设置里的一致，每题只有一个明确的答案。"},
+    {"en": "No video or audio was downloaded, clipped or re-uploaded, and no note quotes more than one short sentence.", "zh": "没有下载、剪辑或重新上传任何视频和音频；每条笔记引用的原话不超过一个短句。"}
+  ],
+  "stays_in_app": {
+    "en": "The video itself, the creator's channel, comments, subscriptions and recommendations. You watch the chosen parts on YouTube; the agent reads only the transcript and never downloads, clips or re-uploads anything.",
+    "zh": "视频本身、创作者的频道、评论、订阅和推荐都留在 YouTube。选出来的片段你还是去 YouTube 上看；智能体只读字幕文本，不下载、不剪辑、不重新上传任何东西。"
+  },
+  "example": {
+    "ask": {
+      "en": "This conference talk is 2 hours 10 minutes and I have 20. Here is the transcript. I want the parts about how they cut their cloud bill.",
+      "zh": "这个大会演讲有 2 小时 10 分钟，我只有 20 分钟。字幕文本在这里，我想看他们怎么把云服务账单降下来的那部分。"
+    },
+    "result": {
+      "en": "watch-plan.html: seven cuts adding up to 19 min 40 s, such as 00:41:10 to 00:44:30 \"moving batch jobs to spot instances\", eight notes with timestamps, a five-question quiz with the answers on the back of each card, and one line naming the three topics left out.",
+      "zh": "一个 watch-plan.html：七个片段共 19 分 40 秒，比如 00:41:10 到 00:44:30「把批处理任务迁到竞价实例」；八条带时间戳的笔记；五道小测题，答案在卡片背面；最后一句话说明略过了哪三个话题。"
+    }
+  }
+}

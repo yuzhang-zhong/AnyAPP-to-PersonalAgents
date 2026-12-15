@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>把番茄小说变成 personal agent 的 Skill：步骤和工作流</title>
+<meta name="description" content="番茄小说：只为你一个人连载一本小说：每晚一章，题材和调子你来定，人物、世界规则和没收的线都记在一份设定档里，前后对得上；想让剧情往哪走，说一句就行。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。">
+<link rel="canonical" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/fanqie.html">
+<link rel="alternate" hreflang="en" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/fanqie.html">
+<link rel="alternate" hreflang="zh-CN" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/fanqie.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="把番茄小说变成 personal agent 的 Skill：步骤和工作流">
+<meta property="og:description" content="番茄小说：只为你一个人连载一本小说：每晚一章，题材和调子你来定，人物、世界规则和没收的线都记在一份设定档里，前后对得上；想让剧情往哪走，说一句就行。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。">
+<meta property="og:url" content="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/fanqie.html">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--ink:#111827;--mute:#6b7280;--line:#e5e7eb;--bg:#f9fafb}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+a{color:#1d4ed8}header,main,footer{max-width:1040px;margin:0 auto;padding:0 20px}
+header{padding-top:28px}h1{font-size:1.9rem;line-height:1.25;margin:.2em 0}h2{margin-top:2em}
+.lead{font-size:1.1rem;color:#374151}.nav{font-size:.95rem;color:var(--mute)}.nav a{margin-right:14px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0;align-items:center}
+.controls input{flex:1 1 240px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:1rem}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:.9rem}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin:16px 0}
+.card h3{margin:0 0 4px;font-size:1.2rem}.card h3 small{color:var(--mute);font-weight:400;margin-left:8px}
+.card p{margin:.3em 0 .8em;color:#374151}.card img,.flow{width:100%;height:auto;display:block}
+.tag{display:inline-block;font-size:.78rem;border-radius:999px;padding:2px 10px;margin-right:6px;border:1px solid currentColor}
+ol.steps li{margin:.5em 0}code{background:#f3f4f6;padding:1px 5px;border-radius:5px;font-size:.92em}
+pre{background:#111827;color:#f9fafb;padding:14px;border-radius:12px;overflow:auto}pre code{background:none;color:inherit}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+footer{color:var(--mute);font-size:.9rem;padding:40px 20px}.hidden{display:none}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "把番茄小说变成 personal agent 的 Skill：步骤和工作流", "description": "番茄小说：只为你一个人连载一本小说：每晚一章，题材和调子你来定，人物、世界规则和没收的线都记在一份设定档里，前后对得上；想让剧情往哪走，说一句就行。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。", "inLanguage": "zh-CN", "dateModified": "2026-12-15", "mainEntityOfPage": "https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/fanqie.html", "about": {"@type": "SoftwareSourceCode", "name": "AnyApp to Personal Agents", "codeRepository": "https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents", "license": "https://opensource.org/licenses/MIT", "programmingLanguage": "Python"}}</script>
+</head>
+<body>
+<header>
+<p class="nav"><a href="../../">全部 30 个 App</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/fanqie.html">English</a></p>
+</header>
+<main>
+<h1>把番茄小说 (Fanqie Novel)变成 personal agent 自己跑的 Skill</h1>
+<p class="lead"><strong>用开源的 AnyApp to Personal Agents，agent 不去操作番茄小说，而是把它的用处重建出来：</strong> 只为你一个人连载一本小说：每晚一章，题材和调子你来定，人物、世界规则和没收的线都记在一份设定档里，前后对得上；想让剧情往哪走，说一句就行。</p>
+<p><span class="tag" style="color:#2563eb">信息流循环</span><span class="tag">中国</span><span class="tag">text</span></p>
+<img class="flow" src="../../flows/fanqie.zh.svg" alt="番茄小说 的工作流图" width="1000">
+<h2>它替你做的是哪件事</h2>
+<p>每晚都有下一章可追，不用到处找一本值得追的书。</p>
+<h2>你说什么，拿到什么</h2>
+<p><strong>你说：</strong> 在番茄追的小说老是写到一半就断更。给我写一本只给我看的：古风悬疑，女主是仵作，每晚十点更一章，别太虐。</p><p><strong>你拿到：</strong> 每晚 22:00 一章，约 2400 字，从「第一章 第三口棺材」开始；canon.md 里已经记下 5 个人物、4 条世界规则和 3 条没收的线。回一句「明天让她找到那封信」，第二章就照这个写。装了语音引擎的话，每章再附一个 MP3。</p>
+<h2>具体分哪几步</h2>
+<ol class="steps">
+<li><strong>规划</strong> 读 <code>app.py plan</code> 给的任务单；队列里的要求就是读者给今晚这一章指的方向，优先照办。读一遍 <code>canon.md</code> 和上一章的结尾，列出三到五个情节点，把一条还没收的线往前推，结尾留一个明天想接着看的理由。</li>
+<li><strong>写稿</strong> 按定好的题材和调子写这一章，长度照任务单，每分钟阅读量约 400 个汉字或 230 个英文词。开头直接进场景，每个人物说话的口气和设定档里写的一致，标上第几章和章节名。</li>
+<li><strong>核对</strong> 对着 <code>canon.md</code> 把这一章读一遍：姓名、年龄、人物关系、世界规则、时间线、谁知道什么。有矛盾的地方都改掉；读者说过不要的内容，以及和已发表小说雷同的地方，一律删掉。</li>
+<li><strong>设定集</strong> 更新 <code>canon.md</code>：新出现的人物、地点和规则都注明出自第几章，开了哪条线、收了哪条线也记上，再加一句本章概要。已经写定的设定不回头改；剧情确实要变，就写明故事里的原因。</li>
+<li><strong>配音</strong> <small>(tts)</small> 读者要音频的话，用 <code>kit.py tts --in chapter-040.md --out chapter-040.mp3</code> 把这一章读出来，全程一个平稳的旁白声音。语言猜错了就加上 <code>--lang zh</code> 或 <code>--lang en</code>。<br><small>没有 <code>tts</code>: 用 <code>kit.py page</code> 把这一章做成可朗读的页面交付，并说明这台机器没有装语音引擎；<code>pip install edge-tts</code> 可以装一个。</small></li>
+<li><strong>交付</strong> 发出这一章，带上第几章和章节名，有音频就一起发。用 <code>app.py log 单元号 --title &quot;...&quot; --file chapter-040.md</code> 记录，请读者打 1 到 5 分，再问一句接下来想看什么，把这句话用 <code>app.py queue add</code> 存进队列。</li>
+</ol>
+<h2>它只问一次的问题</h2><ul><li>想看什么题材、什么调子？可以说两三本你喜欢的书，只借它们的感觉，不会照着写。</li><li>主角是谁、想要什么？一句话就够，也可以交给我定。</li><li>有什么不想看到的？比如血腥、一路虐主，或者每章都卡在最紧张的地方。</li><li>每晚几点更新，一章读几分钟，要不要配成音频？</li></ul>
+<h2>它怎么越用越懂你</h2><p>每章 1 到 5 分，「太长」「太慢」这样的一句话，以及读者为下一章排进队列的要求。</p><p>会调整：下一章写什么、每章多长、节奏和调子、哪条线、哪个人物多写一些。</p>
+<h2>交付前它核对什么</h2><ul><li>这一章里的姓名、年龄、人物关系、世界规则和日期，没有一处和 canon.md 矛盾。</li><li>读者排了要求的话，这一章照办了，而且能在正文里指出是哪一段。</li><li>写完这一章后 canon.md 已经更新，所有还没收的线都列在里面。</li><li>长度和任务单要求相差不超过 15%，读者说过不要的内容一样都没有出现。</li><li>没有任何人物、情节或文字取自番茄小说或其他已发表的小说。</li></ul>
+<h2>哪些事还得用番茄小说</h2><p>真人作者写的海量小说、有声书、排行榜和评论区都留在番茄小说。智能体只为你写一本新的故事，不复制、不缩写、也不续写你在那里追的任何一本书。</p>
+<h2>agent 需要什么能力</h2><p>必需： <code>write</code>. 有了更好： <code>tts</code>. 缺少可选能力时，按上面写的替代办法做，并且会告诉你。</p>
+<h2>怎么用</h2>
+<p>装好这个 Skill 后，把上面那句话说给你的 agent。也可以自己生成：</p>
+<pre><code>git clone https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
+cd AnyAPP-to-PersonalAgents
+python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold fanqie --out SKILLS_DIR --lang zh</code></pre>
+<p><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/main/skills/anyapp-to-personalagents/catalog/fanqie.json">查看完整蓝图（JSON）</a></p>
+<h2>为什么收录番茄小说</h2><table><tr><th>使用情况</th><td>一篇行业文章称 2025 年 9 月月活 2.45 亿，同比增长 11.4%；2026 年日活约 1.45 亿，没有注明月份。文章没有说明这两个数字的数据来源，月活数字距今已超过一年。 <a rel="nofollow noopener" href="https://www.woshipm.com/operate/6480718.html">来源</a></td></tr><tr><th>官方连接器</th><td>没有找到官方 MCP 或智能体连接器。 (核对于 2026-12-15)</td></tr></table>
+<h2>同一种循环的其他 App</h2><p><a href="bilibili.html">哔哩哔哩</a> · <a href="dedao.html">得到</a> · <a href="moji-weather.html">墨迹天气</a> · <a href="toutiao.html">今日头条</a> · <a href="xiachufang.html">下厨房</a> · <a href="ximalaya.html">喜马拉雅</a> · <a href="calm.html">Calm</a> · <a href="google-news.html">Google News</a> · <a href="nike-run-club.html">Nike Run Club</a> · <a href="nyt-games.html">NYT Games</a></p>
+</main>
+<footer>AnyApp to Personal Agents 是 MIT 许可的开源项目，与文中任何 App 或公司无关联，App 名称只用来说明它重建的是哪件事。</footer>
+</body>
+</html>

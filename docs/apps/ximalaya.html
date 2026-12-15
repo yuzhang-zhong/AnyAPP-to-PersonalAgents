@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Turn Ximalaya into a personal agent skill: workflow and steps</title>
+<meta name="description" content="Ximalaya as a personal agent skill: Runs a private podcast station: each morning it researches, writes and voices new episodes on the subjects you follow, as series that build on each other. Open source, for OpenClaw, Hermes, Claude Code and Codex.">
+<link rel="canonical" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/ximalaya.html">
+<link rel="alternate" hreflang="zh-CN" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/ximalaya.html">
+<link rel="alternate" hreflang="en" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/ximalaya.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Turn Ximalaya into a personal agent skill: workflow and steps">
+<meta property="og:description" content="Ximalaya as a personal agent skill: Runs a private podcast station: each morning it researches, writes and voices new episodes on the subjects you follow, as series that build on each other. Open source, for OpenClaw, Hermes, Claude Code and Codex.">
+<meta property="og:url" content="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/ximalaya.html">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--ink:#111827;--mute:#6b7280;--line:#e5e7eb;--bg:#f9fafb}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+a{color:#1d4ed8}header,main,footer{max-width:1040px;margin:0 auto;padding:0 20px}
+header{padding-top:28px}h1{font-size:1.9rem;line-height:1.25;margin:.2em 0}h2{margin-top:2em}
+.lead{font-size:1.1rem;color:#374151}.nav{font-size:.95rem;color:var(--mute)}.nav a{margin-right:14px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0;align-items:center}
+.controls input{flex:1 1 240px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:1rem}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:.9rem}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin:16px 0}
+.card h3{margin:0 0 4px;font-size:1.2rem}.card h3 small{color:var(--mute);font-weight:400;margin-left:8px}
+.card p{margin:.3em 0 .8em;color:#374151}.card img,.flow{width:100%;height:auto;display:block}
+.tag{display:inline-block;font-size:.78rem;border-radius:999px;padding:2px 10px;margin-right:6px;border:1px solid currentColor}
+ol.steps li{margin:.5em 0}code{background:#f3f4f6;padding:1px 5px;border-radius:5px;font-size:.92em}
+pre{background:#111827;color:#f9fafb;padding:14px;border-radius:12px;overflow:auto}pre code{background:none;color:inherit}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+footer{color:var(--mute);font-size:.9rem;padding:40px 20px}.hidden{display:none}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Turn Ximalaya into a personal agent skill: workflow and steps", "description": "Ximalaya as a personal agent skill: Runs a private podcast station: each morning it researches, writes and voices new episodes on the subjects you follow, as series that build on each other. Open source, for OpenClaw, Hermes, Claude Code and Codex.", "inLanguage": "en", "dateModified": "2026-12-15", "mainEntityOfPage": "https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/ximalaya.html", "about": {"@type": "SoftwareSourceCode", "name": "AnyApp to Personal Agents", "codeRepository": "https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents", "license": "https://opensource.org/licenses/MIT", "programmingLanguage": "Python"}}</script>
+</head>
+<body>
+<header>
+<p class="nav"><a href="../">All 30 apps</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/ximalaya.html">简体中文</a></p>
+</header>
+<main>
+<h1>Turn Ximalaya (喜马拉雅) into a skill your personal agent runs</h1>
+<p class="lead"><strong>With the open-source AnyApp to Personal Agents skill, your agent does not operate Ximalaya. It rebuilds what the app is for:</strong> Runs a private podcast station: each morning it researches, writes and voices new episodes on the subjects you follow, as series that build on each other.</p>
+<p><span class="tag" style="color:#2563eb">Feed loop</span><span class="tag">China</span><span class="tag">audio</span></p>
+<img class="flow" src="../flows/ximalaya.svg" alt="Workflow diagram for Ximalaya" width="1000">
+<h2>What job does it do for you?</h2>
+<p>Fill commutes and chores with audio that teaches something, without choosing what to play.</p>
+<h2>What do you say, and what do you get?</h2>
+<p><strong>You say:</strong> Turn Ximalaya into my own station: 20 minutes every morning on behavioral economics and how chips are made.</p><p><strong>You get:</strong> Two 10-minute episodes at 07:00: &quot;Loss aversion, episode 3: the endowment effect&quot; and &quot;Chips, episode 1: from sand to wafer&quot;, each with show notes and sources, in a feed your podcast app follows.</p>
+<h2>What are the steps?</h2>
+<ol class="steps">
+<li><strong>Plan</strong> Take the brief from <code>app.py plan</code>. For each topic, choose the next step of its series: episode 1 lays the map, later episodes go one layer deeper. Write a one-line promise for the episode.</li>
+<li><strong>Research</strong> <small>(web)</small> Find three or more independent sources for the episode. Note every fact with its source. Prefer primary sources over summaries.<br><small>Without <code>web</code>: Work from what you know and from files the person gave. Open the episode by saying it was made without fresh research, and keep to settled knowledge.</small></li>
+<li><strong>Write</strong> Write a script for the ear: short sentences, one idea at a time, a concrete example every two minutes, a recap at the end and a hook for the next episode. About 150 English words or 260 Chinese characters per minute.</li>
+<li><strong>Check</strong> Read the script against the notes. Cut any claim without a source, any sentence that needs a screen to follow, and anything already said in an earlier episode.</li>
+<li><strong>Voice</strong> <small>(tts)</small> <code>kit.py tts --in script.md --out episode.mp3</code>. For two hosts, tag lines <code>A:</code> and <code>B:</code>. Then <code>kit.py page</code> for show notes with sources, and <code>kit.py feed</code> so a podcast app can subscribe.<br><small>Without <code>tts</code>: Deliver the script as a read-aloud page (<code>kit.py page</code>) and say that no voice engine is installed. <code>pip install edge-tts</code> adds one.</small></li>
+<li><strong>Deliver</strong> Send the audio, the title, one line on why this episode today, and the show notes. <code>app.py log</code> it. Ask for a 1-5 rating and one word on length or depth.</li>
+</ol>
+<h2>What does it ask you, once?</h2><ul><li>Which subjects should the station cover? Name three to eight, general or professional.</li><li>When do you listen, and for how long in total?</li><li>One host explaining, or two hosts talking it through?</li><li>Mandarin, English, or both?</li></ul>
+<h2>How does it learn what you like?</h2><p>A 1-5 rating per episode, plus words such as too long, too shallow or more of this.</p><p>It tunes: which subjects come up more often, episode length, depth, which series continue.</p>
+<h2>What does it check before delivering?</h2><ul><li>Every factual claim traces to a noted source, and the show notes list them.</li><li>The script runs within 15 percent of the length in the brief.</li><li>It teaches something that no earlier episode in the series covered.</li><li>The audio file exists, plays, and matches the script.</li></ul>
+<h2>What stays in Ximalaya?</h2><p>Audiobooks, licensed shows and the hosts you already follow. The station makes new episodes; it never copies or re-voices theirs.</p>
+<h2>What does the agent need?</h2><p>Required: <code>write</code>. Better with: <code>web, tts</code>. When a preferred capability is missing, the step falls back as written above and the agent says so.</p>
+<h2>How do I get it?</h2>
+<p>Install the skill, then tell your agent the sentence above. Or generate the skill yourself:</p>
+<pre><code>git clone https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
+cd AnyAPP-to-PersonalAgents
+python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold ximalaya --out SKILLS_DIR</code></pre>
+<p><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/main/skills/anyapp-to-personalagents/catalog/ximalaya.json">Read the full blueprint (JSON)</a></p>
+<h2>Why is Ximalaya in the list?</h2><table><tr><th>Use</th><td>No current monthly figure is published. A 2026 press article cites 303 million monthly users at its peak, undated. Tencent Music completed its purchase of the company in May 2026. <a rel="nofollow noopener" href="https://www.tmtpost.com/7990904.html">source</a></td></tr><tr><th>Official connector</th><td>No official MCP server or agent connector found. (checked 2026-12-15)</td></tr></table>
+<h2>Other apps with the same loop</h2><p><a href="bilibili.html">Bilibili</a> · <a href="dedao.html">Dedao</a> · <a href="fanqie.html">Fanqie Novel</a> · <a href="moji-weather.html">Moji Weather</a> · <a href="toutiao.html">Toutiao</a> · <a href="xiachufang.html">Xiachufang</a> · <a href="calm.html">Calm</a> · <a href="google-news.html">Google News</a> · <a href="nike-run-club.html">Nike Run Club</a> · <a href="nyt-games.html">NYT Games</a></p>
+</main>
+<footer>AnyApp to Personal Agents is open source under the MIT license. It is not affiliated with any app or company named here; app names only say which job is being rebuilt.</footer>
+</body>
+</html>

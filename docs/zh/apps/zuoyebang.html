@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>把作业帮变成 personal agent 的 Skill：步骤和工作流</title>
+<meta name="description" content="作业帮：不先给答案的辅导：每道题分三步给提示，一次只推一步，最后才讲完整解法；做错的题收进错题本，过几天换个数字再考一遍。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。">
+<link rel="canonical" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/zuoyebang.html">
+<link rel="alternate" hreflang="en" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/zuoyebang.html">
+<link rel="alternate" hreflang="zh-CN" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/zuoyebang.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="把作业帮变成 personal agent 的 Skill：步骤和工作流">
+<meta property="og:description" content="作业帮：不先给答案的辅导：每道题分三步给提示，一次只推一步，最后才讲完整解法；做错的题收进错题本，过几天换个数字再考一遍。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。">
+<meta property="og:url" content="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/zuoyebang.html">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--ink:#111827;--mute:#6b7280;--line:#e5e7eb;--bg:#f9fafb}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+a{color:#1d4ed8}header,main,footer{max-width:1040px;margin:0 auto;padding:0 20px}
+header{padding-top:28px}h1{font-size:1.9rem;line-height:1.25;margin:.2em 0}h2{margin-top:2em}
+.lead{font-size:1.1rem;color:#374151}.nav{font-size:.95rem;color:var(--mute)}.nav a{margin-right:14px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0;align-items:center}
+.controls input{flex:1 1 240px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:1rem}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:.9rem}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin:16px 0}
+.card h3{margin:0 0 4px;font-size:1.2rem}.card h3 small{color:var(--mute);font-weight:400;margin-left:8px}
+.card p{margin:.3em 0 .8em;color:#374151}.card img,.flow{width:100%;height:auto;display:block}
+.tag{display:inline-block;font-size:.78rem;border-radius:999px;padding:2px 10px;margin-right:6px;border:1px solid currentColor}
+ol.steps li{margin:.5em 0}code{background:#f3f4f6;padding:1px 5px;border-radius:5px;font-size:.92em}
+pre{background:#111827;color:#f9fafb;padding:14px;border-radius:12px;overflow:auto}pre code{background:none;color:inherit}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+footer{color:var(--mute);font-size:.9rem;padding:40px 20px}.hidden{display:none}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "把作业帮变成 personal agent 的 Skill：步骤和工作流", "description": "作业帮：不先给答案的辅导：每道题分三步给提示，一次只推一步，最后才讲完整解法；做错的题收进错题本，过几天换个数字再考一遍。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。", "inLanguage": "zh-CN", "dateModified": "2026-12-15", "mainEntityOfPage": "https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/zuoyebang.html", "about": {"@type": "SoftwareSourceCode", "name": "AnyApp to Personal Agents", "codeRepository": "https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents", "license": "https://opensource.org/licenses/MIT", "programmingLanguage": "Python"}}</script>
+</head>
+<body>
+<header>
+<p class="nav"><a href="../../">全部 30 个 App</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/zuoyebang.html">English</a></p>
+</header>
+<main>
+<h1>把作业帮 (Zuoyebang)变成 personal agent 自己跑的 Skill</h1>
+<p class="lead"><strong>用开源的 AnyApp to Personal Agents，agent 不去操作作业帮，而是把它的用处重建出来：</strong> 不先给答案的辅导：每道题分三步给提示，一次只推一步，最后才讲完整解法；做错的题收进错题本，过几天换个数字再考一遍。</p>
+<p><span class="tag" style="color:#15803d">教练循环</span><span class="tag">中国</span><span class="tag">text</span></p>
+<img class="flow" src="../../flows/zuoyebang.zh.svg" alt="作业帮 的工作流图" width="1000">
+<h2>它替你做的是哪件事</h2>
+<p>作业题卡住的时候有人帮着弄懂这道题怎么做。</p>
+<h2>你说什么，拿到什么</h2>
+<p><strong>你说：</strong> 像作业帮那样帮我，但别直接给答案。初二数学：一列火车以每小时 60 公里出发，另一列晚一小时以每小时 80 公里出发，什么时候追上？</p><p><strong>你拿到：</strong> 先给第一步提示：第二列车出发时，第一列已经领先多远？不够再给后两步。你答完之后是四步的完整解法，并指出你的方程哪里列错了。第二天晚上，错题本里出现一道时速换成 45 和 75 公里的变式题。</p>
+<h2>具体分哪几步</h2>
+<ol class="steps">
+<li><strong>读原文</strong> <small>(vision)</small> 从照片里读出题目，用文字复述一遍让学生确认，数字、单位和图上的标注一个都不能漏。<br><small>没有 <code>vision</code>: 请学生把题目打出来，有图的话用文字描述一下。</small></li>
+<li><strong>解题</strong> 自己先把题做一遍，先不给学生看，只用这个年级学过的方法。再换一种方式验算：代回去、估算，或者换个方法做。</li>
+<li><strong>给提示</strong> 先问学生试过什么。然后给提示一（这道题到底在问什么），等回应；提示二（该用哪个知识点或公式），等回应；提示三（把第一步做出来）。学生能自己往下做就停。</li>
+<li><strong>讲解</strong> 学生给出答案或者主动要看时，再分步写出完整解法，每步说明理由，并指出他是在哪一步出的错。</li>
+<li><strong>归档</strong> 做错的题用 <code>app.py card add --front &quot;变式题&quot; --back &quot;解法和易错点&quot; --tag 科目 --source &quot;原题&quot;</code> 收进错题本：正面是考同一个知识点、换了数字的新题。</li>
+<li><strong>回顾</strong> <code>app.py plan</code> 给出今天到期的变式题。学生逐题做完后用 <code>app.py grade 卡片号 again|hard|good|easy</code> 记录。最后 <code>app.py log</code> 收尾，并说明哪个知识点还要再练。</li>
+</ol>
+<h2>它只问一次的问题</h2><ul><li>几年级、哪几科？学校用的是哪个版本的教材？</li><li>现在和我说话的是学生本人，还是在辅导孩子的家长？</li><li>错题本什么时候复习？每次多长时间？</li></ul>
+<h2>它怎么越用越懂你</h2><p>学生用了几步提示，以及每道变式题记为 again、hard、good 还是 easy。</p><p>会调整：每道变式题什么时候再出现、每步提示透露多少、哪些知识点多练、每次复习多长。</p>
+<h2>交付前它核对什么</h2><ul><li>在学生作答或明确要求之前，没有给出完整解法。</li><li>最终答案用第二种方式验算过，解法只用了这个年级学过的方法。</li><li>复述的题目和原题在每个数字和单位上都一致。</li><li>每道错题都做成了卡片，变式题有自己算过、验过的答案。</li></ul>
+<h2>哪些事还得用作业帮</h2><p>海量的题库搜索、直播课和真人老师都留在作业帮。要交的作业和考试由学生自己完成，智能体只讲解，不代写要交上去的答案。</p>
+<h2>agent 需要什么能力</h2><p>必需： <code>write</code>. 有了更好： <code>vision</code>. 缺少可选能力时，按上面写的替代办法做，并且会告诉你。</p>
+<h2>怎么用</h2>
+<p>装好这个 Skill 后，把上面那句话说给你的 agent。也可以自己生成：</p>
+<pre><code>git clone https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
+cd AnyAPP-to-PersonalAgents
+python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold zuoyebang --out SKILLS_DIR --lang zh</code></pre>
+<p><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/main/skills/anyapp-to-personalagents/catalog/zuoyebang.json">查看完整蓝图（JSON）</a></p>
+<h2>为什么收录作业帮</h2><table><tr><th>使用情况</th><td>没有公开的最新数据。2026 年的一篇报道只说它有「上亿用户」，没有给出时间和口径。 <a rel="nofollow noopener" href="https://www.huxiu.com/article/4871959.html">来源</a></td></tr><tr><th>官方连接器</th><td>没有找到官方 MCP 或智能体连接器。 (核对于 2026-12-15)</td></tr></table>
+<h2>同一种循环的其他 App</h2><p><a href="baicizhan.html">百词斩</a> · <a href="jiakaobaodian.html">驾考宝典</a> · <a href="duolingo.html">多邻国</a> · <a href="kindle.html">Kindle</a> · <a href="anki.html">Anki</a></p>
+</main>
+<footer>AnyApp to Personal Agents 是 MIT 许可的开源项目，与文中任何 App 或公司无关联，App 名称只用来说明它重建的是哪件事。</footer>
+</body>
+</html>

@@ -1,0 +1,76 @@
+# 把哔哩哔哩 (Bilibili)变成 personal agent 自己跑的 Skill
+
+**用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作哔哩哔哩，而是把它的用处重建出来：** 只为你一个人做讲解视频课：每节课写稿、画卡片、配音、合成一条短视频，从你已经会的地方讲起，连成一个系列。
+
+[English](bilibili.md) · [全部 30 条工作流](../../README.zh-CN.md#每个-app-变成的工作流长什么样) · 循环： `feed` · 蓝图： `catalog/bilibili.json`
+
+![哔哩哔哩 的工作流：规划 → 查资料 → 写脚本 → 核对 → 渲染 → 交付](../flows/bilibili.zh.svg)
+
+## 它替你做的是哪件事
+
+靠一条接一条讲得清楚的短视频，把一门东西学下来。
+
+## 你说什么，拿到什么
+
+- **你说：** B 站收藏了一堆线性代数视频都没看。给我做一个自己的系列：每节四分钟，一周三节，从高中数学讲起。
+- **你拿到：** 每周一、三、五 20:00 一条四分钟的竖屏视频，第一节是「向量是什么：用你的通勤路线来讲」，十张卡片配旁白，结尾一道练习，附带来源的笔记。
+
+## 具体分哪几步
+
+1. **规划** 读 `app.py plan` 给的任务单。确定这节课在系列里的位置，写下唯一的学习目标：看完以后用户能做到某一件具体的事。
+2. **查资料** (`web`) 为这节课找两个以上靠得住的来源，记下事实、常用例子和常见错误，每条注明出处。
+   - 没有 `web`： 只讲有把握的定论或用户给的材料，并在课程笔记里说明这节课没有联网查证。
+3. **写脚本** 把这节课写成 6 到 12 张卡片。每张有几个字的标题、屏幕上最多三行短句，以及对应的旁白，每张约 20 秒。用一个问题开头，结尾回顾并留一道练习。
+4. **核对** 把卡片和旁白对着资料笔记读一遍。没有出处的事实、五秒内读不完的卡片、跳过了系列里还没讲的前置内容的地方，都改掉。
+5. **渲染** (`image`, `tts`, `ffmpeg`) `kit.py cards --in cards.json --out frames` 画卡片，`kit.py tts --in narration.md --out voice.mp3` 配音，`kit.py video --images frames/*.png --audio voice.mp3 --out lesson.mp4` 合成视频。
+   - 没有 `image`： 不做视频。用 `kit.py page` 把这节课做成一页，每张卡片一节；有语音引擎的话把音频附上。
+   - 没有 `tts`： 做成无声视频，把旁白作为字幕写在每张卡片上；连 ffmpeg 也没有就出页面。
+   - 没有 `ffmpeg`： 用 `kit.py page --audio` 把卡片图片和音频放在一页里交付，并说明要有 ffmpeg 才能合成视频文件。
+6. **交付** 发出视频，带上标题、这是系列的第几节和那道练习。`app.py log` 记录时带上 `--tag series=...`，再请用户打 1 到 5 分，问一句节奏合不合适。
+
+## 它只问一次的问题
+
+- 想学什么？学完要能做到什么？
+- 现在已经懂多少？一两句话说说就行。
+- 一周几节？每节多长？
+- 竖屏给手机看，还是横屏给大屏幕看？
+
+## 它怎么越用越懂你
+
+每节 1 到 5 分，练习做没做出来，以及「太快」「太简单」这样的一句话。
+
+会调整：每节多长、每节往前迈多大一步、哪些系列继续做、一张卡片上放多少字。
+
+## 交付前它核对什么
+
+- 这节课只有一个学习目标，结尾的练习考的就是它。
+- 每个事实都能对上记下的出处，课程笔记里列出来源。
+- 没有哪张卡片超过三行，视频时长和任务单要求相差不超过 15%。
+- 视频能从头播到尾，旁白和卡片的顺序对得上。
+
+## 哪些事还得用哔哩哔哩
+
+UP 主和他们的视频、番剧、弹幕、直播和社区都留在 B 站。智能体根据资料做新的课，不下载、不剪辑、不重配任何人的视频。
+
+## agent 需要什么能力
+
+必需： `write`。 有了更好： `web`, `image`, `tts`, `ffmpeg`。 缺少可选能力时，按上面写的替代办法做，并且会告诉你。
+
+## 怎么用
+
+装好这个 Skill（[安装说明](../../README.zh-CN.md#怎么安装)），把上面那句话说给你的 agent。也可以自己生成独立的 Skill：
+
+```bash
+python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold bilibili --out SKILLS_DIR --lang zh
+```
+
+完整蓝图：[`catalog/bilibili.json`](../../skills/anyapp-to-personalagents/catalog/bilibili.json)
+
+## 为什么收录哔哩哔哩
+
+- **使用情况：** 2026 年第三季度月活 3.94 亿、日活 1.24 亿（公司财报）。QuestMobile 只算 App 的口径是 2026 年 1 到 10 月月均 2.35 亿。 ([来源](https://finance.eastmoney.com/a/202611263940665780.html ; https://www.digitaling.com/articles/1643879.html))
+- **官方连接器：** 没有找到官方 MCP 或智能体连接器。有社区自己做的，都不是哔哩哔哩官方出品。 核对于 2026-12-15。
+
+## 同一种循环的其他 App
+
+[得到](dedao.zh.md) · [番茄小说](fanqie.zh.md) · [墨迹天气](moji-weather.zh.md) · [今日头条](toutiao.zh.md) · [下厨房](xiachufang.zh.md) · [喜马拉雅](ximalaya.zh.md) · [Calm](calm.zh.md) · [Google News](google-news.zh.md) · [Nike Run Club](nike-run-club.zh.md) · [NYT Games](nyt-games.zh.md)

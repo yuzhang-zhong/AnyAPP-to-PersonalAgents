@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>把扫描全能王变成 personal agent 的 Skill：步骤和工作流</title>
+<meta name="description" content="扫描全能王：把一文件夹的扫描件和拍下来的纸质材料，整理成有名字、有日期、搜得到的文件，再给一张表说明每份里有什么：谁发的、金额多少、哪个日期要紧。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。">
+<link rel="canonical" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/camscanner.html">
+<link rel="alternate" hreflang="en" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/camscanner.html">
+<link rel="alternate" hreflang="zh-CN" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/camscanner.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="把扫描全能王变成 personal agent 的 Skill：步骤和工作流">
+<meta property="og:description" content="扫描全能王：把一文件夹的扫描件和拍下来的纸质材料，整理成有名字、有日期、搜得到的文件，再给一张表说明每份里有什么：谁发的、金额多少、哪个日期要紧。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。">
+<meta property="og:url" content="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/camscanner.html">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--ink:#111827;--mute:#6b7280;--line:#e5e7eb;--bg:#f9fafb}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+a{color:#1d4ed8}header,main,footer{max-width:1040px;margin:0 auto;padding:0 20px}
+header{padding-top:28px}h1{font-size:1.9rem;line-height:1.25;margin:.2em 0}h2{margin-top:2em}
+.lead{font-size:1.1rem;color:#374151}.nav{font-size:.95rem;color:var(--mute)}.nav a{margin-right:14px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0;align-items:center}
+.controls input{flex:1 1 240px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:1rem}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:.9rem}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin:16px 0}
+.card h3{margin:0 0 4px;font-size:1.2rem}.card h3 small{color:var(--mute);font-weight:400;margin-left:8px}
+.card p{margin:.3em 0 .8em;color:#374151}.card img,.flow{width:100%;height:auto;display:block}
+.tag{display:inline-block;font-size:.78rem;border-radius:999px;padding:2px 10px;margin-right:6px;border:1px solid currentColor}
+ol.steps li{margin:.5em 0}code{background:#f3f4f6;padding:1px 5px;border-radius:5px;font-size:.92em}
+pre{background:#111827;color:#f9fafb;padding:14px;border-radius:12px;overflow:auto}pre code{background:none;color:inherit}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+footer{color:var(--mute);font-size:.9rem;padding:40px 20px}.hidden{display:none}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "把扫描全能王变成 personal agent 的 Skill：步骤和工作流", "description": "扫描全能王：把一文件夹的扫描件和拍下来的纸质材料，整理成有名字、有日期、搜得到的文件，再给一张表说明每份里有什么：谁发的、金额多少、哪个日期要紧。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。", "inLanguage": "zh-CN", "dateModified": "2026-12-15", "mainEntityOfPage": "https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/camscanner.html", "about": {"@type": "SoftwareSourceCode", "name": "AnyApp to Personal Agents", "codeRepository": "https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents", "license": "https://opensource.org/licenses/MIT", "programmingLanguage": "Python"}}</script>
+</head>
+<body>
+<header>
+<p class="nav"><a href="../../">全部 30 个 App</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/camscanner.html">English</a></p>
+</header>
+<main>
+<h1>把扫描全能王 (CamScanner)变成 personal agent 自己跑的 Skill</h1>
+<p class="lead"><strong>用开源的 AnyApp to Personal Agents，agent 不去操作扫描全能王，而是把它的用处重建出来：</strong> 把一文件夹的扫描件和拍下来的纸质材料，整理成有名字、有日期、搜得到的文件，再给一张表说明每份里有什么：谁发的、金额多少、哪个日期要紧。</p>
+<p><span class="tag" style="color:#7e22ce">工作室循环</span><span class="tag">中国</span><span class="tag">file</span></p>
+<img class="flow" src="../../flows/camscanner.zh.svg" alt="扫描全能王 的工作流图" width="1000">
+<h2>它替你做的是哪件事</h2>
+<p>把纸质的东西变成手机里干净、找得到的文件。</p>
+<h2>你说什么，拿到什么</h2>
+<p><strong>你说：</strong> 这是今年的 43 份扫描件，帮我归档，再告诉我还有哪些钱没交。</p><p><strong>你拿到：</strong> 43 份文件改成「2026-03-14 国家电网 电费单.pdf」这样的名字，按年份和类别放好，附一份 index.csv，以及一页列出 3 张还没交的账单和各自的截止日期。</p>
+<h2>具体分哪几步</h2>
+<ol class="steps">
+<li><strong>收材料</strong> <small>(files)</small> <code>app.py job new --input 文件...</code> 开一单，并给每个文件记下校验值。原件绝不修改、绝不删除。</li>
+<li><strong>读原文</strong> <small>(vision)</small> 逐页读：自己看图，或者跑 OCR。记下文件类型、发件方、日期、金额和编号，并注明出自第几页。<br><small>没有 <code>vision</code>: 如果 <code>kit.py caps</code> 显示有本地 OCR（tesseract）就用它。两样都没有时，只按文件名和日期整理，并列出还需要人看一眼的文件。</small></li>
+<li><strong>归档</strong> 按约定的名字把每份文件复制到输出文件夹，按年份和类别分组。多页的合成一个 PDF。</li>
+<li><strong>建索引</strong> 写一份 <code>index.csv</code>，每份文件一行：新文件名、类型、发件方、日期、金额、编号、原文件。再用 <code>kit.py page</code> 出一页，列出哪些需要处理、什么时候到期。</li>
+<li><strong>核对</strong> 清点：每个输入文件在索引里恰好出现一次。随机抽三份重读，把每个字段和原页对一遍。</li>
+<li><strong>交付</strong> 汇报归档了多少份、哪些没读出来、最先要处理的是什么。<code>app.py job done 单号 --output ...</code>，再 <code>app.py log</code>。</li>
+</ol>
+<h2>它只问一次的问题</h2><ul><li>扫描件在哪个文件夹？整理好的放到哪里？</li><li>文件怎么命名？默认是「日期 发件方 文件类型」。</li><li>你最常要查的是什么：金额、截止日期、保单号，还是姓名？</li></ul>
+<h2>它怎么越用越懂你</h2><p>用户改了某个文件名、挪了位置，或者指出某个字段不对。</p><p>会调整：命名规则、分类列表、索引里放哪些字段。</p>
+<h2>交付前它核对什么</h2><ul><li>输入文件数等于索引行数，原件没有被改动（校验值一致）。</li><li>索引里的金额和日期都是从页面上读出来的，不靠猜；读不清的留空并标出来。</li><li>没有两份文件重名。</li></ul>
+<h2>哪些事还得用扫描全能王</h2><p>拍照、识别边缘、把纸拉平这些还是用扫描全能王。用它扫，扫完把这一堆交给智能体。</p>
+<h2>agent 需要什么能力</h2><p>必需： <code>write, files</code>. 有了更好： <code>vision</code>. 缺少可选能力时，按上面写的替代办法做，并且会告诉你。</p>
+<h2>怎么用</h2>
+<p>装好这个 Skill 后，把上面那句话说给你的 agent。也可以自己生成：</p>
+<pre><code>git clone https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
+cd AnyAPP-to-PersonalAgents
+python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold camscanner --out SKILLS_DIR --lang zh</code></pre>
+<p><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/main/skills/anyapp-to-personalagents/catalog/camscanner.json">查看完整蓝图（JSON）</a></p>
+<h2>为什么收录扫描全能王</h2><table><tr><th>使用情况</th><td>母公司合合信息披露 2026 年上半年主要 C 端产品月活 1.99 亿，没有单列扫描全能王。 <a rel="nofollow noopener" href="https://m.tech.china.com/articles/20260821/202608211946407.html">来源</a></td></tr><tr><th>官方连接器</th><td>App 本身没有。母公司的 TextIn OCR 服务有 MCP，那是开发者工具，不是这个 App。 (核对于 2026-12-15)</td></tr></table>
+<h2>同一种循环的其他 App</h2><p><a href="jianying.html">剪映</a> · <a href="google-photos.html">谷歌相册</a> · <a href="google-translate.html">谷歌翻译</a> · <a href="grammarly.html">Grammarly</a> · <a href="linkedin.html">领英</a> · <a href="youtube.html">YouTube</a></p>
+</main>
+<footer>AnyApp to Personal Agents 是 MIT 许可的开源项目，与文中任何 App 或公司无关联，App 名称只用来说明它重建的是哪件事。</footer>
+</body>
+</html>

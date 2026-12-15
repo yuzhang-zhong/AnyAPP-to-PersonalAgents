@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Turn Moji Weather into a personal agent skill: workflow and steps</title>
+<meta name="description" content="Moji Weather as a personal agent skill: Writes a &quot;today for me&quot; brief: it reads a public forecast and turns it into decisions for your own day, such as what to wear for the 8:10 bike commute and whether Saturday&#x27;s hike still holds, each with the number behind it. Open source, for OpenClaw, Hermes, C">
+<link rel="canonical" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/moji-weather.html">
+<link rel="alternate" hreflang="zh-CN" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/moji-weather.html">
+<link rel="alternate" hreflang="en" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/moji-weather.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Turn Moji Weather into a personal agent skill: workflow and steps">
+<meta property="og:description" content="Moji Weather as a personal agent skill: Writes a &quot;today for me&quot; brief: it reads a public forecast and turns it into decisions for your own day, such as what to wear for the 8:10 bike commute and whether Saturday&#x27;s hike still holds, each with the number behind it. Open source, for OpenClaw, Hermes, C">
+<meta property="og:url" content="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/moji-weather.html">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--ink:#111827;--mute:#6b7280;--line:#e5e7eb;--bg:#f9fafb}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+a{color:#1d4ed8}header,main,footer{max-width:1040px;margin:0 auto;padding:0 20px}
+header{padding-top:28px}h1{font-size:1.9rem;line-height:1.25;margin:.2em 0}h2{margin-top:2em}
+.lead{font-size:1.1rem;color:#374151}.nav{font-size:.95rem;color:var(--mute)}.nav a{margin-right:14px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0;align-items:center}
+.controls input{flex:1 1 240px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:1rem}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:.9rem}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin:16px 0}
+.card h3{margin:0 0 4px;font-size:1.2rem}.card h3 small{color:var(--mute);font-weight:400;margin-left:8px}
+.card p{margin:.3em 0 .8em;color:#374151}.card img,.flow{width:100%;height:auto;display:block}
+.tag{display:inline-block;font-size:.78rem;border-radius:999px;padding:2px 10px;margin-right:6px;border:1px solid currentColor}
+ol.steps li{margin:.5em 0}code{background:#f3f4f6;padding:1px 5px;border-radius:5px;font-size:.92em}
+pre{background:#111827;color:#f9fafb;padding:14px;border-radius:12px;overflow:auto}pre code{background:none;color:inherit}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+footer{color:var(--mute);font-size:.9rem;padding:40px 20px}.hidden{display:none}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Turn Moji Weather into a personal agent skill: workflow and steps", "description": "Moji Weather as a personal agent skill: Writes a \"today for me\" brief: it reads a public forecast and turns it into decisions for your own day, such as what to wear for the 8:10 bike commute and whether Saturday's hike still holds, each with the number behind it. Open source, for OpenClaw, Hermes, Claude Code and Codex.", "inLanguage": "en", "dateModified": "2026-12-15", "mainEntityOfPage": "https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/moji-weather.html", "about": {"@type": "SoftwareSourceCode", "name": "AnyApp to Personal Agents", "codeRepository": "https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents", "license": "https://opensource.org/licenses/MIT", "programmingLanguage": "Python"}}</script>
+</head>
+<body>
+<header>
+<p class="nav"><a href="../">All 30 apps</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/moji-weather.html">简体中文</a></p>
+</header>
+<main>
+<h1>Turn Moji Weather (墨迹天气) into a skill your personal agent runs</h1>
+<p class="lead"><strong>With the open-source AnyApp to Personal Agents skill, your agent does not operate Moji Weather. It rebuilds what the app is for:</strong> Writes a &quot;today for me&quot; brief: it reads a public forecast and turns it into decisions for your own day, such as what to wear for the 8:10 bike commute and whether Saturday&#x27;s hike still holds, each with the number behind it.</p>
+<p><span class="tag" style="color:#2563eb">Feed loop</span><span class="tag">China</span><span class="tag">text</span></p>
+<img class="flow" src="../flows/moji-weather.svg" alt="Workflow diagram for Moji Weather" width="1000">
+<h2>What job does it do for you?</h2>
+<p>Know what today&#x27;s weather means for what I am about to do.</p>
+<h2>What do you say, and what do you get?</h2>
+<p><strong>You say:</strong> I open Moji Weather every morning and still have to work out what it means. I live in Beijing and ride to work at 8:10. Just tell me at 6:45 what to wear and whether to take rain gear, and whether Saturday&#x27;s hike in the Fragrant Hills is still on.</p><p><strong>You get:</strong> At 06:45 a four-line brief: &quot;Ride at 8:10: 3°C, feels like minus 1, north wind force 4. Windproof jacket and gloves. No rain before 19:00, leave the raincoat at home. Air quality index 62, fine for riding. Saturday&#x27;s hike holds for now: 20 percent chance of rain, checked again Friday at 18:00.&quot; The source and its 06:00 issue time are on the last line.</p>
+<h2>What are the steps?</h2>
+<ol class="steps">
+<li><strong>Plan</strong> Take the brief from <code>app.py plan</code>. Its topic is the decision to lead with and a queued request, such as Saturday&#x27;s hike, comes first. List today&#x27;s decision points from the profile with the place and the hour of each.</li>
+<li><strong>Forecast</strong> <small>(web)</small> Fetch the public forecast for each place and hour on the list: temperature, feels-like, chance and amount of rain, wind, air quality and any official warning. Note the source and the time it was issued.<br><small>Without <code>web</code>: Ask the person to paste today&#x27;s forecast for their places and work from that. If they cannot, send one line saying the forecast could not be checked today, and give no advice from memory.</small></li>
+<li><strong>Decide</strong> Turn each decision point into one decision using the forecast for that hour and the person&#x27;s own thresholds in the profile: layers and rain gear for the commute, go, move or cancel for each plan. For a plan more than two days out, say it holds for now and name when it will be checked again.</li>
+<li><strong>Write</strong> Write the brief: one line per decision, the decision first and then the hour and the numbers behind it. Lead with any official warning, add the one thing that could change today, and end with the source and issue time. Keep it under 150 English words or 250 Chinese characters.</li>
+<li><strong>Check</strong> Compare every number in the brief with the forecast notes, and every hour with the person&#x27;s schedule. Remove any line that rests on a forecast older than twelve hours or on no forecast at all.</li>
+<li><strong>Deliver</strong> Send the brief as plain text. <code>app.py log UNIT_ID --title &quot;...&quot; --summary &quot;...&quot;</code>, and in the evening ask for a 1-5 rating and whether the clothing advice was too warm or too cold, then store it with <code>app.py rate last STARS --note &quot;...&quot;</code>.</li>
+</ol>
+<h2>What does it ask you, once?</h2><ul><li>Where do you live and work, and how and when do you travel between them?</li><li>What do you do outdoors in a normal week: running, laundry on the balcony, school runs, weekend trips?</li><li>Do you feel the cold or the heat more than most people, and is there an air quality level above which you change plans?</li><li>What time should the brief arrive?</li></ul>
+<h2>How does it learn what you like?</h2><p>A 1-5 rating per brief, and words such as I was cold, I did not need the raincoat, or too many lines.</p><p>It tunes: how warm the clothing advice runs, the chance of rain at which rain gear is advised, which decisions appear every day, how many lines the brief has.</p>
+<h2>What does it check before delivering?</h2><ul><li>Every temperature, percentage, wind level and air quality value in the brief matches the forecast notes for that place and hour.</li><li>The brief names the forecast source and its issue time, and the forecast is no more than twelve hours old.</li><li>When an official warning is in force for one of the person&#x27;s places, the brief leads with it, names who issued it and never advises going out against it.</li><li>Every line is a decision about this person&#x27;s day, not a general description of the weather.</li><li>If no forecast could be read, the message says so and contains no advice.</li></ul>
+<h2>What stays in Moji Weather?</h2><p>The live radar map, minute-by-minute rain alerts where you are standing, typhoon tracks and push warnings. The agent reads a published forecast once or twice a day; for weather that is changing right now, look at the app or the official warning.</p>
+<h2>What does the agent need?</h2><p>Required: <code>write</code>. Better with: <code>web</code>. When a preferred capability is missing, the step falls back as written above and the agent says so.</p>
+<h2>How do I get it?</h2>
+<p>Install the skill, then tell your agent the sentence above. Or generate the skill yourself:</p>
+<pre><code>git clone https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
+cd AnyAPP-to-PersonalAgents
+python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold moji-weather --out SKILLS_DIR</code></pre>
+<p><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/main/skills/anyapp-to-personalagents/catalog/moji-weather.json">Read the full blueprint (JSON)</a></p>
+<h2>Why is Moji Weather in the list?</h2><table><tr><th>Use</th><td>No verified current figure was found. A press article dated 9 October 2026 claims 160 million monthly active users and a user base of 700 million, with no date and no source for either number, so both are low confidence. <a rel="nofollow noopener" href="https://www.ctdsb.net/s522_202610/1629453.html">source</a></td></tr><tr><th>Official connector</th><td>No official MCP server or agent connector found. (checked 2026-12-15)</td></tr></table>
+<h2>Other apps with the same loop</h2><p><a href="bilibili.html">Bilibili</a> · <a href="dedao.html">Dedao</a> · <a href="fanqie.html">Fanqie Novel</a> · <a href="toutiao.html">Toutiao</a> · <a href="xiachufang.html">Xiachufang</a> · <a href="ximalaya.html">Ximalaya</a> · <a href="calm.html">Calm</a> · <a href="google-news.html">Google News</a> · <a href="nike-run-club.html">Nike Run Club</a> · <a href="nyt-games.html">NYT Games</a></p>
+</main>
+<footer>AnyApp to Personal Agents is open source under the MIT license. It is not affiliated with any app or company named here; app names only say which job is being rebuilt.</footer>
+</body>
+</html>

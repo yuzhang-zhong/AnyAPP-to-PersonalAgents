@@ -1,0 +1,146 @@
+{
+  "schema": 2,
+  "id": "xiaohongshu",
+  "app": {
+    "name": "Xiaohongshu",
+    "name_local": "小红书",
+    "aliases": ["RedNote", "RED", "Little Red Book", "xhs", "小红薯", "red note"],
+    "region": "CN",
+    "category": "lifestyle guides and recommendations",
+    "usage": {
+      "en": "245 million monthly active users, averaged over January to October 2026 (QuestMobile); 122 million daily in May 2026 (QuestMobile, cited by Nomura).",
+      "zh": "2026 年 1 到 10 月月均月活 2.45 亿（QuestMobile）；2026 年 5 月日活 1.22 亿（野村引用 QuestMobile 数据）。"
+    },
+    "usage_source": "https://www.digitaling.com/articles/1643879.html ; https://m.gelonghui.com/p/5546176",
+    "connector": {
+      "en": "No official MCP server or agent connector found. A well-known community server drives a logged-in browser; this skill does not use it.",
+      "zh": "没有找到官方 MCP 或智能体连接器。有一个知名的社区项目靠操作已登录的浏览器来实现，这个 Skill 不用它。"
+    },
+    "checked": "2026-12-15"
+  },
+  "verdict": "rebuild",
+  "loop": "guide",
+  "job": {
+    "en": "Before a trip, a purchase or a first try at something, find out what people who have done it would pick and what they would skip.",
+    "zh": "出门、买东西或者第一次尝试某件事之前，先弄清过来人会选什么、会避开什么。"
+  },
+  "behavior": {
+    "en": "Writes a guide for one person and one decision: a set of swipeable cards with the picks, prices as seen and dated, a checklist and what to skip, all fitted to your budget, dates and taste",
+    "zh": "为你的一个决定写一份只给你看的攻略：一组可以滑着看的卡片，有选哪些、标明查询日期的价格、一张清单和避雷项，全按你的预算、日期和口味来"
+  },
+  "unit": {
+    "name": {"en": "guide", "zh": "一份攻略"},
+    "format": "cards",
+    "size": {"default": 8, "min": 5, "max": 12, "unit": "cards"}
+  },
+  "ask_once": [
+    {"en": "Which city are you based in, and who usually comes along?", "zh": "你常住哪个城市？一般和谁一起？"},
+    {"en": "What is your usual budget level: careful, comfortable, or no limit for the right thing?", "zh": "平时的预算大概是哪一档：能省则省、舒服就好，还是值得的就不设上限？"},
+    {"en": "What do you always avoid? Crowds, queues, early starts, spicy food, anything.", "zh": "有什么是一定要避开的？人多、排队、早起、吃辣，什么都可以说。"}
+  ],
+  "sources": [
+    {"en": "Official pages found by web search: the venue, the transport operator, the brand, the booking page, for opening hours and prices.", "zh": "联网找到的官方页面：场馆、交通运营方、品牌、预订页，用来确认营业时间和价格。"},
+    {"en": "Independent reviews and local reporting, at least two per pick.", "zh": "独立的评价和本地报道，每个推荐至少两处。"},
+    {"en": "The person's own constraints for this decision, and guides made for them before.", "zh": "用户这次给的限制条件，以及之前为他做过的攻略。"}
+  ],
+  "stages": [
+    {
+      "id": "clarify",
+      "do": {
+        "en": "Restate the decision in one sentence with dates, people and budget. Ask only for a missing constraint that would change the picks. Then take the brief from `app.py plan`.",
+        "zh": "用一句话复述这个决定，带上日期、人数和预算。只有缺的条件会改变推荐时才追问。然后读 `app.py plan` 给的任务单。"
+      },
+      "needs": []
+    },
+    {
+      "id": "research",
+      "do": {
+        "en": "Collect more options than the guide will use. For each, read the official page and two independent opinions, and note the price, the opening hours, the booking rule and the date you saw them.",
+        "zh": "先找出比最终用得上的更多的选项。每个都看官方页面和两处独立评价，记下价格、营业时间、预约规则，以及是哪天查到的。"
+      },
+      "needs": ["web"],
+      "fallback": {
+        "web": {
+          "en": "Build the guide from what the person supplies and what you know, mark every price and opening time as unchecked, and list what they should confirm before going.",
+          "zh": "只用用户给的信息和已有知识来做，所有价格和营业时间都标成「未核实」，并列出出发前要自己确认的事项。"
+        }
+      }
+    },
+    {
+      "id": "write",
+      "do": {
+        "en": "Write the cards in this order: a cover with the plan in one line, one card per pick with why it suits this person and the dated price, a card on what to skip and why, a checklist, a cost total. One idea per card, no more than five short lines.",
+        "zh": "按这个顺序写卡片：封面用一句话说清整体安排；每个推荐一张，写明为什么适合这位用户，价格带上查询日期；一张避雷卡说明哪些别去、为什么；一张清单；一张费用合计。每张只讲一件事，不超过五行短句。"
+      },
+      "needs": []
+    },
+    {
+      "id": "check",
+      "do": {
+        "en": "Confirm every pick is open on the person's dates and within budget, the times between stops are realistic, and the cost card adds up.",
+        "zh": "确认每个推荐在用户的日期当天营业、价格在预算内，各站之间的时间排得开，费用卡的合计算得对。"
+      },
+      "needs": []
+    },
+    {
+      "id": "render",
+      "do": {
+        "en": "`kit.py cards --in guide.json --out guide --width 1080 --height 1440` draws the swipeable cards. Also make `kit.py page` with the checklist and source links.",
+        "zh": "`kit.py cards --in guide.json --out guide --width 1080 --height 1440` 画出可以滑着看的卡片。另外用 `kit.py page` 出一页，放清单和来源链接。"
+      },
+      "needs": ["image"],
+      "fallback": {
+        "image": {
+          "en": "Deliver the whole guide as one page with `kit.py page`, one section per card.",
+          "zh": "用 `kit.py page` 把整份攻略做成一页，每张卡片对应一节。"
+        }
+      }
+    },
+    {
+      "id": "deliver",
+      "do": {
+        "en": "Send the cards with the single most important tip in one line. `app.py log` with `--tag kind=...`, then ask for a 1-5 rating, and ask again after they have used the guide.",
+        "zh": "发出卡片，用一句话点出最要紧的那条提醒。`app.py log` 记录时带上 `--tag kind=...`，请用户打 1 到 5 分；等真正用过以后再问一次。"
+      },
+      "needs": []
+    }
+  ],
+  "caps": {"required": ["write"], "preferred": ["web", "image"]},
+  "state": {
+    "profile": {"per_day": 1},
+    "arms": ["kind"]
+  },
+  "rhythm": {"trigger": "on-demand", "default": {"en": "when a decision comes up", "zh": "有事情要决定的时候"}},
+  "feedback": {
+    "signal": {
+      "en": "A 1-5 rating when the guide arrives, and what actually worked once the person has used it.",
+      "zh": "拿到攻略时打 1 到 5 分，真正用过以后再说哪些管用、哪些不行。"
+    },
+    "tunes": [
+      {"en": "budget level assumed", "zh": "默认按哪一档预算"},
+      {"en": "how packed a day is planned", "zh": "一天排得多满"},
+      {"en": "what goes on the skip list", "zh": "哪些直接列进避雷"},
+      {"en": "how many cards a guide has", "zh": "一份攻略出几张卡片"}
+    ]
+  },
+  "checks": [
+    {"en": "Every price and opening time carries the date it was seen and a source, or is marked unchecked.", "zh": "每个价格和营业时间都带查询日期和来源，否则标明未核实。"},
+    {"en": "No pick breaks a constraint the person gave: dates, budget, people, things to avoid.", "zh": "没有哪个推荐违反用户给的条件：日期、预算、同行的人、要避开的东西。"},
+    {"en": "The guide says what to skip and gives the reason.", "zh": "攻略里写了哪些别去、别买，并给出理由。"},
+    {"en": "Nothing in the guide is a paid placement, and no pick rests on a single promotional post.", "zh": "攻略里没有广告位，也没有哪个推荐只靠一篇推广笔记。"}
+  ],
+  "stays_in_app": {
+    "en": "Browsing for inspiration, other people's photos and notes, comments, following creators and posting your own. The agent never signs in to, scrapes or posts on Xiaohongshu.",
+    "zh": "刷灵感、看别人的照片和笔记、评论、关注博主、自己发笔记，这些都留在小红书。智能体不登录、不抓取小红书，也不替你发笔记。"
+  },
+  "example": {
+    "ask": {
+      "en": "Make me a Xiaohongshu-style guide for a weekend in Hangzhou on the 20th and 21st: two of us, about 1,500 yuan, no queues, we like tea and walking.",
+      "zh": "照小红书攻略那样给我做一份：20 号、21 号杭州两天，两个人，预算 1500 左右，不排队，喜欢喝茶和走路。"
+    },
+    "result": {
+      "en": "Nine cards: the two-day route on the cover, six picks with prices checked on 15 December, a skip card on the lakeside spots with long queues that weekend, a packing and booking checklist, and a cost total of about 1,420 yuan.",
+      "zh": "九张卡片：封面是两天的路线，六个推荐各带 12 月 15 日查到的价格，一张避雷卡写明那个周末湖边哪几处排队长，一张行前和预约清单，还有约 1420 元的费用合计。"
+    }
+  }
+}

@@ -1,0 +1,73 @@
+# Turn Xiachufang (下厨房) into a skill your personal agent runs
+
+**With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Xiachufang. It rebuilds what the app is for:** Plans the week's dinners for your household: a menu from what you like and what is in season, one shopping list merged and sorted by aisle, and a step-by-step cook page for each dish with the timings written in.
+
+[简体中文](xiachufang.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `feed` · Blueprint: `catalog/xiachufang.json`
+
+![Workflow for Xiachufang: Plan → Research → Write → Check → Render → Deliver](../flows/xiachufang.svg)
+
+## What job does it do for you?
+
+Decide what to cook, buy the right things once, and get dinner on the table without thinking it through every evening.
+
+## What do you say, and what do you get?
+
+- **You say:** Do what I use Xiachufang for, but for the whole week: five dinners for three, one of us is allergic to peanuts, 40 minutes at most on weeknights, we shop on Saturday.
+- **You get:** Every Saturday at 10:00: a five-dinner menu with no peanuts or peanut oil, a shopping list of about 24 items in five aisles, and five cook pages. Tuesday's braised chicken with potatoes has eight steps and a note to wash the greens while it simmers for 20 minutes.
+
+## What are the steps?
+
+1. **Plan** Take the brief from `app.py plan`: number of dinners, tastes that rated well and dishes from recent weeks to avoid. Choose the dishes so that perishable ingredients are shared across the week and the quick ones fall on busy nights.
+2. **Research** (`web`) For each dish, compare two or more established recipes and settle quantities for this household, cooking times and safe internal temperatures for meat, poultry and fish.
+   - Without `web`: Use only dishes you know well, keep to standard home methods, and say the quantities and timings were not checked against a published recipe.
+3. **Write** Write three things: the menu by day, one shopping list with duplicate items merged, totals in units a shop sells and grouped by aisle, and a cook page per dish with numbered steps, each with its time and what to do while waiting.
+4. **Check** Search every ingredient list for each allergen and forbidden food, including sauces and stock. Confirm every ingredient in a recipe is on the shopping list or marked as already at home, and each dish fits the time and equipment given.
+5. **Render** `kit.py page --in menu.md --out menu.html` for the menu and shopping list as a checklist, and one `kit.py page` per dish for the cook pages.
+6. **Deliver** Send the menu and the list on shopping day with the estimated number of items. `app.py log` the week with `--tag cuisine=...`, and after each dinner ask for a 1-5 rating: `app.py rate last 4 --note "..."`.
+
+## What does it ask you, once?
+
+- Does anyone at the table have an allergy or a food they must not eat? These are treated as hard limits.
+- How many people eat, and how many dinners should I plan each week?
+- What do you like to eat, what do you dislike, and how much time do you have on a weeknight?
+- What equipment is in the kitchen, and which day do you shop?
+
+## How does it learn what you like?
+
+A 1-5 rating per week or per dish, plus words such as too much work, make it again, or the kids would not eat it.
+
+It tunes: which cuisines and dishes return, how much effort a weeknight dish may take, how many dinners a week, portion sizes.
+
+## What does it check before delivering?
+
+- No dish contains an allergen or forbidden food the person named, checked ingredient by ingredient.
+- Every ingredient in every recipe is on the shopping list or marked as already at home, with quantities that add up.
+- Every step that involves heat has a time, and meat, poultry and fish have a doneness test or temperature.
+- No dish repeats one from the last two weeks unless the person asked for it again.
+
+## What stays in Xiachufang?
+
+Browsing other cooks' photos and recipes, posting your own dish, the community and the shop. The agent writes its own recipe text; it never copies a recipe or a photo from Xiachufang.
+
+## What does the agent need?
+
+Required: `write`. Better with: `web`. When a preferred capability is missing, the step falls back as written above and the agent says so.
+
+## How do I get it?
+
+Install the skill ([instructions](../../README.md#how-do-i-install-it)), then say the sentence above to your agent. Or generate the standalone skill yourself:
+
+```bash
+python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold xiachufang --out SKILLS_DIR
+```
+
+Full blueprint: [`catalog/xiachufang.json`](../../skills/anyapp-to-personalagents/catalog/xiachufang.json)
+
+## Why is Xiachufang in the list?
+
+- **Use:** No current user figure is published; the searches run for this catalog found none. ([source](not disclosed))
+- **Official connector:** No official MCP server or agent connector found. Checked on 2026-12-15.
+
+## Other apps with the same loop
+
+[Bilibili](bilibili.md) · [Dedao](dedao.md) · [Fanqie Novel](fanqie.md) · [Moji Weather](moji-weather.md) · [Toutiao](toutiao.md) · [Ximalaya](ximalaya.md) · [Calm](calm.md) · [Google News](google-news.md) · [Nike Run Club](nike-run-club.md) · [NYT Games](nyt-games.md)

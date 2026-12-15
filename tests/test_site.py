@@ -1,0 +1,47 @@
+"""The diagrams and pages are generated; these tests keep them in step with the catalog."""
+import json
+import re
+import subprocess
+import sys
+import unittest
+import xml.dom.minidom
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+CATALOG = ROOT / "skills" / "anyapp-to-personalagents" / "catalog"
+DOCS = ROOT / "docs"
+IDS = sorted(p.stem for p in CATALOG.glob("[a-z0-9]*.json"))
+
+
+class SiteTests(unittest.TestCase):
+    def test_every_app_has_both_diagrams_and_pages(self):
+        for app in IDS:
+            for name in ("flows/%s.svg", "flows/%s.zh.svg", "apps/%s.md", "apps/%s.zh.md",
+                         "apps/%s.html", "zh/apps/%s.html"):
+                self.assertTrue((DOCS / (name % app)).is_file(), name % app)
+
+    def test_diagrams_are_well_formed_and_name_every_stage(self):
+        for app in IDS:
+            stages = json.loads((CATALOG / (app + ".json")).read_text(encoding="utf-8"))["stages"]
+            text = (DOCS / "flows" / (app + ".svg")).read_text(encoding="utf-8")
+            xml.dom.minidom.parseString(text.encode("utf-8"))
+            xml.dom.minidom.parse(str(DOCS / "flows" / (app + ".zh.svg")))
+            self.assertEqual(text.count("<circle"), len(stages), app)
+
+    def test_readmes_show_all_thirty_and_links_resolve(self):
+        for name, suffix in (("README.md", ".svg"), ("README.zh-CN.md", ".zh.svg")):
+            text = (ROOT / name).read_text(encoding="utf-8")
+            shown = re.findall(r'<img src="(docs/flows/[^"]+)"', text)
+            self.assertEqual(len(shown), len(IDS), name)
+            self.assertTrue(all(s.endswith(suffix) for s in shown), name)
+            for target in shown + re.findall(r'<a href="(docs/apps/[^"]+)"', text):
+                self.assertTrue((ROOT / target).is_file(), target)
+
+    def test_generated_files_are_current(self):
+        done = subprocess.run([sys.executable, str(ROOT / "tools" / "build_site.py"), "--check"],
+                              capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, "run python3 tools/build_site.py: " + done.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()

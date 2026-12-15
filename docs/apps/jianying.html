@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Turn Jianying into a personal agent skill: workflow and steps</title>
+<meta name="description" content="Jianying as a personal agent skill: Makes the rough cut from your own clips: you hand over the footage with a transcript or a description, and it returns a cut list, a captions file, title cards and, where ffmpeg exists, an assembled draft video for you to finish in the app. Open source, for OpenCla">
+<link rel="canonical" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/jianying.html">
+<link rel="alternate" hreflang="zh-CN" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/jianying.html">
+<link rel="alternate" hreflang="en" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/jianying.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Turn Jianying into a personal agent skill: workflow and steps">
+<meta property="og:description" content="Jianying as a personal agent skill: Makes the rough cut from your own clips: you hand over the footage with a transcript or a description, and it returns a cut list, a captions file, title cards and, where ffmpeg exists, an assembled draft video for you to finish in the app. Open source, for OpenCla">
+<meta property="og:url" content="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/jianying.html">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--ink:#111827;--mute:#6b7280;--line:#e5e7eb;--bg:#f9fafb}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+a{color:#1d4ed8}header,main,footer{max-width:1040px;margin:0 auto;padding:0 20px}
+header{padding-top:28px}h1{font-size:1.9rem;line-height:1.25;margin:.2em 0}h2{margin-top:2em}
+.lead{font-size:1.1rem;color:#374151}.nav{font-size:.95rem;color:var(--mute)}.nav a{margin-right:14px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0;align-items:center}
+.controls input{flex:1 1 240px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:1rem}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:.9rem}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin:16px 0}
+.card h3{margin:0 0 4px;font-size:1.2rem}.card h3 small{color:var(--mute);font-weight:400;margin-left:8px}
+.card p{margin:.3em 0 .8em;color:#374151}.card img,.flow{width:100%;height:auto;display:block}
+.tag{display:inline-block;font-size:.78rem;border-radius:999px;padding:2px 10px;margin-right:6px;border:1px solid currentColor}
+ol.steps li{margin:.5em 0}code{background:#f3f4f6;padding:1px 5px;border-radius:5px;font-size:.92em}
+pre{background:#111827;color:#f9fafb;padding:14px;border-radius:12px;overflow:auto}pre code{background:none;color:inherit}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+footer{color:var(--mute);font-size:.9rem;padding:40px 20px}.hidden{display:none}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Turn Jianying into a personal agent skill: workflow and steps", "description": "Jianying as a personal agent skill: Makes the rough cut from your own clips: you hand over the footage with a transcript or a description, and it returns a cut list, a captions file, title cards and, where ffmpeg exists, an assembled draft video for you to finish in the app. Open source, for OpenClaw, Hermes, Claude Code and Codex.", "inLanguage": "en", "dateModified": "2026-12-15", "mainEntityOfPage": "https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/jianying.html", "about": {"@type": "SoftwareSourceCode", "name": "AnyApp to Personal Agents", "codeRepository": "https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents", "license": "https://opensource.org/licenses/MIT", "programmingLanguage": "Python"}}</script>
+</head>
+<body>
+<header>
+<p class="nav"><a href="../">All 30 apps</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/jianying.html">简体中文</a></p>
+</header>
+<main>
+<h1>Turn Jianying (剪映) into a skill your personal agent runs</h1>
+<p class="lead"><strong>With the open-source AnyApp to Personal Agents skill, your agent does not operate Jianying. It rebuilds what the app is for:</strong> Makes the rough cut from your own clips: you hand over the footage with a transcript or a description, and it returns a cut list, a captions file, title cards and, where ffmpeg exists, an assembled draft video for you to finish in the app.</p>
+<p><span class="tag" style="color:#7e22ce">Studio loop</span><span class="tag">China</span><span class="tag">video</span></p>
+<img class="flow" src="../flows/jianying.svg" alt="Workflow diagram for Jianying" width="1000">
+<h2>What job does it do for you?</h2>
+<p>Turn a pile of raw clips into a video worth posting without spending the evening on the timeline.</p>
+<h2>What do you say, and what do you get?</h2>
+<p><strong>You say:</strong> I shot 14 clips at the Saturday market and wrote down what I said in each. Give me a 60-second vertical rough cut with Chinese captions, and I will add music in Jianying.</p><p><strong>You get:</strong> A cutlist.csv with 17 shots from 11 of the 14 clips adding up to 58 seconds, a captions.srt with 21 lines, 3 title cards as PNG files and a draft.mp4. A note says clips 4, 9 and 12 were left out for wind noise, and that music and transitions are still to do in the app.</p>
+<h2>What are the steps?</h2>
+<ol class="steps">
+<li><strong>Intake</strong> <small>(files)</small> <code>app.py job new --input CLIPS...</code> opens the job and records a checksum of every clip. Read the transcript or description and note the target length and orientation. Never edit, move or delete the originals.</li>
+<li><strong>Log</strong> <small>(vision)</small> Look at frames from each clip and write a shot log: file, start and end time of each usable stretch, what happens, what is said, and any flaw such as shake, blur or bad sound.<br><small>Without <code>vision</code>: Build the shot log from the transcript or the person&#x27;s description alone, mark every entry as not seen, and ask the person to confirm the start and end of the three moments that matter most.</small></li>
+<li><strong>Cut</strong> Write <code>cutlist.csv</code>, one row per shot in order: clip file, in time, out time, length and why it is there. Put the strongest moment in the first three seconds and keep the total within the target length. Then write <code>captions.srt</code> from the transcript, timed against the new timeline, at most two short lines per caption.</li>
+<li><strong>Cards</strong> <small>(image)</small> Write the title card and any section cards as <code>titles.json</code>, a few words each, and draw them with <code>kit.py cards --in titles.json --out cards</code>. Pass <code>--width</code> and <code>--height</code> to match the orientation.<br><small>Without <code>image</code>: Skip the images. List the title text and where each title goes in <code>cutlist.csv</code> so the person can type it into a text template in the app.</small></li>
+<li><strong>Assemble</strong> <small>(ffmpeg)</small> Cut each row of the cut list out of its clip with ffmpeg into a new file, place the title cards as stills, and join everything in order into <code>draft.mp4</code> at one resolution and frame rate. Keep <code>captions.srt</code> beside it as a separate file.<br><small>Without <code>ffmpeg</code>: Do not assemble a video. Deliver the cut list, the captions file and the title cards, say that ffmpeg is not installed on this machine, and explain that the cut list can be followed row by row in the app.</small></li>
+<li><strong>Deliver</strong> Report the running time, what was left out and why, and what is still to finish in the app: music, transitions, effects, colour. <code>app.py job done JOB --output cutlist.csv captions.srt ...</code>, then <code>app.py log</code> and ask for a 1-5 rating.</li>
+</ol>
+<h2>What does it ask you, once?</h2><ul><li>Where are the clips, and is there a transcript, or can you describe in a few lines what happens in each?</li><li>What is the video for, who watches it, and how long should it run?</li><li>Vertical or horizontal, and in which language should the captions be?</li><li>Is there a moment that must be in, or one that must stay out?</li></ul>
+<h2>How does it learn what you like?</h2><p>The person moves, trims or drops a shot, rewrites a caption, or rates the cut from 1 to 5.</p><p>It tunes: how fast the cuts come, how the video opens, caption length and line breaks, how many title cards and what they say.</p>
+<h2>What does it check before delivering?</h2><ul><li>No original clip was changed or moved: app.py job done reports originals_intact true.</li><li>Every row of the cut list names a real input file, with in and out times inside that clip&#x27;s length.</li><li>The cut list adds up to within 10 percent of the target length, and the draft video, if one was made, matches that total.</li><li>Every caption line is taken from the transcript; nothing is put in a speaker&#x27;s mouth, and with no transcript the captions file holds only titles marked as written by the agent.</li><li>Captions do not overlap, are in time order, and each stays on screen for at least one second.</li></ul>
+<h2>What stays in Jianying?</h2><p>Templates, effects, transitions, the music library, automatic captions from speech, frame-level trimming, export and posting. The agent hands over a rough cut and its files; it never opens Jianying, never touches a draft folder and never posts anything.</p>
+<h2>What does the agent need?</h2><p>Required: <code>write, files</code>. Better with: <code>ffmpeg, vision, image</code>. When a preferred capability is missing, the step falls back as written above and the agent says so.</p>
+<h2>How do I get it?</h2>
+<p>Install the skill, then tell your agent the sentence above. Or generate the skill yourself:</p>
+<pre><code>git clone https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
+cd AnyAPP-to-PersonalAgents
+python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold jianying --out SKILLS_DIR</code></pre>
+<p><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/main/skills/anyapp-to-personalagents/catalog/jianying.json">Read the full blueprint (JSON)</a></p>
+<h2>Why is Jianying in the list?</h2><table><tr><th>Use</th><td>No current user figure for Jianying was found. A QuestMobile report on the first half of 2026 mentions the app but gives no monthly figure. <a rel="nofollow noopener" href="not disclosed">source</a></td></tr><tr><th>Official connector</th><td>No official MCP server or agent connector found for Jianying. Community MCP servers that work with Jianying or CapCut drafts exist; none is official. CapCut, the international edition, has an official ChatGPT plugin installed as a skill, which its own page says is not offered as a CapCut MCP server. (checked 2026-12-15)</td></tr></table>
+<h2>Other apps with the same loop</h2><p><a href="camscanner.html">CamScanner</a> · <a href="google-photos.html">Google Photos</a> · <a href="google-translate.html">Google Translate</a> · <a href="grammarly.html">Grammarly</a> · <a href="linkedin.html">LinkedIn</a> · <a href="youtube.html">YouTube</a></p>
+</main>
+<footer>AnyApp to Personal Agents is open source under the MIT license. It is not affiliated with any app or company named here; app names only say which job is being rebuilt.</footer>
+</body>
+</html>

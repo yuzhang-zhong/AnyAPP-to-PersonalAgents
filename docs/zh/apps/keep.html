@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>把Keep变成 personal agent 的 Skill：步骤和工作流</title>
+<meta name="description" content="Keep：替你记训练日志，并据此排下一周：每次练完说一句，每周日它回顾这一周，把下周的训练排成一张张训练卡和日历事项，强度按上周的感受来调。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。">
+<link rel="canonical" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/keep.html">
+<link rel="alternate" hreflang="en" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/keep.html">
+<link rel="alternate" hreflang="zh-CN" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/keep.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="把Keep变成 personal agent 的 Skill：步骤和工作流">
+<meta property="og:description" content="Keep：替你记训练日志，并据此排下一周：每次练完说一句，每周日它回顾这一周，把下周的训练排成一张张训练卡和日历事项，强度按上周的感受来调。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。">
+<meta property="og:url" content="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/keep.html">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--ink:#111827;--mute:#6b7280;--line:#e5e7eb;--bg:#f9fafb}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+a{color:#1d4ed8}header,main,footer{max-width:1040px;margin:0 auto;padding:0 20px}
+header{padding-top:28px}h1{font-size:1.9rem;line-height:1.25;margin:.2em 0}h2{margin-top:2em}
+.lead{font-size:1.1rem;color:#374151}.nav{font-size:.95rem;color:var(--mute)}.nav a{margin-right:14px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0;align-items:center}
+.controls input{flex:1 1 240px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:1rem}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:.9rem}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin:16px 0}
+.card h3{margin:0 0 4px;font-size:1.2rem}.card h3 small{color:var(--mute);font-weight:400;margin-left:8px}
+.card p{margin:.3em 0 .8em;color:#374151}.card img,.flow{width:100%;height:auto;display:block}
+.tag{display:inline-block;font-size:.78rem;border-radius:999px;padding:2px 10px;margin-right:6px;border:1px solid currentColor}
+ol.steps li{margin:.5em 0}code{background:#f3f4f6;padding:1px 5px;border-radius:5px;font-size:.92em}
+pre{background:#111827;color:#f9fafb;padding:14px;border-radius:12px;overflow:auto}pre code{background:none;color:inherit}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+footer{color:var(--mute);font-size:.9rem;padding:40px 20px}.hidden{display:none}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "把Keep变成 personal agent 的 Skill：步骤和工作流", "description": "Keep：替你记训练日志，并据此排下一周：每次练完说一句，每周日它回顾这一周，把下周的训练排成一张张训练卡和日历事项，强度按上周的感受来调。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。", "inLanguage": "zh-CN", "dateModified": "2026-12-15", "mainEntityOfPage": "https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/keep.html", "about": {"@type": "SoftwareSourceCode", "name": "AnyApp to Personal Agents", "codeRepository": "https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents", "license": "https://opensource.org/licenses/MIT", "programmingLanguage": "Python"}}</script>
+</head>
+<body>
+<header>
+<p class="nav"><a href="../../">全部 30 个 App</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/keep.html">English</a></p>
+</header>
+<main>
+<h1>把Keep变成 personal agent 自己跑的 Skill</h1>
+<p class="lead"><strong>用开源的 AnyApp to Personal Agents，agent 不去操作Keep，而是把它的用处重建出来：</strong> 替你记训练日志，并据此排下一周：每次练完说一句，每周日它回顾这一周，把下周的训练排成一张张训练卡和日历事项，强度按上周的感受来调。</p>
+<p><span class="tag" style="color:#b45309">账本循环</span><span class="tag">中国</span><span class="tag">page</span></p>
+<img class="flow" src="../../flows/keep.zh.svg" alt="Keep 的工作流图" width="1000">
+<h2>它替你做的是哪件事</h2>
+<p>一周一周练下去，不用自己琢磨下一步该练什么。</p>
+<h2>你说什么，拿到什么</h2>
+<p><strong>你说：</strong> 当我的 Keep 计划：想在三月前能不停地跑完 5 公里，周二、周四、周六各能练 40 分钟，家里有哑铃。</p><p><strong>你拿到：</strong> 每次练完发一句「跑了 30 分钟，吃力程度 6」。每周日 20:00 收到一份回顾（本周 95 分钟，比上周多 8%，平均吃力程度 6.3）和下周的三张训练卡，日历里已经排好。</p>
+<h2>具体分哪几步</h2>
+<ol class="steps">
+<li><strong>记录</strong> 用户报告一次训练后记两条：<code>app.py add --kind run --value 35 --unit min --note &quot;...&quot;</code>，kind 写实际练的项目；再用 <code>app.py add --kind effort --value 6</code> 记下吃力程度。提到疼痛就写进 note，并按检查项里的疼痛规则处理。</li>
+<li><strong>回顾</strong> <code>app.py plan</code> 会说明周回顾是否到期。到期就运行 <code>app.py review</code>，得到每类训练的分钟数、和上一周相比的变化、平均吃力程度以及目标完成情况。</li>
+<li><strong>写稿</strong> 只根据这些数字写回顾：练了什么、有什么变化、哪一点做得好。再排下一周：总时长最多加 10%；平均吃力程度超过 8 或者有缺练就持平或减量。每次训练写成一张卡，包含热身、主项和放松。</li>
+<li><strong>写指导</strong> <small>(web)</small> 对照公开的训练参考资料核对进阶幅度和不熟悉的动作，并在计划里写明参考了什么。<br><small>没有 <code>web</code>: 只用常见动作，按 10% 的规则来排，并说明这周的计划没有对照参考资料核对。</small></li>
+<li><strong>渲染</strong> <code>kit.py page --in week.md --out week.html</code> 出回顾和训练卡，<code>kit.py ics --in sessions.json --out next-week.ics</code> 把各次训练排进日历，日期用用户能练的那几天。</li>
+<li><strong>交付</strong> 发出页面和日历文件，用一句话说下周第一次练什么。<code>app.py log</code> 记录这次回顾，请用户给计划打 1 到 5 分。</li>
+</ol>
+<h2>它只问一次的问题</h2><ul><li>练是为了什么？想在什么时候达到？</li><li>每周哪几天能练、每次能拿出多少分钟？手边有什么器械？</li><li>最近一个月练了些什么？这决定起步强度。</li><li>有没有伤病、疼痛，或者医生说过不能做的动作？</li></ul>
+<h2>它怎么越用越懂你</h2><p>每次练完报的吃力程度、实际完成和计划次数的对比，以及给每份周计划打的 1 到 5 分。</p><p>会调整：下周的总时长、每次训练的强度、各类训练的搭配、训练排在哪几天。</p>
+<h2>交付前它核对什么</h2><ul><li>回顾里的每个数字都来自 app.py review，没有估算。</li><li>下周总时长比这周最多高 10%；平均吃力程度超过 8 时要更低。</li><li>计划里的每次训练都符合用户给的日期、时长和器械条件。</li><li>用户提到疼痛、受伤、头晕或胸部不适时，计划里去掉相关训练，写明这不是医疗建议，并提醒先看医生再继续。</li></ul>
+<h2>哪些事还得用Keep</h2><p>跟练视频课、GPS 轨迹、手环和手表的心率数据、徽章和社区都留在 Keep。智能体负责排计划和做回顾，看不到你的动作，也量不了你跑了多远。</p>
+<h2>agent 需要什么能力</h2><p>必需： <code>write</code>. 有了更好： <code>web</code>. 缺少可选能力时，按上面写的替代办法做，并且会告诉你。</p>
+<h2>怎么用</h2>
+<p>装好这个 Skill 后，把上面那句话说给你的 agent。也可以自己生成：</p>
+<pre><code>git clone https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
+cd AnyAPP-to-PersonalAgents
+python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold keep --out SKILLS_DIR --lang zh</code></pre>
+<p><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/main/skills/anyapp-to-personalagents/catalog/keep.json">查看完整蓝图（JSON）</a></p>
+<h2>为什么收录Keep</h2><table><tr><th>使用情况</th><td>2026 年上半年平均月活 1860 万，此前为 2250 万（公司中期业绩）。 <a rel="nofollow noopener" href="https://stock.10jqka.com.cn/20260824/c679229249.shtml">来源</a></td></tr><tr><th>官方连接器</th><td>没有找到官方 MCP 或智能体连接器。 (核对于 2026-12-15)</td></tr></table>
+<h2>同一种循环的其他 App</h2><p><a href="goodreads.html">Goodreads</a> · <a href="rocket-money.html">Rocket Money</a></p>
+</main>
+<footer>AnyApp to Personal Agents 是 MIT 许可的开源项目，与文中任何 App 或公司无关联，App 名称只用来说明它重建的是哪件事。</footer>
+</body>
+</html>

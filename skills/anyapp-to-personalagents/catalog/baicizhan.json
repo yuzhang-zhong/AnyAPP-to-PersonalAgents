@@ -1,0 +1,132 @@
+{
+  "schema": 2,
+  "id": "baicizhan",
+  "app": {
+    "name": "Baicizhan",
+    "name_local": "百词斩",
+    "aliases": ["bai ci zhan", "百词斩App", "BCZ"],
+    "region": "CN",
+    "category": "vocabulary learning",
+    "usage": {
+      "en": "About 18.5 million active users at the end of September 2026, from a press post that cites an unnamed data platform; treat it as low confidence.",
+      "zh": "2026 年 9 月底活跃用户约 1850 万，出自一篇引用未具名数据平台的文章，可信度不高。"
+    },
+    "usage_source": "https://tech.ifeng.com/c/8wgP7j0esXS",
+    "connector": {
+      "en": "No official MCP server or agent connector found.",
+      "zh": "没有找到官方 MCP 或智能体连接器。"
+    },
+    "checked": "2026-12-15"
+  },
+  "verdict": "rebuild",
+  "loop": "coach",
+  "job": {
+    "en": "Build English vocabulary a little every day and have the words stay.",
+    "zh": "每天背一点英语单词，而且背了能记住。"
+  },
+  "behavior": {
+    "en": "Builds your word list from what you actually read: paste an article, paper or subtitle file and it picks the words you probably do not know, makes each a card with a memory hook and the sentence you met it in, and brings them back on a spaced schedule",
+    "zh": "从你真正在读的东西里给你攒词：贴一篇文章、论文或字幕，它挑出你多半不认识的词，每个做成一张卡，配一个助记和你遇到它的那句原文，再按间隔重复安排复习"
+  },
+  "unit": {
+    "name": {"en": "review session", "zh": "一次背词"},
+    "format": "text",
+    "size": {"default": 10, "min": 5, "max": 20, "unit": "minutes"}
+  },
+  "ask_once": [
+    {"en": "What do you read in English, and what is it for: an exam, papers in your field, work, shows?", "zh": "平时读哪些英文材料？为了什么：考试、专业论文、工作，还是追剧？"},
+    {"en": "What is your level? An exam score, or tell me three words from your last reading that you had to look up.", "zh": "现在什么水平？说个考试分数，或者说三个上次阅读时查过的词。"},
+    {"en": "How many new words a day, and when do you review?", "zh": "每天新学几个词？什么时候复习？"}
+  ],
+  "sources": [
+    {"en": "The text the person pastes or uploads: an article, a paper, subtitles, an email.", "zh": "用户贴进来或上传的文本：文章、论文、字幕、邮件。"},
+    {"en": "A learner's dictionary found by web search, for the meaning in this context, pronunciation and common collocations.", "zh": "联网查到的学习型词典，用来确认这个语境下的词义、发音和常见搭配。"},
+    {"en": "The cards already in the deck and how each was graded.", "zh": "卡组里已有的卡片和每张的作答记录。"}
+  ],
+  "stages": [
+    {
+      "id": "intake",
+      "do": {
+        "en": "Read the text and pick the words and phrases this person probably does not know, judged by their level and by the cards they already have. Show the list and let them strike out the ones they know.",
+        "zh": "读用户给的文本，结合他的水平和已有卡片，挑出他多半不认识的词和短语。把词表给他看，认识的让他划掉。"
+      },
+      "needs": []
+    },
+    {
+      "id": "cards",
+      "do": {
+        "en": "For each remaining word, `app.py card add --front WORD --back \"...\" --tag TOPIC --source \"title of the text\"`. The back holds the meaning in this context, the sentence from the text, and one memory hook: a word root, a sound-alike or a vivid image.",
+        "zh": "剩下的每个词用 `app.py card add --front 单词 --back \"...\" --tag 主题 --source \"文本标题\"` 存成卡片。背面写这个语境下的意思、原文里的那句话，以及一个助记：词根、谐音或者一个画面。"
+      },
+      "needs": []
+    },
+    {
+      "id": "verify",
+      "do": {
+        "en": "Check each new card's meaning, part of speech and pronunciation against a learner's dictionary, and correct any memory hook that rests on a false word origin.",
+        "zh": "对照学习型词典核对每张新卡的词义、词性和发音；助记如果用了错误的词源，改掉。"
+      },
+      "needs": ["web"],
+      "fallback": {
+        "web": {
+          "en": "Keep the meanings you are sure of, mark the others as unconfirmed on the card, and label every word-root hook as a memory aid, not etymology.",
+          "zh": "有把握的词义保留，没把握的在卡片上标「未核实」；所有词根类助记都注明只是帮助记忆，不代表真实词源。"
+        }
+      }
+    },
+    {
+      "id": "session",
+      "do": {
+        "en": "`app.py plan` returns the cards due today and the new ones that fit. Show each word inside its original sentence, wait for the meaning, then show the back and record `app.py grade CARD_ID again|hard|good|easy`.",
+        "zh": "`app.py plan` 给出今天到期的卡片和可以新学的卡片。每个词放回原句里出题，等用户说出意思，再亮出背面，并用 `app.py grade 卡片号 again|hard|good|easy` 记录。"
+      },
+      "needs": []
+    },
+    {
+      "id": "wrap",
+      "do": {
+        "en": "Say how many words were reviewed, which were missed and how many are due tomorrow, then `app.py log` the session. On request, `app.py export` the cards to a file and `kit.py deck --in cards.json --out deck` to make a deck Anki can import.",
+        "zh": "说一下今天复习了多少词、错了哪些、明天有多少到期，然后用 `app.py log` 记录。用户需要时，先 `app.py export` 把卡片导出成文件，再用 `kit.py deck --in cards.json --out deck` 生成可以导入 Anki 的卡组。"
+      },
+      "needs": []
+    }
+  ],
+  "caps": {"required": ["write"], "preferred": ["web"]},
+  "state": {
+    "profile": {"new_per_day": 12, "rhythm": "daily 21:00"},
+    "arms": ["source"]
+  },
+  "rhythm": {"trigger": "schedule", "default": {"en": "daily 21:00", "zh": "每天 21:00"}},
+  "feedback": {
+    "signal": {
+      "en": "Each word is graded again, hard, good or easy, and the words the person strikes from a proposed list show their real level.",
+      "zh": "每个词记为 again、hard、good 或 easy；用户从候选词表里划掉哪些词，也反映出他的真实水平。"
+    },
+    "tunes": [
+      {"en": "when each word returns", "zh": "每个词什么时候再出现"},
+      {"en": "how many new words a day", "zh": "每天新学几个词"},
+      {"en": "how hard a word must be to get picked", "zh": "多难的词才会被挑出来"},
+      {"en": "which kind of memory hook is used", "zh": "用哪种助记方式"}
+    ]
+  },
+  "checks": [
+    {"en": "Every card's word comes from a text the person supplied, and the card quotes the sentence it appeared in.", "zh": "每张卡的词都出自用户给的文本，卡片上引用了它出现的那句话。"},
+    {"en": "The meaning on the card is the one used in that sentence, confirmed against a dictionary or marked unconfirmed.", "zh": "卡片上的词义就是那句话里的意思，对照词典确认过，否则标明未核实。"},
+    {"en": "No word is added twice, and no word the person struck out is added.", "zh": "没有重复添加的词，用户划掉的词也没有被加进去。"},
+    {"en": "Every card shown in the session was graded.", "zh": "这次出过的每张卡都记了结果。"}
+  ],
+  "stays_in_app": {
+    "en": "Baicizhan's picture cards, its ready-made exam word books, the check-in calendar and study groups. This deck holds only words from your own reading.",
+    "zh": "百词斩的图片卡、现成的考试词书、打卡日历和学习小组都留在百词斩。这里的卡组只收你自己阅读中遇到的词。"
+  },
+  "example": {
+    "ask": {
+      "en": "Baicizhan keeps giving me words I never see. Here is the paper I have to present on Friday. Make my word list from it.",
+      "zh": "百词斩背的词我平时根本见不到。这是我周五要讲的那篇论文，从里面给我做词表。"
+    },
+    "result": {
+      "en": "A list of 31 candidate words from the paper; you strike out 9. The other 22 become cards, for example \"ablation: removing one part of a model to see what it contributes\", with the sentence from section 4. Twelve new words a day at 21:00, with missed ones back the next day.",
+      "zh": "从论文里挑出 31 个候选词，你划掉 9 个，剩下 22 个做成卡片，比如「ablation：去掉模型的某一部分，看它起多大作用」，并附上第 4 节里的原句。每天 21:00 学 12 个新词，答错的第二天再出现。"
+    }
+  }
+}

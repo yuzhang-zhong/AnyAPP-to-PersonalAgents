@@ -1,0 +1,137 @@
+{
+  "schema": 2,
+  "id": "camscanner",
+  "app": {
+    "name": "CamScanner",
+    "name_local": "扫描全能王",
+    "aliases": ["cam scanner", "全能扫描王"],
+    "region": "CN",
+    "category": "scanning and documents",
+    "usage": {
+      "en": "Its parent INTSIG reports 199 million monthly active users across its main consumer products in the first half of 2026; CamScanner alone is not broken out.",
+      "zh": "母公司合合信息披露 2026 年上半年主要 C 端产品月活 1.99 亿，没有单列扫描全能王。"
+    },
+    "usage_source": "https://m.tech.china.com/articles/20260821/202608211946407.html",
+    "connector": {
+      "en": "None for the app. The parent's TextIn OCR service has an MCP server, which is a developer tool, not the app.",
+      "zh": "App 本身没有。母公司的 TextIn OCR 服务有 MCP，那是开发者工具，不是这个 App。"
+    },
+    "checked": "2026-12-15"
+  },
+  "verdict": "companion",
+  "loop": "studio",
+  "job": {
+    "en": "Get paper into the phone as clean, findable documents.",
+    "zh": "把纸质的东西变成手机里干净、找得到的文件。"
+  },
+  "behavior": {
+    "en": "Takes a folder of scans and photos of paper and returns named, dated, searchable documents plus one table of what each contains: who sent it, the amount, the date that matters",
+    "zh": "把一文件夹的扫描件和拍下来的纸质材料，整理成有名字、有日期、搜得到的文件，再给一张表说明每份里有什么：谁发的、金额多少、哪个日期要紧"
+  },
+  "unit": {
+    "name": {"en": "filed batch", "zh": "一批归档好的文件"},
+    "format": "file",
+    "size": {"default": 20, "min": 1, "max": 200, "unit": "documents"}
+  },
+  "ask_once": [
+    {"en": "Where are the scans, and where should the filed copies go?", "zh": "扫描件在哪个文件夹？整理好的放到哪里？"},
+    {"en": "How do you want files named? Default: date, sender, what it is.", "zh": "文件怎么命名？默认是「日期 发件方 文件类型」。"},
+    {"en": "Which facts do you look up most: amounts, due dates, policy numbers, names?", "zh": "你最常要查的是什么：金额、截止日期、保单号，还是姓名？"}
+  ],
+  "sources": [
+    {"en": "The person's own scans and photos: PDF, JPG, PNG, HEIC.", "zh": "用户自己的扫描件和照片：PDF、JPG、PNG、HEIC。"},
+    {"en": "The index of batches filed before, to keep names and categories consistent.", "zh": "之前归档批次的索引，保证命名和分类前后一致。"}
+  ],
+  "stages": [
+    {
+      "id": "intake",
+      "do": {
+        "en": "`app.py job new --input FILES...` opens the job and records a checksum of every file. Never edit or delete the originals.",
+        "zh": "`app.py job new --input 文件...` 开一单，并给每个文件记下校验值。原件绝不修改、绝不删除。"
+      },
+      "needs": ["files"]
+    },
+    {
+      "id": "read",
+      "do": {
+        "en": "Read each page: look at the image yourself, or run OCR. Record the document type, sender, date, amounts and any reference number, with the page each came from.",
+        "zh": "逐页读：自己看图，或者跑 OCR。记下文件类型、发件方、日期、金额和编号，并注明出自第几页。"
+      },
+      "needs": ["vision"],
+      "fallback": {
+        "vision": {
+          "en": "Use local OCR (`tesseract`) if `kit.py caps` shows it. If there is neither, sort by file name and date only, and list the files that still need a human look.",
+          "zh": "如果 `kit.py caps` 显示有本地 OCR（tesseract）就用它。两样都没有时，只按文件名和日期整理，并列出还需要人看一眼的文件。"
+        }
+      }
+    },
+    {
+      "id": "file",
+      "do": {
+        "en": "Copy each document to the output folder under the agreed name, grouped by year and category. Multi-page documents become one PDF.",
+        "zh": "按约定的名字把每份文件复制到输出文件夹，按年份和类别分组。多页的合成一个 PDF。"
+      },
+      "needs": []
+    },
+    {
+      "id": "index",
+      "do": {
+        "en": "Write `index.csv` with one row per document: new name, type, sender, date, amount, reference, original file. Add a page with `kit.py page` that lists what needs action and by when.",
+        "zh": "写一份 `index.csv`，每份文件一行：新文件名、类型、发件方、日期、金额、编号、原文件。再用 `kit.py page` 出一页，列出哪些需要处理、什么时候到期。"
+      },
+      "needs": []
+    },
+    {
+      "id": "check",
+      "do": {
+        "en": "Count: every input appears exactly once in the index. Re-read three documents at random and compare each field with the page.",
+        "zh": "清点：每个输入文件在索引里恰好出现一次。随机抽三份重读，把每个字段和原页对一遍。"
+      },
+      "needs": []
+    },
+    {
+      "id": "deliver",
+      "do": {
+        "en": "Report how many were filed, which could not be read and what needs action soonest. `app.py job done JOB --output ...`, then `app.py log`.",
+        "zh": "汇报归档了多少份、哪些没读出来、最先要处理的是什么。`app.py job done 单号 --output ...`，再 `app.py log`。"
+      },
+      "needs": []
+    }
+  ],
+  "caps": {"required": ["write", "files"], "preferred": ["vision"]},
+  "state": {
+    "profile": {"naming": "date sender type"},
+    "arms": ["category"]
+  },
+  "rhythm": {"trigger": "on-demand", "default": {"en": "when a new batch arrives", "zh": "有新一批文件的时候"}},
+  "feedback": {
+    "signal": {
+      "en": "The person renames or moves a file, or says a field is wrong.",
+      "zh": "用户改了某个文件名、挪了位置，或者指出某个字段不对。"
+    },
+    "tunes": [
+      {"en": "the naming rule", "zh": "命名规则"},
+      {"en": "the category list", "zh": "分类列表"},
+      {"en": "which fields the index carries", "zh": "索引里放哪些字段"}
+    ]
+  },
+  "checks": [
+    {"en": "Input count equals index rows, and no original was changed (checksums match).", "zh": "输入文件数等于索引行数，原件没有被改动（校验值一致）。"},
+    {"en": "Every amount and date in the index was read from the page, never guessed; unreadable fields are left blank and flagged.", "zh": "索引里的金额和日期都是从页面上读出来的，不靠猜；读不清的留空并标出来。"},
+    {"en": "No two documents share a name.", "zh": "没有两份文件重名。"}
+  ],
+  "stays_in_app": {
+    "en": "Taking the picture, edge detection and flattening the page. Scan with the app; hand the pile to the agent.",
+    "zh": "拍照、识别边缘、把纸拉平这些还是用扫描全能王。用它扫，扫完把这一堆交给智能体。"
+  },
+  "example": {
+    "ask": {
+      "en": "Here are 43 scans from this year's paperwork. File them and tell me what I still owe.",
+      "zh": "这是今年的 43 份扫描件，帮我归档，再告诉我还有哪些钱没交。"
+    },
+    "result": {
+      "en": "43 files renamed like \"2026-03-14 State Grid electricity bill.pdf\" in folders by year and category, an index.csv, and a page listing 3 bills still due with their dates.",
+      "zh": "43 份文件改成「2026-03-14 国家电网 电费单.pdf」这样的名字，按年份和类别放好，附一份 index.csv，以及一页列出 3 张还没交的账单和各自的截止日期。"
+    }
+  }
+}

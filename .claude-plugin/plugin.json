@@ -1,0 +1,27 @@
+{
+  "name": "anyapp-to-personalagents",
+  "description": "Turn any app into a skill your personal agent runs for you: it rebuilds what the app is for, for one person, instead of operating the app.",
+  "version": "2.0.0",
+  "author": {
+    "name": "yuzhang-zhong",
+    "url": "https://github.com/yuzhang-zhong"
+  },
+  "homepage": "https://github.com/yuzhang-zhong/anyapp-to-personalagents",
+  "repository": "https://github.com/yuzhang-zhong/anyapp-to-personalagents",
+  "license": "MIT",
+  "keywords": [
+    "agent-skills",
+    "agent-skill",
+    "claude-skill",
+    "codex-skill",
+    "openclaw-skill",
+    "hermes-skill",
+    "personal-agent",
+    "app-to-skill",
+    "blueprint",
+    "catalog"
+  ],
+  "skills": [
+    "./skills"
+  ]
+}

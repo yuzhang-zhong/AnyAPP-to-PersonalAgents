@@ -1,0 +1,222 @@
+{
+  "schema": 2,
+  "id": "grammarly",
+  "app": {
+    "name": "Grammarly",
+    "name_local": null,
+    "aliases": [
+      "Grammarly (Superhuman)",
+      "grammerly",
+      "语法检查 Grammarly"
+    ],
+    "region": "US",
+    "category": "writing",
+    "usage": {
+      "en": "More than 40 million daily users and 50,000 organizations (company press release, 29 October 2025, when the company took the name Superhuman).",
+      "zh": "日活用户超过 4000 万，服务 5 万家机构（公司新闻稿，2025 年 10 月 29 日，当时公司更名为 Superhuman）。"
+    },
+    "usage_source": "https://www.businesswire.com/news/home/20251029236844/en",
+    "connector": {
+      "en": "No official MCP server or agent connector found for the Grammarly writing assistant. Its sibling products Superhuman Mail and Superhuman Docs do have connectors.",
+      "zh": "Grammarly 写作助手本身没有找到官方 MCP 或智能体连接器。同公司的 Superhuman Mail 和 Superhuman Docs 有连接器。"
+    },
+    "checked": "2026-12-15"
+  },
+  "verdict": "rebuild",
+  "loop": "studio",
+  "job": {
+    "en": "Send writing that is correct and clear without it sounding like someone else wrote it.",
+    "zh": "发出去的文字没有错、读着清楚，而且不像别人替你写的。"
+  },
+  "behavior": {
+    "en": "Edits a draft in your own voice: returns a clean version and a short list of changes with reasons, and keeps a style sheet of the words you use and avoid that grows with every edit you accept or reject",
+    "zh": "按你自己的口吻改稿：给回一份干净的版本和一张简短的修改清单，每条都说明理由；同时维护一份文风表，记下你爱用和不用的词，每次你接受或退回修改，它都会更新"
+  },
+  "unit": {
+    "name": {
+      "en": "edited draft",
+      "zh": "一份改好的稿子"
+    },
+    "format": "text",
+    "size": {
+      "default": 600,
+      "min": 30,
+      "max": 5000,
+      "unit": "words"
+    }
+  },
+  "ask_once": [
+    {
+      "en": "Paste two or three things you wrote and were happy with, so the editor can hear your voice.",
+      "zh": "贴两三段你自己写的、比较满意的文字，让我先熟悉你的口吻。"
+    },
+    {
+      "en": "Which words or habits do you never want in your writing?",
+      "zh": "有哪些词或写法，你绝对不想出现在自己的文字里？"
+    },
+    {
+      "en": "How heavy should edits be: fix errors only, tighten, or rewrite freely?",
+      "zh": "改到什么程度：只改错、收紧一些，还是可以放手重写？"
+    },
+    {
+      "en": "Which language and variety do you write in, and for whom most often?",
+      "zh": "你用哪种语言写（比如美式还是英式英语）？最常写给谁看？"
+    }
+  ],
+  "sources": [
+    {
+      "en": "The draft the person hands over, as text or a file.",
+      "zh": "用户交来的稿子，文字或文件都行。"
+    },
+    {
+      "en": "The style sheet in the state folder: samples, words to use, words to avoid, sign-offs.",
+      "zh": "状态文件夹里的文风表：范文、常用词、禁用词、落款方式。"
+    },
+    {
+      "en": "A dictionary or usage guide found by web search, for a point of usage that is in doubt.",
+      "zh": "联网查到的词典或用法指南，用来确认拿不准的用法。"
+    }
+  ],
+  "stages": [
+    {
+      "id": "intake",
+      "do": {
+        "en": "Save the draft as a file and open a job with `app.py job new --input draft.md`. Note who it is for and what it must achieve.",
+        "zh": "把稿子存成文件，用 `app.py job new --input draft.md` 开一单。记下这篇写给谁、要达到什么目的。"
+      },
+      "needs": [
+        "files"
+      ]
+    },
+    {
+      "id": "edit",
+      "do": {
+        "en": "Read `style.md` in the state folder, then edit at the agreed weight: fix errors, cut filler, untangle long sentences, and keep the person's own words wherever they work.",
+        "zh": "先读状态文件夹里的 `style.md`，再按约定的力度改：改错、删废话、拆开绕的长句；用户自己的说法只要通顺就保留。"
+      },
+      "needs": []
+    },
+    {
+      "id": "verify",
+      "do": {
+        "en": "For any usage, spelling or fact you are unsure of, look it up before changing it.",
+        "zh": "用法、拼写或事实拿不准的地方，先查清楚再改。"
+      },
+      "needs": [
+        "web"
+      ],
+      "fallback": {
+        "web": {
+          "en": "Leave the doubtful passage as written and list it under \"not checked\" so the person can decide.",
+          "zh": "拿不准的地方保持原样，列到「未核实」里，让用户自己决定。"
+        }
+      }
+    },
+    {
+      "id": "check",
+      "do": {
+        "en": "Compare the edit with the original sentence by sentence. Where an edit would change the meaning, a number, a name or a commitment, restore the original and flag it instead.",
+        "zh": "把改稿和原稿逐句对一遍。凡是会改变意思、数字、人名或承诺的修改，都恢复原文，改成提醒。"
+      },
+      "needs": []
+    },
+    {
+      "id": "deliver",
+      "do": {
+        "en": "Return the clean version first, then up to eight changes with a one-line reason each, then the flags. `app.py job done JOB --output edited.md` and `app.py log`.",
+        "zh": "先给干净的版本，再列最多八条修改、每条一句理由，最后是提醒事项。`app.py job done 单号 --output edited.md`，再 `app.py log`。"
+      },
+      "needs": []
+    },
+    {
+      "id": "learn",
+      "do": {
+        "en": "When the person accepts or rejects a change, add one line to `style.md`: a word they keep, a word they never use, or a habit to respect. `app.py rate last STARS --note` records how the edit landed.",
+        "zh": "用户接受或退回某条修改时，在 `style.md` 里加一行：他保留的词、他不用的词，或要尊重的写作习惯。用 `app.py rate last 分数 --note` 记下这次改得怎么样。"
+      },
+      "needs": []
+    }
+  ],
+  "caps": {
+    "required": [
+      "write",
+      "files"
+    ],
+    "preferred": [
+      "web"
+    ]
+  },
+  "state": {
+    "profile": {
+      "weight": "tighten",
+      "variant": "en-US"
+    },
+    "arms": [
+      "genre",
+      "audience"
+    ]
+  },
+  "rhythm": {
+    "trigger": "on-demand",
+    "default": {
+      "en": "whenever there is a draft",
+      "zh": "有稿子要改的时候"
+    }
+  },
+  "feedback": {
+    "signal": {
+      "en": "Which changes the person accepts, which they reject, and a 1-5 rating of the edit.",
+      "zh": "用户接受了哪些修改、退回了哪些，以及给这次改稿打的 1 到 5 分。"
+    },
+    "tunes": [
+      {
+        "en": "the style sheet: words to use and words to avoid",
+        "zh": "文风表：常用词和禁用词"
+      },
+      {
+        "en": "how heavy the edits are",
+        "zh": "改动的力度"
+      },
+      {
+        "en": "how formal each kind of writing is",
+        "zh": "每类文字的正式程度"
+      },
+      {
+        "en": "which changes are explained",
+        "zh": "哪些修改需要解释"
+      }
+    ]
+  },
+  "checks": [
+    {
+      "en": "No fact, number, name, date or commitment differs from the original unless it is listed as a flag.",
+      "zh": "事实、数字、人名、日期和承诺都和原稿一致，有出入的都列在提醒里。"
+    },
+    {
+      "en": "No word from the avoid list appears in the edited version.",
+      "zh": "改好的稿子里没有禁用词表里的词。"
+    },
+    {
+      "en": "Every change in the list has a reason, and the list has at most eight items.",
+      "zh": "修改清单里每条都有理由，总数不超过八条。"
+    },
+    {
+      "en": "The edited version is no longer than the original unless the person asked for more.",
+      "zh": "改稿不比原稿长，除非用户要求扩写。"
+    }
+  ],
+  "stays_in_app": {
+    "en": "Checking as you type inside every app and browser field. The agent edits a draft you hand it; it does not sit in your keyboard.",
+    "zh": "在各个 App 和浏览器输入框里边打字边检查，这还是 Grammarly 的事。智能体只改你交给它的稿子，不会待在你的键盘里。"
+  },
+  "example": {
+    "ask": {
+      "en": "Be my Grammarly for this update to the board. Tighten it, keep it sounding like me, and don't touch the numbers.",
+      "zh": "帮我当一回 Grammarly，改改这封给董事会的进展邮件。收紧一点，还得像我写的，数字别动。"
+    },
+    "result": {
+      "en": "The update cut from 540 to 390 words, six changes each with a one-line reason, and one flag: \"Q3\" in paragraph 2 but \"third quarter of 2025\" in paragraph 4, left for you to settle.",
+      "zh": "邮件从 540 词改到 390 词，六条修改各附一句理由，另有一条提醒：第 2 段写的是「Q3」，第 4 段写的是「third quarter of 2025」，留给你自己定。"
+    }
+  }
+}
