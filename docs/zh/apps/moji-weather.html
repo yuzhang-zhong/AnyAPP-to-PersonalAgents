@@ -50,8 +50,8 @@ footer{color:var(--mute);font-size:.9rem;padding:40px 20px}.hidden{display:none}
 <h2>具体分哪几步</h2>
 <ol class="steps">
 <li><strong>规划</strong> 读 <code>app.py plan</code> 给的任务单。任务单里的主题就是今天放在最前面的那个决定；队列里有要求（比如周六爬山）就先回答它。再根据用户资料列出今天要做决定的几个时间点，各自写上地点和钟点。</li>
-<li><strong>看预报</strong> <small>(web)</small> 查出清单上每个地点、每个钟点的公开预报：气温、体感温度、降水概率和雨量、风力、空气质量，以及正在生效的官方预警。记下来源和发布时间。<br><small>没有 <code>web</code>: 请用户把今天这几个地点的预报贴过来，照着它来写。用户贴不了，就只发一句「今天的预报没能查到」，不凭印象给任何建议。</small></li>
-<li><strong>给建议</strong> 根据对应钟点的预报和用户资料里他自己的标准，把每个时间点变成一个决定：通勤穿几层、带不带雨具；每个计划是照常、改时间还是取消。两天以后的计划只说「目前可以」，并写明哪天再确认。</li>
+<li><strong>看预报</strong> <small>(web)</small> 查出清单上每个地点、每个钟点的公开预报：气温、体感温度、降水概率和雨量、风力、空气质量，以及正在生效的官方预警。记下来源和发布时间。把记录存成 <code>forecast.json</code>：<code>source</code>、带时区的 <code>issued</code>、<code>places</code>（每个地点的逐小时数据：<code>time</code>、<code>temp</code>、<code>feels</code>、<code>rain_pct</code>、<code>rain_mm</code>、<code>wind</code>、<code>aqi</code>）和 <code>warnings</code>（<code>place</code>、<code>kind</code>、<code>level</code>、<code>issuer</code>、<code>from</code>、<code>until</code>）。<br><small>没有 <code>web</code>: 请用户把今天这几个地点的预报贴过来，照着它来写。用户贴不了，就只发一句「今天的预报没能查到」，不凭印象给任何建议。</small></li>
+<li><strong>给建议</strong> 根据对应钟点的预报和用户资料里他自己的标准，把每个时间点变成一个决定：通勤穿几层、带不带雨具；每个计划是照常、改时间还是取消。两天以后的计划只说「目前可以」，并写明哪天再确认。把这些时间点和资料里的标准写进 <code>points.json</code>，运行 <code>kit.py weather --forecast forecast.json --points points.json --out brief.txt</code>：它按每个时间点取对应钟点的预报，按这些标准定穿衣和雨具，雨、风或空气质量超过标准的计划标成「再想想」，预警放在最前面，并写出一份简报初稿供修改。它列出的问题，比如预报过期、某个时间点没有预报，都要先解决再写简报。</li>
 <li><strong>写稿</strong> 写简报：每个决定一行，先说决定，再写钟点和依据的数字。有官方预警就放在最前面，再提一句今天最可能变的是什么，末尾写上来源和发布时间。全文不超过 250 个汉字或 150 个英文词。</li>
 <li><strong>核对</strong> 把简报里的每个数字和记下的预报对一遍，每个钟点和用户的日程对一遍。依据的预报超过十二小时，或者根本没有预报依据的那一行，直接删掉。</li>
 <li><strong>交付</strong> 用纯文字把简报发出去。<code>app.py log 单元号 --title &quot;...&quot; --summary &quot;...&quot;</code> 记录；晚上请用户打 1 到 5 分，问一句穿衣建议是偏厚了还是偏薄了，再用 <code>app.py rate last 分数 --note &quot;...&quot;</code> 存下来。</li>
