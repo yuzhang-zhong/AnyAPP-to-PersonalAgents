@@ -51,7 +51,7 @@ footer{color:var(--mute);font-size:.9rem;padding:40px 20px}.hidden{display:none}
 <ol class="steps">
 <li><strong>记录</strong> 用户报告一次训练后，把这次量到的数字记成一条：<code>app.py add --kind run --value 35 --unit min --also km=5.2 --note &quot;...&quot;</code>，kind 写实际练的项目。再用 <code>app.py add --kind effort --value 6</code> 记下吃力程度。提到疼痛就写进 note，并按检查项里的疼痛规则处理。</li>
 <li><strong>回顾</strong> <code>app.py plan</code> 会说明周回顾是否到期、覆盖哪一周：到回顾日为止的七天，所以晚几天做，回顾的仍是周一到周日。到期时运行 <code>app.py review</code>，用户随时要回顾也可以直接运行。它返回每类训练的分钟数和距离、和上一周相比的变化、平均吃力程度以及目标完成情况。</li>
-<li><strong>写稿</strong> 只根据这些数字写回顾：练了什么、有什么变化、哪一点做得好。再排下一周：总时长最多加 10%；平均吃力程度超过 8 或者有缺练就持平或减量。每次训练写成一张卡，包含热身、主项和放松。</li>
+<li><strong>写稿</strong> 只根据这些数字写回顾：练了什么、有什么变化、哪一点做得好。再排下一周：总时长最多加 10%；平均吃力程度超过 8 或者有缺练就持平或减量。每次训练写成一张卡，包含热身、主项和放松。把各次训练写进 <code>sessions.json</code>（title、start、minutes），运行 <code>app.py progress sessions.json</code>：它从账本读出上周的分钟数、平均吃力程度和缺练次数，告诉你计划有没有超过上限。ok 为 false 就缩短或删掉几节课再查，查过才能发出去。</li>
 <li><strong>写指导</strong> <small>(web)</small> 对照公开的训练参考资料核对进阶幅度和不熟悉的动作，并在计划里写明参考了什么。<br><small>没有 <code>web</code>: 只用常见动作，按 10% 的规则来排，并说明这周的计划没有对照参考资料核对。</small></li>
 <li><strong>渲染</strong> <code>kit.py page --in week.md --out week.html</code> 出回顾和训练卡，<code>kit.py ics --in sessions.json --out next-week.ics</code> 把各次训练排进日历，日期用用户能练的那几天。</li>
 <li><strong>交付</strong> 发出页面和日历文件，用一句话说下周第一次练什么。<code>app.py log</code> 记录这次回顾，请用户给计划打 1 到 5 分。</li>

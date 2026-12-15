@@ -90,9 +90,11 @@ The Xiachufang blueprint asked the agent to merge a week of recipes into one sho
 
 The Rocket Money blueprint asked the agent to run `app.py add` once per CSV row and to skip rows already in the ledger: a three-month card export is a few hundred commands, and a dropped or doubled row changes every total. Version 2.11 adds `app.py import FILE.csv`. It recognises the usual date, amount, category and merchant columns, reads amounts such as `"-1,204.10"`, `(11.99)` and `¥35.50` and dates such as `2026年11月5日`, asks for `--date-order` when a date such as `03/04/2026` could be read either way, leaves out rows already recorded, and lists the rows it skipped as transfers or could not read, with sums for each group. `--dry-run` shows all of this before anything is written. This has a test; no fresh session has run it.
 
+The Keep and Nike Run Club blueprints told the agent to raise weekly minutes by at most 10 percent and to hold after a hard week or a missed session, but left the arithmetic to the agent, which had to add up last week's entries, average the effort ratings and remember what it had planned. Version 2.12 adds `app.py progress NEXT.json`, which reads the same sessions file that goes to the calendar, takes last week's minutes and mean effort from the ledger, counts a session planned last week with nothing recorded that day as missed, and says whether the plan stays within the limit and by how many minutes it goes over. With no minutes in the week before it sets no limit and says to start small. `--last`, `--effort` and `--missed` let Nike Run Club, which keeps no ledger, pass the person's own numbers. This has a test; no fresh session has run it.
+
 ## What was not tested?
 
-- The 2.1 fixes were checked by the second round. The changes in 2.2 to 2.11 were checked by the test suite and by hand, not by another fresh session.
+- The 2.1 fixes were checked by the second round. The changes in 2.2 to 2.12 were checked by the test suite and by hand, not by another fresh session.
 - A guide skill or the Jianying skill in a fresh session. Those blueprints were only walked through by the maintainer.
 - A rough cut from real footage. `kit.py cut` was run on generated test clips: a landscape clip with sound, a portrait clip without, and a still.
 - A full agent turn on OpenClaw and Hermes Agent. Both hosts load the skill and three generated skills (validators pass, skills listed as ready), but no model key was available to run a conversation there.
