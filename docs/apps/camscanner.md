@@ -22,8 +22,8 @@ Get paper into the phone as clean, findable documents.
    - Without `vision`: Use local OCR (`tesseract`) if `kit.py caps` shows it. If there is neither, sort by file name and date only, and list the files that still need a human look.
 3. **File** Copy each document to the output folder under the agreed name, grouped by year and category. A document photographed as several pages becomes one PDF: `kit.py pdf --images PAGE1 PAGE2 ... --out NAME.pdf`, pages in reading order.
 4. **Index** Write `index.csv` with one row per document: new name, type, sender, date, amount, reference, original file. Add a page with `kit.py page` that lists what needs action and by when.
-5. **Check** Count: every input appears exactly once in the index. Re-read three documents at random and compare each field with the page.
-6. **Deliver** Report how many were filed, which could not be read and what needs action soonest. `app.py job done JOB --output ...`, then `app.py log`.
+5. **Check** `app.py job done JOB --output ... --index index.csv` checks that every input appears exactly once in the index's original-file column and that no new name repeats; fix what it lists and run it again. Re-read three documents at random and compare each field with the page.
+6. **Deliver** Report how many were filed, which could not be read and what needs action soonest. Then `app.py log`.
 
 ## What does it ask you, once?
 

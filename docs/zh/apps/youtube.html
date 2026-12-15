@@ -54,7 +54,7 @@ footer{color:var(--mute);font-size:.9rem;padding:40px 20px}.hidden{display:none}
 <li><strong>画地图</strong> 在话题转换的地方把字幕切成若干段，每段记下开始时间、结束时间和一句话的内容概括。再按用户想从视频里得到的东西，把每段标成核心、辅助或可跳过。</li>
 <li><strong>剪辑</strong> 按原来的先后顺序选段，直到总时长达到目标，误差不超过一分钟。每段写明开始时间、结束时间、时长和一句值得看的理由，最后用一句话交代没选进来的内容。</li>
 <li><strong>做笔记</strong> 用自己的话写六到十条笔记，每条标出对应的时间戳，原话最多引一个短句。再出五道只看选中片段就能答的小测题，每题附答案和时间戳。</li>
-<li><strong>交付</strong> 把片段清单、笔记和小测题（写成 <code>Q:</code>、<code>A:</code> 两行，页面上会变成翻面卡片）放进 <code>plan.md</code>，运行 <code>kit.py page --in plan.md --out watch-plan.html</code>。然后 <code>app.py job done 单号 --output watch-plan.html</code>，用 <code>app.py log</code> 记录并带上 <code>--tag subject=...</code>，请用户打 1 到 5 分。</li>
+<li><strong>交付</strong> 把片段清单（每段写成 <code>12:30-15:10</code> 加上理由）、笔记和小测题（写成 <code>Q:</code>、<code>A:</code> 两行，页面上会变成翻面卡片，每个答案带时间戳）放进 <code>plan.md</code>。运行 <code>kit.py timecheck --transcript transcript.txt --plan plan.md --target 分钟数 --questions 题数</code>，把它列出的问题全部改掉，再运行 <code>kit.py page --in plan.md --out watch-plan.html</code>。然后 <code>app.py job done 单号 --output watch-plan.html</code>，用 <code>app.py log</code> 记录并带上 <code>--tag subject=...</code>，请用户打 1 到 5 分。</li>
 </ol>
 <h2>它只问一次的问题</h2><ul><li>看这个视频是想得到什么：主要观点、操作步骤，还是某个具体问题的答案？</li><li>打算花多少分钟看？默认 20 分钟。</li><li>这个话题你已经了解多少？了解的部分计划里可以跳过。</li></ul>
 <h2>它怎么越用越懂你</h2><p>每份计划 1 到 5 分，加上「太长」「太单薄」「题太简单」这类一句话，以及用户说自己跳过了哪几段。</p><p>会调整：目标时长、保留多少背景铺垫、笔记写几条、小测题的难度。</p>

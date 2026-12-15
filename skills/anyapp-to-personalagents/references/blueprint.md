@@ -88,7 +88,7 @@ Notes on the engine:
   `unit.size.min` and `max`, or the depth by one step from -2 to 2.
 - `grade CARD_ID again|hard|good|easy` moves a card through review intervals of 1, 2, 4, 7, 15 and 30 days.
 - `review` compares the period (`week` or `month`) with the one before and checks goals.
-- `job new` records a checksum of every input, and `job done` reports any input that changed.
+- `job new` records a checksum of every input, and `job done` reports any input that changed. With `--index FILE.csv` it also checks that every input appears exactly once in the index's original-file column (`original file`, `原文件`, or the one named with `--column`) and that no new name repeats.
 - `today` says what is due and which commands to run next. A scheduler should call it first.
 
 Profile keys the engine reads from `state.profile`: `per_day` (feed and guide, default 1),
@@ -210,6 +210,7 @@ a complete input example for each.
 | `cut --in CUTLIST.csv --out FILE.mp4` | a rough cut: the shots of a cut list (`file,in,out,seconds,note`), clips and stills, joined at one size and frame rate (needs `ffmpeg`). The result's `timeline` gives each shot's place in the cut | `--check`, `--target`, `--captions FILE.srt`, `--width`, `--height`, `--fill` |
 | `feed --in FEED.json --out feed.xml` | a podcast feed | `--base-url` (without it the result is marked `degraded`: no app can subscribe to a local file) |
 | `photos --images FILE_OR_FOLDER...` | nothing: it reads photos and returns them in the order taken, by day, with `soft` on a photo far less sharp than the rest and `like` on one that looks nearly the same as an earlier one (needs `image`; without it, file times only) | `--out FILE.json`, `--within SECONDS` |
+| `timecheck --transcript FILE --plan FILE.md` | nothing: it checks that each time range in the plan (`12:30-15:10`) is near a line of the transcript, the ranges are in order and do not overlap, every other timestamp (notes, `A:` answers) falls inside a range, and the ranges add up to the target | `--target MINUTES`, `--within`, `--questions N`, `--slack SECONDS` |
 | `pdf --images PAGE1 PAGE2 ... --out FILE.pdf` | one PDF from page images, in the order given, each turned upright (needs `image`) | `--max-side` |
 | `compare --source FILE --result FILE` | nothing: it checks an edit or a translation against its source. Numbers that are in one text and not the other (as digits, so `12,500` equals `12500` and a month name beside a digit counts as its number), word counts, headings and paragraphs. Numbers written in words are not seen | `--avoid FILE` (words the result must not use), `--terms FILE` (`source = target` lines), `--structure`, `--no-longer` |
 
