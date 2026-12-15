@@ -1235,6 +1235,39 @@ class KitScripts(Base):
         self.assertIn("no time ranges", "\n".join(self.kit("timecheck", "--transcript", transcript, "--plan",
                                                          self.script("Just notes at 1:00.\n", "n.md"))["problems"]))
 
+    def test_shopping_adds_up_ingredients_across_recipes(self):
+        eggs = self.script("# 番茄炒蛋\n\n## 用料\n- 鸡蛋 3 个\n- 番茄两个\n- 猪肉 2 两\n- 盐 适量\n\n## 步骤\n1. 打蛋 2 分钟\n",
+                           "tomato-eggs.md")
+        pancakes = self.script("# Pancakes\n\n## Ingredients\n- 200 g flour\n- 2 eggs\n- 300 ml milk\n"
+                               "- 1 1/2 tbsp sugar\n- pinch of salt\n- 3 tomatoes, sliced\n\n## Steps\n"
+                               "1. Rest for 10 minutes.\n", "pancakes.md")
+        bread = self.script("# Bread\n\n- 0.5 kg flour\n- 1 tsp peanut oil\n- 350ml milk\n- 1 tomato\n"
+                            "- 2 tbsp butter\n- 30 g butter\n- 200 g 猪肉\n", "bread.md")
+        home = self.script("egg\n", "pantry.txt")
+        avoid = self.script("peanut\n", "avoid.txt")
+        out = self.kit("shopping", "--recipes", eggs, pancakes, bread, "--home", home, "--avoid", avoid,
+                       "--out", self.tmp / "list.md")
+        items = {(e["name"], e.get("unit")): e for e in out["items"]}
+        self.assertEqual(items[("flour", "g")]["amount"], 700)
+        self.assertEqual(items[("flour", "g")]["dishes"], ["pancakes", "bread"])
+        self.assertEqual(items[("milk", "ml")]["amount"], 650)
+        self.assertEqual(items[("sugar", "tbsp")]["amount"], 1.5)
+        self.assertEqual(items[("tomatoes", None)]["amount"], 4)             # "3 tomatoes" and "1 tomato"
+        self.assertEqual(items[("番茄", "个")]["amount"], 2)
+        self.assertEqual(items[("猪肉", "g")]["amount"], 300)                 # 2 两 and 200 g
+        self.assertTrue(items[("salt", None)]["to_taste"])
+        self.assertTrue(items[("eggs", None)]["at_home"])
+        self.assertTrue(items[("butter", "tbsp")]["mixed_units"])
+        self.assertFalse(out["ok"])
+        self.assertEqual(out["avoid"], [{"word": "peanut", "dish": "bread", "times": 1}])
+        lines = (self.tmp / "list.md").read_text(encoding="utf-8").splitlines()
+        self.assertIn("- [ ] flour 700 g · pancakes, bread", lines)
+        self.assertTrue(lines[-1].startswith("- [x] eggs 2 (at home)"))
+        big = self.script("## Ingredients\n- 800 g flour\n- 2 kg flour\n- ??\n", "big.md")
+        more = self.kit("shopping", "--recipes", big)
+        self.assertEqual((more["items"][0]["amount"], more["items"][0]["unit"]), (2.8, "kg"))
+        self.assertEqual(len(more["unparsed"]), 1)
+
     def test_compare_finds_changed_numbers_avoided_words_and_dropped_terms(self):
         source = self.script("# Offer\n\nWe ship on 05/03. The fee is 1,250.50 dollars for 3 seats, up 12% on 2025.\n\n"
                              "The product manager signs, and the product manager pays.\n", "draft.md")

@@ -86,9 +86,11 @@ Two more checks were still done by eye. The YouTube blueprint asks that every cu
 
 In the feed and guide loops one depth setting served every topic, so a note of "too hard" on a physics episode also made the next history episode simpler. Version 2.9 keeps a depth per topic (`topic_depth`): a depth note moves only the rated unit's topic, topics with no entry keep the general `depth`, and each brief carries the depth for its own topic. This has a test; no fresh session has run it.
 
+The Xiachufang blueprint asked the agent to merge a week of recipes into one shopping list and to confirm that every ingredient made it onto the list: adding up 200 g of flour here and 0.5 kg there across five dishes is arithmetic an agent can get wrong without noticing. Version 2.10 adds `kit.py shopping`, which reads the `## Ingredients` (or `## 用料`) list of each recipe, adds up the same ingredient across dishes (converting g and kg, ml and l, 斤 and 两), ticks what is at home, lists every line it could not read and every ingredient written in two different units, and searches each recipe for the person's allergens. The agent still rounds to what a shop sells, groups the list by aisle and reads each recipe for sauces and stock that a word search misses. This has a test; no fresh session has run it.
+
 ## What was not tested?
 
-- The 2.1 fixes were checked by the second round. The changes in 2.2 to 2.9 were checked by the test suite and by hand, not by another fresh session.
+- The 2.1 fixes were checked by the second round. The changes in 2.2 to 2.10 were checked by the test suite and by hand, not by another fresh session.
 - A guide skill or the Jianying skill in a fresh session. Those blueprints were only walked through by the maintainer.
 - A rough cut from real footage. `kit.py cut` was run on generated test clips: a landscape clip with sound, a portrait clip without, and a still.
 - A full agent turn on OpenClaw and Hermes Agent. Both hosts load the skill and three generated skills (validators pass, skills listed as ready), but no model key was available to run a conversation there.

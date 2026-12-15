@@ -28,6 +28,8 @@ the result says ``"degraded": true`` with a reason and the command exits 0.
         photos in the order taken, by day; soft and look-alike shots marked (needs Pillow)
   timecheck --transcript FILE --plan FILE.md [--target MINUTES] [--questions N]
         a watch plan's cuts: in the transcript, in order, adding up; notes inside the cuts
+  shopping --recipes A.md B.md ... [--home FILE] [--avoid FILE] [--out list.md]
+        one shopping list from the recipes' ingredient lists, amounts added up
   pdf   --images PAGE1 PAGE2 ... --out FILE.pdf              page images as one PDF (needs Pillow)
   compare --source FILE --result FILE [--avoid FILE] [--terms FILE] [--structure] [--no-longer]
         a check, not a renderer: the numbers, length and terms of an edit or a
@@ -1864,6 +1866,184 @@ def cmd_timecheck(args):
             "note": "Times are checked, not meaning: still read each note against the transcript at its time."}
 
 
+# ---------------------------------------------------------------- shopping (recipes -> one list)
+
+AMOUNT = r"(?:\d+\s+\d+/\d+|\d+/\d+|\d+(?:[.,]\d+)?|[½¼¾⅓⅔]|半|[一二两三四五六七八九十]+(?=\s*[个只颗根片瓣块把棵条张盒袋包罐瓶杯勺]))"
+UNIT_WORDS = {
+    "g": ("g", 1), "gram": ("g", 1), "grams": ("g", 1), "克": ("g", 1),
+    "kg": ("g", 1000), "kilogram": ("g", 1000), "kilograms": ("g", 1000), "千克": ("g", 1000), "公斤": ("g", 1000),
+    "斤": ("g", 500), "两": ("g", 50), "oz": ("g", 28.35), "lb": ("g", 453.6), "lbs": ("g", 453.6),
+    "ml": ("ml", 1), "毫升": ("ml", 1), "l": ("ml", 1000), "litre": ("ml", 1000), "liter": ("ml", 1000),
+    "litres": ("ml", 1000), "liters": ("ml", 1000), "升": ("ml", 1000),
+    "tbsp": ("tbsp", 1), "tablespoon": ("tbsp", 1), "tablespoons": ("tbsp", 1), "汤匙": ("tbsp", 1), "大勺": ("tbsp", 1),
+    "tsp": ("tsp", 1), "teaspoon": ("tsp", 1), "teaspoons": ("tsp", 1), "茶匙": ("tsp", 1), "小勺": ("tsp", 1),
+    "cup": ("cup", 1), "cups": ("cup", 1), "杯": ("杯", 1), "勺": ("勺", 1),
+    "clove": ("clove", 1), "cloves": ("clove", 1), "瓣": ("瓣", 1), "can": ("can", 1), "cans": ("can", 1),
+    "罐": ("罐", 1), "瓶": ("瓶", 1), "包": ("包", 1), "袋": ("袋", 1), "盒": ("盒", 1), "把": ("把", 1),
+    "根": ("根", 1), "片": ("片", 1), "块": ("块", 1), "颗": ("颗", 1), "棵": ("棵", 1), "条": ("条", 1),
+    "张": ("张", 1), "只": ("只", 1), "个": ("个", 1),
+}
+UNIT_RE = "|".join(sorted((re.escape(u) for u in UNIT_WORDS), key=len, reverse=True))
+QUANTITY_RE = re.compile(r"(?<![A-Za-z0-9./])(" + AMOUNT + r")\s*(" + UNIT_RE + r")?(?![a-zA-Z])", re.I)
+CN_NUMBERS = {"一": 1, "二": 2, "两": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9, "十": 10}
+TO_TASTE = ("to taste", "a pinch", "pinch", "as needed", "适量", "少许", "少量", "若干", "随意")
+INGREDIENT_HEADING = re.compile(r"^#{1,6}\s*(ingredients?|用料|食材|材料|配料|原料)\b", re.I)
+
+
+def amount_value(text):
+    text = text.strip()
+    fractions = {"½": 0.5, "¼": 0.25, "¾": 0.75, "⅓": 1 / 3, "⅔": 2 / 3, "半": 0.5}
+    if text in fractions:
+        return fractions[text]
+    if all(ch in CN_NUMBERS for ch in text):
+        if text == "十":
+            return 10
+        if text.startswith("十"):
+            return 10 + CN_NUMBERS.get(text[1:], 0)
+        if "十" in text:
+            tens, _, ones = text.partition("十")
+            return CN_NUMBERS[tens] * 10 + (CN_NUMBERS[ones] if ones else 0)
+        return CN_NUMBERS[text]
+    parts = text.split()
+    total = 0.0
+    for part in parts:
+        if "/" in part:
+            top, bottom = part.split("/")
+            total += float(top) / float(bottom)
+        else:
+            total += float(part.replace(",", "."))
+    return total
+
+
+def ingredient_key(name):
+    words = name.lower().split()
+    if words and re.fullmatch(r"[a-z]+", words[-1]) and len(words[-1]) > 3:
+        last = words[-1]
+        if re.search(r"(o|s|x|ch|sh)es$", last):
+            last = last[:-2]
+        elif last.endswith("ies"):
+            last = last[:-3] + "y"
+        elif last.endswith("s") and not last.endswith("ss"):
+            last = last[:-1]
+        words[-1] = last
+    return " ".join(words)
+
+
+def recipe_ingredients(path):
+    """Ingredient lines of one recipe: the list under an Ingredients / 用料 heading, else every list line."""
+    lines = read_text(path).splitlines()
+    picked, inside, any_heading = [], False, False
+    for number, line in enumerate(lines, 1):
+        stripped = line.strip()
+        if stripped.startswith("#"):
+            inside = bool(INGREDIENT_HEADING.match(stripped))
+            any_heading = any_heading or inside
+            continue
+        if inside and re.match(r"^([-*+]|\d+[.)])\s+", stripped):
+            picked.append((number, stripped))
+    if not any_heading:
+        picked = [(n, l.strip()) for n, l in enumerate(lines, 1) if re.match(r"^\s*[-*+]\s+", l)]
+    return picked
+
+
+def parse_ingredient(text):
+    """'- 200 g flour, sifted' -> {name, amount, unit}; amount None when to taste or not given."""
+    text = re.sub(r"^([-*+]|\d+[.)])\s+(\[[ xX]\]\s+)?", "", text).strip()
+    text = re.sub(r"[（(][^）)]*[）)]", "", text).strip()
+    taste = any(word in text.lower() for word in TO_TASTE)
+    for word in TO_TASTE:
+        text = re.sub(re.escape(word), " ", text, flags=re.I)
+    match = QUANTITY_RE.search(text)
+    amount = unit = None
+    if match:
+        amount = amount_value(match.group(1))
+        word = (match.group(2) or "").lower()
+        unit, factor = UNIT_WORDS.get(word, (None, 1)) if word else (None, 1)
+        amount *= factor
+        text = (text[:match.start()] + " " + text[match.end():])
+    name = re.split(r"[,，;；:：]", text)[0]
+    name = re.sub(r"^\s*(of|x)\s+", "", name.strip(), flags=re.I).strip(" .、-")
+    return {"name": name, "amount": amount, "unit": unit, "to_taste": taste and amount is None}
+
+
+def tidy_amount(value):
+    return int(value) if abs(value - round(value)) < 1e-6 else round(value, 2)
+
+
+def cmd_shopping(args):
+    recipes = [Path(p) for p in args.recipes]
+    home = {ingredient_key(n) for n in list_lines(args.home)} if args.home else set()
+    rows, unparsed, problems = {}, [], []
+    for recipe in recipes:
+        dish = recipe.stem
+        found = recipe_ingredients(recipe)
+        if not found:
+            problems.append(f"{recipe.name}: no ingredient list found (a list under an `## Ingredients` or "
+                            "`## 用料` heading)")
+        for number, line in found:
+            item = parse_ingredient(line)
+            if not re.search(r"[^\W\d_]", item["name"]):           # no letter left: not an ingredient line
+                unparsed.append(f"{recipe.name}:{number}: {line}")
+                continue
+            key = (ingredient_key(item["name"]), item["unit"] if item["amount"] is not None else "to taste")
+            row = rows.setdefault(key, {"name": item["name"], "amount": 0.0, "unit": item["unit"],
+                                        "dishes": [], "counted": item["amount"] is not None})
+            if item["amount"] is not None:
+                row["amount"] += item["amount"]
+            if dish not in row["dishes"]:
+                row["dishes"].append(dish)
+    by_name = {}
+    for (key, unit) in rows:
+        by_name.setdefault(key, []).append(unit)
+    items = []
+    for (key, unit), row in rows.items():
+        entry = {"name": row["name"], "dishes": row["dishes"]}
+        if row["counted"]:
+            amount = row["amount"]
+            if unit == "g" and amount >= 1000:
+                entry.update(amount=tidy_amount(amount / 1000), unit="kg")
+            elif unit == "ml" and amount >= 1000:
+                entry.update(amount=tidy_amount(amount / 1000), unit="l")
+            else:
+                entry.update(amount=tidy_amount(amount), unit=unit)
+        else:
+            entry["to_taste"] = True
+        if key in home:
+            entry["at_home"] = True
+        if len(by_name[key]) > 1:
+            entry["mixed_units"] = True
+        items.append(entry)
+    items.sort(key=lambda e: (bool(e.get("at_home")), e["name"].lower()))
+    mixed = sorted({e["name"] for e in items if e.get("mixed_units")})
+    if mixed:
+        problems.append("listed in different units, so not added up: " + ", ".join(mixed) +
+                        ". Convert by hand or buy both.")
+    avoided = []
+    for word in (list_lines(args.avoid) if args.avoid else []):
+        for recipe in recipes:
+            hits = times_in(word, read_text(recipe))
+            if hits:
+                avoided.append({"word": word, "dish": recipe.stem, "times": hits})
+                problems.append(f"'{word}' appears {hits}x in {recipe.name}")
+    result = {"ok": not avoided and not unparsed, "dishes": len(recipes), "items": items,
+              "to_buy": sum(1 for e in items if not e.get("at_home")), "problems": problems,
+              "note": "Amounts are added as written. Round up to what a shop sells and group by aisle yourself."}
+    if unparsed:
+        result["unparsed"] = unparsed
+    if args.avoid:
+        result["avoid"] = avoided
+    if args.out:
+        def line(e):
+            if e.get("to_taste"):
+                amount = ""
+            else:
+                amount = f" {e['amount']}" + (f" {e['unit']}" if e.get("unit") else "")
+            home_mark = " (at home)" if e.get("at_home") else ""
+            return f"- [{'x' if e.get('at_home') else ' '}] {e['name']}{amount}{home_mark} · {', '.join(e['dishes'])}"
+        result["out"] = write_text(args.out, "\n".join(line(e) for e in items) + "\n")
+    return result
+
+
 # ---------------------------------------------------------------- feed
 
 def cmd_feed(args):
@@ -2084,6 +2264,11 @@ def build_parser():
     sp.add_argument("--questions", type=int, metavar="N", help="how many Q: lines the plan should have")
     sp.add_argument("--slack", type=float, default=3, metavar="SECONDS",
                     help="how far a cut's start or end may be from a transcript line (default 3)")
+    sp = add("shopping", cmd_shopping, "one shopping list from several recipes, amounts added up", needs_io=False)
+    sp.add_argument("--recipes", nargs="+", required=True, metavar="FILE.md")
+    sp.add_argument("--home", metavar="FILE", help="what is already at home, one item a line")
+    sp.add_argument("--avoid", metavar="FILE", help="allergens and foods to avoid, one a line; searched in every recipe")
+    sp.add_argument("--out", metavar="FILE.md", help="also write the list as checklist lines")
     sp = add("pdf", cmd_pdf, "page images joined into one PDF, in the order given", needs_io=False)
     sp.add_argument("--images", nargs="+", required=True, metavar="FILE_OR_FOLDER")
     sp.add_argument("--out", required=True, metavar="FILE.pdf")
