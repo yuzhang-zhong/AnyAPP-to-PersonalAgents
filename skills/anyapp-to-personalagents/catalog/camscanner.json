@@ -68,8 +68,8 @@
     {
       "id": "file",
       "do": {
-        "en": "Copy each document to the output folder under the agreed name, grouped by year and category. Multi-page documents become one PDF.",
-        "zh": "按约定的名字把每份文件复制到输出文件夹，按年份和类别分组。多页的合成一个 PDF。"
+        "en": "Copy each document to the output folder under the agreed name, grouped by year and category. A document photographed as several pages becomes one PDF: `kit.py pdf --images PAGE1 PAGE2 ... --out NAME.pdf`, pages in reading order.",
+        "zh": "按约定的名字把每份文件复制到输出文件夹，按年份和类别分组。拍成好几页的文件合成一个 PDF：`kit.py pdf --images 第1页 第2页 ... --out 文件名.pdf`，按阅读顺序给页。"
       },
       "needs": []
     },

@@ -15,8 +15,8 @@ the result says ``"degraded": true`` with a reason and the command exits 0.
         that clock time; a blank line is a short gap.
         backends in order: edge-tts, sherpa-onnx, piper, say, espeak-ng, espeak
         none available: writes <out>.read-aloud.txt and carries on
-  page  --in FILE.json|.md --out FILE.html [--audio FILE] [--embed-audio]
-        one self-contained page: headings, lists, tables, links, cards, checklist
+  page  --in FILE.json|.md --out FILE.html [--audio FILE] [--embed-audio] [--embed-images]
+        one self-contained page: headings, lists, tables, links, photos, cards, checklist
   deck  --in CARDS.json|.tsv --out NAME [--tag T]   Anki TSV plus a printable sheet
   ics   --in EVENTS.json --out FILE.ics        calendar events, repeats and reminders
   cards --in CARDS.json|.md --out DIR          text cards as PNG (needs Pillow)
@@ -24,6 +24,9 @@ the result says ``"degraded": true`` with a reason and the command exits 0.
   cut   --in CUTLIST.csv --out FILE.mp4 [--check] [--target S] [--captions FILE.srt]
         a rough cut: the shots of a cut list joined into one mp4 (needs ffmpeg)
   feed  --in FEED.json --out feed.xml [--base-url URL]       RSS 2.0 for audio
+  photos --images FILE_OR_FOLDER... [--out FILE.json]
+        photos in the order taken, by day; soft and look-alike shots marked (needs Pillow)
+  pdf   --images PAGE1 PAGE2 ... --out FILE.pdf              page images as one PDF (needs Pillow)
   compare --source FILE --result FILE [--avoid FILE] [--terms FILE] [--structure] [--no-longer]
         a check, not a renderer: the numbers, length and terms of an edit or a
         translation against its source
@@ -50,6 +53,7 @@ from collections import Counter
 from datetime import datetime, timedelta, timezone
 from email.utils import format_datetime
 from pathlib import Path
+from urllib.parse import quote as url_quote
 from xml.sax.saxutils import escape as xml_escape, quoteattr
 
 TTS_ORDER = ("edge-tts", "sherpa-onnx", "piper", "say", "espeak-ng", "espeak")
@@ -653,6 +657,9 @@ th{background:var(--card)}
 .cards{display:grid;gap:.8rem;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr))}
 .flip{background:var(--card);border:1px solid var(--line);border-radius:.8rem;padding:1rem;min-height:6.5rem;
 text-align:left;font:inherit;color:inherit;cursor:pointer;width:100%}
+.photos{display:grid;gap:.8rem;grid-template-columns:repeat(auto-fill,minmax(12rem,1fr));margin:1rem 0}
+figure{margin:0}figure img{width:100%;height:auto;display:block;border-radius:.5rem}
+figcaption{color:var(--mute);font-size:.9rem;margin-top:.3rem}
 .flip .back{display:none;color:var(--acc)}.flip.on .back{display:block}.flip.on .front{color:var(--mute);font-size:.9rem}
 """
 PAGE_JS = """
@@ -670,7 +677,8 @@ def table_cells(line):
 
 def page_from_markdown(text):
     """A small, safe subset: # title, ## sections, ### headings inside a section, --- rules,
-    paragraphs, - and 1. lists, | tables |, - [ ] checklist (gathered at the foot), Q:/A: cards. Inline: **bold**, *italic*, `code`, [text](url), bare URLs."""
+    paragraphs, - and 1. lists, | tables |, - [ ] checklist (gathered at the foot), Q:/A: cards,
+    ![caption](photo.jpg) on its own line (neighbouring photos form a grid). Inline: **bold**, *italic*, `code`, [text](url), bare URLs."""
     doc = {"title": "", "sections": [], "cards": [], "checklist": []}
     state = {"section": None, "question": None, "para": []}
 
@@ -695,8 +703,12 @@ def page_from_markdown(text):
         stripped = line.strip()
         check = re.match(r"^[-*] \[[ xX]\] (.+)$", stripped)
         numbered = re.match(r"^\d{1,3}[.)、]\s+(.+)$", stripped)
+        picture = re.fullmatch(r"!\[([^\]]*)\]\(([^)]+)\)", stripped)
         if not stripped:
             flush()
+        elif picture:
+            flush()
+            extend("photos", {"src": picture.group(2).strip(), "caption": picture.group(1).strip()})
         elif stripped.startswith("# ") and not doc["title"]:
             doc["title"] = stripped[2:].strip()
         elif re.match(r"^#{3,6} ", stripped):               # a heading inside the section
@@ -761,6 +773,14 @@ def render_blocks(section):
         for tag in ("ul", "ol"):
             if block.get(tag):
                 parts.append(f"<{tag}>" + "".join(f"<li>{inline(i)}</li>" for i in block[tag]) + f"</{tag}>")
+        if block.get("photos"):
+            figures = []
+            for photo in block["photos"]:
+                image = (f'<img src="{html.escape(str(photo["src"]), quote=True)}" loading="lazy" '
+                         f'alt="{html.escape(str(photo.get("caption") or ""), quote=True)}">') if photo.get("src") else ""
+                caption = f'<figcaption>{inline(photo["caption"])}</figcaption>' if photo.get("caption") else ""
+                figures.append(f"<figure>{image}{caption}</figure>")
+            parts.append('<div class="photos">' + "".join(figures) + "</div>")
         if block.get("table"):
             rows = [[str(c) for c in row] for row in block["table"]]
             head = rows.pop(0) if block.get("header") and rows else None
@@ -834,6 +854,64 @@ def page_audio(audio, out, embed, warnings):
     return relative
 
 
+def image_data(path):
+    """An image as a data: address; with Pillow it is turned upright and kept under 1600 px a side."""
+    import base64
+    kind = {".png": "image/png", ".gif": "image/gif", ".webp": "image/webp", ".svg": "image/svg+xml"}.get(
+        path.suffix.lower(), "image/jpeg")
+    raw = path.read_bytes()
+    if pillow() and kind != "image/svg+xml":
+        import io
+        from PIL import ImageOps
+        try:
+            with pillow()[0].open(path) as img:
+                small = ImageOps.exif_transpose(img).convert("RGB")
+            small.thumbnail((1600, 1600))
+            buffer = io.BytesIO()
+            small.save(buffer, "JPEG", quality=85)
+            raw, kind = buffer.getvalue(), "image/jpeg"
+        except Exception:                                    # not readable as an image: embed the bytes as they are
+            pass
+    return f"data:{kind};base64," + base64.b64encode(raw).decode("ascii")
+
+
+def page_images(doc, source, out, embed, warnings):
+    """Point each photo at its file beside the page, or put it inside the page. Returns (count, missing)."""
+    count, size, missing, outside = 0, 0, [], False
+    for section in doc.get("sections") or []:
+        for block in section.get("blocks") or []:
+            for photo in block.get("photos") or []:
+                count += 1
+                src = str(photo.get("src") or "")
+                if re.match(r"^[a-z][a-z0-9+.-]+:", src, re.I):     # a web address would not open offline
+                    missing.append(src)
+                    photo["src"] = ""
+                    continue
+                path = Path(src).expanduser()
+                if not path.is_absolute():
+                    path = Path(source).resolve().parent / path
+                if not path.is_file():
+                    missing.append(src)
+                    photo["src"] = ""
+                elif embed:
+                    photo["src"] = image_data(path)
+                    size += len(photo["src"])
+                else:
+                    relative = os.path.relpath(path.resolve(), Path(out).resolve().parent).replace(os.sep, "/")
+                    outside = outside or relative.startswith("..")
+                    photo["src"] = url_quote(relative)
+    if missing:
+        warnings.append(f"{len(missing)} image(s) are not on the page: no file at the path given "
+                        "(a path is read from the input file's folder), or a web address")
+    if outside:
+        warnings.append("some images are outside the page's folder, so the page shows them only on this machine. "
+                        "Copy them beside the page first, or use --embed-images for one file that works anywhere.")
+    if size > 25 * 1024 * 1024:
+        warnings.append(f"the embedded images make the page {size / 1048576:.0f} MB, which is slow to open and "
+                        "hard to send. Keep the images beside the page instead.")
+    return count, missing
+
+
 def cmd_page(args):
     source = Path(args.input)
     doc = read_data(source) if source.suffix.lower() == ".json" else page_from_markdown(read_text(source))
@@ -841,10 +919,13 @@ def cmd_page(args):
         raise Fail("page input must be a JSON object or markdown")
     warnings = []
     audio = page_audio(args.audio or doc.get("audio"), args.out, args.embed_audio, warnings)
+    images, missing = page_images(doc, source, args.out, args.embed_images, warnings)
     out = write_text(args.out, render_page(doc, audio))
     result = {"ok": True, "out": out, "sections": len(doc.get("sections") or []),
               "cards": len(doc.get("cards") or []), "checklist": len(doc.get("checklist") or []),
               "audio": "embedded" if str(audio or "").startswith("data:") else audio}
+    if images:
+        result.update(images=images, missing_images=missing)
     if warnings:
         result["warnings"] = warnings
     return result
@@ -1588,6 +1669,131 @@ def cmd_compare(args):
     return dict({"ok": not problems, "problems": problems}, **out)
 
 
+# ---------------------------------------------------------------- photos (order, sharpness, look-alikes) and pdf
+
+IMAGE_SUFFIXES = (".jpg", ".jpeg", ".png", ".webp", ".bmp", ".gif", ".tif", ".tiff", ".heic", ".heif")
+
+
+def image_files(paths):
+    """The image files named, and those directly inside any folder named, in a stable order."""
+    files = []
+    for item in paths:
+        path = Path(item).expanduser()
+        if path.is_dir():
+            files += sorted(p for p in path.iterdir() if p.is_file() and p.suffix.lower() in IMAGE_SUFFIXES)
+        elif path.is_file():
+            files.append(path)
+        else:
+            raise Fail(f"no file at {path}")
+    if not files:
+        raise Fail("no images")
+    return files
+
+
+def photo_facts(path, Image):
+    """When a photo was taken, its size, how sharp it is and a small fingerprint of what it shows."""
+    from PIL import ImageFilter, ImageStat
+    with Image.open(path) as img:
+        taken = None
+        try:
+            exif = img.getexif()
+            stamp = exif.get_ifd(0x8769).get(36867) or exif.get(306)
+            taken = datetime.strptime(str(stamp).strip()[:19], "%Y:%m:%d %H:%M:%S") if stamp else None
+        except Exception:                                    # a damaged EXIF block: fall back to the file time
+            taken = None
+        width, height = img.size
+        gray = img.convert("L")
+        small = gray.copy()
+        small.thumbnail((512, 512))
+        sharp = ImageStat.Stat(small.filter(ImageFilter.FIND_EDGES)).var[0]
+        cells = list(gray.resize((9, 8)).tobytes())
+    mark = 0
+    for row in range(8):
+        for col in range(8):
+            mark = (mark << 1) | (cells[row * 9 + col] > cells[row * 9 + col + 1])
+    return taken, width, height, round(sharp, 1), mark
+
+
+def cmd_photos(args):
+    files = image_files(args.images)
+    Image = pillow()[0] if pillow() else None
+    rows, unreadable = [], []
+    for path in files:
+        row = {"file": str(path), "taken": None, "from": "file time"}
+        facts = None
+        if Image:
+            try:
+                facts = photo_facts(path, Image)
+            except Exception as exc:
+                unreadable.append({"file": str(path), "reason": str(exc)[:120]})
+        if facts:
+            taken, row["width"], row["height"], row["sharpness"], row["_mark"] = facts
+            if taken:
+                row["taken"], row["from"] = taken, "exif"
+        if not row["taken"]:
+            row["taken"] = datetime.fromtimestamp(path.stat().st_mtime).replace(microsecond=0)
+        rows.append(row)
+    rows.sort(key=lambda row: (row["taken"], row["file"]))
+    scores = sorted(row["sharpness"] for row in rows if "sharpness" in row)
+    middle = scores[len(scores) // 2] if scores else 0
+    soft = alike = 0
+    for index, row in enumerate(rows):
+        if "sharpness" in row and len(scores) >= 4 and row["sharpness"] < 0.4 * middle:
+            row["soft"] = True
+            soft += 1
+        for earlier in rows[max(0, index - 12):index]:
+            if ("_mark" in row and "_mark" in earlier and "like" not in earlier
+                    and abs((row["taken"] - earlier["taken"]).total_seconds()) <= args.within
+                    and bin(row["_mark"] ^ earlier["_mark"]).count("1") <= 10):
+                row["like"] = earlier["file"]
+                alike += 1
+                break
+    days = {}
+    for row in rows:
+        row.pop("_mark", None)
+        day = row["taken"].strftime("%Y-%m-%d")
+        row["taken"] = row["taken"].strftime("%Y-%m-%d %H:%M:%S")
+        days.setdefault(day, []).append(row)
+    result = {"ok": True, "photos": len(rows),
+              "days": [{"date": day, "count": len(items), "photos": items} for day, items in days.items()],
+              "soft": soft, "look_alike": alike,
+              "from_file_time": sum(1 for row in rows if row["from"] == "file time"),
+              "note": "`soft` marks a photo far less sharp than most of this set, and `like` names an earlier "
+                      "photo taken close in time that looks nearly the same. Both are hints: look before you drop one."}
+    if unreadable:
+        result["unreadable"] = unreadable
+    if not Image:
+        result.update(degraded=True, reason="Pillow is not installed: the order comes from file times, and "
+                                            "sharpness and look-alikes were not measured (pip install pillow)")
+    if args.out:
+        result["out"] = write_text(args.out, json.dumps(result, ensure_ascii=False, indent=2) + "\n")
+    return result
+
+
+def cmd_pdf(args):
+    files = image_files(args.images)
+    if not pillow():
+        return {"ok": False, "degraded": True, "pages": 0,
+                "reason": "Pillow is not installed, so the pages were not joined (pip install pillow). "
+                          "Deliver the page images in order instead."}
+    Image = pillow()[0]
+    from PIL import ImageOps
+    pages = []
+    for path in files:
+        try:
+            with Image.open(path) as img:
+                page = ImageOps.exif_transpose(img).convert("RGB")
+        except Exception as exc:
+            raise Fail(f"cannot read {path} as an image: {str(exc)[:120]}")
+        if max(page.size) > args.max_side:
+            page.thumbnail((args.max_side, args.max_side))
+        pages.append(page)
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    pages[0].save(out, "PDF", save_all=True, append_images=pages[1:], resolution=150.0)
+    return {"ok": True, "out": str(out), "pages": len(pages), "bytes": out.stat().st_size}
+
+
 # ---------------------------------------------------------------- feed
 
 def cmd_feed(args):
@@ -1650,8 +1856,12 @@ FORMATS = {
                         "| Day | Minutes |\n|---|---|\n| Tue | 30 |\n\nQ: What is a tempo run?\nA: Comfortably hard.\n\n"
                         "### A smaller heading inside the section\n\n---\n\n- [ ] Rate this plan\n",
              "notes": ["`##` starts a section; `###` and deeper are small headings inside it; `---` draws a rule.",
-                       "`- [ ]` lines are gathered into one checklist at the foot of the page."],
-             "options": ["--audio episode.mp3 (kept relative when beside the page)", "--embed-audio (one file)"]},
+                       "`- [ ]` lines are gathered into one checklist at the foot of the page.",
+                       "`![caption](photo.jpg)` on its own line shows a photo; neighbouring photos form a grid. "
+                       "The path is read from the input file's folder, and `missing_images` in the result "
+                       "lists every photo that was not found."],
+             "options": ["--audio episode.mp3 (kept relative when beside the page)", "--embed-audio (one file)",
+                         "--embed-images (photos inside the page, shrunk to 1600 px: one file that can be sent)"]},
     "deck": {"input": "cards.json [{front, back, tag, example, source}], the engine's own cards.json, or TSV",
              "example": [{"front": "la cuenta", "back": "the bill", "example": "La cuenta, por favor.", "tag": "food"}],
              "options": ["--tag food", "--title \"Week 1\""]},
@@ -1758,6 +1968,7 @@ def build_parser():
     sp = add("page", cmd_page, "one self-contained HTML page")
     sp.add_argument("--audio", metavar="FILE", help="audio to play at the top; kept relative to the page")
     sp.add_argument("--embed-audio", action="store_true", help="put the audio inside the page: one file")
+    sp.add_argument("--embed-images", action="store_true", help="put the images inside the page: one file")
     sp = add("deck", cmd_deck, "Anki TSV plus a printable sheet")
     sp.add_argument("--tag", help="only cards with this tag")
     sp.add_argument("--title", help="heading of the printable sheet")
@@ -1788,6 +1999,17 @@ def build_parser():
                     help="crop a shot of another shape to fill the frame (default: black bars)")
     sp.add_argument("--fps", type=int, default=30)
     add("feed", cmd_feed, "RSS 2.0 for audio units").add_argument("--base-url", metavar="URL")
+    sp = add("photos", cmd_photos, "photos in the order they were taken, by day, with soft and look-alike shots marked",
+             needs_io=False)
+    sp.add_argument("--images", nargs="+", required=True, metavar="FILE_OR_FOLDER")
+    sp.add_argument("--out", metavar="FILE.json", help="also write the result here")
+    sp.add_argument("--within", type=float, default=120, metavar="SECONDS",
+                    help="how close in time two photos must be to count as look-alikes (default 120)")
+    sp = add("pdf", cmd_pdf, "page images joined into one PDF, in the order given", needs_io=False)
+    sp.add_argument("--images", nargs="+", required=True, metavar="FILE_OR_FOLDER")
+    sp.add_argument("--out", required=True, metavar="FILE.pdf")
+    sp.add_argument("--max-side", type=int, default=2400, metavar="PIXELS",
+                    help="shrink a page whose longer side is larger than this (default 2400)")
     sp = add("compare", cmd_compare, "check an edit or a translation against its source: numbers, length, terms",
              needs_io=False)
     sp.add_argument("--source", required=True, metavar="FILE", help="the original text")
