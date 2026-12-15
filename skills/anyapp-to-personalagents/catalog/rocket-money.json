@@ -87,8 +87,8 @@
     {
       "id": "recurring",
       "do": {
-        "en": "Find charges from the same merchant at a steady interval and a similar amount. For each, record the amount, the interval, the next expected date and the cost per year in `subscriptions.csv`.",
-        "zh": "找出同一商家、间隔稳定、金额相近的扣款。每一项把金额、周期、预计下次扣款日和一年的花费记到 `subscriptions.csv`。"
+        "en": "`app.py recurring --out subscriptions.csv` finds charges from the same merchant at a steady interval and a similar amount, with the amount, the interval, the next expected date, the cost per year, any price change and whether a charge is overdue. Open the entries behind each row before you trust it, and look through the entries for a new or yearly subscription charged fewer than three times, which it cannot see; add those to the file by hand and say which they are.",
+        "zh": "`app.py recurring --out subscriptions.csv` 找出同一商家、间隔稳定、金额相近的扣款，列出金额、周期、预计下次扣款日、一年的花费、有没有涨价、该扣没扣的。每一行都回到对应的记录里核对一遍再用；扣款不到三次的新订阅或年费它看不出来，要自己在记录里找，手动补进文件并说明是哪几项。"
       },
       "needs": []
     },
