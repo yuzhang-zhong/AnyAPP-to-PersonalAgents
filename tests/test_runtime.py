@@ -486,6 +486,25 @@ class GuideLoop(Base):
 class CoachLoop(Base):
     blueprint = variant("coach")
 
+    def test_card_import_lists_repeats_missing_sides_and_long_backs(self):
+        self.app("card", "add", "--front", "Mitochondria", "--back", "Where aerobic respiration happens.")
+        deck = self.tmp / "deck.json"
+        deck.write_text(json.dumps([
+            {"front": "mitochondria", "back": "Repeat with another case."},
+            {"front": "Ribosome", "back": "Builds proteins from amino acids."},
+            {"front": "Golgi apparatus", "back": ""},
+            {"front": "Cell membrane", "back": " ".join(["word"] * 30)},
+            {"front": "线粒体", "back": "细胞进行有氧呼吸的主要场所，" * 4},
+            {"front": "核糖体", "back": "合成蛋白质的场所。"}], ensure_ascii=False), encoding="utf-8")
+        out = self.app("card", "import", deck, "--max-words", "25")
+        self.assertEqual((out["added"], out["skipped"], out["total"]), (2, 4, 3))
+        self.assertEqual(out["duplicates"], ["mitochondria"])
+        self.assertEqual(out["incomplete"], [{"row": 3, "missing": "back"}])
+        self.assertEqual([c["front"] for c in out["long_backs"]], ["Cell membrane", "线粒体"])
+        self.assertFalse(out["ok"])
+        again = self.app("card", "import", deck)
+        self.assertEqual((again["added"], len(again["duplicates"]), "long_backs" in again), (2, 3, False))
+
     def test_leitner_schedule_across_dates(self):
         self.app("card", "add", "--front", "bonjour", "--back", "hello")
         deck = self.tmp / "deck.tsv"

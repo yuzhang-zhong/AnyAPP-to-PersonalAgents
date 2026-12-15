@@ -63,8 +63,8 @@
     {
       "id": "cards",
       "do": {
-        "en": "Pick the ideas worth keeping, at most `cards_per_book` from the profile, and write each as a question on the front and a two-sentence answer in your own words on the back, ending with the location and tagged with the book. Save them as `cards.tsv` (front, back, tag), run `app.py card import cards.tsv`, and `kit.py deck --in cards.tsv --out deck` if the person wants them in Anki.",
-        "zh": "挑出值得记住的想法，数量不超过设置里的 `cards_per_book`。每个写成一张卡：正面是问题，背面用自己的话写两句答案并注明位置，标签写书名。存成 `cards.tsv`（正面、背面、标签三列），运行 `app.py card import cards.tsv`；用户想放进 Anki 的话，再运行 `kit.py deck --in cards.tsv --out deck`。"
+        "en": "Pick the ideas worth keeping, at most `cards_per_book` from the profile, and write each as a question on the front and a two-sentence answer in your own words on the back, ending with the location and tagged with the book. Save them as `cards.tsv` (front, back, tag), run `app.py card import cards.tsv --max-words 40`, and fix any card it lists as a repeat, missing a side or too long, and `kit.py deck --in cards.tsv --out deck` if the person wants them in Anki.",
+        "zh": "挑出值得记住的想法，数量不超过设置里的 `cards_per_book`。每个写成一张卡：正面是问题，背面用自己的话写两句答案并注明位置，标签写书名。存成 `cards.tsv`（正面、背面、标签三列），运行 `app.py card import cards.tsv --max-words 40`，它列出的重复卡、缺一面的行和太长的卡要改好；用户想放进 Anki 的话，再运行 `kit.py deck --in cards.tsv --out deck`。"
       },
       "needs": []
     },

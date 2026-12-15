@@ -50,7 +50,7 @@ footer{color:var(--mute);font-size:.9rem;padding:40px 20px}.hidden{display:none}
 <h2>具体分哪几步</h2>
 <ol class="steps">
 <li><strong>列提纲</strong> <small>(files)</small> 读完资料，按用户的目的列出 20 到 40 个值得记住的事实、定义、步骤和容易混淆的区别，每条注明页码或小节。把清单给用户看，让他划掉已经会的。<br><small>没有 <code>files</code>: 请用户把正文一节一节贴进对话，出处用小节标题代替页码。</small></li>
-<li><strong>做卡片</strong> 每条写成一张卡：正面的问题只有一个答案，背面不超过 40 个汉字或 25 个英文词，超过三项的列表拆成几张。存成 <code>new-cards.json</code>，里面是一个列表，每项有 front、back、tag（这副卡片的名称）和 source（书名、小节和页码），用 <code>app.py card import new-cards.json</code> 导入；之后要补单张卡片，用 <code>app.py card add --front &quot;...&quot; --back &quot;...&quot; --tag 名称 --source &quot;书名 第12页&quot;</code>。</li>
+<li><strong>做卡片</strong> 每条写成一张卡：正面的问题只有一个答案，背面不超过 40 个汉字或 25 个英文词，超过三项的列表拆成几张。存成 <code>new-cards.json</code>，里面是一个列表，每项有 front、back、tag（这副卡片的名称）和 source（书名、小节和页码），用 <code>app.py card import new-cards.json --max-words 25</code> 导入，它会列出重复的卡、缺正面或背面的行，以及背面太长的卡；开始复习前把这些缩短或拆开；之后要补单张卡片，用 <code>app.py card add --front &quot;...&quot; --back &quot;...&quot; --tag 名称 --source &quot;书名 第12页&quot;</code>。</li>
 <li><strong>查证</strong> 把每张卡放回它出自的那段原文旁边再读一遍。答案在原文里找不到的、问题有两种答法的、和别的卡重复的，改掉或删掉。</li>
 <li><strong>练一轮</strong> <code>app.py plan</code> 给出今天到期的卡和可以新学的卡。一次只出一张的正面，等用户回答，再给背面，用 <code>app.py grade 卡片号 again|hard|good|easy</code> 记录；同一张卡错了两次，就先改写或拆开，再让它回来。</li>
 <li><strong>导出</strong> 用 Anki 的人：从状态文件夹的 <code>cards.json</code> 里把这副卡片（带它的标签的那些）抄到 <code>名称.json</code>，运行 <code>kit.py deck --in 名称.json --out 名称</code>，得到可以在 Anki 里用「文件 &gt; 导入」导入的 <code>名称.tsv</code> 和一份可打印的 <code>名称.html</code>。导入之后问清楚以后在 Anki 里复习还是继续在对话里复习，免得同一张卡两边都背。</li>

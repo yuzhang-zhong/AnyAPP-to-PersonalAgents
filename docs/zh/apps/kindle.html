@@ -51,7 +51,7 @@ footer{color:var(--mute);font-size:.9rem;padding:40px 20px}.hidden{display:none}
 <ol class="steps">
 <li><strong>收材料</strong> <small>(files)</small> 读 <code>My Clippings.txt</code> 或保存下来的导出文件，拆成一条条记录：书名、作者、位置、日期、内容，以及它是划线还是用户自己的批注。去掉完全重复的记录，两条划线有重叠时留长的那条，然后报告每本书各有多少条。</li>
 <li><strong>做笔记</strong> 针对选定的那本书，把划线归成三到六个主题并写成笔记：每个主题先用自己的话写一句，再列出支撑它的划线、位置和用户写过的批注。用 <code>kit.py page --in notes.md --out notes.html</code> 出成页面。</li>
-<li><strong>做卡片</strong> 挑出值得记住的想法，数量不超过设置里的 <code>cards_per_book</code>。每个写成一张卡：正面是问题，背面用自己的话写两句答案并注明位置，标签写书名。存成 <code>cards.tsv</code>（正面、背面、标签三列），运行 <code>app.py card import cards.tsv</code>；用户想放进 Anki 的话，再运行 <code>kit.py deck --in cards.tsv --out deck</code>。</li>
+<li><strong>做卡片</strong> 挑出值得记住的想法，数量不超过设置里的 <code>cards_per_book</code>。每个写成一张卡：正面是问题，背面用自己的话写两句答案并注明位置，标签写书名。存成 <code>cards.tsv</code>（正面、背面、标签三列），运行 <code>app.py card import cards.tsv --max-words 40</code>，它列出的重复卡、缺一面的行和太长的卡要改好；用户想放进 Anki 的话，再运行 <code>kit.py deck --in cards.tsv --out deck</code>。</li>
 <li><strong>规划</strong> <code>app.py plan</code> 给出今天到期的卡片和可以新学的卡片。先排到期的，不同的书穿插着来，别让同一本书的两张卡挨在一起。</li>
 <li><strong>练一轮</strong> 一次只问一张卡，等用户用自己的话回答。亮出背面，用一句话指出漏了什么，然后 <code>app.py grade 卡片 again|hard|good|easy</code> 记录。</li>
 <li><strong>收尾</strong> 说一下今天复习了几张、哪些想法没记住、明天有几张到期，再用 <code>app.py log</code> 记录这次复习。有新书的划线进来时，从读取文件那一步开始再走一遍。</li>

@@ -88,6 +88,10 @@ Notes on the engine:
   `unit.size.min` and `max`, or the depth by one step from -2 to 2. In feed and guide loops a depth
   note moves only the depth of the rated unit's topic (`topic_depth`), so "too hard" about physics
   leaves history as it was; each brief carries the depth for its own topic.
+- `card import FILE` adds many cards at once. A card whose front matches one already kept, ignoring case, is
+  listed under `duplicates`, a row missing a side under `incomplete`, and with `--max-words N` a back longer than N
+  words under `long_backs` and left out until it is shortened (a Chinese character counts as 0.6 of a word, so
+  25 words is about 40 characters). Importing the fixed file again adds only what is new.
 - `grade CARD_ID again|hard|good|easy` moves a card through review intervals of 1, 2, 4, 7, 15 and 30 days.
 - `review` compares the period (`week` or `month`) with the one before and checks goals.
 - `import FILE.csv` adds every row of an export to the ledger at once: it finds the date, amount, category and

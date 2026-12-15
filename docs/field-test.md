@@ -92,9 +92,11 @@ The Rocket Money blueprint asked the agent to run `app.py add` once per CSV row 
 
 The Keep and Nike Run Club blueprints told the agent to raise weekly minutes by at most 10 percent and to hold after a hard week or a missed session, but left the arithmetic to the agent, which had to add up last week's entries, average the effort ratings and remember what it had planned. Version 2.12 adds `app.py progress NEXT.json`, which reads the same sessions file that goes to the calendar, takes last week's minutes and mean effort from the ledger, counts a session planned last week with nothing recorded that day as missed, and says whether the plan stays within the limit and by how many minutes it goes over. With no minutes in the week before it sets no limit and says to start small. `--last`, `--effort` and `--missed` let Nike Run Club, which keeps no ledger, pass the person's own numbers. This has a test; no fresh session has run it.
 
+The Anki blueprint asks for card backs of 25 words or fewer (about 40 Chinese characters) and no repeated cards, and Kindle for two-sentence answers, but `app.py card import` only reported how many rows it skipped, not which or why, and nothing measured the backs. Version 2.13 lists repeats (a front that matches a kept card, ignoring case) under `duplicates`, rows missing a front or back under `incomplete`, and, with `--max-words N`, backs longer than N words under `long_backs`, counting a Chinese character as 0.6 of a word; those are left out until shortened, and importing the fixed file again adds only what is new. Both blueprints now pass the limit and fix what is listed before a session. This has a test; no fresh session has run it.
+
 ## What was not tested?
 
-- The 2.1 fixes were checked by the second round. The changes in 2.2 to 2.12 were checked by the test suite and by hand, not by another fresh session.
+- The 2.1 fixes were checked by the second round. The changes in 2.2 to 2.13 were checked by the test suite and by hand, not by another fresh session.
 - A guide skill or the Jianying skill in a fresh session. Those blueprints were only walked through by the maintainer.
 - A rough cut from real footage. `kit.py cut` was run on generated test clips: a landscape clip with sound, a portrait clip without, and a still.
 - A full agent turn on OpenClaw and Hermes Agent. Both hosts load the skill and three generated skills (validators pass, skills listed as ready), but no model key was available to run a conversation there.

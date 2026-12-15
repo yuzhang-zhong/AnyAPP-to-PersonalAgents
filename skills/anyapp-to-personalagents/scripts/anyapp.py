@@ -742,13 +742,13 @@ A request such as "do one on X next" goes to `python3 scripts/app.py queue add "
 用户说「下一期讲 X」这类话时，用 `python3 scripts/app.py queue add "X"` 排进队列；队列里的请求排在智能体自己选的主题之前。用户说「现在就讲 X」时，用 `python3 scripts/app.py plan --ask "X"`：这一次调用就给出 X 的任务单，结果里的 `asked` 是它的 `unit_id`。""",
     },
     "coach": {
-        "en": """1. New material from the person becomes cards: `python3 scripts/app.py card add --front "..." --back "..." --example "..." --tag T --source S`, or `card import FILE` for many. Add `--unverified` to a card you could not check against a source.
+        "en": """1. New material from the person becomes cards: `python3 scripts/app.py card add --front "..." --back "..." --example "..." --tag T --source S`, or `card import FILE --max-words 25` for many; it lists repeats, rows missing a side and backs longer than the limit, so fix those. Add `--unverified` to a card you could not check against a source.
 2. `python3 scripts/app.py plan` returns today's session: the cards that are due, the new cards that fit, the ones held back for later, and the streak. Calling it again is safe; `plan --show` re-reads it.
 3. Read `recent_notes` in the brief and act on every note.
 4. Run the session one card at a time. Show the front, wait for the answer, then show the back and say what was right or wrong.
 5. Grade every card: `python3 scripts/app.py grade CARD_ID again|hard|good|easy`. A missed card comes back tomorrow; a known one moves out to 2, 4, 7, 15, then 30 days.
 6. `python3 scripts/app.py log UNIT_ID --title "..." --summary "..."` closes the session. Say what is due tomorrow, then ask for a 1-5 rating: `python3 scripts/app.py rate last 4 --note "..."`.""",
-        "zh": """1. 用户给的新材料先做成卡片：`python3 scripts/app.py card add --front "..." --back "..." --example "..." --tag T --source S`，数量多就用 `card import FILE`。没法对照来源核实的卡片加上 `--unverified`。
+        "zh": """1. 用户给的新材料先做成卡片：`python3 scripts/app.py card add --front "..." --back "..." --example "..." --tag T --source S`，数量多就用 `card import FILE --max-words 25`，它会列出重复的卡、缺一面的行和背面超长的卡，把这些改好。没法对照来源核实的卡片加上 `--unverified`。
 2. `python3 scripts/app.py plan`：给出今天这一节，包括到期要复习的卡、放得下的新卡、先压后的卡，以及连续天数。重复调用是安全的，`plan --show` 可以重看。
 3. 读任务单里的 `recent_notes`，逐条照做。
 4. 一张一张来：先出正面，等用户回答，再给背面，并说清哪里对、哪里错。
