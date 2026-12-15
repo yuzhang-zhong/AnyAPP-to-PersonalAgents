@@ -50,7 +50,7 @@ footer{color:var(--mute);font-size:.9rem;padding:40px 20px}.hidden{display:none}
 <h2>具体分哪几步</h2>
 <ol class="steps">
 <li><strong>读历史</strong> <small>(files)</small> 拿到新的 CSV，就按文件里实际有的列来读。记下哪些看完了、哪些看一两集就弃了、哪些看过两遍，把规律写成十行左右，存到状态文件夹的 <code>taste.md</code>。<br><small>没有 <code>files</code>: 请用户把 CSV 的内容直接贴到对话里，或者说出十部看完的和三部弃掉的，据此写 <code>taste.md</code>。</small></li>
-<li><strong>今晚看啥</strong> 从消息里读出今晚的情况，缺什么才问什么：有谁一起看、有多少分钟、想看什么感觉的。然后读 <code>app.py plan</code> 给的任务单；之前用 <code>app.py queue add &quot;片名&quot;</code> 存下的「以后再看」会最先出现在任务单里。</li>
+<li><strong>今晚看啥</strong> 从消息里读出今晚的情况，缺什么才问什么：有谁一起看、有多少分钟、想看什么感觉的。然后用 <code>app.py plan --ask &quot;今晚的情况，一句话&quot;</code> 取任务单。之前用 <code>app.py queue add &quot;片名&quot;</code> 存下的「以后再看」会列在结果的 <code>saved</code> 里：先考虑它们，选中哪一部，就用 <code>app.py queue drop ID</code> 把它从清单里去掉。</li>
 <li><strong>找候选</strong> <small>(web)</small> 按口味笔记、今晚的人和时间，列出六到八个候选；观看记录里已有的不选，除非用户说想重看。每个候选都打开一个公开页面，确认片长、分级，以及今天在用户所在地区的哪个平台能看。<br><small>没有 <code>web</code>: 凭已有知识来选，并在每个备选上写明今天没有核对过在哪能看，请用户定下来之前先在自己的 App 里搜一下片名。</small></li>
 <li><strong>写稿</strong> 筛到三个：一个稳妥的，一个稍微出圈的，一个时间不够也看得完的。每个写明片名、年份和片长，一条和用户观看记录挂得上的实在理由，一个实话实说的缺点，以及在哪个平台能看，并注明今天的日期。</li>
 <li><strong>核对</strong> 逐个确认：时间装得下，今晚在场的人都适合看，理由里没有剧透，每条播放平台信息要么带着今天的日期，要么写明没有核对。</li>

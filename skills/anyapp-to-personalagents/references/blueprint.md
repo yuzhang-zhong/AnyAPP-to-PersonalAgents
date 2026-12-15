@@ -73,8 +73,8 @@ Every loop has `init`, `profile`, `interest`, `queue`, `plan`, `log`, `rate`, `s
 
 | Loop | `app.py plan` returns | Commands the loop relies on |
 |---|---|---|
-| `feed` | one brief per unit (`per_day` of them, or `--n`): unit id, topic, why it was picked, size, depth, titles to avoid repeating | `queue add`, `interest`, `log`, `rate` |
-| `guide` | the same briefs as `feed`; runs on demand | `queue add`, `log`, `rate` |
+| `feed` | one brief per unit (`per_day` of them, or `--n`): unit id, topic, why it was picked, size, depth, titles to avoid repeating. `plan --ask "X"` adds a brief for a request made just now | `queue add`, `interest`, `log`, `rate` |
+| `guide` | the same briefs as `feed`; runs on demand. `plan --ask "QUESTION"` gives the question its own brief (`asked` is its unit id, the brief carries it as `request`) and lists requests saved earlier as `saved` | `plan --ask`, `queue add`, `log`, `rate` |
 | `coach` | one session brief: cards that are due, new cards up to `new_per_day`, the streak | `card add`, `card import`, `due`, `grade`, `log` |
 | `ledger` | a `review` block (due or not, period, window) and one brief when a review is due | `add`, `review`, `log`, `rate` |
 | `studio` | no briefs; the list of open jobs | `job new`, `job done`, `job list`, `log`, `rate` |

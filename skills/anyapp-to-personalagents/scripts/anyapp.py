@@ -731,7 +731,7 @@ RECIPES = {
 5. `python3 scripts/app.py log UNIT_ID --title "..." --file PATH --summary "..."` records what was delivered. Repeat `--file` for every file handed over.
 6. Once the person has used it, ask for a rating from 1 to 5 and any words: `python3 scripts/app.py rate last 4 --note "too long"`. The next plan uses it. `today` lists a unit under `next` for rating from the day after it was delivered.
 
-A request such as "do one on X next" goes to `python3 scripts/app.py queue add "X"`. Queued requests are served before anything the agent picks.""",
+A request such as "do one on X next" goes to `python3 scripts/app.py queue add "X"`. Queued requests are served before anything the agent picks. "Do one on X now" is `python3 scripts/app.py plan --ask "X"`: it returns a brief for X in the same call, and `asked` is its `unit_id`.""",
         "zh": """1. `python3 scripts/app.py today`：看今天是否该出新的一份，以及今天已经做了什么。
 2. `python3 scripts/app.py plan`：每一份给一张任务单，里面有主题、选它的理由、长度、深度、不要重复的旧标题，以及在这台机器上已经换好替代做法的各个步骤。每次运行调用一次；重复调用是安全的，没记录交付之前返回的还是同一批。`plan --show` 重看任务单，`plan --more 1` 加一份，`drop UNIT_ID` 去掉不做的那份。
 3. 读每张任务单里的 `recent_notes`，逐条照做。那是用户对前几份的原话。
@@ -739,7 +739,7 @@ A request such as "do one on X next" goes to `python3 scripts/app.py queue add "
 5. `python3 scripts/app.py log UNIT_ID --title "..." --file PATH --summary "..."`：记录交付了什么。交付了几个文件，就写几次 `--file`。
 6. 等用户用过之后，请用户打 1 到 5 分，并随口说两句：`python3 scripts/app.py rate last 4 --note "太长"`。下一次的任务单会用上。`today` 从交付的第二天起才把这一期列进 `next` 里提醒打分。
 
-用户说「下一期讲 X」这类话时，用 `python3 scripts/app.py queue add "X"` 排进队列；队列里的请求排在智能体自己选的主题之前。""",
+用户说「下一期讲 X」这类话时，用 `python3 scripts/app.py queue add "X"` 排进队列；队列里的请求排在智能体自己选的主题之前。用户说「现在就讲 X」时，用 `python3 scripts/app.py plan --ask "X"`：这一次调用就给出 X 的任务单，结果里的 `asked` 是它的 `unit_id`。""",
     },
     "coach": {
         "en": """1. New material from the person becomes cards: `python3 scripts/app.py card add --front "..." --back "..." --example "..." --tag T --source S`, or `card import FILE` for many. Add `--unverified` to a card you could not check against a source.
@@ -781,13 +781,13 @@ A request such as "do one on X next" goes to `python3 scripts/app.py queue add "
     },
     "guide": {
         "en": """1. Restate the question in one sentence with the constraints that decide it. Ask only for a constraint that would change the answer.
-2. `python3 scripts/app.py plan` returns a brief with the size, the depth, and each stage with fallbacks resolved for this machine. Calling it again is safe; `plan --show` re-reads it, `drop UNIT_ID` removes a unit that will not be made.
+2. `python3 scripts/app.py plan --ask "THE QUESTION"` returns a brief for this question: `asked` is its `unit_id`, and the brief carries the question as `request` with the size, the depth, and each stage with fallbacks resolved for this machine. Calling it again with the same question is safe; `plan --show` re-reads the plan, `drop UNIT_ID` removes a unit that will not be made.
 3. Read `recent_notes` in the brief and act on every note.
 4. Work through the stages below. Do not skip `check`.
 5. `python3 scripts/app.py log UNIT_ID --title "..." --file PATH --summary "..."` records the answer so a later question can build on it. Repeat `--file` for every file handed over.
 6. Ask for a 1-5 rating: `python3 scripts/app.py rate last 4 --note "..."`.""",
         "zh": """1. 用一句话复述问题，并带上决定答案的限制条件。只追问会改变答案的条件。
-2. `python3 scripts/app.py plan`：给出任务单，里面有长度、深度，以及在这台机器上已经换好替代做法的各个步骤。重复调用是安全的；`plan --show` 重看，`drop UNIT_ID` 去掉不做的那份。
+2. `python3 scripts/app.py plan --ask "问题原话"`：给出这个问题的任务单。结果里的 `asked` 是它的 `unit_id`；任务单用 `request` 带着问题，还有长度、深度，以及在这台机器上已经换好替代做法的各个步骤。同一个问题重复调用是安全的；`plan --show` 重看，`drop UNIT_ID` 去掉不做的那份。
 3. 读任务单里的 `recent_notes`，逐条照做。
 4. 按下面的步骤做完，不要跳过 `check`。
 5. `python3 scripts/app.py log UNIT_ID --title "..." --file PATH --summary "..."`：记录这份答案，以后的问题可以接着它往下做。交付了几个文件，就写几次 `--file`。
@@ -886,14 +886,14 @@ def skill_md(bp, lang, name):
             f"3. Store each answer where the engine reads it. A subject or topic: `python3 scripts/app.py interest NAME "
             f"WEIGHT` (1 a main topic, 0.3 now and then, -1 never). Everything else: `python3 scripts/app.py profile "
             f"--set key=value`. The keys that matter here are `{keys}`; `python3 scripts/app.py keys` lists all of "
-            f"them with examples. A total such as \"{size['default'] * 2} {size['unit']} each morning\" is `size` times "
-            f"`per_day`: `size={size['default']}` and `per_day=2`. A wish that fits no key goes into `style` in the "
-            f"person's own words.",
+            f"them with examples. " + (f"A total such as \"{size['default'] * 2} {size['unit']} each morning\" is "
+            f"`size` times `per_day`: `size={size['default']}` and `per_day=2`. " if loop == "feed" else "") +
+            f"A wish that fits no key goes into `style` in the person's own words.",
             f"3. 把每个回答存到引擎会读的地方。学科或主题：`python3 scripts/app.py interest NAME WEIGHT`（1 是主打，0.3 "
             f"是偶尔出现，-1 是永远不要）。其余的用 `python3 scripts/app.py profile --set key=value`。这里用得上的键是 "
-            f"`{keys}`；`python3 scripts/app.py keys` 会列出全部的键和例子。「每天早上一共 {size['default'] * 2} "
+            f"`{keys}`；`python3 scripts/app.py keys` 会列出全部的键和例子。" + (f"「每天早上一共 {size['default'] * 2} "
             f"{size['unit']}」这样的总量等于 `size` 乘以 `per_day`，也就是 `size={size['default']}`、`per_day=2`。"
-            f"哪个键都装不下的要求，用用户的原话写进 `style`。"))
+            if loop == "feed" else "") + f"哪个键都装不下的要求，用用户的原话写进 `style`。"))
     elif loop == "studio":
         out.append(say(
             f"3. Store the answers: `python3 scripts/app.py profile --set key=value`. The keys that matter here are "
@@ -910,11 +910,13 @@ def skill_md(bp, lang, name):
             f"into `style` in the person's own words.",
             f"3. 把回答存起来：`python3 scripts/app.py profile --set key=value`。这里用得上的键是 `{keys}`；"
             f"`python3 scripts/app.py keys` 会列出全部的键和例子。哪个键都装不下的要求，用用户的原话写进 `style`。"))
+    scheduled = bp["rhythm"]["trigger"] == "schedule"
     out += [say(f"4. Deliver the first {unit} in the same turn. Setup is not the result. Hand it over in one message: "
                 f"what the last stage below says to send, then one sentence on anything this machine could not do "
-                f"(a `degraded` stage, no schedule), then when the next one comes. Do not send setup notes separately.",
+                f"(a `degraded` stage, no schedule), then {'when the next one comes' if scheduled else 'how to ask for the next one'}. "
+                f"Do not send setup notes separately.",
                 f"4. 在同一轮里交付第一份成品（{unit}）。设置本身不算结果。交付只发一条消息：先是下面最后一个步骤要求发的内容，"
-                f"再用一句话说明这台机器做不到的地方（某一步降级了、不能定时），最后说下一份什么时候来。不要另发一条讲设置过程。"), "",
+                f"再用一句话说明这台机器做不到的地方（某一步降级了、不能定时），最后说{'下一份什么时候来' if scheduled else '下次想要时怎么叫你'}。不要另发一条讲设置过程。"), "",
             say("## Every run", "## 每次运行"), "", RECIPES[loop][lang], "", say("## Stages", "## 步骤"), ""]
     for n, stage in enumerate(bp["stages"], 1):
         needs = ", ".join(f"`{c}`" for c in stage.get("needs") or [])

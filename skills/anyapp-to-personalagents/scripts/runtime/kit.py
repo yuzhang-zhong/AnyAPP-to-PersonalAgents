@@ -1011,6 +1011,105 @@ def load_card_texts(path):
     return cards
 
 
+CARD_SCALES = (1.5, 1.35, 1.2, 1.1, 1.0, 0.9, 0.8, 0.7)
+CARD_ITEM = re.compile(r"^(?:[-*•·]\s+|(\d{1,2})(?:[.)]\s+|、\s*))(.*)$")
+
+
+def card_plain(text):
+    """Cards have one weight of type: drop the marks that ask for bold or code."""
+    return re.sub(r"\*\*(.+?)\*\*|__(.+?)__|`(.+?)`", lambda m: m.group(1) or m.group(2) or m.group(3), text)
+
+
+def card_blocks(body):
+    """Body text -> ("p", text) | ("li", number or None, text) | ("table", rows, has_header) | ("gap",)."""
+    blocks, table = [], None
+    for raw in str(body).split("\n"):
+        line = raw.strip()
+        if len(line) > 1 and line.startswith("|") and line.endswith("|"):
+            cells = [c.strip() for c in line.strip("|").split("|")]
+            if all(re.fullmatch(r":?-{2,}:?", c) for c in cells):
+                if table and len(table[1]) == 1:
+                    table[2] = True                      # the rule under the first row makes it a header
+                continue
+            if table is None:
+                table = ["table", [], False]
+                blocks.append(table)
+            table[1].append([card_plain(c) for c in cells])
+            continue
+        table = None
+        if not line:
+            if blocks and blocks[-1][0] != "gap":
+                blocks.append(("gap",))
+            continue
+        item = CARD_ITEM.match(line)
+        if item:
+            blocks.append(("li", item.group(1), card_plain(item.group(2))))
+        else:
+            blocks.append(("p", card_plain(line)))
+    while blocks and blocks[-1][0] == "gap":
+        blocks.pop()
+    return blocks
+
+
+def card_layout(draw, font, card, width, height, pad, scale):
+    """Lay one card out at a type scale. Returns (drawing steps, whether everything fits)."""
+    inner = width - 2 * pad
+    title_font = font(round(width * 0.068 * min(scale, 1.2)))
+    body_font = font(round(width * 0.042 * scale))
+    footer_size = round(width * 0.03)
+    steps, fits, y = [], True, pad + round(width * 0.035)
+    for line in wrap_text(draw, card["title"], title_font, inner) if card["title"] else []:
+        steps.append(("text", pad, y, line, title_font, "ink"))
+        y += round(title_font.size * 1.3)
+    if card["title"]:
+        y += round(title_font.size * 0.55)
+    size = body_font.size
+    step = round(size * 1.55)
+    for block in card_blocks(card["body"]):
+        if block[0] == "gap":
+            y += round(size * 0.6)
+        elif block[0] == "p":
+            for line in wrap_text(draw, block[1], body_font, inner):
+                steps.append(("text", pad, y, line, body_font, "ink"))
+                y += step
+        elif block[0] == "li":
+            number = block[1]
+            indent = round(draw.textlength("00. ", font=body_font)) if number else round(size * 1.1)
+            for index, line in enumerate(wrap_text(draw, block[2], body_font, inner - indent)):
+                if index == 0 and number:
+                    steps.append(("text", pad, y, number + ".", body_font, "accent"))
+                elif index == 0:
+                    steps.append(("dot", pad + size * 0.32, y + size * 0.66, size * 0.14))
+                steps.append(("text", pad + indent, y, line, body_font, "ink"))
+                y += step
+            y += round(size * 0.15)
+        else:
+            rows, header = block[1], block[2]
+            cols = max(len(r) for r in rows)
+            rows = [r + [""] * (cols - len(r)) for r in rows]
+            widths = [max(draw.textlength(r[c], font=body_font) for r in rows) for c in range(cols)]
+            gap = round(size * 1.2)
+            spare = inner - sum(widths) - gap * (cols - 1)
+            if spare < 0:
+                fits = False                              # too wide at this size: try a smaller one
+            spread = max(0, spare) / max(1, cols - 1)
+            lefts = [pad + sum(widths[:c]) + c * (gap + spread) for c in range(cols)]
+            body_rows = rows[1:] if header else rows
+            number = [bool(body_rows) and all(re.fullmatch(r"[-+]?[¥$€£]?[\d,.]+\s?\S{0,2}", r[c]) for r in body_rows if r[c])
+                      and any(r[c] for r in body_rows) for c in range(cols)]
+            row_height = round(size * 1.9)
+            for index, row in enumerate(rows):
+                for c, cell in enumerate(row):
+                    x = lefts[c] + (widths[c] - draw.textlength(cell, font=body_font) if number[c] and c else 0)
+                    steps.append(("text", x, y + round(size * 0.3), cell, body_font,
+                                  "accent" if header and index == 0 else "ink"))
+                y += row_height
+                steps.append(("rule", pad, y, pad + inner, header and index == 0))
+            y += round(size * 0.5)
+    limit = height - pad - footer_size - round(pad * 0.5)
+    return steps, fits and y <= limit, limit
+
+
 def cmd_cards(args):
     cards = load_card_texts(args.input)
     if not cards:
@@ -1026,31 +1125,57 @@ def cmd_cards(args):
                 "reason": "no CJK font found" if need_cjk else "no usable font found",
                 "hint": "set ANYAPP_FONT to a .ttf/.ttc file"}
     Image, ImageDraw, ImageFont = pil
+    from PIL import ImageColor
     width, height, pad = args.width, args.height, round(args.width * 0.09)
-    fonts = {"title": ImageFont.truetype(font_path, round(width * 0.068)),
-             "body": ImageFont.truetype(font_path, round(width * 0.042)),
-             "footer": ImageFont.truetype(font_path, round(width * 0.03))}
+    cache = {}
+
+    def font(size):
+        if size not in cache:
+            cache[size] = ImageFont.truetype(font_path, max(size, 8))
+        return cache[size]
+
+    ink, paper = ImageColor.getrgb(args.ink)[:3], ImageColor.getrgb(args.background)[:3]
+    colors = {"ink": args.ink, "accent": args.accent}
+    faint = tuple(round(i * 0.18 + b * 0.82) for i, b in zip(ink, paper))
     outdir = Path(args.out)
     outdir.mkdir(parents=True, exist_ok=True)
-    files = []
+    files, cut = [], []
     for index, card in enumerate(cards, 1):
         image = Image.new("RGB", (width, height), args.background)
         draw = ImageDraw.Draw(image)
-        y = pad
-        for part, fill, gap in (("title", args.ink, 0.6), ("body", args.ink, 0.45)):
-            size = fonts[part].size
-            for line in wrap_text(draw, card[part], fonts[part], width - 2 * pad) if card[part] else []:
-                if y + size > height - 2 * pad:
-                    break
-                draw.text((pad, y), line, font=fonts[part], fill=fill)
-                y += round(size * (1.3 if part == "title" else 1.55))
-            y += round(size * gap)
+        # The largest type at which the whole card fits: a short card fills the frame, a long one still fits.
+        for scale in CARD_SCALES:
+            steps, fits, limit = card_layout(draw, font, card, width, height, pad, scale)
+            if fits:
+                break
+        else:
+            cut.append(index)                             # still too long at the smallest size: say so
+        draw.rectangle((pad, round(pad * 0.62), pad + round(width * 0.11), round(pad * 0.62) + max(4, round(width * 0.008))),
+                       fill=args.accent)
+        for step in steps:
+            if step[0] == "text":
+                _, x, y, text, face, color = step
+                if y + face.size <= limit or fits:
+                    draw.text((x, y), text, font=face, fill=colors[color])
+            elif step[0] == "dot":
+                _, x, y, radius = step
+                if y <= limit or fits:
+                    draw.ellipse((x - radius, y - radius, x + radius, y + radius), fill=args.accent)
+            elif step[2] <= limit or fits:
+                _, x0, y, x1, strong = step
+                draw.line((x0, y, x1, y), fill=args.accent if strong else faint, width=max(1, round(width * 0.002)))
         footer = card["footer"] or f"{index}/{len(cards)}"
-        draw.text((pad, height - pad - fonts["footer"].size), footer, font=fonts["footer"], fill=args.accent)
+        footer_font = font(round(width * 0.03))
+        draw.text((pad, height - pad - footer_font.size), footer, font=footer_font, fill=args.accent)
         path = outdir / f"card-{index:02d}.png"
         image.save(path)
         files.append(str(path))
-    return {"ok": True, "files": files, "font": font_path, "size": [width, height]}
+    result = {"ok": True, "files": files, "font": font_path, "size": [width, height]}
+    if cut:
+        result["cut"] = cut
+        result["warning"] = ("these cards hold more than fits even at the smallest type, so their last lines are "
+                             "missing: shorten them or split each into two cards")
+    return result
 
 
 # ---------------------------------------------------------------- video
@@ -1161,7 +1286,11 @@ FORMATS = {
             "options": ["repeat: daily|weekdays|weekly|monthly, or rrule", "alarm_minutes", "start: YYYY-MM-DD for all day"]},
     "cards": {"input": "cards.json [{title, body, footer}] or markdown split by lines of ---",
               "example": "# Why tides come twice a day\nThe Moon pulls the near side harder than the far side.\n---\n"
-                         "# Spring tides\nSun and Moon line up.\n",
+                         "# Spring tides\n- Sun and Moon line up.\n- Twice a month.\n---\n"
+                         "# Cost\n| Item | Yuan |\n|---|---|\n| Lunch | 300 |\n| Total | 420 |\n",
+              "notes": ["A body takes plain lines, `- ` bullets, `1. ` numbered lines and `| a | b |` table rows.",
+                        "Type grows to fill a short card and shrinks to fit a long one. `cut` in the result lists "
+                        "cards that were still too long; shorten or split those."],
               "options": ["--width 1080 --height 1350", "--background", "--ink", "--accent"]},
     "video": {"input": "--images a.png b.png [--audio voice.mp3]", "example": None,
               "options": ["--seconds 3 (per image; default spreads images over the audio)", "--width 1080"]},

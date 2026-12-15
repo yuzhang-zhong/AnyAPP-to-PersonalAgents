@@ -47,8 +47,8 @@
     {
       "id": "clarify",
       "do": {
-        "en": "Restate the question in one sentence and name what kind it is: a matter of fact, a forecast, or a choice of values. Ask only for a detail that would change which positions matter. Then take the brief from `app.py plan`.",
-        "zh": "用一句话复述问题，并指出它属于哪一类：事实问题、预测问题，还是价值取舍。只有某个细节会改变该请哪些立场上桌时才追问。然后读 `app.py plan` 给的任务单。"
+        "en": "Restate the question in one sentence and name what kind it is: a matter of fact, a forecast, or a choice of values. Ask only for a detail that would change which positions matter. Then take the brief from `app.py plan --ask \"THE QUESTION\"`.",
+        "zh": "用一句话复述问题，并指出它属于哪一类：事实问题、预测问题，还是价值取舍。只有某个细节会改变该请哪些立场上桌时才追问。然后用 `app.py plan --ask \"问题原话\"` 取任务单。"
       },
       "needs": []
     },
@@ -93,7 +93,7 @@
   ],
   "caps": {"required": ["write"], "preferred": ["web"]},
   "state": {
-    "profile": {"per_day": 1, "recommend": true},
+    "profile": {"recommend": true},
     "arms": ["domain"]
   },
   "rhythm": {"trigger": "on-demand", "default": {"en": "when a question comes up", "zh": "有问题想弄明白的时候"}},

@@ -407,6 +407,33 @@ class FeedLoop(Base):
         self.assertNotIn("rate_later", next_day)
 
 
+class GuideLoop(Base):
+    blueprint = json.loads((ROOT / "skills" / "anyapp-to-personalagents" / "catalog" / "zhihu.json")
+                           .read_text(encoding="utf-8"))
+
+    def test_a_question_gets_its_own_brief(self):
+        self.app("init")
+        empty = self.app("plan", "--dry-run")
+        self.assertIn("plan --ask", empty["briefs"][0]["why"])              # says how to hand the question over
+        self.app("queue", "add", "saved for later")
+        first = self.app("plan", "--ask", "Should we move to Postgres?")
+        asked = first["asked"]
+        brief = [b for b in first["briefs"] if b["unit_id"] == asked][0]
+        self.assertEqual((brief["request"], brief["topic"], brief["source"]),
+                         ("Should we move to Postgres?", None, "queue"))
+        self.assertEqual([s["text"] for s in first["saved"]], ["saved for later"])   # not served in its place
+        again = self.app("plan", "--ask", "Should we move to Postgres?")
+        self.assertEqual((again["asked"], again["added"]), (asked, 0))      # asked twice: one brief
+        second = self.app("plan", "--ask", "And what about SQLite?", "--topic", "databases")
+        self.assertNotEqual(second["asked"], asked)                         # a new question does not wait
+        self.assertEqual([b["topic"] for b in second["briefs"] if b["unit_id"] == second["asked"]], ["databases"])
+        self.app("log", asked, "--title", "Postgres or not")
+        self.app("rate", asked, "5")
+        self.assertNotIn("Should we move to Postgres?", [a["topic"] for a in self.app("stats")["arms"]])
+        self.assertIn("error", self.fails(APP, "plan", "--ask", " "))
+        self.assertIn("error", self.fails(APP, "plan", "--ask", "x", "--dry-run"))
+
+
 class CoachLoop(Base):
     blueprint = variant("coach")
 
@@ -673,6 +700,28 @@ class Kit(Base):
         text = "".join(page.text)
         self.assertNotIn("---", text)
         self.assertNotIn("###", text)
+
+    def test_cards_lay_out_lists_and_tables_and_say_when_text_is_cut(self):
+        blocks = load_kit().card_blocks("Intro **bold**\n\n- one\n2. two\n3.5 km is not a list\n"
+                                 "| Item | Yuan |\n|---|---|\n| Lunch | 300 |\n")
+        self.assertEqual(blocks[0], ("p", "Intro bold"))
+        self.assertEqual([b for b in blocks if b[0] == "li"], [("li", None, "one"), ("li", "2", "two")])
+        self.assertIn(("p", "3.5 km is not a list"), blocks)
+        self.assertEqual(blocks[-1], ["table", [["Item", "Yuan"], ["Lunch", "300"]], True])
+        source = self.tmp / "cards.json"
+        source.write_text(json.dumps([
+            {"title": "Cost", "body": "| Item | Yuan |\n|---|---|\n| Lunch | 300 |\n| Total | 420 |"},
+            {"title": "Short", "body": "- one\n- two"},
+            {"title": "Far too long", "body": "\n".join(f"Line {n} of a card that never ends." for n in range(80))}]))
+        result = self.kit("cards", "--in", source, "--out", self.tmp / "png", "--width", "540", "--height", "720")
+        if result.get("degraded"):
+            self.skipTest(result["reason"])
+        self.assertEqual(len(result["files"]), 3)
+        self.assertEqual(result["cut"], [3])                       # dropped lines are reported, not hidden
+        self.assertIn("split", result["warning"])
+        short = self.tmp / "short.json"
+        short.write_text(json.dumps([{"title": "Short", "body": "- one\n- two"}]))
+        self.assertNotIn("cut", self.kit("cards", "--in", short, "--out", self.tmp / "png2"))
 
     def test_deck_outputs(self):
         source = self.tmp / "cards.json"

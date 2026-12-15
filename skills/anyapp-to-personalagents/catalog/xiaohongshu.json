@@ -47,8 +47,8 @@
     {
       "id": "clarify",
       "do": {
-        "en": "Restate the decision in one sentence with dates, people and budget. Ask only for a missing constraint that would change the picks. Then take the brief from `app.py plan`.",
-        "zh": "用一句话复述这个决定，带上日期、人数和预算。只有缺的条件会改变推荐时才追问。然后读 `app.py plan` 给的任务单。"
+        "en": "Restate the decision in one sentence with dates, people and budget. Ask only for a missing constraint that would change the picks. Then take the brief from `app.py plan --ask \"THE DECISION IN ONE LINE\"`.",
+        "zh": "用一句话复述这个决定，带上日期、人数和预算。只有缺的条件会改变推荐时才追问。然后用 `app.py plan --ask \"这个决定，一句话\"` 取任务单。"
       },
       "needs": []
     },
@@ -107,7 +107,7 @@
   ],
   "caps": {"required": ["write"], "preferred": ["web", "image"]},
   "state": {
-    "profile": {"per_day": 1},
+    "profile": {},
     "arms": ["kind"]
   },
   "rhythm": {"trigger": "on-demand", "default": {"en": "when a decision comes up", "zh": "有事情要决定的时候"}},
