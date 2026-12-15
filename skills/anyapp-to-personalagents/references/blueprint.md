@@ -1,8 +1,9 @@
 # Blueprint schema v2
 
 A blueprint is one JSON file that describes the loop behind one app, rebuilt for one person.
-`anyapp.py new ID --name NAME --loop LOOP --out FILE` writes a skeleton. Replace every `TODO`,
-then run `anyapp.py validate FILE`. This page lists every field and the exact rules that
+`anyapp.py new ID --name NAME --loop LOOP --out FILE` writes a skeleton, in both languages for
+the catalog or in one with `--lang en` or `--lang zh`. Replace every `TODO`, then run
+`anyapp.py validate FILE`, which names the fields that still hold one. This page lists every field and the exact rules that
 `validate` enforces. `anyapp.py show ximalaya --json` prints a complete example.
 
 ## Text fields
@@ -217,7 +218,8 @@ markers instead of stage directions, which would be read aloud.
 
 `scaffold --lang zh` writes `"lang": "zh"` at the top level of the generated `blueprint.json`.
 The engine uses it for the profile's default language and for the rhythm text. Catalog
-blueprints leave it out; `validate` accepts `en`, `zh` or no key.
+blueprints leave it out; `validate` accepts `en`, `zh` or no key. `new --lang zh` sets it on a
+one-language blueprint, and `scaffold` without `--lang` follows it.
 
 ## Before you scaffold
 

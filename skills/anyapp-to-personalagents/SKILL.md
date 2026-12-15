@@ -68,10 +68,10 @@ python3 scripts/anyapp.py fit --values        # the nine values, one line each
 For `rebuild` or `companion`, make a blueprint. Start from the nearest one that exists: `python3 scripts/anyapp.py find "what the app does"`, then `python3 scripts/anyapp.py show NEAREST --json` to see a finished blueprint of the same kind.
 
 ```bash
-python3 scripts/anyapp.py new my-app --name "App Name" --loop coach --out /tmp/my-app.json
+python3 scripts/anyapp.py new my-app --name "App Name" --loop coach --lang en --out /tmp/my-app.json
 ```
 
-Replace every `TODO`. `python3 scripts/runtime/kit.py formats` shows what the renderers can make (speech with timed pauses, pages, card images, slideshow video, Anki decks, calendar files, podcast feeds), so the stages only promise what exists. A blueprint has one unit. An app that hands over two different things (a daily lesson and a weekly test) is two blueprints, or one blueprint whose second size is made on request with `app.py plan --size N`. `references/method.md` gives the seven questions to answer and `references/blueprint.md` explains each field. Then `python3 scripts/anyapp.py validate /tmp/my-app.json` until it is clean. Use the file path wherever a command below takes an ID.
+`--lang en` or `--lang zh` writes the blueprint in the person's language only, which halves the writing; leave it out only for a blueprint meant for the shared catalog, which needs both. Replace every `TODO`; `python3 scripts/anyapp.py validate /tmp/my-app.json` names the fields that still hold one. `python3 scripts/runtime/kit.py formats` shows what the renderers can make (speech with timed pauses, pages, card images, slideshow video, Anki decks, calendar files, podcast feeds), so the stages only promise what exists. A blueprint has one unit. An app that hands over two different things (a daily lesson and a weekly test) is two blueprints, or one blueprint whose second size is made on request with `app.py plan --size N`. `references/method.md` gives the seven questions to answer and `references/blueprint.md` explains each field. Then `python3 scripts/anyapp.py validate /tmp/my-app.json` until it is clean. Use the file path wherever a command below takes an ID.
 
 Most apps are a mix. Rebuild the part that is content, practice, a decision or the person's own material, and name the part that stays in the app. Douyin's feed of other people's videos is network-bound; "explain one thing to me in a one-minute video every morning" is a feed you can build.
 

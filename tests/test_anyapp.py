@@ -160,7 +160,7 @@ class Validate(Base):
 
     def test_leftover_todo(self):
         self.broken(lambda bp: bp["job"].update(en="TODO: say what the app is for"),
-                    "a TODO is still in the blueprint")
+                    "1 TODO still to replace: job.en")
 
     def test_enums_and_counts(self):
         self.broken(lambda bp: bp.update(schema=1), "schema: must be 2")
@@ -249,7 +249,8 @@ class New(Base):
                 self.assertEqual((skeleton["id"], skeleton["loop"], skeleton["app"]["name"]),
                                  (f"demo-{loop}", loop, "Demo App"))
                 report = json.loads(self.cli("validate", path, code=1).stdout)
-                self.assertIn("a TODO is still in the blueprint", report["problems"][path.name])
+                self.assertTrue(any("TODO still to replace: app.category" in e
+                                    for e in report["problems"][path.name]))
 
                 filled = fill_todos(skeleton)
                 filled["app"]["checked"] = "2026-01-01"
@@ -262,7 +263,26 @@ class New(Base):
     def test_prints_to_stdout_without_out(self):
         skeleton = json.loads(self.cli("new", "demo", "--name", "Demo", "--loop", "feed").stdout)
         self.assertEqual(skeleton["schema"], 2)
-        self.assertIn("a TODO is still in the blueprint", anyapp.validate(skeleton))
+        self.assertTrue(any("TODO still to replace" in e for e in anyapp.validate(skeleton)))
+
+    def test_one_language_skeleton_halves_the_writing(self):
+        both = json.loads(self.cli("new", "demo", "--name", "Demo", "--loop", "feed").stdout)
+        made = self.out("new", "demo-zh", "--name", "演示", "--loop", "feed", "--lang", "zh", "--out", self.tmp)
+        path = Path(made["out"])
+        self.assertEqual(path, self.tmp / "demo-zh.json")                       # a folder is a fine --out
+        one = read(path)
+        self.assertEqual((one["lang"], one["job"]), ("zh", "TODO"))
+        self.assertLess(len(anyapp.todo_paths(one)), len(anyapp.todo_paths(both)) * 0.7)
+        self.assertIn("note", self.out("new", "ximalaya", "--name", "X", "--loop", "feed", "--out", self.tmp))
+        filled = fill_todos(one)
+        filled["app"]["checked"] = "2026-01-01"
+        filled["unit"]["format"] = "text"
+        filled["unit"]["size"].update(min=1, default=2, max=3)
+        path.write_text(json.dumps(filled, ensure_ascii=False), encoding="utf-8")
+        self.assertEqual(anyapp.validate(filled), [])
+        skill = self.out("scaffold", path, "--out", self.tmp / "skills")         # no --lang: the blueprint's own
+        text = (Path(skill["path"]) / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("## 第一次运行", text)
 
     def test_bad_id_is_refused(self):
         done = self.cli("new", "Bad Id", "--name", "Demo", "--loop", "feed", code=2)
