@@ -261,6 +261,140 @@ class FeedLoop(Base):
         self.assertIn("error", self.fails(APP, "--blueprint", self.tmp / "missing.json", "init"))
 
 
+    def test_plan_is_safe_to_repeat(self):
+        self.app("init", "--interest", "history=0.8", "--interest", "physics=0.7")
+        first = self.app("plan")
+        ids = [b["unit_id"] for b in first["briefs"]]
+        self.assertEqual((ids, first["added"], first["reused"]), (["20260302-01", "20260302-02"], 2, 0))
+        again = self.app("plan")                               # nothing logged yet: same units back
+        self.assertEqual([b["unit_id"] for b in again["briefs"]], ids)
+        self.assertEqual((again["added"], again["reused"]), (0, 2))
+        self.assertTrue(all(b["reused"] for b in again["briefs"]))
+        self.assertEqual(len(self.app("today")["pending_units"]), 2)
+        more = self.app("plan", "--more", "1")                 # one more, on purpose
+        self.assertEqual([b["unit_id"] for b in more["briefs"]][-1], "20260302-03")
+        shown = self.app("plan", "--show")
+        self.assertEqual(([b["unit_id"] for b in shown["briefs"]], shown["shown"]), (ids + ["20260302-03"], True))
+        dropped = self.app("drop", "20260302-02")
+        self.assertEqual(dropped["still_planned"], ["20260302-01", "20260302-03"])
+        self.app("log", "20260302-01", "--title", "One", "--file", "a.mp3", "--file", "a.html")
+        self.assertIn("error", self.fails(APP, "--date", "2026-03-02", "drop", "20260302-01"))   # delivered
+        self.assertIn("error", self.fails(APP, "--date", "2026-03-02", "drop", "20260302-09"))
+        fresh = self.app("plan", "--more", "1")                # a dropped number is not handed out again
+        self.assertEqual(fresh["briefs"][-1]["unit_id"], "20260302-04")
+        self.assertEqual(self.app("export")["history"][0]["files"], ["a.mp3", "a.html"])
+
+    def test_dry_run_looks_ahead_without_saving(self):
+        self.app("init", "--interest", "history=0.8")
+        self.app("queue", "add", "How tides work")
+        peek = self.app("plan", "--dry-run", date="2026-03-09")
+        self.assertEqual((peek["dry_run"], peek["briefs"][0]["unit_id"]), (True, "20260309-01"))
+        self.assertFalse((self.state / "plans" / "2026-03-09.json").exists())
+        self.assertEqual(self.app("queue", "list")["items"][0]["status"], "queued")
+        self.assertEqual(self.app("today", date="2026-03-09")["pending_units"], [])
+
+    def test_dropping_a_queued_request_puts_it_back(self):
+        self.app("init")
+        self.app("queue", "add", "How tides work")
+        unit = self.app("plan", "--n", "1")["briefs"][0]["unit_id"]
+        self.assertEqual(self.app("drop", unit)["requeued"], 1)
+        self.assertEqual(self.app("queue", "list")["items"][0]["status"], "queued")
+        self.assertEqual(self.app("plan", "--n", "1")["briefs"][0]["request"], "How tides work")
+
+    def test_notes_reach_the_next_brief(self):
+        self.app("init", "--interest", "history=0.8", "--set", "per_day=1", "--set", "hosts=2",
+                 "--set", "style=two friends talking, no jargon")
+        brief = self.app("plan")["briefs"][0]
+        self.assertEqual((brief["series_episode"], brief["language"], brief["hosts"]), (1, "en", 2))
+        self.assertEqual(brief["style"], "two friends talking, no jargon")
+        self.assertEqual(brief["recent_notes"], [])
+        self.app("log", brief["unit_id"], "--title", "Paper money")
+        rated = self.app("rate", "last", "4", "--note", "more stories about real people, fewer dates")
+        self.assertEqual((rated["tuned"], rated["not_tuned"], rated["carried_forward"]), ({}, True, True))
+        self.assertIn("recent_notes", rated["hint"])
+        tuned = self.app("rate", "last", "4", "--note", "too long")
+        self.assertNotIn("not_tuned", tuned)
+        self.app("rate", "last", "4", "--note", "more stories about real people, fewer dates")
+        nxt = self.app("plan", date="2026-03-03")["briefs"][0]
+        self.assertEqual(nxt["series_episode"], 2)
+        self.assertEqual(nxt["avoid_repeating"], ["Paper money"])
+        note = nxt["recent_notes"][0]
+        self.assertEqual((note["note"], note["stars"], note["topic"]),
+                         ("more stories about real people, fewer dates", 4, "history"))
+
+    def test_side_interest_waits_for_main_ones(self):
+        for seed in range(12):
+            env = {"ANYAPP_HOME": str(self.tmp / f"h{seed}")}
+            self.app("init", "--interest", "cognitive science=0.9", "--interest", "economics=0.8",
+                     "--interest", "gardening=0.2", "--set", "per_day=1", env=env)
+            first = self.app("plan", seed=seed, env=env)["briefs"][0]
+            self.assertNotEqual(first["topic"], "gardening")
+            self.app("log", first["unit_id"], "--title", "One", env=env)
+            second = self.app("plan", "--more", "1", seed=seed, env=env)["briefs"][-1]
+            self.assertEqual({first["topic"], second["topic"]}, {"cognitive science", "economics"})
+
+    def test_settings_warn_instead_of_guessing(self):
+        self.app("init")
+        odd = self.app("profile", "--set", "lenght=12")
+        self.assertIn("lenght", odd["warnings"][0])
+        self.assertEqual(odd["profile"]["lenght"], 12)                    # saved, but the caller is told
+        self.assertNotIn("warnings", self.app("profile", "--set", "size=12", "--set", "interests.history=0.8"))
+        small = self.app("profile", "--set", "size=3")
+        self.assertIn("minimum of 5", small["notes"][0])
+        self.app("log", "20260302-01", "--title", "One")
+        self.assertEqual(self.app("rate", "last", "3", "--note", "太长")["size"], 2)   # never pushed up to the minimum
+        self.assertEqual(self.app("rate", "last", "3", "--note", "too short")["size"], 3)
+        vague = self.app("profile", "--set", "rhythm=whenever I feel like it")
+        self.assertIn("rhythm", vague["warnings"][0])
+        self.assertIn("error", self.fails(APP, "profile", "--set", "caps.tts=true"))
+        caps = self.tmp / "caps.json"
+        caps.write_text(json.dumps({"caps": {"write": True, "schedule": False}, "detail": {}}))
+        saved = self.app("profile", "--caps", caps)
+        self.assertEqual(saved["caps"], {"write": True, "schedule": False})   # flat, not caps inside caps
+        self.assertIn("no scheduler", self.app("plan")["rhythm_note"])
+        self.assertIn("rhythm_note", self.app("today"))
+        self.app("profile", "--set", "language=zh")
+        self.assertIn("定时", self.app("today")["rhythm_note"])
+        self.assertIn("星级", self.fails(APP, "rate", "last", "9")["error"])
+
+    def test_keys_lists_what_can_be_set(self):
+        listed = self.app("keys")
+        keys = {row["key"]: row for row in listed["keys"]}
+        for key in ("language", "rhythm", "size", "depth", "style", "hosts", "per_day", "interests"):
+            self.assertIn(key, keys)
+        self.assertNotIn("new_per_day", keys)                              # a coach setting
+        self.assertEqual(keys["per_day"]["now"], 2)
+        self.assertEqual(listed["size"], {"default": 10, "min": 5, "max": 20, "unit": "minutes"})
+        self.assertIn("weekly sun 20:00", listed["rhythm_examples"])
+
+    def test_rhythm_wording(self):
+        cases = {"every Sunday": ("weekly", "2026-03-08", "2026-03-09"),
+                 "every sunday 20:00": ("weekly", "2026-03-08", "2026-03-07"),
+                 "每周日 20:00": ("weekly", "2026-03-08", "2026-03-04"),
+                 "weekdays 07:30": ("weekdays", "2026-03-06", "2026-03-07"),
+                 "工作日 07:30": ("weekdays", "2026-03-02", "2026-03-08"),
+                 "monthly, on the 1st": ("monthly", "2026-04-01", "2026-03-02"),
+                 "每月15号 09:00": ("monthly", "2026-03-15", "2026-03-01"),
+                 "monthly 09:00": ("monthly", "2026-03-01", "2026-03-09"),
+                 "每天07:00": ("daily", "2026-03-02", None),
+                 "21:30": ("daily", "2026-03-03", None)}
+        for text, (kind, due_on, not_on) in cases.items():
+            self.app("profile", "--set", "rhythm=" + text)
+            beat = self.app("today", date=due_on)["rhythm"]
+            self.assertEqual((beat["kind"], beat["due_today"]), (kind, True), text)
+            if not_on:
+                self.assertFalse(self.app("today", date=not_on)["rhythm"]["due_today"], text)
+        self.assertEqual(self.app("today")["rhythm"]["at"], "21:30")
+
+    def test_generated_language_sets_the_defaults(self):
+        zh = dict(FEED, id="demo-zh", lang="zh", rhythm={"trigger": "schedule",
+                                                         "default": {"en": "daily 07:30", "zh": "每天 07:30"}})
+        self.bp.write_text(json.dumps(zh, ensure_ascii=False), encoding="utf-8")
+        prof = self.app("init")["profile"]
+        self.assertEqual((prof["language"], prof["rhythm"]), ("zh", "每天 07:30"))
+        self.assertEqual(self.app("plan")["stages"][0]["do"], "找资料")
+
+
 class CoachLoop(Base):
     blueprint = variant("coach")
 
@@ -272,8 +406,9 @@ class CoachLoop(Base):
         self.assertEqual((imported["added"], imported["skipped"], imported["total"]), (2, 1, 3))
         plan = self.app("plan")["briefs"][0]
         self.assertEqual(plan["counts"], {"due": 0, "new": 3})
-        first = self.app("grade", "c0001", "good")
+        first = self.app("grade", "c0001", "again")          # a miss comes back tomorrow
         self.assertEqual((first["card"]["box"], first["card"]["due"]), (0, "2026-03-03"))
+        self.assertEqual(first["card"]["lapses"], 0)         # a first miss is not a lapse
         self.assertEqual(self.app("due")["counts"], {"due": 0, "new": 2})
         day2 = self.app("due", date="2026-03-03")
         self.assertEqual([c["id"] for c in day2["due"]], ["c0001"])
@@ -287,41 +422,106 @@ class CoachLoop(Base):
         self.assertEqual(lapse["card"]["due"], "2026-03-13")
         today = self.app("today", date="2026-03-13")
         self.assertEqual((today["cards_due"], today["new_available"]), (1, 2))
+        # A new card answered well the first time skips tomorrow: good = 2 days, easy = 4, hard = 1.
+        good = self.app("grade", "c0002", "good", date="2026-03-13")
+        self.assertEqual((good["card"]["box"], good["interval_days"], good["card"]["due"]), (1, 2, "2026-03-15"))
+        easy = self.app("grade", "c0003", "easy", date="2026-03-13")
+        self.assertEqual((easy["card"]["box"], easy["interval_days"]), (2, 4))
         self.assertTrue((self.state / "reviews.jsonl").is_file())
 
     def test_new_cards_respect_profile_limit(self):
         self.app("init", "--set", "new_per_day=1")
         for word in ("un", "deux", "trois"):
             self.app("card", "add", "--front", word, "--back", word.upper())
-        self.assertEqual(self.app("plan")["briefs"][0]["counts"]["new"], 1)
+        brief = self.app("plan")["briefs"][0]
+        self.assertEqual((brief["counts"]["new"], brief["held_back"]), (1, 2))
+        self.assertIn("2", brief["why"])
+        self.assertEqual(self.app("due")["held_back"], 2)
+        again = self.app("plan")                              # asking twice does not open a second session
+        self.assertEqual((again["briefs"][0]["unit_id"], again["reused"]), (brief["unit_id"], 1))
+        self.assertEqual(len(self.app("plan", "--show")["briefs"]), 1)
         self.assertIn("error", self.fails(APP, "grade", "c0099", "good"))
+
+    def test_card_example_and_unverified_flag(self):
+        card = self.app("card", "add", "--front", "la cuenta", "--back", "the bill",
+                        "--example", "La cuenta, por favor.", "--unverified")["card"]
+        self.assertEqual((card["example"], card["verified"]), ("La cuenta, por favor.", False))
+        deck = self.tmp / "deck.tsv"
+        deck.write_text("agua\twater\tfood\tUn vaso de agua.\n", encoding="utf-8")
+        self.app("card", "import", deck)
+        new = self.app("due")["new"]
+        self.assertEqual(new[1]["example"], "Un vaso de agua.")
+        self.assertNotIn("verified", new[1])
 
 
 class LedgerLoop(Base):
     blueprint = variant("ledger", rhythm={"trigger": "schedule", "default": "weekly Sunday 20:00"})
 
     def test_review_compares_with_previous_period(self):
-        self.app("profile", "--set", 'goals.run={"target": 20, "per": "week"}', date="2026-03-01")
-        for day in ("01", "03", "05"):
+        self.app("profile", "--set", 'goals.run={"target": 20, "per": "week"}', date="2026-03-02")
+        for day in ("02", "04", "06"):
             self.app("add", "--kind", "run", "--value", "5", "--unit", "km", date=f"2026-03-{day}")
-        for day in ("08", "10", "12", "14"):
+        for day in ("09", "11", "13", "15"):
             self.app("add", "--kind", "run", "--value", "6", "--unit", "km", date=f"2026-03-{day}")
-        self.assertTrue(self.app("today", date="2026-03-14")["review"]["due"])
-        self.assertTrue(self.app("plan", date="2026-03-14")["review"]["due"])
-        peek = self.app("review", "--no-mark", date="2026-03-14")
-        self.assertTrue(self.app("today", date="2026-03-14")["review"]["due"])
+        self.assertTrue(self.app("today", date="2026-03-15")["review"]["due"])     # a Sunday
+        self.assertTrue(self.app("plan", date="2026-03-15")["review"]["due"])
+        peek = self.app("review", "--no-mark", date="2026-03-15")
+        self.assertTrue(self.app("today", date="2026-03-15")["review"]["due"])
         run = peek["kinds"]["run"]
-        self.assertEqual(peek["window"], {"start": "2026-03-08", "end": "2026-03-14"})
+        self.assertEqual(peek["window"], {"start": "2026-03-09", "end": "2026-03-15"})
         self.assertEqual((run["count"], run["sum"]), (4, 24.0))
         self.assertEqual((run["previous"]["count"], run["previous"]["sum"]), (3, 15.0))
         self.assertEqual(run["change"], {"sum": 9.0, "pct": 60.0})
         self.assertTrue(run["goal"]["met"])
-        self.assertTrue(self.app("review", date="2026-03-14")["marked"])
-        after = self.app("today", date="2026-03-14")["review"]
-        self.assertEqual((after["due"], after["next_due"]), (False, "2026-03-21"))
-        self.assertTrue(self.app("today", date="2026-03-21")["review"]["due"])
+        done = self.app("review", date="2026-03-15")
+        self.assertEqual((done["marked"], done["next_due"]), (True, "2026-03-22"))
+        after = self.app("today", date="2026-03-15")["review"]
+        self.assertEqual((after["due"], after["next_due"]), (False, "2026-03-22"))
+        self.assertTrue(self.app("today", date="2026-03-22")["review"]["due"])
         self.assertFalse(self.app("today", date="2026-03-14")["rhythm"]["due_today"])  # a Saturday
         self.assertTrue(self.app("today", date="2026-03-15")["rhythm"]["due_today"])
+
+    def test_week_is_the_one_that_ends_on_the_rhythm_day(self):
+        # Three sessions in the week of Mon 7 Dec to Sun 13 Dec, reviewed late, on Tuesday 15 Dec.
+        self.app("profile", "--set", 'goals.effort={"target": 8, "per": "entry", "direction": "at_most"}')
+        self.app("add", "--kind", "run", "--value", "42", "--unit", "min", "--also", "km=7", "--at", "2026-12-08")
+        self.app("add", "--kind", "strength", "--value", "40", "--unit", "min", "--at", "2026-12-10")
+        self.app("add", "--kind", "run", "--value", "39", "--unit", "min", "--value2", "6.2", "--unit2", "km",
+                 "--at", "2026-12-12")
+        plan = self.app("plan", date="2026-12-15")
+        self.assertEqual(plan["review"]["window"], {"start": "2026-12-07", "end": "2026-12-13"})
+        self.assertEqual(plan["review"]["entries_in_window"], 3)
+        review = self.app("review", date="2026-12-15")
+        self.assertEqual(review["window"], {"start": "2026-12-07", "end": "2026-12-13"})
+        run = review["kinds"]["run"]
+        self.assertEqual((run["count"], run["by_unit"]), (2, {"km": 13.2, "min": 81.0}))
+        self.assertEqual(review["kinds"]["strength"]["by_unit"], {"min": 40.0})
+        self.assertEqual(review["totals_by_unit"], {"km": 13.2, "min": 121.0})   # km never added to minutes
+        goal = review["kinds"]["effort"]["goal"]
+        self.assertEqual((goal["met"], goal.get("no_data")), (False, True))       # nothing logged is not a pass
+        # The late review does not push the next one back: it is due on the next Sunday.
+        self.assertEqual(review["next_due"], "2026-12-20")
+        self.assertFalse(self.app("today", date="2026-12-19")["review"]["due"])
+        self.assertTrue(self.app("today", date="2026-12-20")["review"]["due"])
+        self.assertIn("error", self.fails(APP, "add", "--kind", "run", "--value", "5", "--unit", "km", "--also", "km=5"))
+
+    def test_month_and_year_windows(self):
+        for day, value in (("2026-10-20", 30), ("2026-11-03", 12), ("2026-11-28", 8), ("2026-12-02", 5)):
+            self.app("add", "--kind", "coffee", "--value", str(value), "--unit", "USD", "--at", day)
+        early = self.app("review", "--period", "month", "--no-mark", date="2026-12-03")
+        self.assertEqual(early["window"], {"start": "2026-11-01", "end": "2026-11-30"})   # whole last month
+        self.assertEqual(early["previous_window"]["start"], "2026-10-01")
+        self.assertEqual((early["kinds"]["coffee"]["sum"], early["kinds"]["coffee"]["previous"]["sum"]), (20.0, 30.0))
+        late = self.app("review", "--period", "month", "--no-mark", date="2026-12-20")
+        self.assertEqual(late["window"], {"start": "2026-12-01", "end": "2026-12-20"})    # month to date
+        year = self.app("review", "--period", "year", "--no-mark", date="2026-12-20")
+        self.assertEqual((year["window"]["start"], year["kinds"]["coffee"]["sum"]), ("2026-01-01", 55.0))
+        self.app("profile", "--set", "review_period=month", "--set", "rhythm=monthly 1 09:00")
+        done = self.app("review", date="2026-12-03")
+        self.assertEqual((done["window"]["end"], done["next_due"]), ("2026-11-30", "2027-01-01"))
+        empty = self.app("review", "--period", "week", "--no-mark", "--end", "2026-06-07", date="2026-12-03")
+        self.assertIn("empty", empty)
+        self.assertIn("error", self.fails(APP, "profile", "--set", "review_period=decade"))
 
 
 class StudioLoop(Base):
