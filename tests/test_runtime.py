@@ -1054,7 +1054,7 @@ class KitScripts(Base):
 
     def test_formats_show_a_working_example_for_each_renderer(self):
         formats = self.kit("formats")
-        self.assertEqual(set(formats), {"tts", "page", "deck", "ics", "cards", "video", "cut", "feed"})
+        self.assertEqual(set(formats), {"tts", "page", "deck", "ics", "cards", "video", "cut", "compare", "feed"})
         self.assertEqual(list(self.kit("formats", "ics")), ["ics"])
         self.assertIn("error", self.fails(KIT, "formats", "teleport"))
         tts = self.kit("tts", "--in", self.script(formats["tts"]["example"]), "--out", self.tmp / "a.mp3", "--estimate")
@@ -1073,6 +1073,38 @@ class KitScripts(Base):
             (self.tmp / name).write_bytes(b"stand-in")
         checked = self.kit("cut", "--in", cut, "--check", env={"ANYAPP_NO_FFMPEG": "1"})
         self.assertEqual((checked["ok"], checked["planned_seconds"]), (True, 14.0))
+        example = formats["compare"]
+        same = self.kit("compare", "--source", self.script(example["example"], "zh.md"),
+                        "--result", self.script(example["result"], "en.md"),
+                        "--terms", self.script(example["terms"], "glossary.md"), "--structure")
+        self.assertEqual((same["ok"], same["numbers"]["source"], same["terms"]), (True, 5, []))
+
+    def test_compare_finds_changed_numbers_avoided_words_and_dropped_terms(self):
+        source = self.script("# Offer\n\nWe ship on 05/03. The fee is 1,250.50 dollars for 3 seats, up 12% on 2025.\n\n"
+                             "The product manager signs, and the product manager pays.\n", "draft.md")
+        result = self.script("# Offer\n\nWe ship on 5 March. The fee is $1250.5 for three seats, up 15% on 2025, "
+                             "and we leveraged 2 teams. The product manager signs and the PM pays.\n", "edited.md")
+        avoid = self.script("- leverage\n- synergy\n", "avoid.txt")
+        terms = self.script("# Terms\n\nproduct manager = product manager (never PM)\nfee -> fee\n", "glossary.md")
+        out = self.kit("compare", "--source", source, "--result", result, "--avoid", avoid, "--terms", terms,
+                       "--structure", "--no-longer")
+        self.assertFalse(out["ok"])
+        self.assertEqual([row["value"] for row in out["numbers"]["missing"]], ["3", "12"])
+        self.assertEqual([row["value"] for row in out["numbers"]["added"]], ["15", "2"])
+        self.assertIn("up 12%", out["numbers"]["missing"][1]["near"])
+        self.assertEqual(out["avoid"], [{"word": "leverage", "times": 1}])
+        self.assertEqual(out["terms"], [{"term": "product manager", "agreed": "product manager",
+                                         "in_source": 2, "in_result": 1}])
+        self.assertEqual((out["paragraphs"], out["headings"]),
+                         ({"source": 3, "result": 2}, {"source": 1, "result": 1}))
+        self.assertEqual(len(out["problems"]), 6)
+        self.assertIn("longer than the source", out["problems"][3])
+        shorter = self.kit("compare", "--source", result, "--result", source, "--no-longer")
+        self.assertNotIn("longer than the source", " ".join(shorter["problems"]))
+        same = self.kit("compare", "--source", source, "--result", source, "--avoid", avoid, "--terms", terms,
+                        "--structure", "--no-longer")
+        self.assertEqual((same["ok"], same["problems"]), (True, []))
+        self.assertIn("no file", self.fails(KIT, "compare", "--source", self.tmp / "none.md", "--result", result)["error"])
 
 
 class KitPages(Base):

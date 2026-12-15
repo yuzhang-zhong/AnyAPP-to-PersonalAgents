@@ -115,8 +115,8 @@
     {
       "id": "check",
       "do": {
-        "en": "Compare the edit with the original sentence by sentence. Where an edit would change the meaning, a number, a name or a commitment, restore the original and flag it instead.",
-        "zh": "把改稿和原稿逐句对一遍。凡是会改变意思、数字、人名或承诺的修改，都恢复原文，改成提醒。"
+        "en": "Run `kit.py compare --source draft.md --result edited.md --no-longer`, and add `--avoid` with `avoid.txt` from the state folder once that file exists (leave `--no-longer` out when the person asked for more). A number it lists as missing or added, or a word to avoid that it finds, is put right or becomes a flag. Then compare the edit with the original sentence by sentence: where an edit would change the meaning, a name or a commitment, restore the original and flag it instead.",
+        "zh": "运行 `kit.py compare --source draft.md --result edited.md --no-longer`；状态文件夹里有了 `avoid.txt` 之后再加上 `--avoid`（用户要求扩写时去掉 `--no-longer`）。它列出的少了或多了的数字、查到的禁用词，要么改回来，要么写进提醒。再把改稿和原稿逐句对一遍：凡是会改变意思、人名或承诺的修改，都恢复原文，改成提醒。"
       },
       "needs": []
     },
@@ -131,8 +131,8 @@
     {
       "id": "learn",
       "do": {
-        "en": "When the person accepts or rejects a change, add one line to `style.md`: a word they keep, a word they never use, or a habit to respect. `app.py rate last STARS --note` records how the edit landed.",
-        "zh": "用户接受或退回某条修改时，在 `style.md` 里加一行：他保留的词、他不用的词，或要尊重的写作习惯。用 `app.py rate last 分数 --note` 记下这次改得怎么样。"
+        "en": "When the person accepts or rejects a change, add one line to `style.md`: a word they keep, a word they never use, or a habit to respect. A word they never use also goes on a line of its own in `avoid.txt` beside it, which `kit.py compare --avoid` reads. `app.py rate last STARS --note` records how the edit landed.",
+        "zh": "用户接受或退回某条修改时，在 `style.md` 里加一行：他保留的词、他不用的词，或要尊重的写作习惯。他不用的词同时在旁边的 `avoid.txt` 里单独写一行，`kit.py compare --avoid` 读的就是这个文件。用 `app.py rate last 分数 --note` 记下这次改得怎么样。"
       },
       "needs": []
     }

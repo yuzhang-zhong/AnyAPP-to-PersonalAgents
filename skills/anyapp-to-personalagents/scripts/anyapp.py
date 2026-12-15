@@ -815,6 +815,8 @@ KIT_LINES = {
     "cut": ("a rough cut: checks a cut list against the clips and joins the shots into one video",
             "粗剪：对照素材检查剪辑表，再把镜头拼成一条视频"),
     "feed": ("a podcast feed (RSS) for a folder of episodes", "给一个节目文件夹生成播客订阅源（RSS）"),
+    "compare": ("a check: the numbers, length and agreed terms of an edit or a translation against its source",
+                "一项检查：把改稿或译文和原文对一遍数字、长度和约定的术语"),
     "caps": ("what this machine can do", "这台机器能做什么"),
 }
 UNIT_ZH = {"minutes": "分钟", "seconds": "秒", "words": "词", "pages": "页", "cards": "张卡", "documents": "份文件",
