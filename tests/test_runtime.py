@@ -811,6 +811,28 @@ class Kit(Base):
         for path in result["files"]:
             self.assertEqual(Path(path).read_bytes()[:8], b"\x89PNG\r\n\x1a\n")
 
+    @unittest.skipUnless(has_pillow(), "Pillow is not installed")
+    def test_cards_can_centre_a_title_card_for_a_video(self):
+        from PIL import Image
+        source = self.tmp / "titles.json"
+        source.write_text(json.dumps([{"title": "Saturday market", "body": "Three minutes"}]), encoding="utf-8")
+
+        def inked_rows(*flags):
+            result = self.kit("cards", "--in", source, "--out", self.tmp / ("png" + "".join(flags)),
+                              "--width", "360", "--height", "640", *flags)
+            if result.get("degraded"):
+                self.skipTest(result["reason"])
+            image = Image.open(result["files"][0]).convert("RGB")
+            paper = image.getpixel((0, 0))
+            return [y for y in range(640) if any(image.getpixel((x, y)) != paper for x in range(0, 360, 2))]
+
+        plain, centred = inked_rows(), inked_rows("--center")
+        self.assertLess(plain[0], 60)                 # the usual card starts at the top
+        self.assertGreater(plain[-1], 560)            # and carries a page count at the bottom
+        self.assertGreater(centred[0], 200)           # a title card sits in the middle
+        self.assertLess(centred[-1], 440)             # with no page count
+        self.assertLess(abs((centred[0] + centred[-1]) / 2 - 320), 40)
+
     @unittest.skipUnless(has_pillow() and shutil.which("ffmpeg"), "needs Pillow and ffmpeg")
     def test_video_from_cards(self):
         source = self.tmp / "cards.json"
@@ -822,6 +844,72 @@ class Kit(Base):
                           "--seconds", "0.5", "--width", "320")
         self.assertTrue(result["ok"], result)
         self.assertGreater(Path(result["out"]).stat().st_size, 500)
+
+    def test_cut_checks_the_list_and_places_every_shot(self):
+        for name in ("a.mp4", "b.mov", "title.png"):
+            (self.tmp / name).write_bytes(b"stand-in")
+        cutlist = self.tmp / "cutlist.csv"
+        cutlist.write_text("file,in,out,seconds,note\ntitle.png,,,2,title\na.mp4,0:01,0:04.5,,opening\n"
+                           "b.mov,1,,2.5,close-up\n", encoding="utf-8")
+        off = {"ANYAPP_NO_FFMPEG": "1"}
+        result = self.kit("cut", "--in", cutlist, "--check", "--target", "8", env=off)
+        self.assertTrue(result["ok"], result)
+        self.assertEqual(result["planned_seconds"], 8.0)
+        self.assertEqual([(shot["kind"], shot["start"], shot["end"]) for shot in result["timeline"]],
+                         [("still", 0.0, 2.0), ("clip", 2.0, 5.5), ("clip", 5.5, 8.0)])
+        self.assertEqual(result["timeline"][1]["note"], "opening")
+        self.assertIn("more than 10%", self.kit("cut", "--in", cutlist, "--check", "--target", "20",
+                                                env=off)["problems"][0])
+        captions = self.tmp / "captions.srt"
+        captions.write_text("1\n00:00:00,000 --> 00:00:02,000\nTitle\n\n2\n00:00:01,500 --> 00:00:02,000\nToo soon\n\n"
+                            "3\n00:00:07,000 --> 00:00:09,000\nToo late\n", encoding="utf-8")
+        problems = self.kit("cut", "--in", cutlist, "--check", "--captions", captions, env=off)["problems"]
+        self.assertEqual(len(problems), 3, problems)
+        self.assertIn("less than 1 s", problems[0])
+        self.assertIn("before the one before it ends", problems[1])
+        self.assertIn("after the cut ends", problems[2])
+        # with no ffmpeg a clean list is a degraded result with the timeline, never a crash
+        plain = self.kit("cut", "--in", cutlist, "--out", self.tmp / "draft.mp4", env=off)
+        self.assertTrue(plain["degraded"])
+        self.assertIsNone(plain["out"])
+        self.assertEqual(len(plain["timeline"]), 3)
+        bad = self.tmp / "bad.csv"
+        bad.write_text("file,in,out\nmissing.mp4,0,1\na.mp4,3,2\na.mp4,x,2\na.mp4,,\n", encoding="utf-8")
+        result = self.kit("cut", "--in", bad, "--out", self.tmp / "bad.mp4", env=off)
+        self.assertFalse(result["ok"])
+        self.assertEqual([p.split(":")[0] for p in result["problems"]], ["row 1", "row 2", "row 3", "row 4"])
+        self.assertFalse((self.tmp / "bad.mp4").exists())
+        headless = self.tmp / "headless.csv"
+        headless.write_text("a.mp4,0,1\n", encoding="utf-8")
+        self.assertIn("header", self.fails(KIT, "cut", "--in", headless, "--check")["error"])
+
+    @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "needs ffmpeg and ffprobe")
+    def test_cut_joins_clips_and_stills_into_one_video(self):
+        def make(*args):
+            done = subprocess.run(["ffmpeg", "-y", "-v", "error", *args], capture_output=True)
+            if done.returncode != 0:
+                self.skipTest("this ffmpeg cannot make the test clips: " + done.stderr.decode(errors="replace")[-200:])
+        make("-f", "lavfi", "-i", "testsrc=size=320x180:rate=25:duration=3", "-f", "lavfi", "-i",
+             "sine=frequency=440:duration=3", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac",
+             "-shortest", str(self.tmp / "wide.mp4"))
+        make("-f", "lavfi", "-i", "testsrc=size=180x320:rate=30:duration=2", "-c:v", "libx264",
+             "-pix_fmt", "yuv420p", str(self.tmp / "tall-silent.mp4"))
+        make("-f", "lavfi", "-i", "color=c=teal:size=180x320:duration=1", "-frames:v", "1", str(self.tmp / "title.png"))
+        before = {name: (self.tmp / name).read_bytes() for name in ("wide.mp4", "tall-silent.mp4")}
+        cutlist = self.tmp / "cutlist.csv"
+        cutlist.write_text("file,in,out,seconds,note\ntitle.png,,,1,title\nwide.mp4,0.5,2,,\n"
+                           "tall-silent.mp4,,,,whole clip\n", encoding="utf-8")
+        result = self.kit("cut", "--in", cutlist, "--out", self.tmp / "out" / "draft.mp4",
+                          "--width", "180", "--height", "320", "--target", "4.5")
+        self.assertTrue(result["ok"], result)
+        self.assertEqual(result["planned_seconds"], 4.5)
+        self.assertLess(abs(result["seconds"] - 4.5), 0.5)
+        self.assertEqual((result["width"], result["height"]), (180, 320))
+        for name, data in before.items():
+            self.assertEqual((self.tmp / name).read_bytes(), data)      # the originals are only read
+        long = self.tmp / "long.csv"
+        long.write_text("file,in,out\nwide.mp4,1,9\n", encoding="utf-8")
+        self.assertIn("past the end of the clip", self.kit("cut", "--in", long, "--check")["problems"][0])
 
 
 
@@ -930,7 +1018,7 @@ class KitScripts(Base):
 
     def test_formats_show_a_working_example_for_each_renderer(self):
         formats = self.kit("formats")
-        self.assertEqual(set(formats), {"tts", "page", "deck", "ics", "cards", "video", "feed"})
+        self.assertEqual(set(formats), {"tts", "page", "deck", "ics", "cards", "video", "cut", "feed"})
         self.assertEqual(list(self.kit("formats", "ics")), ["ics"])
         self.assertIn("error", self.fails(KIT, "formats", "teleport"))
         tts = self.kit("tts", "--in", self.script(formats["tts"]["example"]), "--out", self.tmp / "a.mp3", "--estimate")
@@ -943,6 +1031,12 @@ class KitScripts(Base):
         self.assertEqual(self.kit("ics", "--in", ics, "--out", self.tmp / "e.ics")["events"], 1)
         feed = self.script(json.dumps(formats["feed"]["example"], ensure_ascii=False), "f.json")
         self.assertEqual(self.kit("feed", "--in", feed, "--out", self.tmp / "feed.xml")["items"], 1)
+        cut = self.script(formats["cut"]["example"], "cutlist.csv")
+        for name in ("title.png", "clips/IMG_0412.mov", "clips/IMG_0415.mov"):
+            (self.tmp / name).parent.mkdir(exist_ok=True)
+            (self.tmp / name).write_bytes(b"stand-in")
+        checked = self.kit("cut", "--in", cut, "--check", env={"ANYAPP_NO_FFMPEG": "1"})
+        self.assertEqual((checked["ok"], checked["planned_seconds"]), (True, 14.0))
 
 
 class KitPages(Base):

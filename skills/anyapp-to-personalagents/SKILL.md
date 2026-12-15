@@ -2,7 +2,7 @@
 name: anyapp-to-personalagents
 description: "Turn any app into a skill a personal agent runs for one person. Instead of operating the app, the agent rebuilds what the app is for: it researches, writes, renders, remembers and delivers on a rhythm. Use when the user names an app and wants their own version of it, for example 'turn Ximalaya into my own podcast station', 'make me a Duolingo for my Osaka trip', '把喜马拉雅变成我自己的播客', '给我做一个只属于我的 Keep', or asks what their agent could do in place of an app. Ships 30 ready blueprints for widely used apps in China and the US, a fit gate that says when an app cannot be rebuilt (WeChat) or already has an official connector, and a generator that writes a standalone skill with memory, spaced review and feedback learning."
 license: MIT
-version: 2.3.0
+version: 2.4.0
 ---
 
 # AnyApp to Personal Agents
@@ -72,7 +72,7 @@ For `rebuild` or `companion`, make a blueprint. Start from the nearest one that 
 python3 scripts/anyapp.py new my-app --name "App Name" --loop coach --lang en --out /tmp/my-app.json
 ```
 
-`--lang en` or `--lang zh` writes the blueprint in the person's language only, which halves the writing and drops the usage figure, since a blueprint for one person needs none; leave it out only for a blueprint meant for the shared catalog, which needs both languages and a sourced usage line. Replace every `TODO`; `python3 scripts/anyapp.py validate /tmp/my-app.json` names the fields that still hold one. `python3 scripts/runtime/kit.py formats` shows what the renderers can make (speech with timed pauses, pages, card images, slideshow video, Anki decks, calendar files, podcast feeds), so the stages only promise what exists. A blueprint has one unit. An app that hands over two different things (a daily lesson and a weekly test) is two blueprints, or one blueprint whose second size is made on request with `app.py plan --size N`. `references/method.md` gives the seven questions to answer and `references/blueprint.md` explains each field. Then `python3 scripts/anyapp.py validate /tmp/my-app.json` until it is clean. Use the file path wherever a command below takes an ID.
+`--lang en` or `--lang zh` writes the blueprint in the person's language only, which halves the writing and drops the usage figure, since a blueprint for one person needs none; leave it out only for a blueprint meant for the shared catalog, which needs both languages and a sourced usage line. Replace every `TODO`; `python3 scripts/anyapp.py validate /tmp/my-app.json` names the fields that still hold one. `python3 scripts/runtime/kit.py formats` shows what the renderers can make (speech with timed pauses, pages, card images, slideshow video, rough cuts from a cut list, Anki decks, calendar files, podcast feeds), so the stages only promise what exists. A blueprint has one unit. An app that hands over two different things (a daily lesson and a weekly test) is two blueprints, or one blueprint whose second size is made on request with `app.py plan --size N`. `references/method.md` gives the seven questions to answer and `references/blueprint.md` explains each field. Then `python3 scripts/anyapp.py validate /tmp/my-app.json` until it is clean. Use the file path wherever a command below takes an ID.
 
 Most apps are a mix. Rebuild the part that is content, practice, a decision or the person's own material, and name the part that stays in the app. Douyin's feed of other people's videos is network-bound; "explain one thing to me in a one-minute video every morning" is a feed you can build.
 
@@ -96,7 +96,7 @@ python3 scripts/anyapp.py scaffold ID --out SKILLS_DIR --lang zh
 
 `SKILLS_DIR` is where this host keeps skills, so the new skill is found next time (`references/hosts.md` lists the folder for OpenClaw, Hermes, Claude Code and Codex). If you cannot write there, use a folder in the workspace and tell the person where it is.
 
-The result is a folder `my-ID/` with its own `SKILL.md`, the blueprint, and two scripts: `app.py` (profile, planning, history, ratings, spaced review, ledger reviews, job records) and `kit.py` (speech, pages, card images, slideshow video, Anki decks, calendar files, podcast feeds).
+The result is a folder `my-ID/` with its own `SKILL.md`, the blueprint, and two scripts: `app.py` (profile, planning, history, ratings, spaced review, ledger reviews, job records) and `kit.py` (speech, pages, card images, slideshow video, rough cuts from a cut list, Anki decks, calendar files, podcast feeds).
 
 If the person wants one result and no habit ("just this once"), skip the scaffold: follow the blueprint's stages by hand and deliver.
 

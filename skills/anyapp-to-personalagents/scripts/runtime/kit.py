@@ -21,6 +21,8 @@ the result says ``"degraded": true`` with a reason and the command exits 0.
   ics   --in EVENTS.json --out FILE.ics        calendar events, repeats and reminders
   cards --in CARDS.json|.md --out DIR          text cards as PNG (needs Pillow)
   video --images A.png B.png --out FILE.mp4 [--audio FILE]   slideshow (needs ffmpeg)
+  cut   --in CUTLIST.csv --out FILE.mp4 [--check] [--target S] [--captions FILE.srt]
+        a rough cut: the shots of a cut list joined into one mp4 (needs ffmpeg)
   feed  --in FEED.json --out feed.xml [--base-url URL]       RSS 2.0 for audio
 
 Environment: ANYAPP_TTS_BACKENDS (comma list, or "none"), ANYAPP_NO_FFMPEG=1,
@@ -1150,8 +1152,25 @@ def cmd_cards(args):
                 break
         else:
             cut.append(index)                             # still too long at the smallest size: say so
-        draw.rectangle((pad, round(pad * 0.62), pad + round(width * 0.11), round(pad * 0.62) + max(4, round(width * 0.008))),
-                       fill=args.accent)
+        bar = [pad, round(pad * 0.62), pad + round(width * 0.11), round(pad * 0.62) + max(4, round(width * 0.008))]
+        if args.center and fits and steps:
+            # A title card for a video: the text sits in the middle of the frame, with no page count.
+            ys = [s[2] for s in steps]
+            bottom = max(s[2] + (s[4].size if s[0] == "text" else 0) for s in steps)
+            down = max(0, (height - (bottom - min(ys))) // 2 - min(ys))
+            plain = all(s[0] == "text" and s[1] == pad for s in steps)
+            moved = []
+            for s in steps:
+                s = list(s)
+                s[2] += down
+                if plain:
+                    s[1] = round((width - draw.textlength(s[3], font=s[4])) / 2)
+                moved.append(tuple(s))
+            steps = moved
+            top = min(ys) + down - round(pad * 0.5)
+            left = round((width - (bar[2] - bar[0])) / 2) if plain else pad
+            bar = [left, top, left + bar[2] - bar[0], top + bar[3] - bar[1]]
+        draw.rectangle(tuple(bar), fill=args.accent)
         for step in steps:
             if step[0] == "text":
                 _, x, y, text, face, color = step
@@ -1164,7 +1183,7 @@ def cmd_cards(args):
             elif step[2] <= limit or fits:
                 _, x0, y, x1, strong = step
                 draw.line((x0, y, x1, y), fill=args.accent if strong else faint, width=max(1, round(width * 0.002)))
-        footer = card["footer"] or f"{index}/{len(cards)}"
+        footer = card["footer"] or ("" if args.center else f"{index}/{len(cards)}")
         footer_font = font(round(width * 0.03))
         draw.text((pad, height - pad - footer_font.size), footer, font=footer_font, fill=args.accent)
         path = outdir / f"card-{index:02d}.png"
@@ -1210,6 +1229,222 @@ def cmd_video(args):
                 "reason": "ffmpeg failed: " + done.stderr.decode(errors="replace")[-300:]}
     return {"ok": True, "out": str(out), "images": len(images), "seconds_per_image": round(each, 2),
             "seconds": media_seconds(out)}
+
+
+# ---------------------------------------------------------------- cut
+
+CUT_COLUMNS = {"file": ("file", "clip", "素材", "素材文件", "文件"), "in": ("in", "start", "入点"),
+               "out": ("out", "end", "出点"), "seconds": ("seconds", "length", "时长"),
+               "note": ("note", "why", "说明", "备注")}
+STILLS = (".png", ".jpg", ".jpeg", ".webp", ".bmp")
+
+
+def clock_seconds(text):
+    """'12.5', '1:02.5' or '00:01:02,500' as seconds; None when empty; Fail when not a time."""
+    text = (text or "").strip().replace(",", ".")
+    if not text:
+        return None
+    try:
+        parts = [float(p) for p in text.split(":")]
+    except ValueError:
+        raise Fail(f"not a time: {text!r} (write seconds, MM:SS or HH:MM:SS)")
+    if len(parts) > 3 or any(p < 0 for p in parts):
+        raise Fail(f"not a time: {text!r} (write seconds, MM:SS or HH:MM:SS)")
+    return sum(value * 60 ** power for power, value in enumerate(reversed(parts)))
+
+
+def cut_rows(path):
+    """Read the cut list. Returns rows of {row, file, in, out, seconds, note} with text values."""
+    import csv
+    with open(str(path), newline="", encoding="utf-8-sig") as handle:
+        table = [row for row in csv.reader(handle) if any(cell.strip() for cell in row)]
+    if not table:
+        raise Fail("the cut list is empty")
+    names = {}
+    for position, cell in enumerate(table[0]):
+        for key, aliases in CUT_COLUMNS.items():
+            if cell.strip().lower() in aliases:
+                names.setdefault(key, position)
+    if "file" not in names:
+        raise Fail("the cut list needs a header row with a `file` column: file,in,out,seconds,note")
+    rows = []
+    for number, cells in enumerate(table[1:], 1):
+        row = {"row": number}
+        for key in CUT_COLUMNS:
+            position = names.get(key)
+            row[key] = cells[position].strip() if position is not None and position < len(cells) else ""
+        rows.append(row)
+    if not rows:
+        raise Fail("the cut list has a header and no rows")
+    return rows
+
+
+def video_facts(path):
+    """(seconds, has_audio, width, height) of a clip via ffprobe; Nones when it cannot be read."""
+    # The plain full listing: section names for rotation differ between ffprobe versions.
+    done = run(["ffprobe", "-v", "error", "-show_format", "-show_streams", "-of", "json", str(path)])
+    try:
+        facts = json.loads(done.stdout.decode(errors="replace") or "{}")
+        seconds = float(facts["format"]["duration"])
+    except (ValueError, KeyError, TypeError):
+        return None, False, None, None
+    streams = facts.get("streams") or []
+    picture = next((s for s in streams if s.get("codec_type") == "video"), None)
+    if not picture:
+        return None, False, None, None
+    width, height = picture.get("width"), picture.get("height")
+    turn = (picture.get("tags") or {}).get("rotate")
+    for side in picture.get("side_data_list") or []:
+        turn = side.get("rotation", turn)
+    try:
+        if abs(int(float(turn or 0))) % 180 == 90:
+            width, height = height, width
+    except (ValueError, TypeError):
+        pass
+    return seconds, any(s.get("codec_type") == "audio" for s in streams), width, height
+
+
+def srt_problems(path, total):
+    """Check a captions file against the new timeline. Returns (count, problems)."""
+    stamp = re.compile(r"(\d+:\d\d:\d\d[,.]\d+)\s*-->\s*(\d+:\d\d:\d\d[,.]\d+)")
+    spans = [(clock_seconds(a), clock_seconds(b)) for a, b in stamp.findall(read_text(path))]
+    problems, last_end = [], 0.0
+    if not spans:
+        problems.append("captions: no timed caption found (expected lines like 00:00:01,000 --> 00:00:03,000)")
+    for number, (start, end) in enumerate(spans, 1):
+        if end - start < 1.0 - 1e-6:
+            problems.append(f"caption {number}: on screen for {end - start:.2f} s, less than 1 s")
+        if start < last_end - 1e-6:
+            problems.append(f"caption {number}: starts at {start:.2f} s, before the one before it ends ({last_end:.2f} s)")
+        if end > total + 0.05:
+            problems.append(f"caption {number}: ends at {end:.2f} s, after the cut ends ({total:.2f} s)")
+        last_end = max(last_end, end)
+    return len(spans), problems
+
+
+def cmd_cut(args):
+    source = Path(args.input)
+    rows = cut_rows(source)
+    probe_ok = bool(which("ffprobe"))
+    problems, timeline, clock, frame = [], [], 0.0, None
+    for row in rows:
+        label = f"row {row['row']}"
+        if not row["file"]:
+            problems.append(f"{label}: no file named")
+            continue
+        path = Path(row["file"])
+        path = path if path.is_absolute() else source.parent / path
+        if not path.is_file():
+            problems.append(f"{label}: no file at {row['file']}")
+            continue
+        try:
+            start, end, length = clock_seconds(row["in"]), clock_seconds(row["out"]), clock_seconds(row["seconds"])
+        except Fail as exc:
+            problems.append(f"{label}: {exc}")
+            continue
+        still = path.suffix.lower() in STILLS
+        entry = {"row": row["row"], "file": row["file"], "kind": "still" if still else "clip", "path": path,
+                 "audio": False}
+        if still:
+            length = length if length is not None else (end - (start or 0.0) if end is not None else 2.0)
+            start = 0.0
+        else:
+            clip_seconds = has_audio = None
+            if probe_ok:
+                clip_seconds, has_audio, width, height = video_facts(path)
+                if clip_seconds is None:
+                    problems.append(f"{label}: {row['file']} has no picture that ffprobe can read")
+                    continue
+                frame = frame or ((width, height) if width and height else None)
+                entry["audio"] = bool(has_audio)
+            start = start or 0.0
+            if end is None:
+                end = start + length if length is not None else clip_seconds
+            if end is None:
+                problems.append(f"{label}: give an out time or seconds (this machine cannot measure the clip)")
+                continue
+            if clip_seconds is not None and end > clip_seconds + 0.05:
+                problems.append(f"{label}: out time {end:.2f} s is past the end of the clip ({clip_seconds:.2f} s)")
+                continue
+            length = end - start
+        if length <= 0:
+            problems.append(f"{label}: the out time must be after the in time")
+            continue
+        entry.update({"in": round(start, 3), "seconds": round(length, 3),
+                      "start": round(clock, 3), "end": round(clock + length, 3)})
+        if row["note"]:
+            entry["note"] = row["note"]
+        timeline.append(entry)
+        clock += length
+    total = round(clock, 3)
+    if args.target and not problems and abs(total - args.target) > 0.1 * args.target:
+        problems.append(f"the cut list adds up to {total:.1f} s; the target is {args.target:g} s (more than 10% apart)")
+    result = {"ok": not problems, "rows": len(rows), "planned_seconds": total,
+              "timeline": [{k: v for k, v in e.items() if k not in ("path", "audio")} for e in timeline]}
+    if args.captions:
+        count, caption_problems = srt_problems(args.captions, total)
+        result["captions"] = count
+        if not problems:
+            problems += caption_problems
+            result["ok"] = not problems
+    if not probe_ok:
+        result["note"] = "ffprobe not found: clip lengths were not checked against the files"
+    if problems:
+        result.update({"problems": problems, "out": None,
+                       "hint": "fix the cut list (or the captions) and run again; nothing was rendered"})
+        return result
+    if args.check:
+        result["out"] = None
+        return result
+    if not args.out:
+        raise Fail("give --out FILE.mp4, or --check to only check the cut list")
+    if not which("ffmpeg") or not probe_ok:
+        result.update({"degraded": True, "reason": "ffmpeg not found", "out": None,
+                       "hint": "deliver the cut list as it is; `timeline` gives each shot's place in the cut"})
+        return result
+    width = args.width or (frame[0] if frame else 1080)
+    height = args.height or (frame[1] if frame else 1920)
+    width, height = width - width % 2, height - height % 2
+    if args.fill:   # fill the frame and crop the overflow, in place of black bars
+        fit = (f"scale={width}:{height}:force_original_aspect_ratio=increase:flags=lanczos,"
+               f"crop={width}:{height},setsar=1,format=yuv420p")
+    else:
+        fit = (f"scale={width}:{height}:force_original_aspect_ratio=decrease:flags=lanczos,"
+               f"pad={width}:{height}:(ow-iw)/2:(oh-ih)/2:color=black,setsar=1,format=yuv420p")
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        parts = []
+        for entry in timeline:
+            length = "%.3f" % entry["seconds"]
+            part = Path(tmp) / ("part%04d.mp4" % len(parts))
+            if entry["kind"] == "still":
+                cmd = ["ffmpeg", "-y", "-v", "error", "-loop", "1", "-framerate", str(args.fps), "-t", length,
+                       "-i", str(entry["path"])]
+            else:
+                cmd = ["ffmpeg", "-y", "-v", "error", "-ss", "%.3f" % entry["in"], "-t", length,
+                       "-i", str(entry["path"])]
+            cmd += ["-f", "lavfi", "-t", length, "-i", "anullsrc=r=44100:cl=stereo", "-map", "0:v:0"]
+            cmd += ["-map", "0:a:0", "-af", "apad"] if entry["audio"] else ["-map", "1:a:0"]
+            cmd += ["-vf", fit, "-r", str(args.fps), "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
+                    "-c:a", "aac", "-ar", "44100", "-ac", "2", "-b:a", "128k", "-t", length,
+                    "-video_track_timescale", "90000", str(part)]
+            done = run(cmd)
+            if done.returncode != 0 or not part.is_file():
+                return dict(result, ok=False, degraded=True, out=None,
+                            reason=f"ffmpeg failed on row {entry['row']}: "
+                                   + done.stderr.decode(errors="replace")[-300:])
+            parts.append(part)
+        listing = Path(tmp) / "parts.txt"
+        listing.write_text("".join("file '%s'\n" % p.name for p in parts), encoding="utf-8")
+        done = run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(listing),
+                    "-c", "copy", "-movflags", "+faststart", str(out)])
+    if done.returncode != 0 or not out.is_file():
+        return dict(result, ok=False, degraded=True, out=None,
+                    reason="ffmpeg failed while joining: " + done.stderr.decode(errors="replace")[-300:])
+    result.update({"out": str(out), "seconds": media_seconds(out), "width": width, "height": height,
+                   "fps": args.fps})
+    return result
 
 
 # ---------------------------------------------------------------- feed
@@ -1291,9 +1526,26 @@ FORMATS = {
               "notes": ["A body takes plain lines, `- ` bullets, `1. ` numbered lines and `| a | b |` table rows.",
                         "Type grows to fill a short card and shrinks to fit a long one. `cut` in the result lists "
                         "cards that were still too long; shorten or split those."],
-              "options": ["--width 1080 --height 1350", "--background", "--ink", "--accent"]},
+              "options": ["--width 1080 --height 1350", "--background", "--ink", "--accent",
+                          "--center (title cards for a video: text in the middle, no page count)"]},
     "video": {"input": "--images a.png b.png [--audio voice.mp3]", "example": None,
               "options": ["--seconds 3 (per image; default spreads images over the audio)", "--width 1080"]},
+    "cut": {"input": "cutlist.csv with a header row: file,in,out,seconds,note",
+            "example": "file,in,out,seconds,note\ntitle.png,,,2,title card\nclips/IMG_0412.mov,0:03.5,0:09,,"
+                       "the stall opens\nclips/IMG_0415.mov,12,18.5,,close-up of the dumplings\n",
+            "rules": ["One row per shot, in the order of the cut. Paths are relative to the CSV's folder.",
+                      "in and out are times inside the clip: seconds, MM:SS or HH:MM:SS. Leave both empty "
+                      "to use the whole clip.",
+                      "An image row is a still: give seconds (default 2).",
+                      "The originals are only read. Every shot is written again at one size and frame rate.",
+                      "`timeline` in the result gives each shot's start and end in the cut: "
+                      "time the captions against it."],
+            "options": ["--check (no video: check the list and print the timeline)",
+                        "--target 60 (seconds; more than 10% off is a problem)",
+                        "--captions captions.srt (check order, overlap, 1 s minimum, inside the cut)",
+                        "--width 1080 --height 1920 (default: the first clip's size)",
+                        "--fill (crop a shot of another shape to fill the frame; default is black bars)",
+                        "--fps 30"]},
     "feed": {"input": "JSON {title, description, language, items: [{title, file, date, description}]}",
              "example": {"title": "My morning brief", "language": "zh",
                          "items": [{"title": "第 1 集", "file": "ep01.mp3", "date": "2026-03-02"}]},
@@ -1361,12 +1613,25 @@ def build_parser():
     sp.add_argument("--background", default="#fbfaf7")
     sp.add_argument("--ink", default="#1c1b19")
     sp.add_argument("--accent", default="#2f6f5e")
+    sp.add_argument("--center", action="store_true",
+                    help="title cards for a video: text in the middle of the frame, no page count")
     sp = add("video", cmd_video, "slideshow mp4 from images and optional audio", needs_io=False)
     sp.add_argument("--images", nargs="+", required=True, metavar="FILE")
     sp.add_argument("--audio", metavar="FILE")
     sp.add_argument("--out", required=True, metavar="FILE.mp4")
     sp.add_argument("--seconds", type=float, help="seconds per image (default: spread over the audio)")
     sp.add_argument("--width", type=int, default=1080)
+    sp = add("cut", cmd_cut, "a rough cut: join the shots of a cut list into one mp4", needs_io=False)
+    sp.add_argument("--in", dest="input", required=True, metavar="CUTLIST.csv")
+    sp.add_argument("--out", metavar="FILE.mp4")
+    sp.add_argument("--check", action="store_true", help="check the list and print the timeline; no video")
+    sp.add_argument("--target", type=float, metavar="SECONDS", help="the length the cut should have")
+    sp.add_argument("--captions", metavar="FILE.srt", help="also check this captions file against the cut")
+    sp.add_argument("--width", type=int, help="default: the first clip's width")
+    sp.add_argument("--height", type=int, help="default: the first clip's height")
+    sp.add_argument("--fill", action="store_true",
+                    help="crop a shot of another shape to fill the frame (default: black bars)")
+    sp.add_argument("--fps", type=int, default=30)
     add("feed", cmd_feed, "RSS 2.0 for audio units").add_argument("--base-url", metavar="URL")
     return parser
 

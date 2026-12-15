@@ -74,10 +74,13 @@ No fresh session had tried a `guide` skill, the kind that answers one question. 
 | The first-run text of an on-demand skill spoke of a daily count and of when the next one would come | Wrong promises for a skill that only runs when asked | Fixed. Only a feed skill talks about units per day, and a skill with no schedule tells the person how to ask for the next one. |
 | `kit.py cards` drew lists and tables as raw text in small type and dropped whatever did not fit | A Xiaohongshu-style guide lost its comparison table, most of each card stayed empty, and nothing said that text was missing | Fixed. Cards draw bullets, numbered steps and tables, use the largest type that fits, and the result lists in `cut` any card whose text was still too long. |
 
+The Jianying blueprint was walked through the same way. Its assemble stage told the agent to cut every shot out of its clip and join them with ffmpeg commands of its own, and the delivery checks (every row inside its clip, total within 10 percent of the target, captions in order) were left to the agent to work out. Version 2.4 adds `kit.py cut`: it checks a cut list against the clips, prints each shot's place in the cut so that captions can be timed against it, checks a captions file, and joins clips and title cards into one draft video at one size and frame rate. `kit.py cards --center` draws a title card with its text in the middle of the frame. Both have tests; the draft video was checked on generated test clips, not on real footage.
+
 ## What was not tested?
 
-- The 2.1 fixes were checked by the second round. The 2.2 and 2.3 fixes were checked by the test suite and by hand, not by another fresh session.
-- A guide skill in a fresh session. The three guide blueprints were only walked through by the maintainer.
+- The 2.1 fixes were checked by the second round. The 2.2, 2.3 and 2.4 changes were checked by the test suite and by hand, not by another fresh session.
+- A guide skill or the Jianying skill in a fresh session. Those blueprints were only walked through by the maintainer.
+- A rough cut from real footage. `kit.py cut` was run on generated test clips: a landscape clip with sound, a portrait clip without, and a still.
 - A full agent turn on OpenClaw and Hermes Agent. Both hosts load the skill and three generated skills (validators pass, skills listed as ready), but no model key was available to run a conversation there.
 - A scheduled run. The test host had no scheduler, so rhythm was exercised by asking for a given date.
 - Audio against script, word for word. The host had no speech recognition.
