@@ -128,7 +128,7 @@ grouped under that tag and `stats` reports the mean stars per value.
 | `ffmpeg` | `ffmpeg` is on the PATH | mixed audio segments can be joined and images turned into a video |
 | `image` | Pillow can be imported, or declared | PNG cards can be drawn, or the agent has its own image tool |
 | `ocr` | `tesseract` is on the PATH, or declared | text can be read out of images |
-| `schedule` | `crontab` or `cron` is on the PATH, or declared | something can run the skill at a set time |
+| `schedule` | declared only: a `crontab` on the PATH does not start an agent turn | the host can run the skill at a set time |
 | `web` | declared | the agent can search the web and fetch pages |
 | `browser` | declared | the agent can drive a browser |
 | `vision` | declared | the agent can look at images |

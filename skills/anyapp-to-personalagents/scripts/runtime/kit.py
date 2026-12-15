@@ -205,8 +205,9 @@ def probe(have=()):
         "cjk_font": find_font(True), "tesseract": shutil.which("tesseract"),
         "pandoc": shutil.which("pandoc"), "cron": shutil.which("crontab") or shutil.which("cron"),
     }
+    # schedule is declared, never guessed: a crontab on the PATH cannot start an agent turn
     caps = {"write": True, "files": True, "tts": bool(backends), "ffmpeg": bool(detail["ffmpeg"]),
-            "image": bool(pil), "ocr": bool(detail["tesseract"]), "schedule": bool(detail["cron"]),
+            "image": bool(pil), "ocr": bool(detail["tesseract"]), "schedule": False,
             "web": False, "browser": False, "vision": False, "message": False}
     declared = [h for h in have if h]
     unknown = [h for h in declared if h not in DECLARABLE]

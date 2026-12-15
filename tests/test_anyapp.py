@@ -383,6 +383,7 @@ class ReadCatalog(Base):
         self.assertRegex(got["rhythm"]["say"], r"[\u4e00-\u9fff]")
         self.assertIn("by itself", self.out("check", "ximalaya")["rhythm"]["say"])
         self.assertNotIn("rhythm", self.out("check", "ximalaya", "--have", "web,schedule"))
+        self.assertFalse(self.out("check", "ximalaya")["caps"]["schedule"])      # never guessed from cron
         self.assertNotIn("rhythm", self.out("check", "camscanner"))            # on demand: nothing to schedule
 
 
