@@ -68,38 +68,38 @@
       }
     },
     {
-      "id": "cut",
-      "do": {
-        "en": "Write `cutlist.csv`, one row per shot in order: clip file, in time, out time, length and why it is there. Put the strongest moment in the first three seconds and keep the total within the target length. Then write `captions.srt` from the transcript, timed against the new timeline, at most two short lines per caption.",
-        "zh": "写出 `cutlist.csv`，按顺序每个镜头一行：素材文件、入点、出点、时长、为什么用它。最抓人的画面放在前三秒，总时长不超过目标。再根据台词稿写 `captions.srt`，时间按剪完后的时间线算，每条字幕最多两行短句。"
-      },
-      "needs": []
-    },
-    {
       "id": "cards",
       "do": {
-        "en": "Write the title card and any section cards as `titles.json`, a few words each, and draw them with `kit.py cards --in titles.json --out cards`. Pass `--width` and `--height` to match the orientation.",
-        "zh": "把片头标题和需要的分段标题写进 `titles.json`，每张几个字，用 `kit.py cards --in titles.json --out cards` 画成图片。用 `--width` 和 `--height` 调成和视频一样的横竖屏比例。"
+        "en": "Write the title card and any section cards as `titles.json`, a few words each, and draw them with `kit.py cards --in titles.json --out cards --center`, which writes `cards/card-01.png` and so on. Pass `--width` and `--height` to match the orientation.",
+        "zh": "把片头标题和需要的分段标题写进 `titles.json`，每张几个字，用 `kit.py cards --in titles.json --out cards --center` 画成图片，文件名是 `cards/card-01.png` 这样往下排。用 `--width` 和 `--height` 调成和视频一样的横竖屏比例。"
       },
       "needs": ["image"],
       "fallback": {
         "image": {
-          "en": "Skip the images. List the title text and where each title goes in `cutlist.csv` so the person can type it into a text template in the app.",
-          "zh": "不出图片。把标题文字和各自出现的位置写进 `cutlist.csv`，用户回剪映套一个文字模板打上去就行。"
+          "en": "Skip the images. Put each title's text in the `note` column of the shot it belongs to in `cutlist.csv`, so the person can type it into a text template in the app.",
+          "zh": "不出图片。把每个标题的文字写进 `cutlist.csv` 里对应镜头的 `note` 一栏，用户回剪映套一个文字模板打上去就行。"
         }
       }
     },
     {
+      "id": "cut",
+      "do": {
+        "en": "Write `cutlist.csv` with the header `file,in,out,seconds,note`, one row per shot in order: the clip, the in and out time inside that clip, and in `note` why the shot is there. A title card is a row too: its image as `file` and how long it stays as `seconds`. Put the strongest moment in the first three seconds. `kit.py cut --in cutlist.csv --check --target SECONDS` checks every row against its clip and prints `timeline`, each shot's start and end in the cut; fix what `problems` lists. Then write `captions.srt` from the transcript, timed against that timeline, at most two short lines per caption, and run the check again with `--captions captions.srt`.",
+        "zh": "写出 `cutlist.csv`，表头是 `file,in,out,seconds,note`，按顺序每个镜头一行：素材文件、在这段素材里的入点和出点，`note` 里写为什么用它。标题卡也占一行：`file` 写图片，`seconds` 写停留几秒。最抓人的画面放在前三秒。`kit.py cut --in cutlist.csv --check --target 目标秒数` 会对照素材检查每一行，并在 `timeline` 里给出每个镜头在成片里的起止时间；`problems` 里列出的问题都要改掉。再根据台词稿写 `captions.srt`，时间照这份 `timeline` 来算，每条字幕最多两行短句，然后加上 `--captions captions.srt` 再检查一遍。"
+      },
+      "needs": []
+    },
+    {
       "id": "assemble",
       "do": {
-        "en": "Cut each row of the cut list out of its clip with ffmpeg into a new file, place the title cards as stills, and join everything in order into `draft.mp4` at one resolution and frame rate. Keep `captions.srt` beside it as a separate file.",
-        "zh": "用 ffmpeg 按剪辑表把每个镜头从素材里截成新文件，标题卡作为静帧插进去，再按顺序拼成 `draft.mp4`，分辨率和帧率统一。`captions.srt` 作为单独的文件放在旁边。"
+        "en": "`kit.py cut --in cutlist.csv --out draft.mp4 --width W --height H` cuts every row out of its clip into a new file, holds the title cards as stills and joins everything in order at one size and frame rate. A shot of another shape gets black bars; add `--fill` to crop it to the frame. Check that `seconds` in the result matches `planned_seconds`. Keep `captions.srt` beside the video as a separate file.",
+        "zh": "`kit.py cut --in cutlist.csv --out draft.mp4 --width 宽 --height 高` 会按剪辑表把每个镜头从素材里截成新文件，标题卡作为静帧停留，再按顺序拼起来，分辨率和帧率统一。横竖屏不一样的镜头会留黑边，加 `--fill` 就裁切成满屏。看一下结果里的 `seconds` 和 `planned_seconds` 是否一致。`captions.srt` 作为单独的文件放在视频旁边。"
       },
       "needs": ["ffmpeg"],
       "fallback": {
         "ffmpeg": {
-          "en": "Do not assemble a video. Deliver the cut list, the captions file and the title cards, say that ffmpeg is not installed on this machine, and explain that the cut list can be followed row by row in the app.",
-          "zh": "不拼视频。交付剪辑表、字幕文件和标题卡，说明这台机器没有装 ffmpeg，用户可以照着剪辑表在剪映里一行一行地剪。"
+          "en": "Do not assemble a video. Deliver the cut list, the captions file and the title cards, say that ffmpeg is not installed on this machine, and explain that the cut list can be followed row by row in the app. `kit.py cut --check` still prints the timeline.",
+          "zh": "不拼视频。交付剪辑表、字幕文件和标题卡，说明这台机器没有装 ffmpeg，用户可以照着剪辑表在剪映里一行一行地剪。`kit.py cut --check` 仍然会给出时间线。"
         }
       }
     },
@@ -132,10 +132,9 @@
   },
   "checks": [
     {"en": "No original clip was changed or moved: `app.py job done` reports originals_intact true.", "zh": "原素材没有被改动或挪走：`app.py job done` 的结果里 originals_intact 为 true。"},
-    {"en": "Every row of the cut list names a real input file, with in and out times inside that clip's length.", "zh": "剪辑表每一行写的都是真实存在的输入文件，入点和出点都在那段素材的时长之内。"},
-    {"en": "The cut list adds up to within 10 percent of the target length, and the draft video, if one was made, matches that total.", "zh": "剪辑表的总时长和目标相差不超过 10%；拼了草稿视频的话，视频时长和这个总数一致。"},
-    {"en": "Every caption line is taken from the transcript; nothing is put in a speaker's mouth, and with no transcript the captions file holds only titles marked as written by the agent.", "zh": "每句字幕都出自台词稿，没有替任何人编话；没有台词稿时，字幕文件里只有标明由智能体所写的标题。"},
-    {"en": "Captions do not overlap, are in time order, and each stays on screen for at least one second.", "zh": "字幕之间没有重叠，按时间先后排列，每条至少停留一秒。"}
+    {"en": "`kit.py cut --check --target SECONDS --captions captions.srt` reports no `problems`: every row names a real file with in and out times inside that clip, the total is within 10 percent of the target, and captions are in order, do not overlap and each stays at least one second.", "zh": "`kit.py cut --check --target 目标秒数 --captions captions.srt` 的结果里没有 `problems`：每一行写的都是真实存在的文件，入点和出点都在那段素材之内；总时长和目标相差不超过 10%；字幕按时间先后排列、互不重叠，每条至少停留一秒。"},
+    {"en": "The draft video, if one was made, runs as long as the cut list adds up to: `seconds` matches `planned_seconds` to within half a second.", "zh": "拼了草稿视频的话，视频时长和剪辑表的总数一致：`seconds` 和 `planned_seconds` 相差不超过半秒。"},
+    {"en": "Every caption line is taken from the transcript; nothing is put in a speaker's mouth, and with no transcript the captions file holds only titles marked as written by the agent.", "zh": "每句字幕都出自台词稿，没有替任何人编话；没有台词稿时，字幕文件里只有标明由智能体所写的标题。"}
   ],
   "stays_in_app": {
     "en": "Templates, effects, transitions, the music library, automatic captions from speech, frame-level trimming, export and posting. The agent hands over a rough cut and its files; it never opens Jianying, never touches a draft folder and never posts anything.",

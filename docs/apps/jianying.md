@@ -4,7 +4,7 @@
 
 [简体中文](jianying.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `studio` · Blueprint: `catalog/jianying.json`
 
-![Workflow for Jianying: Intake → Log → Cut → Cards → Assemble → Deliver](../flows/jianying.svg)
+![Workflow for Jianying: Intake → Log → Cards → Cut → Assemble → Deliver](../flows/jianying.svg)
 
 ## What job does it do for you?
 
@@ -20,11 +20,11 @@ Turn a pile of raw clips into a video worth posting without spending the evening
 1. **Intake** (`files`) `app.py job new --input CLIPS...` opens the job and records a checksum of every clip. Read the transcript or description and note the target length and orientation. Never edit, move or delete the originals.
 2. **Log** (`vision`) Look at frames from each clip and write a shot log: file, start and end time of each usable stretch, what happens, what is said, and any flaw such as shake, blur or bad sound.
    - Without `vision`: Build the shot log from the transcript or the person's description alone, mark every entry as not seen, and ask the person to confirm the start and end of the three moments that matter most.
-3. **Cut** Write `cutlist.csv`, one row per shot in order: clip file, in time, out time, length and why it is there. Put the strongest moment in the first three seconds and keep the total within the target length. Then write `captions.srt` from the transcript, timed against the new timeline, at most two short lines per caption.
-4. **Cards** (`image`) Write the title card and any section cards as `titles.json`, a few words each, and draw them with `kit.py cards --in titles.json --out cards`. Pass `--width` and `--height` to match the orientation.
-   - Without `image`: Skip the images. List the title text and where each title goes in `cutlist.csv` so the person can type it into a text template in the app.
-5. **Assemble** (`ffmpeg`) Cut each row of the cut list out of its clip with ffmpeg into a new file, place the title cards as stills, and join everything in order into `draft.mp4` at one resolution and frame rate. Keep `captions.srt` beside it as a separate file.
-   - Without `ffmpeg`: Do not assemble a video. Deliver the cut list, the captions file and the title cards, say that ffmpeg is not installed on this machine, and explain that the cut list can be followed row by row in the app.
+3. **Cards** (`image`) Write the title card and any section cards as `titles.json`, a few words each, and draw them with `kit.py cards --in titles.json --out cards --center`, which writes `cards/card-01.png` and so on. Pass `--width` and `--height` to match the orientation.
+   - Without `image`: Skip the images. Put each title's text in the `note` column of the shot it belongs to in `cutlist.csv`, so the person can type it into a text template in the app.
+4. **Cut** Write `cutlist.csv` with the header `file,in,out,seconds,note`, one row per shot in order: the clip, the in and out time inside that clip, and in `note` why the shot is there. A title card is a row too: its image as `file` and how long it stays as `seconds`. Put the strongest moment in the first three seconds. `kit.py cut --in cutlist.csv --check --target SECONDS` checks every row against its clip and prints `timeline`, each shot's start and end in the cut; fix what `problems` lists. Then write `captions.srt` from the transcript, timed against that timeline, at most two short lines per caption, and run the check again with `--captions captions.srt`.
+5. **Assemble** (`ffmpeg`) `kit.py cut --in cutlist.csv --out draft.mp4 --width W --height H` cuts every row out of its clip into a new file, holds the title cards as stills and joins everything in order at one size and frame rate. A shot of another shape gets black bars; add `--fill` to crop it to the frame. Check that `seconds` in the result matches `planned_seconds`. Keep `captions.srt` beside the video as a separate file.
+   - Without `ffmpeg`: Do not assemble a video. Deliver the cut list, the captions file and the title cards, say that ffmpeg is not installed on this machine, and explain that the cut list can be followed row by row in the app. `kit.py cut --check` still prints the timeline.
 6. **Deliver** Report the running time, what was left out and why, and what is still to finish in the app: music, transitions, effects, colour. `app.py job done JOB --output cutlist.csv captions.srt ...`, then `app.py log` and ask for a 1-5 rating.
 
 ## What does it ask you, once?
@@ -43,10 +43,9 @@ It tunes: how fast the cuts come, how the video opens, caption length and line b
 ## What does it check before delivering?
 
 - No original clip was changed or moved: `app.py job done` reports originals_intact true.
-- Every row of the cut list names a real input file, with in and out times inside that clip's length.
-- The cut list adds up to within 10 percent of the target length, and the draft video, if one was made, matches that total.
+- `kit.py cut --check --target SECONDS --captions captions.srt` reports no `problems`: every row names a real file with in and out times inside that clip, the total is within 10 percent of the target, and captions are in order, do not overlap and each stays at least one second.
+- The draft video, if one was made, runs as long as the cut list adds up to: `seconds` matches `planned_seconds` to within half a second.
 - Every caption line is taken from the transcript; nothing is put in a speaker's mouth, and with no transcript the captions file holds only titles marked as written by the agent.
-- Captions do not overlap, are in time order, and each stays on screen for at least one second.
 
 ## What stays in Jianying?
 

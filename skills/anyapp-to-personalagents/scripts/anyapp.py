@@ -812,6 +812,8 @@ KIT_LINES = {
     "ics": ("calendar events with repeats and reminders", "带重复和提醒的日历事件"),
     "cards": ("swipeable card images (PNG)", "可以左右滑的图片卡（PNG）"),
     "video": ("a slideshow video from images and a voice track", "用图片和配音合成的幻灯片视频"),
+    "cut": ("a rough cut: checks a cut list against the clips and joins the shots into one video",
+            "粗剪：对照素材检查剪辑表，再把镜头拼成一条视频"),
     "feed": ("a podcast feed (RSS) for a folder of episodes", "给一个节目文件夹生成播客订阅源（RSS）"),
     "caps": ("what this machine can do", "这台机器能做什么"),
 }

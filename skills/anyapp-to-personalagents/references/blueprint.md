@@ -205,8 +205,9 @@ a complete input example for each.
 | `page --in FILE.md --out FILE.html` | one self-contained page: headings, lists, tables, links, flip cards (`Q:` / `A:`), a checklist (`- [ ]`) | `--audio FILE` (kept relative when beside the page), `--embed-audio` (one file that works anywhere) |
 | `deck --in CARDS.json --out NAME` | an Anki import file and a printable sheet; reads the engine's own `cards.json`, with examples | `--tag`, `--title` |
 | `ics --in EVENTS.json --out FILE.ics` | calendar events | per event: `repeat` (`daily`, `weekdays`, `weekly`, `monthly`) or `rrule`, `alarm_minutes` |
-| `cards --in FILE --out DIR` | swipeable PNG cards (needs `image`) | `--width`, `--height` |
+| `cards --in FILE --out DIR` | swipeable PNG cards (needs `image`) | `--width`, `--height`, `--center` (title cards for a video) |
 | `video --images ... --audio FILE --out FILE.mp4` | a slideshow over a voice track (needs `ffmpeg`) | `--seconds` |
+| `cut --in CUTLIST.csv --out FILE.mp4` | a rough cut: the shots of a cut list (`file,in,out,seconds,note`), clips and stills, joined at one size and frame rate (needs `ffmpeg`). The result's `timeline` gives each shot's place in the cut | `--check`, `--target`, `--captions FILE.srt`, `--width`, `--height`, `--fill` |
 | `feed --in FEED.json --out feed.xml` | a podcast feed | `--base-url` (without it the result is marked `degraded`: no app can subscribe to a local file) |
 
 In a `tts` script, a line that holds only `[pause 8]` (or `[停顿 8]`) is eight seconds of silence,
