@@ -32,7 +32,7 @@ pre{background:#111827;color:#f9fafb;padding:14px;border-radius:12px;overflow:au
 table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
 footer{color:var(--mute);font-size:.9rem;padding:40px 20px}.hidden{display:none}
 </style>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": "AnyApp to Personal Agents", "description": "开源 Agent Skill，把任何 App 变成 personal agent 自己跑的 Skill。30 个带工作流图的例子：喜马拉雅、多邻国、哔哩哔哩、Kindle、Keep 等。", "codeRepository": "https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents", "programmingLanguage": "Python", "dateModified": "2026-12-15", "license": "https://opensource.org/licenses/MIT", "inLanguage": "zh-CN", "url": "https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "SoftwareSourceCode", "name": "AnyApp to Personal Agents", "alternateName": "AnyAPP-to-PersonalAgents", "description": "开源 Agent Skill，把任何 App 变成 personal agent 自己跑的 Skill。30 个带工作流图的例子：喜马拉雅、多邻国、哔哩哔哩、Kindle、Keep 等。", "codeRepository": "https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents", "programmingLanguage": "Python", "dateModified": "2026-12-16", "softwareVersion": "2.20.0", "license": "https://opensource.org/licenses/MIT", "author": {"@type": "Person", "name": "Yuzhang Zhong", "url": "https://github.com/yuzhang-zhong"}, "keywords": ["agent skills", "personal agent", "AI agent", "OpenClaw", "Hermes Agent", "Claude Code", "Codex", "app to skill", "SKILL.md", "个人智能体", "智能体技能"], "inLanguage": "zh-CN", "url": "https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/"}, {"@type": "FAQPage", "inLanguage": "zh-CN", "mainEntity": [{"@type": "Question", "name": "AnyApp to Personal Agents 是什么？", "acceptedAnswer": {"@type": "Answer", "text": "一个 MIT 许可的开源 Agent Skill，把一个 App 变成个人智能体为一个人运行的 Skill。它带 30 个中美高使用量 App 的蓝图、一道适配判断、一个为每个 App 写出独立 Skill 的生成器，以及带记忆、间隔复习和按评分学习的运行时。"}}, {"@type": "Question", "name": "核心目标是什么？", "acceptedAnswer": {"@type": "Answer", "text": "任何个人智能体装上这一个 Skill，就能接过用户点名的 App，当场为这个人把这个 App 的用处重新做出来，不登录、不抓取、不操控原 App。"}}, {"@type": "Question", "name": "哪些 App 适合？", "acceptedAnswer": {"@type": "Answer", "text": "用处在于为你做的内容、记得你错在哪的练习、替你查清楚的决定、处理你自己的文件，或按节奏回顾你自己记录的 App，比如喜马拉雅、多邻国、知乎、扫描全能王和 Keep。它们用起来有本地感，背后却要查资料、写、分好几步做。"}}, {"@type": "Question", "name": "为什么不收微信和已有官方 MCP 的 App？", "acceptedAnswer": {"@type": "Answer", "text": "微信的用处是上面的人，智能体重建不了一张关系网；电商、打车和支付也一样。已有官方 MCP 或连接器的 App，比如 Notion、Gmail、高德地图，应该直接用连接器。这样的 App 共列出 39 个，每个都有原因和来源。"}}, {"@type": "Question", "name": "支持哪些个人智能体？", "acceptedAnswer": {"@type": "Answer", "text": "任何能加载 Agent Skills 文件夹的宿主。已在 OpenClaw 2026.12.12 和 Hermes Agent 0.19.0 上安装并加载，也符合 Claude Code 和 Codex 的 Skill 目录结构。"}}, {"@type": "Question", "name": "它会复制、抓取或操控原 App 吗？", "acceptedAnswer": {"@type": "Answer", "text": "不会。它从不登录、抓取或操控 App，付费和有版权的内容都留在 App 里。所有内容都从公开来源和用户提供的文件重新做出来，状态保存在用户自己机器的 ~/.anyapp/ 里。"}}, {"@type": "Question", "name": "怎么测试的？", "acceptedAnswer": {"@type": "Answer", "text": "每次改动都在 Python 3.9 和 3.13 上跑自动测试；主 Skill 和生成的 Skill 都在 OpenClaw 和 Hermes Agent 上加载过；全新的智能体会话只拿到 Skill 文件夹就处理了 10 个请求，查出的问题都已修好并写进实测记录。"}}]}]}</script>
 </head>
 <body>
 <header>
@@ -41,6 +41,7 @@ footer{color:var(--mute);font-size:.9rem;padding:40px 20px}.hidden{display:none}
 <main>
 <h1>把任何 App 变成 personal agent 自己跑的 Skill</h1>
 <p class="lead">AnyApp to Personal Agents 是一个开源的 Agent Skill。Agent 不去点 App，而是为你一个人把这个 App 的用处重建出来：查资料、写、渲染、记住你、按节奏交付。下面是 30 个高使用量的 App，每个都画成了 agent 实际跑的工作流。</p>
+<p><strong>核心目标：</strong>任何个人智能体装上这一个 Skill，就能接过用户点名的 App，当场为这个人把这个 App 的用处重新做出来，不登录、不抓取、不操控原 App。</p>
 <img class="flow" src="../overview.zh.svg" alt="30 个 App 按循环分组的总览" width="1000">
 <div class="controls"><input id="q" type="search" placeholder="搜索：播客、背单词、Kindle、记账…" aria-label="搜索 App">
 <button class="chip" data-loop="all" aria-pressed="true">全部循环</button>
@@ -87,6 +88,15 @@ footer{color:var(--mute);font-size:.9rem;padding:40px 20px}.hidden{display:none}
 <h2>怎么安装</h2><pre><code>git clone https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
 # 把 skills/anyapp-to-personalagents 放进 agent 的 skills 目录，然后说：把喜马拉雅变成我自己的电台</code></pre>
 <p><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents#readme">OpenClaw、Hermes Agent、Claude Code、Codex 的完整安装说明见 README。</a></p>
+<h2>常见问题</h2>
+<h3>AnyApp to Personal Agents 是什么？</h3><p>一个 MIT 许可的开源 Agent Skill，把一个 App 变成个人智能体为一个人运行的 Skill。它带 30 个中美高使用量 App 的蓝图、一道适配判断、一个为每个 App 写出独立 Skill 的生成器，以及带记忆、间隔复习和按评分学习的运行时。</p>
+<h3>核心目标是什么？</h3><p>任何个人智能体装上这一个 Skill，就能接过用户点名的 App，当场为这个人把这个 App 的用处重新做出来，不登录、不抓取、不操控原 App。</p>
+<h3>哪些 App 适合？</h3><p>用处在于为你做的内容、记得你错在哪的练习、替你查清楚的决定、处理你自己的文件，或按节奏回顾你自己记录的 App，比如喜马拉雅、多邻国、知乎、扫描全能王和 Keep。它们用起来有本地感，背后却要查资料、写、分好几步做。</p>
+<h3>为什么不收微信和已有官方 MCP 的 App？</h3><p>微信的用处是上面的人，智能体重建不了一张关系网；电商、打车和支付也一样。已有官方 MCP 或连接器的 App，比如 Notion、Gmail、高德地图，应该直接用连接器。这样的 App 共列出 39 个，每个都有原因和来源。</p>
+<h3>支持哪些个人智能体？</h3><p>任何能加载 Agent Skills 文件夹的宿主。已在 OpenClaw 2026.12.12 和 Hermes Agent 0.19.0 上安装并加载，也符合 Claude Code 和 Codex 的 Skill 目录结构。</p>
+<h3>它会复制、抓取或操控原 App 吗？</h3><p>不会。它从不登录、抓取或操控 App，付费和有版权的内容都留在 App 里。所有内容都从公开来源和用户提供的文件重新做出来，状态保存在用户自己机器的 ~/.anyapp/ 里。</p>
+<h3>怎么测试的？</h3><p>每次改动都在 Python 3.9 和 3.13 上跑自动测试；主 Skill 和生成的 Skill 都在 OpenClaw 和 Hermes Agent 上加载过；全新的智能体会话只拿到 Skill 文件夹就处理了 10 个请求，查出的问题都已修好并写进实测记录。</p>
+<p><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/main/CHANGELOG.zh-CN.md">每个版本改了什么</a></p>
 <script>
 const q=document.getElementById('q'),cards=[...document.querySelectorAll('.card')],chips=[...document.querySelectorAll('.chip')];
 let loop='all',region='all';
