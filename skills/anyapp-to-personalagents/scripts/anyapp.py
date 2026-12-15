@@ -849,6 +849,9 @@ KIT_LINES = {
     "paper": ("a check that also writes: each story's sources and report times, old stories, repeats and "
               "single sources, and the paper as Markdown",
               "一项检查，顺带写稿：每条的来源和报道时间、过期的、重复的、单一来源的，并写出 Markdown 版的早报"),
+    "roundtable": ("a check that also writes: three or four positions with holders, evidence, opened sources and "
+                   "weakest points, each dispute marked fact, forecast or values, and the answer as Markdown",
+                   "一项检查，顺带写稿：三四种立场各有主张者、证据、打开过的来源和最弱一环，每处分歧标明争的是事实、预测还是价值，并写出 Markdown 版的回答"),
     "weather": ("a check: each decision point's forecast hours, clothes and rain gear by the person's thresholds, "
                 "go or reconsider for plans, warnings first, and a first brief",
                 "一项检查：按每个时间点取预报，按用户的标准定穿衣和雨具，计划照常还是再想想，预警放最前，并写出简报初稿"),

@@ -34,6 +34,10 @@ the result says ``"degraded": true`` with a reason and the command exits 0.
   costs --in COSTS.json [--people N] [--budget N] [--budget-per-person N] [--out card.md]
         a check, not a renderer: every price times its count, the total and the share per
         person against the budget, and a cost card of five lines or fewer built from them
+  roundtable --in ROUNDTABLE.json [--recommend] [--no-web] [--max-words N] [--out answer.md]
+        a check that also writes: three or four positions, each with holders, a claim, evidence,
+        an opened source and its weakest point; each dispute marked fact, forecast or values;
+        what would change the answer; a recommendation only with --recommend
   paper --in STORIES.json [--now T] [--max N] [--recent FILE] [--out paper.md]
         a check that also writes: each story's sources and report times, stories older than
         --max-age hours unless marked update, single sources marked, repeats of recent
@@ -1456,6 +1460,213 @@ def cmd_paper(args):
     return out
 
 
+# ---------------------------------------------------------------- roundtable
+
+ROUNDTABLE_KINDS = {"fact": ("a matter of fact", "事实"), "forecast": ("a forecast", "预测"),
+                    "values": ("a choice of values", "价值")}
+ROUNDTABLE_ABOUT = {"fact": ("facts", "事实"), "forecast": ("forecasts", "预测"), "values": ("values", "价值")}
+ROUNDTABLE_KIND_WORDS = {"fact": "fact", "facts": "fact", "事实": "fact", "forecast": "forecast",
+                         "forecasts": "forecast", "预测": "forecast", "value": "values", "values": "values",
+                         "价值": "values"}
+ASSERT_EN = re.compile(r"\b(?:obviously|clearly|undeniably|everyone knows|of course|without (?:a )?doubt|"
+                       r"no reasonable person)\b", re.I)
+ASSERT_ZH = re.compile(r"显然|毫无疑问|无可争议|众所周知|不言而喻|理所当然|毋庸置疑|谁都知道")
+
+
+def roundtable_sentences(text):
+    return [s for s in re.split(r"(?<=[。！？!?])|(?<=\.)\s+", str(text).strip()) if s.strip()]
+
+
+def roundtable_size(text):
+    """Words, counting each Chinese character as one and each run of Latin letters or digits as one."""
+    text = str(text)
+    return len(CJK.findall(text)) + len(re.findall(r"[A-Za-z0-9]+(?:['’.-][A-Za-z0-9]+)*", text))
+
+
+def roundtable_source(src):
+    if isinstance(src, str):
+        return {"title": src, "opened": None}
+    return src if isinstance(src, dict) else {}
+
+
+def cmd_roundtable(args):
+    data = read_data(args.input)
+    if not isinstance(data, dict):
+        raise Fail("give an object: {question, kind, short, positions: [...], disputes: [...], would_change: [...]}")
+    positions = [p for p in data.get("positions") or [] if isinstance(p, dict)]
+    if not positions:
+        raise Fail("no positions: give positions: [{name, holders, claim, evidence: [{text, source}], weakest}]")
+    question = str(data.get("question") or "").strip()
+    zh = args.lang == "zh" or (args.lang is None and bool(CJK.search(question + " ".join(
+        str(p.get("name", "")) for p in positions))))
+    label = lambda en, cn: cn if zh else en  # noqa: E731
+    problems, review = [], []
+    if not question:
+        problems.append({"problem": "no_question"})
+    kind = ROUNDTABLE_KIND_WORDS.get(str(data.get("kind") or "").strip().lower())
+    if data.get("kind") and not kind:
+        problems.append({"problem": "unknown_question_kind", "kind": data.get("kind"),
+                         "use": sorted(ROUNDTABLE_KINDS)})
+    elif not data.get("kind"):
+        problems.append({"problem": "no_question_kind", "use": sorted(ROUNDTABLE_KINDS)})
+    if len(positions) < args.min:
+        problems.append({"problem": "too_few_positions", "positions": len(positions), "min": args.min})
+    if args.max and len(positions) > args.max:
+        problems.append({"problem": "too_many_positions", "positions": len(positions), "max": args.max})
+    short = data.get("short") or ""
+    short = " ".join(short) if isinstance(short, list) else str(short)
+    if not short.strip():
+        problems.append({"problem": "no_short_version"})
+    elif len(roundtable_sentences(short)) > args.short_sentences:
+        problems.append({"problem": "short_version_too_long", "sentences": len(roundtable_sentences(short)),
+                         "max": args.short_sentences})
+    names, rows, opened_sources = [], [], []
+    for n, pos in enumerate(positions, 1):
+        name = str(pos.get("name") or "").strip()
+        names.append(name)
+        holders = pos.get("holders") or []
+        holders = [holders] if isinstance(holders, str) else [str(h) for h in holders if str(h).strip()]
+        evidence = [e if isinstance(e, dict) else {"text": str(e)} for e in pos.get("evidence") or []]
+        sources = [roundtable_source(e.get("source")) for e in evidence if e.get("source")]
+        sources += [roundtable_source(s) for s in pos.get("sources") or []]
+        opened = [s for s in sources if s.get("opened") is True or (s.get("opened") is None and s.get("url"))]
+        row = {"position": n, "name": name, "holders": len(holders), "evidence": len(evidence),
+               "opened_sources": len(opened)}
+        if not name:
+            problems.append({"problem": "position_without_name", "position": n})
+        if not holders:
+            problems.append({"problem": "position_without_holder", "position": n, "name": name})
+        if not str(pos.get("claim") or "").strip():
+            problems.append({"problem": "position_without_claim", "position": n, "name": name})
+        if not evidence:
+            problems.append({"problem": "position_without_evidence", "position": n, "name": name})
+        if not str(pos.get("weakest") or "").strip():
+            problems.append({"problem": "position_without_weakest_point", "position": n, "name": name})
+        for src in sources:
+            if src.get("opened") is False:
+                problems.append({"problem": "source_not_opened", "position": n, "name": name,
+                                 "source": src.get("title") or src.get("url")})
+        if not args.no_web and not opened:
+            problems.append({"problem": "position_without_opened_source", "position": n, "name": name})
+        for src in opened:
+            key = src.get("url") or src.get("title")
+            if key and key not in [s.get("url") or s.get("title") for s in opened_sources]:
+                opened_sources.append(src)
+        row["size"] = roundtable_size(" ".join([str(pos.get("claim") or "")] +
+                                               [str(e.get("text") or "") for e in evidence]))
+        rows.append(row)
+    if len(names) != len(set(names)):
+        problems.append({"problem": "two_positions_with_one_name",
+                         "names": sorted({x for x in names if names.count(x) > 1})})
+    biggest = max(r["size"] for r in rows)
+    thin = [r["name"] for r in rows if biggest and r["size"] * 3 < biggest]
+    if thin:
+        review.append({"review": "thin_positions", "names": thin,
+                       "note": label("These positions get under a third of the space of the fullest one; state "
+                                     "them as fully as their holders would.",
+                                     "这几种立场的篇幅不到最详细那种的三分之一，按持方自己会说的那样写足。")})
+    disputes = [d for d in data.get("disputes") or [] if isinstance(d, dict)]
+    if not disputes:
+        problems.append({"problem": "no_disputes"})
+    for n, dispute in enumerate(disputes, 1):
+        dkind = ROUNDTABLE_KIND_WORDS.get(str(dispute.get("kind") or "").strip().lower())
+        if not dkind:
+            problems.append({"problem": "dispute_without_kind", "dispute": n, "about": dispute.get("about"),
+                             "use": sorted(ROUNDTABLE_KINDS)})
+        dispute["_kind"] = dkind
+        between = dispute.get("between") or []
+        unknown = [b for b in between if b not in names]
+        if unknown:
+            problems.append({"problem": "dispute_names_unknown_position", "dispute": n, "unknown": unknown})
+        if len(between) < 2:
+            problems.append({"problem": "dispute_needs_two_positions", "dispute": n, "about": dispute.get("about")})
+    would_change = [str(w) for w in data.get("would_change") or [] if str(w).strip()]
+    if not would_change:
+        problems.append({"problem": "nothing_would_change_it"})
+    recommendation = str(data.get("recommendation") or "").strip()
+    if recommendation and not args.recommend:
+        problems.append({"problem": "recommendation_not_asked_for",
+                         "note": label("Drop the recommendation, or pass --recommend when the person asked for one.",
+                                       "用户没要建议就删掉；用户要了就加 --recommend。")})
+    if args.recommend and not recommendation:
+        problems.append({"problem": "no_recommendation"})
+
+    md = [f"# {question}", ""] if question else []
+    if args.no_web:
+        md += [label("*No sources were checked for this answer; the positions are named by school, from what is "
+                     "already known.*", "*这份回答没有查证来源，各方立场按学派称呼，依据的是已有知识。*"), ""]
+    if kind:
+        md += [label(f"This is {ROUNDTABLE_KINDS[kind][0]}.", f"这是一个{ROUNDTABLE_KINDS[kind][1]}问题。"), ""]
+    if short.strip():
+        md += [label("**Short version:** ", "**短版本：**") + short.strip(), ""]
+    md += ["## " + label("The positions", "各方立场"), ""]
+    for n, pos in enumerate(positions, 1):
+        holders = pos.get("holders") or []
+        holders = [holders] if isinstance(holders, str) else [str(h) for h in holders]
+        md += [f"### {n}. {pos.get('name') or '?'}", ""]
+        if holders:
+            md += [label("**Who holds it:** ", "**谁在主张：**") + label(", ", "、").join(holders), ""]
+        if pos.get("claim"):
+            md += [str(pos["claim"]).strip(), ""]
+        evidence = [e if isinstance(e, dict) else {"text": str(e)} for e in pos.get("evidence") or []]
+        if evidence:
+            md += [label("**Best evidence:**", "**最硬的证据：**"), ""]
+            for e in evidence:
+                src = roundtable_source(e.get("source")) if e.get("source") else {}
+                cite = ""
+                if src:
+                    title = src.get("title") or src.get("url") or "?"
+                    cite = f"[{title}]({src['url']})" if src.get("url") else title
+                    cite = label(f" ({cite})", f"（{cite}）")
+                md.append(f"- {str(e.get('text') or '').strip()}{cite}")
+            md.append("")
+        if pos.get("weakest"):
+            md += [label("**Weakest point:** ", "**最弱的一环：**") + str(pos["weakest"]).strip(), ""]
+    if disputes:
+        md += ["## " + label("Where they disagree", "分歧在哪"), "",
+               label("| Dispute | Between | About |", "| 分歧 | 哪几方 | 争的是 |"), "| --- | --- | --- |"]
+        for d in disputes:
+            about = str(d.get("about") or "").replace("|", "/")
+            kind_label = ROUNDTABLE_ABOUT[d["_kind"]][1 if zh else 0] if d["_kind"] else "?"
+            md.append(f"| {about} | {label(', ', '、').join(map(str, d.get('between') or []))} | {kind_label} |")
+        md.append("")
+    if would_change:
+        md += ["## " + label("What would change the answer", "什么情况下答案会变"), ""]
+        md += [f"- {w}" for w in would_change] + [""]
+    if recommendation:
+        md += ["## " + label("Recommendation", "建议"), "", recommendation, ""]
+    if str(data.get("own_view") or "").strip():
+        md += ["## " + label("My own view (not one of the positions above)", "我自己的看法（不属于以上任何一方）"),
+               "", str(data["own_view"]).strip(), ""]
+    if opened_sources:
+        md += ["## " + label("Sources opened", "打开看过的来源"), ""]
+        for src in opened_sources:
+            title = src.get("title") or src.get("url")
+            md.append(f"- [{title}]({src['url']})" if src.get("url") else f"- {title}")
+        md.append("")
+    text = "\n".join(md).rstrip() + "\n"
+    asserted = sorted(set(w.strip() for w in ASSERT_ZH.findall(text) + ASSERT_EN.findall(text)))
+    if asserted:
+        review.append({"review": "settled_by_assertion", "words": asserted,
+                       "note": label("These words settle a point by saying it is obvious; give the evidence or "
+                                     "drop the word.", "这些字眼靠「显而易见」了结争论，要么拿出证据，要么删掉。")})
+    size = roundtable_size(text)
+    if args.max_words and size > args.max_words:
+        problems.append({"problem": "too_long", "words": size, "max": args.max_words})
+    if args.min_words and size < args.min_words:
+        problems.append({"problem": "too_short", "words": size, "min": args.min_words})
+    out = {"positions": rows, "disputes": len(disputes),
+           "dispute_kinds": {k: sum(1 for d in disputes if d["_kind"] == k) for k in ROUNDTABLE_KINDS},
+           "sources_opened": len(opened_sources), "words": size, "markdown": text}
+    if review:
+        out["review"] = review
+    if args.out:
+        out["out"] = write_text(args.out, text)
+    out["problems"] = problems
+    out["ok"] = not problems
+    return out
+
+
 # ---------------------------------------------------------------- ics
 
 def ics_text(value):
@@ -2768,6 +2979,20 @@ def build_parser():
     sp.add_argument("--need-unconfirmed", action="store_true", help="a problem when the paper has no could-not-confirm list")
     sp.add_argument("--lang", choices=["en", "zh"], help="language of the labels (default: from the headlines)")
     sp.add_argument("--out", metavar="FILE.md", help="also write the paper as Markdown for `kit.py page`")
+    sp = add("roundtable", cmd_roundtable, "a roundtable answer checked and written: positions, holders, "
+             "evidence, weakest points, what each dispute is about", needs_io=False)
+    sp.add_argument("--in", dest="input", required=True, metavar="ROUNDTABLE.json")
+    sp.add_argument("--min", type=int, default=3, metavar="N", help="fewest positions (default 3)")
+    sp.add_argument("--max", type=int, default=4, metavar="N", help="most positions (default 4)")
+    sp.add_argument("--short-sentences", type=int, default=3, metavar="N",
+                    help="most sentences in the short version (default 3)")
+    sp.add_argument("--recommend", action="store_true", help="the person asked for a recommendation")
+    sp.add_argument("--no-web", action="store_true",
+                    help="no sources could be checked: opened sources are not required and the answer says so")
+    sp.add_argument("--min-words", type=int, metavar="N", help="a problem when the answer is shorter")
+    sp.add_argument("--max-words", type=int, metavar="N", help="a problem when the answer is longer")
+    sp.add_argument("--lang", choices=["en", "zh"], help="language of the labels (default: from the question)")
+    sp.add_argument("--out", metavar="FILE.md", help="also write the answer as Markdown for `kit.py page`")
     sp = add("pdf", cmd_pdf, "page images joined into one PDF, in the order given", needs_io=False)
     sp.add_argument("--images", nargs="+", required=True, metavar="FILE_OR_FOLDER")
     sp.add_argument("--out", required=True, metavar="FILE.pdf")
