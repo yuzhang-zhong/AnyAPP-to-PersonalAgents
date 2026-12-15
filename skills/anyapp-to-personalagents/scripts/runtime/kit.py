@@ -34,6 +34,10 @@ the result says ``"degraded": true`` with a reason and the command exits 0.
   costs --in COSTS.json [--people N] [--budget N] [--budget-per-person N] [--out card.md]
         a check, not a renderer: every price times its count, the total and the share per
         person against the budget, and a cost card of five lines or fewer built from them
+  paper --in STORIES.json [--now T] [--max N] [--recent FILE] [--out paper.md]
+        a check that also writes: each story's sources and report times, stories older than
+        --max-age hours unless marked update, single sources marked, repeats of recent
+        headlines, teaser words in headlines to review, and the paper as Markdown
   weather --forecast FORECAST.json --points POINTS.json [--now T] [--max-age 12] [--out brief.txt]
         a check, not a renderer: the forecast hours for each decision point, clothes and
         rain gear by the person's thresholds, go or move for plans, warnings first, and
@@ -1316,6 +1320,137 @@ def cmd_weather(args):
                        "The forecast is too old for the brief; fetch it again before writing.")
     elif args.out:
         out["out"] = write_text(args.out, brief)
+    out["problems"] = problems
+    out["ok"] = not problems
+    return out
+
+
+# ---------------------------------------------------------------- paper
+
+HYPE_EN = re.compile(r"\b(?:best|worst|biggest|largest|greatest|most|ever|record|shocking|stunning|unbelievable|"
+                     r"you won't believe|what happened next|here's why|this is why)\b|\?|!|\.\.\.|…", re.I)
+HYPE_ZH = re.compile(r"最(?![新近后终初早晚])|史上|空前|震惊|竟然|居然|重磅|刚刚|突发|炸了|万万没想到|？|\?|！|!|……|…")
+
+
+def paper_shingles(text):
+    text = re.sub(r"\s+", "", str(text).lower())
+    text = re.sub(r"[^\w一-鿿]", "", text)
+    return {text[i:i + 2] for i in range(max(len(text) - 1, 1))} if text else set()
+
+
+def paper_alike(a, b):
+    x, y = paper_shingles(a), paper_shingles(b)
+    return len(x & y) / len(x | y) if x and y else 0.0
+
+
+def cmd_paper(args):
+    data = read_data(args.input)
+    stories = data.get("stories", []) if isinstance(data, dict) else data
+    if not isinstance(stories, list) or not stories:
+        raise Fail("no stories: give a list of {headline, what, why, sources: [{outlet, time, url}]}")
+    unconfirmed = data.get("unconfirmed", []) if isinstance(data, dict) else []
+    title = (data.get("title") if isinstance(data, dict) else None) or ""
+    zh = args.lang == "zh" or (args.lang is None and bool(CJK.search(" ".join(
+        str(s.get("headline", "")) for s in stories if isinstance(s, dict)))))
+    now = datetime.fromisoformat(args.now) if args.now else None
+    recent = []
+    if args.recent:
+        recent = [line.strip().lstrip("-*#0123456789. ").strip() for line in read_text(args.recent).splitlines()]
+        recent = [line for line in recent if line]
+    problems, report, md, review = [], [], [], []
+    if title:
+        md += [f"# {title}", ""]
+    seen_urls = {}
+    kept = [s for s in stories if isinstance(s, dict)]
+    if args.max and len(kept) > args.max:
+        problems.append({"problem": "too_many_stories", "stories": len(kept), "max": args.max})
+    for n, story in enumerate(kept, 1):
+        head = str(story.get("headline") or "").strip()
+        row = {"story": n, "headline": head}
+        sources = [s for s in story.get("sources") or [] if isinstance(s, dict)]
+        update = bool(story.get("update"))
+        if not head:
+            problems.append({"problem": "no_headline", "story": n})
+        if not sources:
+            problems.append({"problem": "no_source", "story": n, "headline": head})
+        times = []
+        for src in sources:
+            if not str(src.get("outlet") or "").strip():
+                problems.append({"problem": "source_without_outlet", "story": n, "headline": head})
+            if not src.get("time"):
+                problems.append({"problem": "source_without_time", "story": n, "headline": head,
+                                 "outlet": src.get("outlet")})
+                continue
+            try:
+                moment = datetime.fromisoformat(str(src["time"]).replace("Z", "+00:00"))
+            except ValueError:
+                raise Fail(f"story {n}: bad source time {src['time']!r}; use YYYY-MM-DDTHH:MM")
+            times.append(moment)
+            url = str(src.get("url") or "").strip().rstrip("/")
+            if url:
+                if url in seen_urls and seen_urls[url] != n:
+                    problems.append({"problem": "same_report_twice", "stories": [seen_urls[url], n], "url": url})
+                seen_urls.setdefault(url, n)
+        outlets = {str(s.get("outlet") or "").strip().lower() for s in sources if s.get("outlet")}
+        row["sources"] = len(outlets)
+        if len(outlets) == 1:
+            row["single_source"] = True
+        if times and now is not None:
+            def ago(t):
+                if (t.tzinfo is None) != (now.tzinfo is None):
+                    t, then = t.replace(tzinfo=None), now.replace(tzinfo=None)
+                else:
+                    then = now
+                return (then - t).total_seconds() / 3600
+            row["age_hours"] = round(min(ago(t) for t in times), 1)
+            if row["age_hours"] > args.max_age and not update:
+                problems.append({"problem": "old_story", "story": n, "headline": head,
+                                 "age_hours": row["age_hours"], "max_hours": args.max_age})
+        hype = (HYPE_ZH if CJK.search(head) else HYPE_EN).findall(head)
+        if hype:
+            review.append({"story": n, "headline": head, "words": sorted(set(w.strip() for w in hype))})
+        for earlier in recent:
+            if paper_alike(head, earlier) >= args.alike and not update:
+                problems.append({"problem": "repeats_recent", "story": n, "headline": head, "recent": earlier})
+                break
+        for m, other in enumerate(kept[:n - 1], 1):
+            if paper_alike(head, other.get("headline", "")) >= args.alike:
+                problems.append({"problem": "duplicate_story", "stories": [m, n], "headline": head})
+                break
+        report.append(row)
+        md += [f"## {head}" + (("（后续）" if zh else " (update)") if update else ""), ""]
+        if story.get("what"):
+            md += [str(story["what"]).strip(), ""]
+        if story.get("why"):
+            md += [("**和你的关系：** " if zh else "**Why it matters to you:** ") + str(story["why"]).strip(), ""]
+        cites = []
+        for src in sources:
+            stamp = str(src.get("time") or "")[:16].replace("T", " ")
+            label = f"{src.get('outlet') or '?'} {stamp}".strip()
+            cites.append(f"[{label}]({src['url']})" if src.get("url") else label)
+        if cites:
+            tail = ("来源：" if zh else "Sources: ") + ("；" if zh else "; ").join(cites)
+            if len(outlets) == 1:
+                tail += "（单一来源）" if zh else " (single source)"
+            md += [tail, ""]
+    if unconfirmed:
+        md += ["## " + ("没能确认的" if zh else "Could not confirm"), ""]
+        md += [f"- {item}" for item in unconfirmed] + [""]
+    elif args.need_unconfirmed:
+        problems.append({"problem": "no_unconfirmed_list"})
+    text = "\n".join(md).rstrip() + "\n"
+    out = {"stories": report, "single_source": [r["story"] for r in report if r.get("single_source")],
+           "markdown": text}
+    if review:
+        out["review_headlines"] = review
+        out["review_note"] = ("这些标题里有疑问、最高级或吊胃口的字眼，确认正文撑得起，撑不起就改成陈述事实。" if zh else
+                              "These headlines use a question, a superlative or a teaser; keep the word only if the "
+                              "story supports it, otherwise state the fact.")
+    if now is None:
+        out["note"] = ("没给 --now，没有检查报道是否超过时限。" if zh else
+                       "No --now given, so the age of the reports was not checked.")
+    if args.out:
+        out["out"] = write_text(args.out, text)
     out["problems"] = problems
     out["ok"] = not problems
     return out
@@ -2620,6 +2755,19 @@ def build_parser():
     sp.add_argument("--feels-cold", action="store_true", help="dress as if three degrees colder")
     sp.add_argument("--lang", choices=["en", "zh"], help="language of the brief (default: from the point names)")
     sp.add_argument("--out", metavar="FILE.txt", help="also write the brief")
+    sp = add("paper", cmd_paper, "a morning paper checked and written: sources, times, repeats, headline words",
+             needs_io=False)
+    sp.add_argument("--in", dest="input", required=True, metavar="STORIES.json")
+    sp.add_argument("--now", metavar="YYYY-MM-DDTHH:MM", help="when the paper goes out; reports are aged from it")
+    sp.add_argument("--max-age", type=float, default=24, metavar="HOURS",
+                    help="a story whose newest report is older is a problem unless marked update (default 24)")
+    sp.add_argument("--max", type=int, metavar="N", help="most stories the paper may carry")
+    sp.add_argument("--recent", metavar="FILE", help="headlines of recent editions, one a line")
+    sp.add_argument("--alike", type=float, default=0.6, metavar="0-1",
+                    help="how alike two headlines are before one counts as a repeat (default 0.6)")
+    sp.add_argument("--need-unconfirmed", action="store_true", help="a problem when the paper has no could-not-confirm list")
+    sp.add_argument("--lang", choices=["en", "zh"], help="language of the labels (default: from the headlines)")
+    sp.add_argument("--out", metavar="FILE.md", help="also write the paper as Markdown for `kit.py page`")
     sp = add("pdf", cmd_pdf, "page images joined into one PDF, in the order given", needs_io=False)
     sp.add_argument("--images", nargs="+", required=True, metavar="FILE_OR_FOLDER")
     sp.add_argument("--out", required=True, metavar="FILE.pdf")

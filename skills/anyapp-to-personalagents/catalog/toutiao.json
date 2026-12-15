@@ -78,16 +78,16 @@
     {
       "id": "write",
       "do": {
-        "en": "For each story write a headline that states the fact, two or three sentences on what happened, one sentence on why it matters to this person, and the sources with times. End the paper with a short list of what could not be confirmed.",
-        "zh": "每条写一个直接陈述事实的标题、两三句话交代发生了什么、一句话说明和这位读者的关系，并附来源和时间。全篇最后列出没能核实的内容。"
+        "en": "For each story write a headline that states the fact, two or three sentences on what happened, one sentence on why it matters to this person, and the sources with times. End the paper with a short list of what could not be confirmed. Put the stories in `stories.json` (`headline`, `what`, `why`, `sources` with `outlet`, `time` and `url`, `update` for a running story, and an `unconfirmed` list), save the recent titles from the brief one a line in `recent.txt`, and run `kit.py paper --in stories.json --now NOW --max N --recent recent.txt --need-unconfirmed --out paper.md`. It marks single-source stories, writes `paper.md`, and lists as problems a story with no source or no report time, a report older than 24 hours that is not an update, the same report used twice, a repeat of a recent title and too many stories; fix each one and run it again.",
+        "zh": "每条写一个直接陈述事实的标题、两三句话交代发生了什么、一句话说明和这位读者的关系，并附来源和时间。全篇最后列出没能核实的内容。把每条写进 `stories.json`（`headline`、`what`、`why`、`sources` 里写 `outlet`、`time`、`url`，后续报道加 `update`，另有一份 `unconfirmed` 列表），任务单里最近几期的标题一行一个存成 `recent.txt`，然后运行 `kit.py paper --in stories.json --now 现在时间 --max 条数 --recent recent.txt --need-unconfirmed --out paper.md`。它会给单一来源的新闻标上「单一来源」、写出 `paper.md`，并把这些列为问题：没有来源或没有报道时间、报道超过 24 小时又没标后续、同一篇报道用了两次、和最近几期标题重复、条数超出。逐条改好再跑一遍。"
       },
       "needs": []
     },
     {
       "id": "check",
       "do": {
-        "en": "Reread every number, name and date against the source page. Reword any headline that promises more than the story says.",
-        "zh": "把每个数字、人名、日期对着来源页面再核一遍。标题说得比正文多的，改回去。"
+        "en": "Reread every number, name and date against the source page. Reword any headline that promises more than the story says, starting with the ones `kit.py paper` lists under `review_headlines`.",
+        "zh": "把每个数字、人名、日期对着来源页面再核一遍。标题说得比正文多的，改回去，先看 `kit.py paper` 在 `review_headlines` 里列出的那几条。"
       },
       "needs": []
     },
