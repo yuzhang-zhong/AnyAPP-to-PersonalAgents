@@ -76,9 +76,11 @@ No fresh session had tried a `guide` skill, the kind that answers one question. 
 
 The Jianying blueprint was walked through the same way. Its assemble stage told the agent to cut every shot out of its clip and join them with ffmpeg commands of its own, and the delivery checks (every row inside its clip, total within 10 percent of the target, captions in order) were left to the agent to work out. Version 2.4 adds `kit.py cut`: it checks a cut list against the clips, prints each shot's place in the cut so that captions can be timed against it, checks a captions file, and joins clips and title cards into one draft video at one size and frame rate. `kit.py cards --center` draws a title card with its text in the middle of the frame. Both have tests; the draft video was checked on generated test clips, not on real footage.
 
+The Ximalaya blueprint was run by hand for two days. It promises series that build on each other, but a brief carried only an episode number and the titles of earlier episodes, so "the next step of the series" was left to whatever the agent could reconstruct. Version 2.5 adds outlines: `app.py series set TOPIC --title T --episode ...` stores one, and each brief on that topic then says which episode it is, what comes next and, in `so_far`, what earlier episodes covered. The Ximalaya and Bilibili blueprints tell the agent to write the outline when a topic has none. This has a test; no fresh session has run it.
+
 ## What was not tested?
 
-- The 2.1 fixes were checked by the second round. The 2.2, 2.3 and 2.4 changes were checked by the test suite and by hand, not by another fresh session.
+- The 2.1 fixes were checked by the second round. The changes in 2.2 to 2.5 were checked by the test suite and by hand, not by another fresh session.
 - A guide skill or the Jianying skill in a fresh session. Those blueprints were only walked through by the maintainer.
 - A rough cut from real footage. `kit.py cut` was run on generated test clips: a landscape clip with sound, a portrait clip without, and a still.
 - A full agent turn on OpenClaw and Hermes Agent. Both hosts load the skill and three generated skills (validators pass, skills listed as ready), but no model key was available to run a conversation there.

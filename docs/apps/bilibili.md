@@ -17,7 +17,7 @@ Learn a subject by watching short, clear explainer videos, one after another.
 
 ## What are the steps?
 
-1. **Plan** Take the brief from `app.py plan`. Decide where this lesson sits in the series and write its one learning goal: after watching, the person can do one specific thing.
+1. **Plan** Take the brief from `app.py plan`. Lessons on a topic form a series. When the brief has no `series`, or `series.finished` is true, first write an outline of four to eight lessons that starts from what the person already knows and store it: `app.py series set "TOPIC" --title "SERIES TITLE" --episode "..." --episode "..."`; `app.py plan --show` then shows the brief with its place. Teach the lesson named in `series.this`, building on `so_far`, and write its one learning goal: after watching, the person can do one specific thing.
 2. **Research** (`web`) Find two or more reliable sources for the lesson and note the facts, the standard example and the common mistake, each with its source.
    - Without `web`: Teach only settled material you are sure of or that the person supplied, and say in the lesson notes that nothing was checked online.
 3. **Script** Write the lesson as 6 to 12 cards. Each card has a title of a few words, at most three short lines on screen, and the narration spoken over it, about 20 seconds per card. Open with a question, end with a recap and one exercise.
