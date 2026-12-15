@@ -821,6 +821,8 @@ KIT_LINES = {
                   "一项检查：把观看计划里的片段和时间戳跟字幕对一遍"),
     "shopping": ("one shopping list from several recipes, the same ingredient added up",
                  "把几道菜的用料合成一张购物清单，同一样食材的用量加在一起"),
+    "costs": ("a check: each price times its count, the total and the share per person against the budget, and a cost card",
+              "核对费用：每个价格乘数量、合计、每人分摊和预算对比，并写出费用卡"),
     "pdf": ("page images joined into one PDF", "把一页页图片合成一个 PDF"),
     "compare": ("a check: the numbers, length and agreed terms of an edit or a translation against its source",
                 "一项检查：把改稿或译文和原文对一遍数字、长度和约定的术语"),
