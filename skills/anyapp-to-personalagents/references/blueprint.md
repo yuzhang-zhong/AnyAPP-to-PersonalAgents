@@ -94,6 +94,11 @@ Notes on the engine:
   merchant columns by their usual names (or `--at-column` and the like), leaves out rows already in the ledger,
   lists the rows it skipped (`--skip REGEX`) or could not read, and returns sums that show nothing was lost.
   `--value 1`, `--also-column UNIT=NAME` and `--where NAME=TEXT` cover exports such as a reading list.
+- `progress NEXT.json` checks a training plan (the same sessions file as `kit.py ics`) against the seven days
+  before it: minutes come from each entry's unit or its `--also` minutes, effort from `effort` entries, and a
+  session kept from last week's check with nothing recorded that day counts as missed. The plan may add at most
+  `--cap` percent (10) to last week's minutes, and none after a mean effort above `--hard` (8) or a missed session;
+  `--last`, `--effort` and `--missed` stand in when the numbers are not in a ledger.
 - `job new` records a checksum of every input, and `job done` reports any input that changed. With `--index FILE.csv` it also checks that every input appears exactly once in the index's original-file column (`original file`, `原文件`, or the one named with `--column`) and that no new name repeats.
 - `today` says what is due and which commands to run next. A scheduler should call it first.
 

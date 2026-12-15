@@ -545,6 +545,47 @@ class CoachLoop(Base):
 class LedgerLoop(Base):
     blueprint = variant("ledger", rhythm={"trigger": "schedule", "default": "weekly Sunday 20:00"})
 
+    def test_progress_caps_the_rise_and_holds_after_a_missed_session(self):
+        for day in ("07", "09", "11", "13"):
+            self.app("add", "--kind", "run", "--value", "30", "--unit", "min", "--also", "km=5",
+                     "--at", f"2026-12-{day}", date="2026-12-13")
+            self.app("add", "--kind", "effort", "--value", "6", "--at", f"2026-12-{day}", date="2026-12-13")
+        self.app("add", "--kind", "swim", "--value", "1", "--unit", "km", "--at", "2026-12-12", date="2026-12-13")
+        plan = self.tmp / "next.json"
+        plan.write_text(json.dumps({"events": [
+            {"title": "Easy", "start": "2026-12-14T07:00", "minutes": 30},
+            {"title": "Intervals", "start": "2026-12-16T07:00", "minutes": 35},
+            {"title": "Easy", "start": "2026-12-18", "minutes": 30},
+            {"title": "Long", "start": "2026-12-20T08:00", "end": "2026-12-20T08:40"}]}), encoding="utf-8")
+        over = self.app("progress", plan, date="2026-12-13")
+        self.assertFalse(over["ok"])
+        self.assertEqual(over["window"], {"start": "2026-12-07", "end": "2026-12-13"})
+        self.assertEqual((over["last_week"]["minutes"], over["last_week"]["mean_effort"]), (120.0, 6.0))
+        self.assertEqual((over["next"]["minutes"], over["rule"]["limit_minutes"]), (135.0, 132.0))
+        self.assertEqual(over["problems"][0]["over_by"], 3.0)
+        self.assertNotIn("kept", over)
+        plan.write_text(plan.read_text(encoding="utf-8").replace('"minutes": 35', '"minutes": 32'), encoding="utf-8")
+        fine = self.app("progress", plan, date="2026-12-13")
+        self.assertTrue(fine["ok"] and fine["kept"])
+        for day in ("14", "16", "18"):
+            self.app("add", "--kind", "run", "--value", "30", "--unit", "min", "--at", f"2026-12-{day}",
+                     date=f"2026-12-{day}")
+        later = self.tmp / "later.json"
+        later.write_text(json.dumps([{"title": "Easy", "start": "2026-12-21", "minutes": 30},
+                                     {"title": "Long", "start": "2026-12-26", "minutes": 70}]), encoding="utf-8")
+        held = self.app("progress", later, "--dry-run", date="2026-12-20")
+        self.assertEqual(held["last_week"]["missed_days"], ["2026-12-20"])
+        self.assertEqual((held["rule"]["reason"], held["rule"]["limit_minutes"], held["ok"]),
+                         ("hold_after_missed", 90.0, False))
+        hard = self.app("progress", later, "--last", "200", "--effort", "9", "--missed", "0", "--dry-run",
+                        date="2026-12-20")
+        self.assertEqual((hard["rule"]["reason"], hard["ok"]), ("hold_after_hard_week", True))
+        self.assertIsNone(self.app("progress", later, "--kind", "swim", "--dry-run",
+                                   date="2026-12-20")["rule"]["limit_minutes"])
+        empty = self.tmp / "empty.json"
+        empty.write_text('[{"start": "2026-12-21"}]', encoding="utf-8")
+        self.assertIn("no session", self.fails(APP, "progress", empty)["error"])
+
     def test_import_adds_an_export_once_and_shows_the_sums(self):
         bank = self.tmp / "bank.csv"
         bank.write_text("Date,Description,Category,Amount\n"

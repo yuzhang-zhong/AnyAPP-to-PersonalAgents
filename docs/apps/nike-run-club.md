@@ -17,7 +17,7 @@ Get out the door and through the run with a voice that tells you what to do next
 
 ## What are the steps?
 
-1. **Plan** Take the length and difficulty from the brief in `app.py plan`, and choose the kind of run from the weekly pattern in the profile: easy, intervals or long. Keep this week's total within 10 percent above last week's reported minutes, and hold or cut it if effort was above 8 or runs were missed.
+1. **Plan** Take the length and difficulty from the brief in `app.py plan`, and choose the kind of run from the weekly pattern in the profile: easy, intervals or long. Keep this week's total within 10 percent above last week's reported minutes, and hold or cut it if effort was above 8 or runs were missed. To check, write this week's runs so far and today's into `week.json` (title, start, minutes) and run `app.py progress week.json --last MIN --effort N --missed N --dry-run` with last week's minutes, mean effort and missed runs from the person's reports; if ok is false, make today's run shorter or easier.
 2. **Guidance** (`web`) Check the session's structure and the week's progression against a published running reference, and name it in the cue sheet.
    - Without `web`: Keep to easy running, walk breaks and simple intervals under the 10 percent rule, and say the session was not checked against a reference.
 3. **Script** Write the cue sheet with a clock time on every line: warm-up, the start and end of each interval, the halfway mark, cool-down, and short encouragement in the person's tone in between. Open with one line saying this is not medical advice and that pain, dizziness or chest discomfort means stop.

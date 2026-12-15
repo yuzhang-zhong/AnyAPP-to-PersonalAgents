@@ -36,6 +36,11 @@ Ledger loops
                                          every row of an export at once; rows already in the
                                          ledger are left out, and the sums show nothing was lost
   review [--period week|month|year] [--end DATE] [--no-mark]
+  progress NEXT.json [--kind K]... [--cap 10] [--hard 8] [--end DATE]
+           [--last MIN] [--effort N] [--missed N] [--dry-run]
+                                         checks a training plan against the week before: at most
+                                         10 percent more minutes, and no more at all after a hard
+                                         week or a missed session
 Studio loops
   job new --input P... [--preset P] | job done JOB_ID --output P... [--index FILE.csv] | job list [--open]
 
@@ -1668,6 +1673,134 @@ def cmd_review(ctx, args):
     return out
 
 
+
+# ---------------------------------------------------------------- commands: progress
+
+MINUTE_UNITS = {"min": 1.0, "mins": 1.0, "minute": 1.0, "minutes": 1.0, "分钟": 1.0, "分": 1.0,
+                "h": 60.0, "hr": 60.0, "hour": 60.0, "hours": 60.0, "小时": 60.0}
+
+
+def entry_minutes(entry):
+    """Minutes in a ledger entry, from its unit or one of its --also measures; None if it has none."""
+    measures = dict(entry.get("also") or {})
+    if entry.get("unit"):
+        measures[entry["unit"]] = entry["value"]
+    for unit, value in measures.items():
+        factor = MINUTE_UNITS.get(str(unit).strip().lower())
+        if factor is not None:
+            return float(value) * factor
+    return None
+
+
+def plan_sessions(path):
+    data = read_json(path)
+    if data is None:
+        raise Fail(f"no file at {path}")
+    rows = data
+    if isinstance(data, dict):
+        rows = data.get("sessions") or data.get("events") or []
+    if not isinstance(rows, list) or not rows:
+        raise Fail("the plan needs a list of sessions, each with a start and minutes (or an end)")
+    sessions, problems = [], []
+    for index, row in enumerate(rows, 1):
+        if not isinstance(row, dict) or not row.get("start"):
+            problems.append({"session": index, "problem": "no start"})
+            continue
+        day = parse_date(row["start"])
+        minutes = row.get("minutes")
+        if minutes is None and row.get("end") and len(str(row["start"])) > 10:
+            try:
+                start = datetime.fromisoformat(str(row["start"]).replace("Z", "+00:00"))
+                end = datetime.fromisoformat(str(row["end"]).replace("Z", "+00:00"))
+                minutes = (end - start).total_seconds() / 60
+            except ValueError:
+                minutes = None
+        try:
+            minutes = float(minutes)
+        except (TypeError, ValueError):
+            problems.append({"session": index, "day": day.isoformat(),
+                             "problem": "no length: give minutes, or a start and end time"})
+            continue
+        if minutes <= 0:
+            problems.append({"session": index, "day": day.isoformat(), "problem": "length is not above zero"})
+            continue
+        sessions.append({"session": index, "day": day.isoformat(), "minutes": round(minutes, 1),
+                         "title": row.get("title") or row.get("summary") or "", "kind": row.get("kind")})
+    return sessions, problems
+
+
+def cmd_progress(ctx, args):
+    sessions, problems = plan_sessions(args.file)
+    if not sessions:
+        raise Fail("no session in the plan has a start and a length")
+    first = min(parse_date(x["day"]) for x in sessions)
+    end = parse_date(args.end) if args.end else min(ctx.today, first - timedelta(days=1))
+    start = end - timedelta(days=6)
+    kinds = set(args.kind or [])
+    worked, efforts, days_trained = [], [], set()
+    for entry in ctx.entries():
+        day = parse_date(entry["at"])
+        if not start <= day <= end:
+            continue
+        if entry["kind"] == args.effort_kind:
+            efforts.append(float(entry["value"]))
+            continue
+        if kinds and entry["kind"] not in kinds:
+            continue
+        minutes = entry_minutes(entry)
+        if minutes is not None:
+            worked.append(minutes)
+            days_trained.add(day.isoformat())
+    last = round(sum(worked), 1) if args.last is None else float(args.last)
+    effort = (round(sum(efforts) / len(efforts), 1) if efforts else None) if args.effort is None else args.effort
+    kept = (ctx.meta().get("progress") or {}).get("sessions") or []
+    missed_days = sorted({x["day"] for x in kept
+                          if start.isoformat() <= x["day"] <= end.isoformat() and x["day"] not in days_trained})
+    missed = len(missed_days) if args.missed is None else args.missed
+    planned = round(sum(x["minutes"] for x in sessions), 1)
+    hard = effort is not None and effort > args.hard
+    hold = hard or missed > 0
+    out = {"window": {"start": start.isoformat(), "end": end.isoformat()},
+           "last_week": {"minutes": last, "sessions": len(worked) if args.last is None else None,
+                         "mean_effort": effort, "missed": missed,
+                         "missed_days": missed_days if args.missed is None else None,
+                         "from_ledger": args.last is None},
+           "next": {"minutes": planned, "sessions": len(sessions),
+                    "first": first.isoformat(), "last": max(x["day"] for x in sessions),
+                    "by_day": {}},
+           "rule": {"cap_pct": args.cap, "hard_effort_above": args.hard}}
+    for x in sessions:
+        out["next"]["by_day"][x["day"]] = round(out["next"]["by_day"].get(x["day"], 0) + x["minutes"], 1)
+    if last <= 0:
+        out["rule"].update(limit_minutes=None, reason="no_history")
+        out["note"] = ctx.say(
+            "Nothing with minutes was recorded in the week before, so there is no number to raise by 10 "
+            "percent. Start with short, easy sessions, and say so in the plan.",
+            "前一周没有记下带分钟数的训练，没有基数可以加 10%。先排短而轻松的课，并在计划里写明这一点。")
+    else:
+        limit = round(last if hold else last * (1 + args.cap / 100.0), 1)
+        reason = "hold_after_hard_week" if hard else "hold_after_missed" if missed else "raise"
+        out["rule"].update(limit_minutes=limit, reason=reason)
+        if planned > limit + 0.5:
+            problems.append({"problem": "over_limit", "planned": planned, "limit": limit,
+                             "over_by": round(planned - limit, 1)})
+            out["note"] = ctx.say(
+                f"The plan has {planned:g} minutes and the limit is {limit:g} minutes "
+                + ("(no rise after a hard or missed week). " if hold else f"({args.cap:g} percent over last week). ")
+                + "Shorten or drop sessions and check again.",
+                f"计划共 {planned:g} 分钟，上限是 {limit:g} 分钟"
+                + ("（上周太累或有课没练，这周不加量）。" if hold else f"（比上周最多多 {args.cap:g}%）。")
+                + "缩短或删掉几节课后再查一次。")
+    out["problems"] = problems
+    out["ok"] = not problems
+    if out["ok"] and not args.dry_run:
+        meta = ctx.meta()
+        meta["progress"] = {"checked": ctx.now(), "minutes": planned,
+                            "sessions": [{"day": x["day"], "minutes": x["minutes"]} for x in sessions]}
+        write_json(ctx.path("meta.json"), meta)
+        out["kept"] = True
+    return out
+
 # ---------------------------------------------------------------- commands: studio
 
 def file_record(path):
@@ -1902,6 +2035,19 @@ def build_parser():
                     "(the whole previous month in its first 7 days); year: calendar year to date")
     sp.add_argument("--end", metavar="YYYY-MM-DD", help="last day of the window")
     sp.add_argument("--no-mark", action="store_true", help="peek without recording the review")
+    sp = add(sub, "progress", cmd_progress,
+             "ledger: check next week's sessions against the week before (at most 10 percent more minutes)")
+    sp.add_argument("file", metavar="NEXT.json",
+                    help="the sessions, as for kit.py ics: a list, or {\"events\": [...]}, each with start and minutes or end")
+    sp.add_argument("--kind", action="append", help="count only these kinds from the ledger (default every kind with minutes)")
+    sp.add_argument("--effort-kind", default="effort", help="the kind that holds how hard it felt, 1-10")
+    sp.add_argument("--cap", type=float, default=10.0, help="most percent more minutes than last week")
+    sp.add_argument("--hard", type=float, default=8.0, help="mean effort above this means no rise")
+    sp.add_argument("--end", metavar="YYYY-MM-DD", help="last day of the week before (default: the day before the plan)")
+    sp.add_argument("--last", type=float, metavar="MIN", help="last week's minutes, when they are not in the ledger")
+    sp.add_argument("--effort", type=float, help="last week's mean effort, when it is not in the ledger")
+    sp.add_argument("--missed", type=int, help="sessions missed last week, when the ledger cannot tell")
+    sp.add_argument("--dry-run", action="store_true", help="check without keeping the plan for next week's missed check")
 
     job = group("job", "studio: one piece of work on the person's files")
     sp = add(job, "new", cmd_job_new, "open a job and fingerprint its inputs")

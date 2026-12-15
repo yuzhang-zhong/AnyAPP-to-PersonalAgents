@@ -98,8 +98,8 @@
     {
       "id": "write",
       "do": {
-        "en": "Write the review from those numbers only: what was done, what changed, one thing that went well. Then plan next week: raise total minutes by at most 10 percent, hold or cut if mean effort was above 8 or sessions were missed, and write each session as a card with warm-up, main set and cool-down.",
-        "zh": "只根据这些数字写回顾：练了什么、有什么变化、哪一点做得好。再排下一周：总时长最多加 10%；平均吃力程度超过 8 或者有缺练就持平或减量。每次训练写成一张卡，包含热身、主项和放松。"
+        "en": "Write the review from those numbers only: what was done, what changed, one thing that went well. Then plan next week: raise total minutes by at most 10 percent, hold or cut if mean effort was above 8 or sessions were missed, and write each session as a card with warm-up, main set and cool-down. Put the sessions in `sessions.json` (title, start, minutes) and run `app.py progress sessions.json`: it reads last week's minutes, mean effort and missed sessions from the ledger and says whether the plan stays within the limit. If ok is false, shorten or drop sessions and run it again before anything is sent.",
+        "zh": "只根据这些数字写回顾：练了什么、有什么变化、哪一点做得好。再排下一周：总时长最多加 10%；平均吃力程度超过 8 或者有缺练就持平或减量。每次训练写成一张卡，包含热身、主项和放松。把各次训练写进 `sessions.json`（title、start、minutes），运行 `app.py progress sessions.json`：它从账本读出上周的分钟数、平均吃力程度和缺练次数，告诉你计划有没有超过上限。ok 为 false 就缩短或删掉几节课再查，查过才能发出去。"
       },
       "needs": []
     },

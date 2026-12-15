@@ -49,7 +49,7 @@ footer{color:var(--mute);font-size:.9rem;padding:40px 20px}.hidden{display:none}
 <p><strong>你说：</strong> 当我的 Nike Run Club：周二、周四、周六早上能跑，每次 30 分钟左右，想在四月前第一次跑完 5 公里。声音平静一点，话别太多。</p><p><strong>你拿到：</strong> 每次跑步前收到 run.mp3 和一页口令表。比如周四的 30 分钟：热身 5 分钟，然后 6 组「快跑 2 分钟、慢跑 2 分钟」，到点报时，最后放松。你报告「28 分钟，吃力程度 7」之后，下周的安排会跟着调整。</p>
 <h2>具体分哪几步</h2>
 <ol class="steps">
-<li><strong>规划</strong> 从 <code>app.py plan</code> 给的任务单里读出这次的时长和难度，再按设置里的每周安排决定跑哪一种：轻松跑、间歇跑还是长距离。这周的总时长最多比上周报告的多 10%；吃力程度超过 8 或者有缺跑，就持平或减量。</li>
+<li><strong>规划</strong> 从 <code>app.py plan</code> 给的任务单里读出这次的时长和难度，再按设置里的每周安排决定跑哪一种：轻松跑、间歇跑还是长距离。这周的总时长最多比上周报告的多 10%；吃力程度超过 8 或者有缺跑，就持平或减量。核对方法：把这周已经跑的和今天这次写进 <code>week.json</code>（title、start、minutes），运行 <code>app.py progress week.json --last 分钟数 --effort 吃力程度 --missed 缺跑次数 --dry-run</code>，三个数取自用户上周的报告；ok 为 false 就把今天这次改短或改轻松。</li>
 <li><strong>写指导</strong> <small>(web)</small> 对照公开的跑步参考资料核对这次课的结构和这周的进阶幅度，并在口令表里写明参考了什么。<br><small>没有 <code>web</code>: 只安排轻松跑、走跑结合和简单的间歇，按 10% 的规则来，并说明这次课没有对照参考资料核对。</small></li>
 <li><strong>写脚本</strong> 写口令表，每一行都带时间点：热身、每组间歇的开始和结束、过半提醒、放松，中间穿插几句符合用户口味的鼓励。开头先说一句：这不是医疗建议，出现疼痛、头晕或胸闷就停下。</li>
 <li><strong>配音</strong> <small>(tts, ffmpeg)</small> 把口令写进同一个文件 <code>cues.md</code>，每条口令前面单独写一行时间，比如 <code>[at 05:00]</code>；<code>kit.py tts --in cues.md --out run.mp3</code> 会让每条口令在对应的时间点开口，其余时间填上静音，这样 <code>run.mp3</code> 和整次跑步一样长。结果里如果提示某条口令开始晚了，就把它前面那条口令写短一点。<br><small>没有 <code>tts</code>: 把口令表做成页面交付（<code>kit.py page --in cues.md --out run.html</code>），用户看着手表照着跑，并说明这台机器没有装语音引擎。 没有 <code>ffmpeg</code>: 用 <code>kit.py tts --in cues.md --out briefing.mp3</code> 把整张口令表读成一段简短的跑前说明，出发前听一遍，跑的时候按口令表页面掌握时间。</small></li>
