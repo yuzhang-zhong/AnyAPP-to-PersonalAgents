@@ -285,9 +285,24 @@ def validate(bp):
     example = bp.get("example") or {}
     text("example.ask", example.get("ask"))
     text("example.result", example.get("result"))
-    if re.search(r'"TODO[":]', json.dumps(bp, ensure_ascii=False)):
-        errs.append("a TODO is still in the blueprint")
+    left = todo_paths(bp)
+    if left:
+        shown = ", ".join(left[:12]) + (f" and {len(left) - 12} more" if len(left) > 12 else "")
+        errs.append(f"{len(left)} TODO still to replace: {shown}")
     return errs
+
+
+def todo_paths(value, path=""):
+    """Where the scaffold's TODO markers are still standing, as dotted paths."""
+    if isinstance(value, str):
+        return [path] if value == "TODO" or value.startswith("TODO:") else []
+    if isinstance(value, dict):
+        if set(value) == {"en", "zh"} and all(isinstance(v, str) for v in value.values()):
+            return [f"{path}.{k}" for k, v in value.items() if v == "TODO" or v.startswith("TODO:")]
+        return [hit for key, item in value.items() for hit in todo_paths(item, f"{path}.{key}" if path else key)]
+    if isinstance(value, list):
+        return [hit for i, item in enumerate(value) for hit in todo_paths(item, f"{path}[{i}]")]
+    return []
 
 
 def cmd_validate(args):
@@ -538,12 +553,16 @@ SKELETON_STAGES = {
 def cmd_new(args):
     if not SLUG.match(args.id):
         raise Fail("id: lowercase words joined by hyphens")
-    todo = {"en": "TODO", "zh": "TODO"}
+    one = getattr(args, "lang", None)        # one language: plain strings, half as much to write
+    todo = "TODO" if one else {"en": "TODO", "zh": "TODO"}
+    offline = "TODO: what to do offline (ask the person for the material, or say what could not be checked)."
     stages = []
     for sid, needs, text in SKELETON_STAGES[args.loop]:
-        stage = {"id": sid, "do": {"en": text, "zh": "TODO"}, "needs": needs}
+        hint = text if text.startswith("TODO") else "TODO: " + text
+        do = {"en": text, "zh": hint, None: {"en": text, "zh": "TODO"}}[one]
+        stage = {"id": sid, "do": do, "needs": needs}
         if needs == ["web"]:
-            stage["fallback"] = {"web": {"en": "TODO: what to do offline (ask the person for the material, or say what could not be checked).", "zh": "TODO"}}
+            stage["fallback"] = {"web": offline if one else {"en": offline, "zh": "TODO"}}
         stages.append(stage)
     bp = {
         "schema": 2, "id": args.id,
@@ -562,12 +581,21 @@ def cmd_new(args):
         "feedback": {"signal": todo, "tunes": ["TODO"]},
         "checks": [todo, todo], "stays_in_app": todo, "example": {"ask": todo, "result": todo},
     }
+    if one:
+        bp["lang"] = one
     text = json.dumps(bp, ensure_ascii=False, indent=2) + "\n"
     if args.out:
-        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
-        Path(args.out).write_text(text, encoding="utf-8")
-        emit({"ok": True, "out": args.out, "loop": LOOP_INFO[args.loop]["en"],
-              "next": f"Replace every TODO, then `anyapp.py validate {args.out}` and `anyapp.py scaffold {args.out} --out DIR`."})
+        out = Path(args.out)
+        if out.is_dir() or not out.suffix:        # a folder was named: the file goes inside it
+            out = out / f"{args.id}.json"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(text, encoding="utf-8")
+        result = {"ok": True, "out": str(out), "loop": LOOP_INFO[args.loop]["en"],
+                  "next": f"Replace every TODO, then `anyapp.py validate {out}` and `anyapp.py scaffold {out} --out DIR`."}
+        if (CATALOG / f"{args.id}.json").is_file():
+            result["note"] = (f"The catalog already has a blueprint with the id `{args.id}`. "
+                              f"`anyapp.py scaffold {args.id} --out DIR` uses it as it is.")
+        emit(result)
     else:
         print(text, end="")
 
@@ -887,6 +915,7 @@ def cmd_scaffold(args):
     errs = validate(bp)
     if errs:
         raise Fail("blueprint is not valid: " + "; ".join(errs[:5]))
+    args.lang = args.lang or bp.get("lang") or "en"
     name = args.name or f"my-{bp['id']}"
     if not SLUG.match(name) or len(name) > 64:
         raise Fail("--name: lowercase words joined by hyphens, at most 64 characters")
@@ -968,12 +997,15 @@ def main(argv=None):
     p.add_argument("--connector", choices=("yes", "no", "unknown"), default="unknown"); p.set_defaults(fn=cmd_fit)
     p = sub.add_parser("new"); p.add_argument("id"); p.add_argument("--name", required=True)
     p.add_argument("--loop", choices=LOOPS, required=True); p.add_argument("--region", choices=REGIONS, default="GLOBAL")
-    p.add_argument("--out"); p.set_defaults(fn=cmd_new)
+    p.add_argument("--out"); p.add_argument("--lang", choices=("en", "zh"),
+                                            help="write the blueprint in one language (plain strings)")
+    p.set_defaults(fn=cmd_new)
     p = sub.add_parser("validate"); p.add_argument("refs", nargs="*"); p.set_defaults(fn=cmd_validate)
     p = sub.add_parser("check"); p.add_argument("ref"); p.add_argument("--have", default="")
     p.add_argument("--lang", choices=("en", "zh"), default="en"); p.set_defaults(fn=cmd_check)
     p = sub.add_parser("scaffold"); p.add_argument("ref"); p.add_argument("--out", required=True)
-    p.add_argument("--lang", choices=("en", "zh"), default="en"); p.add_argument("--name")
+    p.add_argument("--lang", choices=("en", "zh"), help="default: the blueprint's own `lang`, else en")
+    p.add_argument("--name")
     p.add_argument("--force", action="store_true"); p.set_defaults(fn=cmd_scaffold)
     p = sub.add_parser("build"); p.set_defaults(fn=cmd_build)
     args = parser.parse_args(argv)
