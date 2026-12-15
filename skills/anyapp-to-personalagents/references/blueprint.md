@@ -85,7 +85,9 @@ Notes on the engine:
   interests, favoring topics they rated well and making an immediate repeat less likely.
 - `rate UNIT_ID|last STARS --note "..."` takes 1 to 5 stars. Notes such as "too long", "too short",
   "too hard" or "too shallow" (or 太长, 太短, 太难, 太浅) move the size by 12 percent inside
-  `unit.size.min` and `max`, or the depth by one step from -2 to 2.
+  `unit.size.min` and `max`, or the depth by one step from -2 to 2. In feed and guide loops a depth
+  note moves only the depth of the rated unit's topic (`topic_depth`), so "too hard" about physics
+  leaves history as it was; each brief carries the depth for its own topic.
 - `grade CARD_ID again|hard|good|easy` moves a card through review intervals of 1, 2, 4, 7, 15 and 30 days.
 - `review` compares the period (`week` or `month`) with the one before and checks goals.
 - `job new` records a checksum of every input, and `job done` reports any input that changed. With `--index FILE.csv` it also checks that every input appears exactly once in the index's original-file column (`original file`, `原文件`, or the one named with `--column`) and that no new name repeats.

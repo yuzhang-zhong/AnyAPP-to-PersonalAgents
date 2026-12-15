@@ -84,9 +84,11 @@ The Google Photos blueprint promised an album page on which "every image loads",
 
 Two more checks were still done by eye. The YouTube blueprint asks that every cut's start and end exist in the transcript, that the cuts are in order, add up to the target and do not overlap, and that every note and quiz answer points inside a chosen cut. The CamScanner blueprint asks that every input appear exactly once in the index. Version 2.8 adds `kit.py timecheck`, which does the YouTube checks on `plan.md` (it checks times, not meaning, so the agent still reads each note against the transcript), and `app.py job done --index index.csv`, which matches the index's original-file column against the files the job started with and lists anything missing, listed twice, unknown or sharing a new name. These have tests; no fresh session has run them.
 
+In the feed and guide loops one depth setting served every topic, so a note of "too hard" on a physics episode also made the next history episode simpler. Version 2.9 keeps a depth per topic (`topic_depth`): a depth note moves only the rated unit's topic, topics with no entry keep the general `depth`, and each brief carries the depth for its own topic. This has a test; no fresh session has run it.
+
 ## What was not tested?
 
-- The 2.1 fixes were checked by the second round. The changes in 2.2 to 2.8 were checked by the test suite and by hand, not by another fresh session.
+- The 2.1 fixes were checked by the second round. The changes in 2.2 to 2.9 were checked by the test suite and by hand, not by another fresh session.
 - A guide skill or the Jianying skill in a fresh session. Those blueprints were only walked through by the maintainer.
 - A rough cut from real footage. `kit.py cut` was run on generated test clips: a landscape clip with sound, a portrait clip without, and a still.
 - A full agent turn on OpenClaw and Hermes Agent. Both hosts load the skill and three generated skills (validators pass, skills listed as ready), but no model key was available to run a conversation there.

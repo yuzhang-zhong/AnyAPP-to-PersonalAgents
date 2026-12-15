@@ -973,9 +973,13 @@ def skill_md(bp, lang, name):
             "", say("## How it learns", "## 怎么越用越准"), "",
             say(f"{signal} This tunes: {tunes}.", f"{signal}{'' if signal.endswith(('。', '！', '？')) else '。'}据此调整：{tunes}。"),
             (say("Ask for the rating when a stage above says to. Words such as \"too long\" or \"too hard\" change the "
-                 "size and depth by themselves; every other note comes back in `recent_notes` and is yours to act on.",
+                 "size and depth by themselves; every other note comes back in `recent_notes` and is yours to act on."
+                 + (" Depth moves for the rated unit's topic only, and each brief carries the depth for its topic."
+                    if loop in ("feed", "guide") else ""),
                  "上面的步骤说什么时候请用户评价，就什么时候问。「太长」「太难」这类话会自动调整长度和深度；其他的话会出现在 "
-                 "`recent_notes` 里，由你来落实。") if loop in ("feed", "guide", "coach") else
+                 "`recent_notes` 里，由你来落实。"
+                 + ("深浅只调整被评价那一份所属的主题，每份任务单带的是它那个主题的深浅。" if loop in ("feed", "guide") else ""))
+            if loop in ("feed", "guide", "coach") else
              say("Ask for the rating when a stage above says to. Whatever the person says comes back in `recent_notes` "
                  "next time and is yours to act on.",
                  "上面的步骤说什么时候请用户评价，就什么时候问。用户说的话下次会出现在 `recent_notes` 里，由你来落实。")),
