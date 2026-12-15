@@ -1504,6 +1504,76 @@ class KitScripts(Base):
         self.assertIn("Sources: Local Paper 2026-12-15 20:00; City Hall 2026-12-15 19:00", calm["markdown"])
         self.assertIn("note", self.kit("paper", "--in", plain))
 
+    def test_roundtable_checks_positions_sources_and_disputes_and_writes_the_answer(self):
+        def position(name, holder, claim, text, url, weakest, opened=True):
+            return {"name": name, "holders": [holder] if holder else [], "claim": claim, "weakest": weakest,
+                    "evidence": [{"text": text, "source": {"title": name + "的来源", "url": url, "opened": opened}}]}
+        answer = {"question": "三十岁转行做程序员还来得及吗？", "kind": "预测",
+                  "short": "能不能转成，主要看能否在一年内拿出作品。招聘市场对新人比五年前紧。分歧在 AI 工具会让入门岗位变多还是变少。",
+                  "positions": [
+                      position("看作品", "一线招聘经理", "年龄不是门槛，作品集才是。", "三十岁以上学员的就业率和年轻学员相差不大。",
+                               "https://example.org/a", "样本可能只统计了成功的人。"),
+                      position("岗位在收缩", "劳动经济学研究者", "新人岗位招聘量下降。", "初级岗位发布量比高峰期少了约三成。",
+                               "https://example.org/b", "发布量不等于录用人数。"),
+                      position("换个方向", "做行业软件的工程师", "用原行业经验做行业软件。", "懂业务的开发者更容易被录用。",
+                               "https://example.org/c", "依赖原行业有软件需求。")],
+                  "disputes": [{"about": "AI 会让初级岗位变多还是变少", "between": ["看作品", "岗位在收缩"], "kind": "预测"},
+                               {"about": "发布量能不能代表录用", "between": ["岗位在收缩", "看作品"], "kind": "fact"}],
+                  "would_change": ["初级岗位录用数据连续两个季度回升"]}
+        good = self.tmp / "good.json"
+        good.write_text(json.dumps(answer, ensure_ascii=False), encoding="utf-8")
+        out = self.kit("roundtable", "--in", good, "--out", self.tmp / "answer.md")
+        self.assertTrue(out["ok"], out["problems"])
+        self.assertEqual(out["dispute_kinds"], {"fact": 1, "forecast": 1, "values": 0})
+        self.assertEqual(out["sources_opened"], 3)
+        text = (self.tmp / "answer.md").read_text(encoding="utf-8")
+        self.assertIn("这是一个预测问题。", text)
+        self.assertIn("**谁在主张：**劳动经济学研究者", text)
+        self.assertIn("- 初级岗位发布量比高峰期少了约三成。（[岗位在收缩的来源](https://example.org/b)）", text)
+        self.assertIn("| 发布量能不能代表录用 | 岗位在收缩、看作品 | 事实 |", text)
+        self.assertIn("## 什么情况下答案会变\n\n- 初级岗位录用数据连续两个季度回升", text)
+        answer["short"] += "第四句。"
+        answer["positions"][1]["evidence"][0]["source"]["opened"] = False
+        answer["positions"][2] = position("换个方向", "", "用原行业经验做行业软件。", "懂业务的开发者更容易被录用。",
+                                          "https://example.org/c", "")
+        answer["disputes"][0]["kind"] = ""
+        answer["disputes"][1]["between"] = ["岗位在收缩", "没人提过的立场"]
+        answer["would_change"] = []
+        answer["recommendation"] = "显然应该转。"
+        bad = self.tmp / "bad.json"
+        bad.write_text(json.dumps(answer, ensure_ascii=False), encoding="utf-8")
+        out = self.kit("roundtable", "--in", bad)
+        self.assertFalse(out["ok"])
+        self.assertEqual([p["problem"] for p in out["problems"]], [
+            "short_version_too_long", "source_not_opened", "position_without_opened_source",
+            "position_without_holder", "position_without_weakest_point", "dispute_without_kind",
+            "dispute_names_unknown_position", "nothing_would_change_it", "recommendation_not_asked_for"])
+        self.assertEqual(out["review"][0]["words"], ["显然"])
+        self.assertEqual([p["problem"] for p in self.kit("roundtable", "--in", bad, "--recommend")["problems"]][-1],
+                         "nothing_would_change_it")
+        plain = self.tmp / "plain.json"
+        plain.write_text(json.dumps({
+            "question": "Should cities ban cars from the center?", "kind": "values",
+            "short": "It turns on how much weight you give access against quiet streets.",
+            "positions": [
+                {"name": "Ban them", "holders": ["urbanists"], "claim": "Streets are for people.",
+                 "evidence": ["Pedestrian zones in several European cities kept their shops busy, footfall rose and "
+                              "noise and accidents fell in the years after the change, by most published counts."],
+                 "weakest": "Delivery and disabled access get harder."},
+                {"name": "Charge them", "holders": ["transport economists"], "claim": "Price the road.",
+                 "evidence": ["Congestion charges cut traffic."], "weakest": "Hits poorer drivers."},
+                {"name": "Leave them", "holders": ["shop owners"], "claim": "Customers drive.",
+                 "evidence": ["Some shops lost trade."], "weakest": "Counts are anecdotal."}],
+            "disputes": [{"about": "who the street is for", "between": ["Ban them", "Leave them"], "kind": "values"}],
+            "would_change": ["A study of shop takings before and after"],
+            "recommendation": "Try a charge first.", "own_view": "I lean toward charging."}), encoding="utf-8")
+        calm = self.kit("roundtable", "--in", plain, "--no-web", "--recommend", "--max-words", "60")
+        self.assertEqual([p["problem"] for p in calm["problems"]], ["too_long"])
+        self.assertEqual(calm["review"][0]["names"], ["Charge them", "Leave them"])
+        self.assertIn("*No sources were checked for this answer", calm["markdown"])
+        self.assertIn("| who the street is for | Ban them, Leave them | values |", calm["markdown"])
+        self.assertIn("## My own view (not one of the positions above)\n\nI lean toward charging.", calm["markdown"])
+
     def test_shopping_adds_up_ingredients_across_recipes(self):
         eggs = self.script("# 番茄炒蛋\n\n## 用料\n- 鸡蛋 3 个\n- 番茄两个\n- 猪肉 2 两\n- 盐 适量\n\n## 步骤\n1. 打蛋 2 分钟\n",
                            "tomato-eggs.md")
