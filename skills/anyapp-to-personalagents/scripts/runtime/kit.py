@@ -1281,13 +1281,12 @@ def cut_rows(path):
 
 def video_facts(path):
     """(seconds, has_audio, width, height) of a clip via ffprobe; Nones when it cannot be read."""
-    done = run(["ffprobe", "-v", "error", "-show_entries",
-                "format=duration:stream=codec_type,width,height:stream_side_data=rotation:stream_tags=rotate",
-                "-of", "json", str(path)])
+    # The plain full listing: section names for rotation differ between ffprobe versions.
+    done = run(["ffprobe", "-v", "error", "-show_format", "-show_streams", "-of", "json", str(path)])
     try:
-        facts = json.loads(done.stdout.decode() or "{}")
+        facts = json.loads(done.stdout.decode(errors="replace") or "{}")
         seconds = float(facts["format"]["duration"])
-    except (ValueError, KeyError):
+    except (ValueError, KeyError, TypeError):
         return None, False, None, None
     streams = facts.get("streams") or []
     picture = next((s for s in streams if s.get("codec_type") == "video"), None)
@@ -1300,7 +1299,7 @@ def video_facts(path):
     try:
         if abs(int(float(turn or 0))) % 180 == 90:
             width, height = height, width
-    except ValueError:
+    except (ValueError, TypeError):
         pass
     return seconds, any(s.get("codec_type") == "audio" for s in streams), width, height
 
