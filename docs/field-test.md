@@ -96,9 +96,11 @@ The Anki blueprint asks for card backs of 25 words or fewer (about 40 Chinese ch
 
 The Rocket Money blueprint asked the agent to find recurring charges by reading the ledger: the same merchant at a steady interval and a similar amount, with the next date and the cost per year. Over a few hundred rows that is easy to get wrong, and merchant names carry changing reference numbers. Version 2.14 adds `app.py recurring`, which groups entries by merchant with the numbers and punctuation taken out, names the interval from weekly to yearly, takes the next date from the calendar month for monthly and longer charges, and marks a price rise and a charge that did not come when it was due. Merchants with an irregular pattern are listed apart, and `--out` writes `subscriptions.csv`. It needs three charges, so the blueprint still tells the agent to look for new and yearly subscriptions by hand. This has a test; no fresh session has run it.
 
+The Xiaohongshu blueprint ends its guide with a cost card and asks the check stage to confirm that it adds up and stays within budget. Tickets are per person, a hotel is per room and night, and a train is per person each way, so the sum is easy to get wrong in a way the person only finds at the ticket office. Version 2.15 adds `kit.py costs`: the agent writes each price once in `costs.json` with its count, whether it is per person or for the group, the currency and the day it was seen, and the command multiplies, adds, divides by the number of people, compares with the budget and the budget per person, lists prices with no date, refuses to add mixed currencies, and writes the card in five lines or fewer. This has a test; no fresh session has run it.
+
 ## What was not tested?
 
-- The 2.1 fixes were checked by the second round. The changes in 2.2 to 2.14 were checked by the test suite and by hand, not by another fresh session.
+- The 2.1 fixes were checked by the second round. The changes in 2.2 to 2.15 were checked by the test suite and by hand, not by another fresh session.
 - A guide skill or the Jianying skill in a fresh session. Those blueprints were only walked through by the maintainer.
 - A rough cut from real footage. `kit.py cut` was run on generated test clips: a landscape clip with sound, a portrait clip without, and a still.
 - A full agent turn on OpenClaw and Hermes Agent. Both hosts load the skill and three generated skills (validators pass, skills listed as ready), but no model key was available to run a conversation there.

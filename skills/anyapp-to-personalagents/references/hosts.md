@@ -7,14 +7,14 @@ Agent Skills folders with a `SKILL.md` at the root, so every host below can load
 - Skill folder in the repository: `skills/anyapp-to-personalagents`
 
 Commands on this page come from each host's own documentation. The local installs marked
-"tested" were run with this version (2.14) on OpenClaw 2026.12.12 and Hermes Agent 0.19.0 on
-2026-12-15: OpenClaw lists the skill and a generated English Rocket Money skill as
-ready and visible to the model, and Hermes lists both as enabled. Versions 2.1 to 2.13
+"tested" were run with this version (2.15) on OpenClaw 2026.12.12 and Hermes Agent 0.19.0 on
+2026-12-15: OpenClaw lists the skill and a generated Chinese Xiaohongshu skill as
+ready and visible to the model, and Hermes lists both as enabled. Versions 2.1 to 2.14
 were loaded the same way. No full agent turn was run on those two hosts.
 Separately, fresh agent sessions ran eight requests end to end with version 2.0 and two more
-with 2.1; 2.1 and 2.2 fix what they found, and 2.3 to 2.14 fix what walk-throughs by hand of the
+with 2.1; 2.1 and 2.2 fix what they found, and 2.3 to 2.15 fix what walk-throughs by hand of the
 guide, Jianying, Ximalaya, writing, photo, scan,
-video, recipe, money, training and flashcard blueprints found. OpenClaw 2026.12.12 needs Node 24.16 or newer.
+video, recipe, money, training, flashcard and travel blueprints found. OpenClaw 2026.12.12 needs Node 24.16 or newer.
 
 ## This skill
 

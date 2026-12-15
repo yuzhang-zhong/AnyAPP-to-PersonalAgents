@@ -1372,6 +1372,37 @@ class KitScripts(Base):
         self.assertIn("no time ranges", "\n".join(self.kit("timecheck", "--transcript", transcript, "--plan",
                                                          self.script("Just notes at 1:00.\n", "n.md"))["problems"]))
 
+    def test_costs_multiplies_adds_and_checks_the_budget(self):
+        costs = self.tmp / "costs.json"
+        costs.write_text(json.dumps({"people": 3, "budget": 5000, "currency": "¥", "items": [
+            {"item": "迪士尼门票", "amount": 599, "per": "person", "seen": "2026-12-15"},
+            {"item": "酒店两晚", "amount": 680, "qty": 2, "seen": "2026-12-15"},
+            {"item": "高铁往返", "amount": 146, "qty": 2, "per": "person", "seen": "2026-12-14"},
+            {"item": "晚饭", "amount": 120, "per": "person", "qty": 2, "seen": "2026-12-14"},
+            {"item": "打车", "amount": "80"}]}, ensure_ascii=False), encoding="utf-8")
+        out = self.kit("costs", "--in", costs, "--out", self.tmp / "card.md")
+        self.assertEqual((out["total"], out["per_person"], out["ok"]), (4833.0, 1611.0, True))
+        self.assertEqual(out["undated"], ["打车"])
+        card = (self.tmp / "card.md").read_text(encoding="utf-8").splitlines()
+        self.assertEqual(card[0], "# 费用合计")
+        self.assertEqual(card[1:], ["- 迪士尼门票 ¥1,797", "- 酒店两晚 ¥1,360", "- 高铁往返 ¥876",
+                                    "- 其他 2 项 ¥800", "合计 ¥4,833，每人 ¥1,611"])
+        tight = self.kit("costs", "--in", costs, "--budget", "3000", "--budget-per-person", "1500")
+        self.assertEqual([p["problem"] for p in tight["problems"]], ["over_budget", "over_budget_per_person"])
+        self.assertEqual(tight["problems"][0]["over_by"], 1833.0)
+        mixed = self.tmp / "mixed.json"
+        mixed.write_text(json.dumps([{"item": "Hotel", "amount": 200, "currency": "USD", "seen": "2026-12-01"},
+                                     {"item": "Museum", "amount": 25, "currency": "EUR", "seen": "2026-12-01"},
+                                     {"item": "Dinner", "amount": "ask"}]), encoding="utf-8")
+        bad = self.kit("costs", "--in", mixed)
+        self.assertFalse(bad["ok"])
+        self.assertEqual([p["problem"] for p in bad["problems"]], ["unpriced", "mixed_currencies"])
+        self.assertNotIn("total", bad)
+        alone = self.tmp / "alone.json"
+        alone.write_text(json.dumps([{"item": "Hotel", "amount": 1200.5, "currency": "USD", "seen": "2026-12-01"}]),
+                         encoding="utf-8")
+        self.assertEqual(self.kit("costs", "--in", alone)["card"], "# Cost\n- Hotel 1,200.5 USD\nTotal 1,200.5 USD\n")
+
     def test_shopping_adds_up_ingredients_across_recipes(self):
         eggs = self.script("# 番茄炒蛋\n\n## 用料\n- 鸡蛋 3 个\n- 番茄两个\n- 猪肉 2 两\n- 盐 适量\n\n## 步骤\n1. 打蛋 2 分钟\n",
                            "tomato-eggs.md")

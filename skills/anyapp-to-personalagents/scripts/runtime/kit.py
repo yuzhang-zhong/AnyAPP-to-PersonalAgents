@@ -31,6 +31,9 @@ the result says ``"degraded": true`` with a reason and the command exits 0.
   shopping --recipes A.md B.md ... [--home FILE] [--avoid FILE] [--out list.md]
         one shopping list from the recipes' ingredient lists, amounts added up
   pdf   --images PAGE1 PAGE2 ... --out FILE.pdf              page images as one PDF (needs Pillow)
+  costs --in COSTS.json [--people N] [--budget N] [--budget-per-person N] [--out card.md]
+        a check, not a renderer: every price times its count, the total and the share per
+        person against the budget, and a cost card of five lines or fewer built from them
   compare --source FILE --result FILE [--avoid FILE] [--terms FILE] [--structure] [--no-longer]
         a check, not a renderer: the numbers, length and terms of an edit or a
         translation against its source
@@ -989,6 +992,84 @@ def cmd_deck(args):
     return {"ok": True, "cards": len(cards), "tsv": write_text(str(base) + ".tsv", tsv),
             "sheet": write_text(str(base) + ".html", sheet),
             "import_hint": "Anki: File > Import, pick the .tsv; the header lines set tab separation and tags."}
+
+
+# ---------------------------------------------------------------- costs
+
+def money_text(value, symbol):
+    text = f"{value:,.2f}".rstrip("0").rstrip(".") if value % 1 else f"{value:,.0f}"
+    return f"{symbol}{text}" if symbol and len(symbol) <= 2 and not symbol.isalpha() else f"{text} {symbol}".strip()
+
+
+def cmd_costs(args):
+    data = read_data(args.input)
+    rows = data.get("items", []) if isinstance(data, dict) else data
+    if not isinstance(rows, list) or not rows:
+        raise Fail("no items: give a list of {item, amount, per, qty, currency, seen}")
+    settings = data if isinstance(data, dict) else {}
+    people = args.people or settings.get("people") or 1
+    budget = args.budget if args.budget is not None else settings.get("budget")
+    each_budget = args.budget_per_person if args.budget_per_person is not None else settings.get("budget_per_person")
+    default_currency = settings.get("currency") or ""
+    lines, unpriced, undated, currencies = [], [], [], set()
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        name = str(row.get("item") or row.get("name") or "").strip()
+        try:
+            amount = float(str(row.get("amount")).replace(",", ""))
+        except (TypeError, ValueError):
+            unpriced.append(name or "?")
+            continue
+        qty = float(row.get("qty") or 1)
+        per_person = str(row.get("per") or "group").lower() in ("person", "people", "each", "人", "每人")
+        line_total = round(amount * qty * (people if per_person else 1), 2)
+        currency = str(row.get("currency") or default_currency)
+        currencies.add(currency)
+        if not row.get("seen"):
+            undated.append(name)
+        lines.append({"item": name, "amount": amount, "qty": qty, "per": "person" if per_person else "group",
+                      "total": line_total, "currency": currency, "seen": row.get("seen")})
+    problems = []
+    if unpriced:
+        problems.append({"problem": "unpriced", "items": unpriced})
+    if len(currencies) > 1:
+        problems.append({"problem": "mixed_currencies", "currencies": sorted(currencies)})
+    out = {"lines": lines, "people": people}
+    if len(currencies) <= 1 and lines:
+        symbol = next(iter(currencies)) if currencies else ""
+        total = round(sum(x["total"] for x in lines), 2)
+        share = round(total / people, 2)
+        out.update(total=total, per_person=share, currency=symbol)
+        if budget is not None and total > float(budget) + 0.005:
+            problems.append({"problem": "over_budget", "total": total, "budget": float(budget),
+                             "over_by": round(total - float(budget), 2)})
+        if each_budget is not None and share > float(each_budget) + 0.005:
+            problems.append({"problem": "over_budget_per_person", "per_person": share,
+                             "budget_per_person": float(each_budget), "over_by": round(share - float(each_budget), 2)})
+        zh = bool(CJK.search(" ".join(x["item"] for x in lines)))
+        ranked = sorted(lines, key=lambda x: -x["total"])
+        shown, rest = (ranked, []) if len(ranked) <= 4 else (ranked[:3], ranked[3:])
+        card = ["# " + ("费用合计" if zh else "Cost")]
+        card += [f"- {x['item']} {money_text(x['total'], symbol)}" for x in shown]
+        if rest:
+            card.append(f"- {'其他' if zh else 'Other'} {len(rest)} {'项' if zh else 'items'} "
+                        f"{money_text(round(sum(x['total'] for x in rest), 2), symbol)}")
+        tail = (f"合计 {money_text(total, symbol)}" if zh else f"Total {money_text(total, symbol)}")
+        if people > 1:
+            tail += (f"，每人 {money_text(share, symbol)}" if zh else f", {money_text(share, symbol)} each")
+        card.append(tail)
+        out["card"] = "\n".join(card) + "\n"
+        if args.out:
+            out["out"] = write_text(args.out, out["card"])
+    if undated:
+        out["undated"] = undated
+        out["note"] = ("这些价格没有 `seen` 查询日期，卡片上没法注明日期；重新查一次，或者在卡片上说明。"
+                       if CJK.search(" ".join(undated)) else
+                       "Prices without a `seen` date cannot be dated on the cards; look them up again or say so.")
+    out["problems"] = problems
+    out["ok"] = not problems
+    return out
 
 
 # ---------------------------------------------------------------- ics
@@ -2269,6 +2350,13 @@ def build_parser():
     sp.add_argument("--home", metavar="FILE", help="what is already at home, one item a line")
     sp.add_argument("--avoid", metavar="FILE", help="allergens and foods to avoid, one a line; searched in every recipe")
     sp.add_argument("--out", metavar="FILE.md", help="also write the list as checklist lines")
+    sp = add("costs", cmd_costs, "a cost table checked: each price times its count, total, share per person, budget",
+             needs_io=False)
+    sp.add_argument("--in", dest="input", required=True, metavar="COSTS.json")
+    sp.add_argument("--people", type=int, help="how many share the cost (default 1, or people in the file)")
+    sp.add_argument("--budget", type=float, help="most the whole plan may cost")
+    sp.add_argument("--budget-per-person", type=float, help="most one person's share may be")
+    sp.add_argument("--out", metavar="FILE.md", help="also write the cost card")
     sp = add("pdf", cmd_pdf, "page images joined into one PDF, in the order given", needs_io=False)
     sp.add_argument("--images", nargs="+", required=True, metavar="FILE_OR_FOLDER")
     sp.add_argument("--out", required=True, metavar="FILE.pdf")

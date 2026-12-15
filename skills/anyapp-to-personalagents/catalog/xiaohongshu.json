@@ -69,16 +69,16 @@
     {
       "id": "write",
       "do": {
-        "en": "Write the cards in this order: a cover with the plan in one line, one card per pick with why it suits this person and the dated price, a card on what to skip and why, a checklist, a cost total. One idea per card, no more than five short lines.",
-        "zh": "按这个顺序写卡片：封面用一句话说清整体安排；每个推荐一张，写明为什么适合这位用户，价格带上查询日期；一张避雷卡说明哪些别去、为什么；一张清单；一张费用合计。每张只讲一件事，不超过五行短句。"
+        "en": "Write the cards in this order: a cover with the plan in one line, one card per pick with why it suits this person and the dated price, a card on what to skip and why, a checklist, a cost total. One idea per card, no more than five short lines. For the cost card, put every price in `costs.json` (item, amount, qty, per person or group, the day you saw it as `seen`, currency) and let `kit.py costs --in costs.json --people N --budget B --out cost.md` add it up and write the card.",
+        "zh": "按这个顺序写卡片：封面用一句话说清整体安排；每个推荐一张，写明为什么适合这位用户，价格带上查询日期；一张避雷卡说明哪些别去、为什么；一张清单；一张费用合计。每张只讲一件事，不超过五行短句。费用卡这样做：把每个价格写进 `costs.json`（item、amount、qty、按人还是按整组算的 per、查询日期 seen、currency），用 `kit.py costs --in costs.json --people 人数 --budget 预算 --out cost.md` 算合计并写出卡片。"
       },
       "needs": []
     },
     {
       "id": "check",
       "do": {
-        "en": "Confirm every pick is open on the person's dates and within budget, the times between stops are realistic, and the cost card adds up.",
-        "zh": "确认每个推荐在用户的日期当天营业、价格在预算内，各站之间的时间排得开，费用卡的合计算得对。"
+        "en": "Confirm every pick is open on the person's dates and within budget, the times between stops are realistic, and the cost card adds up: `kit.py costs` must return ok, with no unpriced item, no mixed currencies and nothing over budget, and every price in `undated` is looked up again or marked as undated on its card.",
+        "zh": "确认每个推荐在用户的日期当天营业、价格在预算内，各站之间的时间排得开，费用卡的合计算得对：`kit.py costs` 要返回 ok，没有缺价格的项、没有混用币种、没有超预算；`undated` 里的价格要重新查，或者在卡片上注明没有查询日期。"
       },
       "needs": []
     },
