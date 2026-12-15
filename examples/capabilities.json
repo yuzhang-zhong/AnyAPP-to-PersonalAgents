@@ -1,0 +1,5 @@
+{
+  "wechat": ["provided"],
+  "gmail": ["browser", "connector"],
+  "studio-loans": ["provided"]
+}
