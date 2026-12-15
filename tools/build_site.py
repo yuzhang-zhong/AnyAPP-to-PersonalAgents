@@ -662,6 +662,71 @@ def app_md(bp, bps, lang):
     return "\n".join(o)
 
 
+def version():
+    return json.loads((ROOT / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))["version"]
+
+
+def excluded_count():
+    return len(json.loads((CATALOG / "_excluded.json").read_text(encoding="utf-8"))["apps"])
+
+
+GOAL = {"en": "Any personal agent that installs this one skill can take an app a person names and deliver what that "
+              "app is for, rebuilt for that person, in the same turn, without signing in to, scraping or automating "
+              "the app.",
+        "zh": "任何个人智能体装上这一个 Skill，就能接过用户点名的 App，当场为这个人把这个 App 的用处重新做出来，"
+              "不登录、不抓取、不操控原 App。"}
+
+
+def faq_items(bps):
+    """Questions people and search engines ask, answered the same way on the site and in llms.txt."""
+    n, out = len(bps), excluded_count()
+    return [
+        ("What is AnyApp to Personal Agents?",
+         "An open-source agent skill, MIT licensed, that turns an app into a skill a personal agent runs for one "
+         "person. It ships {} blueprints for widely used apps in China and the United States, a fit gate, a "
+         "generator that writes a standalone skill per app, and a runtime with memory, spaced review and learning "
+         "from ratings.".format(n),
+         "AnyApp to Personal Agents 是什么？",
+         "一个 MIT 许可的开源 Agent Skill，把一个 App 变成个人智能体为一个人运行的 Skill。它带 {} 个中美高使用量 App 的"
+         "蓝图、一道适配判断、一个为每个 App 写出独立 Skill 的生成器，以及带记忆、间隔复习和按评分学习的运行时。".format(n)),
+        ("What is the core goal?", GOAL["en"], "核心目标是什么？", GOAL["zh"]),
+        ("Which apps are a good fit?",
+         "Apps whose value is content made for you, practice that remembers your mistakes, a decision researched "
+         "for you, work on your own files or records reviewed on a rhythm: Ximalaya, Duolingo, Zhihu, CamScanner "
+         "and Keep are examples. They feel local but need research, writing and several steps.",
+         "哪些 App 适合？",
+         "用处在于为你做的内容、记得你错在哪的练习、替你查清楚的决定、处理你自己的文件，或按节奏回顾你自己记录的 App，"
+         "比如喜马拉雅、多邻国、知乎、扫描全能王和 Keep。它们用起来有本地感，背后却要查资料、写、分好几步做。"),
+        ("Why are WeChat and apps with an official MCP server not included?",
+         "WeChat's value is the people on it, and an agent cannot rebuild a network; the same holds for marketplaces, "
+         "ride-hailing and payments. Apps with an official MCP server or connector, such as Notion, Gmail and Amap, "
+         "should be used through it. {} such apps are listed with a reason and a source.".format(out),
+         "为什么不收微信和已有官方 MCP 的 App？",
+         "微信的用处是上面的人，智能体重建不了一张关系网；电商、打车和支付也一样。已有官方 MCP 或连接器的 App，"
+         "比如 Notion、Gmail、高德地图，应该直接用连接器。这样的 App 共列出 {} 个，每个都有原因和来源。".format(out)),
+        ("Which personal agents does it work with?",
+         "Any host that loads Agent Skills folders. It was installed and loaded on OpenClaw 2026.12.12 and Hermes "
+         "Agent 0.19.0, and it follows the Claude Code and Codex skill layouts.",
+         "支持哪些个人智能体？",
+         "任何能加载 Agent Skills 文件夹的宿主。已在 OpenClaw 2026.12.12 和 Hermes Agent 0.19.0 上安装并加载，"
+         "也符合 Claude Code 和 Codex 的 Skill 目录结构。"),
+        ("Does it copy, scrape or automate the app?",
+         "No. It never signs in to, scrapes or automates an app, and paid or licensed content stays in the app. "
+         "Everything is made new from public sources and from files the person provides, and state stays on their "
+         "machine in ~/.anyapp/.",
+         "它会复制、抓取或操控原 App 吗？",
+         "不会。它从不登录、抓取或操控 App，付费和有版权的内容都留在 App 里。所有内容都从公开来源和用户提供的文件重新做出来，"
+         "状态保存在用户自己机器的 ~/.anyapp/ 里。"),
+        ("How is it tested?",
+         "Automated tests run on Python 3.9 and 3.13 on every change, the skill and the skills it generates are "
+         "loaded on OpenClaw and Hermes Agent, and fresh agent sessions given only the skill folder handled ten "
+         "requests; what they found is fixed and recorded in the field test.",
+         "怎么测试的？",
+         "每次改动都在 Python 3.9 和 3.13 上跑自动测试；主 Skill 和生成的 Skill 都在 OpenClaw 和 Hermes Agent 上加载过；"
+         "全新的智能体会话只拿到 Skill 文件夹就处理了 10 个请求，查出的问题都已修好并写进实测记录。"),
+    ]
+
+
 def index_page(bps, lang, today):
     zh = lang == "zh"
     L = (lambda en, cn: cn if zh else en)
@@ -677,6 +742,7 @@ def index_page(bps, lang, today):
     b.append('<p class="lead">{}</p>'.format(esc(L(
         "AnyApp to Personal Agents is an open-source agent skill. Your agent does not tap through the app. It rebuilds what the app is for, for one person: it researches, writes, renders, remembers and delivers on a rhythm. Below are 30 widely used apps, each drawn as the workflow the agent runs.",
         "AnyApp to Personal Agents 是一个开源的 Agent Skill。Agent 不去点 App，而是为你一个人把这个 App 的用处重建出来：查资料、写、渲染、记住你、按节奏交付。下面是 30 个高使用量的 App，每个都画成了 agent 实际跑的工作流。"))))
+    b.append('<p><strong>{}</strong>{}</p>'.format(esc(L("Core goal: ", "核心目标：")), esc(GOAL[lang])))
     b.append('<img class="flow" src="{}overview{}.svg" alt="{}" width="1000">'.format(pre, ".zh" if zh else "", esc(L("Overview of the 30 apps by loop", "30 个 App 按循环分组的总览"))))
     b.append('<div class="controls"><input id="q" type="search" placeholder="{}" aria-label="{}">'.format(
         L("Search: podcast, 喜马拉雅, flashcards, receipts…", "搜索：播客、背单词、Kindle、记账…"), L("Search apps", "搜索 App")))
@@ -705,10 +771,25 @@ def index_page(bps, lang, today):
         L("copy skills/anyapp-to-personalagents into your agent's skills folder, then say: turn Ximalaya into my own station",
           "把 skills/anyapp-to-personalagents 放进 agent 的 skills 目录，然后说：把喜马拉雅变成我自己的电台")))
     b.append('<p><a href="{}#readme">{}</a></p>'.format(REPO, L("Full instructions for OpenClaw, Hermes Agent, Claude Code and Codex are in the README.", "OpenClaw、Hermes Agent、Claude Code、Codex 的完整安装说明见 README。")))
+    items = faq_items(bps)
+    b.append("<h2>{}</h2>".format(L("FAQ", "常见问题")))
+    for q_en, a_en, q_zh, a_zh in items:
+        b.append("<h3>{}</h3><p>{}</p>".format(esc(q_zh if zh else q_en), esc(a_zh if zh else a_en)))
+    b.append('<p><a href="{}/blob/main/{}">{}</a></p>'.format(REPO, "CHANGELOG.zh-CN.md" if zh else "CHANGELOG.md",
+                                                              L("What changed in each version", "每个版本改了什么")))
     b.append("<script>{}</script>".format(JS))
-    ld = {"@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": "AnyApp to Personal Agents",
-          "description": desc, "codeRepository": REPO, "programmingLanguage": "Python", "dateModified": today,
-          "license": "https://opensource.org/licenses/MIT", "inLanguage": "zh-CN" if zh else "en", "url": canonical}
+    code = {"@type": "SoftwareSourceCode", "name": "AnyApp to Personal Agents", "alternateName": "AnyAPP-to-PersonalAgents",
+            "description": desc, "codeRepository": REPO, "programmingLanguage": "Python", "dateModified": today,
+            "softwareVersion": version(), "license": "https://opensource.org/licenses/MIT",
+            "author": {"@type": "Person", "name": "Yuzhang Zhong", "url": "https://github.com/yuzhang-zhong"},
+            "keywords": ["agent skills", "personal agent", "AI agent", "OpenClaw", "Hermes Agent", "Claude Code", "Codex",
+                         "app to skill", "SKILL.md"] + ([] if not zh else ["个人智能体", "智能体技能"]),
+            "inLanguage": "zh-CN" if zh else "en", "url": canonical}
+    faq_ld = {"@type": "FAQPage", "inLanguage": "zh-CN" if zh else "en",
+              "mainEntity": [{"@type": "Question", "name": q_zh if zh else q_en,
+                              "acceptedAnswer": {"@type": "Answer", "text": a_zh if zh else a_en}}
+                             for q_en, a_en, q_zh, a_zh in items]}
+    ld = {"@context": "https://schema.org", "@graph": [code, faq_ld]}
     return page_shell(lang, title, desc, canonical, alternate, "\n".join(b), ld, depth=1 if zh else 0)
 
 
@@ -728,6 +809,19 @@ def llms_txt(bps):
         "and guide. A fit gate decides first whether an app should be rebuilt, kept as a companion, reached "
         "through its own connector, or left alone because its value is other people.",
         "",
+        "Core goal: " + GOAL["en"],
+        "",
+        "## Key facts",
+        "",
+        "- Version {}, MIT licence, Python 3.9 or later with the standard library only".format(version()),
+        "- {} blueprints: {} from China, {} from the United States and the rest of the world".format(
+            len(bps), sum(1 for bp in bps if bp["app"]["region"] == "CN"),
+            sum(1 for bp in bps if bp["app"]["region"] != "CN")),
+        "- {} apps left out with a reason and a source: network-bound ones such as WeChat, and apps with an "
+        "official MCP server or connector".format(excluded_count()),
+        "- Loaded on OpenClaw 2026.12.12 and Hermes Agent 0.19.0; follows the Claude Code and Codex skill layouts",
+        "- Site: {}/ (English) and {}/zh/ (Simplified Chinese)".format(BASE, BASE),
+        "",
         "## Start here",
         "",
         "- [README]({}/blob/main/README.md): what it is, install commands, the 30 workflows, comparison, FAQ".format(REPO),
@@ -736,11 +830,12 @@ def llms_txt(bps):
         "the schema, capabilities and renderers".format(REPO),
         "- [Hosts]({}/blob/main/skills/anyapp-to-personalagents/references/hosts.md): "
         "install paths and what was tested on each host".format(REPO),
-        "- [Field test]({}/blob/main/docs/field-test.md): eight requests run by fresh agent sessions, "
+        "- [Field test]({}/blob/main/docs/field-test.md): ten requests run by fresh agent sessions, "
         "what went wrong and how it was fixed".format(REPO),
         "- [How the 30 apps were chosen]({}/blob/main/docs/selection.md): usage figures with sources, "
         "and the apps left out".format(REPO),
         "- [README in Simplified Chinese]({}/blob/main/README.zh-CN.md)".format(REPO),
+        "- [Changelog]({}/blob/main/CHANGELOG.md): what changed in each version".format(REPO),
         "",
     ]
     for loop in ORDER:
@@ -752,6 +847,9 @@ def llms_txt(bps):
                 out.append("- [{}{}]({}/blob/main/docs/apps/{}.md): {}".format(
                     app["name"], local, REPO, bp["id"], clean(tx(bp["behavior"], "en")).rstrip(".")))
         out.append("")
+    out += ["## FAQ", ""]
+    for q_en, a_en, _, _ in faq_items(bps):
+        out += ["### " + q_en, "", a_en, ""]
     out += ["## Optional", "",
             "- [Citation file]({}/blob/main/CITATION.cff)".format(REPO), ""]
     return "\n".join(out)

@@ -1,12 +1,14 @@
 # AnyApp to Personal Agents: turn any app into a skill your personal agent runs
 
-[![tests](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/actions/workflows/test.yml/badge.svg)](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/actions/workflows/test.yml) Version 2.19.0 · updated 15 December 2026 · MIT license
+[![tests](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/actions/workflows/test.yml/badge.svg)](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/actions/workflows/test.yml) Version 2.20.0 · updated 16 December 2026 · MIT license
 
 **AnyApp to Personal Agents is an open-source agent skill that turns any app into a skill your personal agent runs for you.** The agent does not tap through the app. It rebuilds what the app is for, for one person: it researches, writes, renders, remembers and delivers on a rhythm.
 
+**Core goal:** any personal agent that installs this one skill can take an app a person names and deliver what that app is for, rebuilt for that person, in the same turn, without signing in to, scraping or automating the app.
+
 > An app is a loop: a job, a unit, sources, a recipe, memory and a rhythm. A personal agent can run that loop itself, and it knows you.
 
-[简体中文](README.zh-CN.md) · [The 30 apps](#which-30-apps-are-included) · [30 workflow diagrams](#what-does-each-app-look-like-as-a-workflow) · [Install](#how-do-i-install-it) · [How the apps were chosen](docs/selection.md) · [Field test](docs/field-test.md)
+[简体中文](README.zh-CN.md) · [The 30 apps](#which-30-apps-are-included) · [30 workflow diagrams](#what-does-each-app-look-like-as-a-workflow) · [Install](#how-do-i-install-it) · [How the apps were chosen](docs/selection.md) · [Field test](docs/field-test.md) · [Changelog](CHANGELOG.md)
 
 ![Overview: 30 apps grouped by the five loops a personal agent can run, from Ximalaya and Duolingo to Kindle and Keep](docs/overview.svg)
 
@@ -317,7 +319,11 @@ flowchart LR
 **3. Scaffold.** `anyapp.py scaffold` writes a standalone skill: a `SKILL.md`, the blueprint, and two scripts.
 
 - `app.py` is the memory. It keeps your profile, picks topics by Thompson sampling over your ratings, holds the outline of each series so an episode knows what came before it, runs spaced review on Leitner intervals of 1, 2, 4, 7, 15 and 30 days, computes period reviews for ledgers, and records every studio job with checksums.
-- `kit.py` is the workshop. It makes speech with whichever engine is installed, single-file HTML pages (photos included), card images, slideshow video and rough cuts with ffmpeg, Anki decks, calendar files and podcast feeds. It also checks an edit or a translation against its source (numbers, length and agreed terms), puts photos in the order they were taken with blurred and look-alike shots marked, joins scanned pages into one PDF, checks a video watch plan's times against the transcript, and adds up a week of recipes into one shopping list.
+- `kit.py` is the workshop. It renders speech with whichever engine is installed, single-file HTML pages, card images, slideshow video and rough cuts with ffmpeg, Anki decks, calendar files, podcast feeds and PDFs. It also checks the work before it is delivered:
+  - **facts against sources**: `compare` (an edit or translation against its source), `timecheck` (a watch plan against its transcript), `paper` (a news story's outlets, report times and repeats), `roundtable` (each position's holders, evidence and opened sources)
+  - **numbers that must add up**: `costs` (a cost card against the budget), `shopping` (a week of recipes as one list, allergens searched), `weather` (a forecast turned into decisions, stale forecasts refused)
+  - **your own files**: `photos` (in the order taken, blurred and look-alike shots marked), `cut` (a cut list joined into a rough cut), `pdf` (scanned pages joined)
+  - and `app.py` adds `import` (bank exports, duplicates skipped), `recurring` (subscriptions found in a ledger) and `progress` (next week's training against the last)
 
 State lives in `~/.anyapp/<id>/` on your machine. `app.py export` shows all of it and `app.py reset --yes` deletes it.
 
@@ -407,7 +413,10 @@ An open-source agent skill, MIT licensed, that turns an app into a skill a perso
 On 15 December 2026 we found no official MCP server or agent connector for any of the 30 apps in the catalog. That is the reason each one is in it. The check and its sources are in [docs/selection.md](docs/selection.md). Apps that do have one are listed as `use-connector`.
 
 **Has it been tested?**
-Yes, in three ways. 136 automated tests pass on Python 3.9 and 3.13. The skill and the generated skills load on OpenClaw 2026.12.12 and Hermes Agent 0.19.0 (checked again with version 2.19). And on 15 December 2026 three fresh agent sessions, given only the skill folder and a person's request, handled 8 requests: 5 reached a delivered first unit, 3 of them with real audio, and 3 were correctly refused or pointed to a connector. Those sessions reported eight problems; version 2.1 fixes all eight. A fourth fresh session then ran version 2.1 on two more requests, a bedtime meditation and an app outside the catalog, and what it found is fixed in 2.2. Version 2.3 fixes three more problems, found by walking through the three question-answering skills (Zhihu, Xiaohongshu, Netflix) by hand, and version 2.4 gives the Jianying skill a tool that checks a cut list and joins the rough cut, in place of ffmpeg commands written by the agent. Version 2.5 gives a podcast or lesson series a stored outline, so each episode knows which one it is and what came before. Version 2.6 adds `kit.py compare`, which lists the numbers and agreed terms that differ between an edit or a translation and its source, for the Grammarly, Google Translate and LinkedIn skills. Version 2.7 lets the Google Photos skill put the photos on its album page (2.6 pages could show none) and gives the CamScanner skill a way to join pages into one PDF. Version 2.8 checks the YouTube watch plan's cuts and timestamps against the transcript and the CamScanner index against the files that went in. Version 2.9 keeps depth per topic: "too hard" about a physics episode no longer makes the history episodes simpler. Version 2.10 builds the Xiachufang shopping list from the recipes themselves, with amounts added up and every recipe searched for the person's allergens. Version 2.11 imports a whole bank or card export into the Rocket Money ledger in one command, leaves out rows already recorded, and lists every row it skipped or could not read. Version 2.12 checks a Keep or Nike Run Club training plan against the week before: at most 10 percent more minutes, and no rise after a hard week or a missed session. Version 2.13 makes Anki and Kindle card imports list repeated cards, rows missing a side and answers that run too long. Version 2.14 finds Rocket Money subscriptions in the ledger itself: steady charges from one merchant, with the next charge date, the cost per year, price rises and charges that stopped. Version 2.15 adds up the Xiaohongshu guide's cost card from a price table and checks it against the budget. Version 2.16 turns Moji Weather's forecast notes into the day's decisions, refuses a forecast older than twelve hours and puts official warnings first. Version 2.17 removes he and she about the person from the Chinese text of 14 blueprints and makes `validate` refuse them. Version 2.18 checks Toutiao's morning paper for sources, report times, repeats and single-source stories before it is sent, and version 2.19 checks Zhihu's roundtable answers for named holders, opened sources and the kind of each disagreement. What went wrong and how each was fixed is in [docs/field-test.md](docs/field-test.md).
+Yes, in three ways. 136 automated tests pass on Python 3.9 and 3.13 on every change. The skill and the skills it generates load on OpenClaw 2026.12.12 and Hermes Agent 0.19.0 (checked again with version 2.20). And fresh agent sessions, given only the skill folder and a person's request, handled ten requests: they delivered first units, real audio included, and correctly refused WeChat and pointed apps with an official connector to it. Every problem they reported is fixed; [docs/field-test.md](docs/field-test.md) says how, and [CHANGELOG.md](CHANGELOG.md) lists each version.
+
+**Which apps are a good fit?**
+Apps whose value is something made for you or done with your own material: content to read, watch or hear (Ximalaya, Toutiao, Calm), practice that remembers your mistakes (Duolingo, Anki, Jiakaobaodian), a decision researched for you (Zhihu, Xiaohongshu, Netflix), work on your own files (CamScanner, Jianying, Google Photos) and records reviewed on a rhythm (Keep, Rocket Money). They often feel local but need research, writing and several steps. Apps whose value is other people, live stock or payments are not a fit.
 
 **Is this an automation tool that controls apps?**
 No. It never signs in to, scrapes or automates an app. It makes new content from public sources and from files you provide.
@@ -443,14 +452,16 @@ tests/                  136 tests, standard library only
 docs/selection.md       evidence for the 30 apps and the exclusions
 docs/flows/             60 workflow diagrams (30 apps, English and Chinese)
 docs/apps/              one page per app
-docs/field-test.md      what three fresh agent sessions did with the skill
+docs/field-test.md      what fresh agent sessions did with the skill, and each fix
+docs/index.html         the site: 30 workflows, search, FAQ (docs/zh/ in Chinese)
 docs/llms.txt           a plain-text map of the project for language models
 tools/build_site.py     draws the diagrams and pages from the catalog
+CHANGELOG.md            what changed in each version
 ```
 
 ## How do I cite it?
 
-Use [`CITATION.cff`](CITATION.cff), or: Zhong, Y. (2026). *AnyApp to Personal Agents* (version 2.19.0). https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
+Use [`CITATION.cff`](CITATION.cff), or: Zhong, Y. (2026). *AnyApp to Personal Agents* (version 2.20.0). https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
 
 ## License
 

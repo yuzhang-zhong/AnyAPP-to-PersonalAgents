@@ -1,12 +1,14 @@
 # AnyApp to Personal Agents：把任何 App 变成 personal agent 自己跑的 Skill
 
-[![tests](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/actions/workflows/test.yml/badge.svg)](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/actions/workflows/test.yml) 版本 2.19.0 · 2026 年 12 月 15 日更新 · MIT 许可
+[![tests](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/actions/workflows/test.yml/badge.svg)](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/actions/workflows/test.yml) 版本 2.20.0 · 2026 年 12 月 16 日更新 · MIT 许可
 
 **AnyApp to Personal Agents 是一个开源的 Agent Skill：把任意一个 App 变成你的个人智能体可以替你运行的 Skill。** 智能体不去点 App 的界面，而是为你一个人把这个 App 的用处重新做一遍：查资料、写、渲染、记住你的偏好，按节奏交付。
 
+**核心目标：**任何个人智能体装上这一个 Skill，就能接过用户点名的 App，当场为这个人把这个 App 的用处重新做出来，不登录、不抓取、不操控原 App。
+
 > 一个 App 就是一个循环：一件事、一份成品、素材来源、做法、记忆和节奏。个人智能体可以自己把这个循环跑起来，而且它了解你。
 
-[English](README.md) · [30 个 App](#收录了哪-30-个-app) · [30 张工作流图](#每个-app-变成的工作流长什么样) · [安装](#怎么安装) · [这 30 个是怎么选的](docs/selection.zh-CN.md) · [实测记录](docs/field-test.zh-CN.md)
+[English](README.md) · [30 个 App](#收录了哪-30-个-app) · [30 张工作流图](#每个-app-变成的工作流长什么样) · [安装](#怎么安装) · [这 30 个是怎么选的](docs/selection.zh-CN.md) · [实测记录](docs/field-test.zh-CN.md) · [更新记录](CHANGELOG.zh-CN.md)
 
 ![总览：30 个 App 按个人智能体能跑的五种循环分组，从喜马拉雅、多邻国到 Kindle、Keep](docs/overview.zh.svg)
 
@@ -317,7 +319,11 @@ flowchart LR
 **第三步：生成。** `anyapp.py scaffold` 写出一个独立的 Skill：一份 `SKILL.md`、蓝图，和两个脚本。
 
 - `app.py` 是记忆：保存你的设置，用 Thompson 采样按评分挑主题，记住每个系列的提纲，让每一集知道前面讲过什么，按 1、2、4、7、15、30 天的莱特纳间隔安排复习，给账本类算出每期回顾，给工作室类的每一单记录校验值。
-- `kit.py` 是工坊：用机器上已有的引擎配音，生成单文件网页、卡片图、用 ffmpeg 合成幻灯片视频和按剪辑表拼粗剪、Anki 卡组、日历文件和播客订阅源；还能把改稿或译文和原文对一遍数字、长度和约定的术语，把照片按拍摄时间排好并标出偏糊和几乎一样的，把扫描的多页合成一个 PDF，还能把视频观看计划里的时间跟字幕对一遍，把一周的菜谱用料合成一张购物清单。
+- `kit.py` 是工坊：用机器上已有的引擎配音，生成单文件网页、卡片图、用 ffmpeg 合成幻灯片视频和粗剪、Anki 卡组、日历文件、播客订阅源和 PDF。交付前它还会检查：
+  - **事实对不对得上来源**：`compare`（改稿或译文对原文）、`timecheck`（观看计划对字幕）、`paper`（每条新闻的媒体、报道时间和重复）、`roundtable`（每种立场的主张者、证据和打开过的来源）
+  - **数字加不加得起来**：`costs`（费用卡对预算）、`shopping`（一周菜谱合成一张清单，并搜过敏原）、`weather`（预报变成当天决定，过期预报不用）
+  - **你自己的文件**：`photos`（按拍摄时间排，标出偏糊和几乎一样的）、`cut`（按剪辑表拼粗剪）、`pdf`（扫描页合成一份）
+  - `app.py` 还有 `import`（导入银行账单，重复的跳过）、`recurring`（从账本里找订阅）和 `progress`（下周训练量对比上周）
 
 所有状态都在你自己机器的 `~/.anyapp/<id>/` 里。`app.py export` 可以全部导出查看，`app.py reset --yes` 可以全部删除。
 
@@ -407,7 +413,10 @@ python3 scripts/anyapp.py scaffold my-app.json --out ~/skills
 2026 年 12 月 15 日核对时，目录里的 30 个 App 都没有找到官方 MCP 或智能体连接器，这正是收录它们的原因。核对过程和来源在 [docs/selection.zh-CN.md](docs/selection.zh-CN.md)。已经有连接器的 App 列为 `use-connector`。
 
 **实测过吗？**
-测过，三种方式。136 项自动测试在 Python 3.9 和 3.13 上通过；主 Skill 和生成出来的 Skill 能在 OpenClaw 2026.12.12 和 Hermes Agent 0.19.0 上加载（2.19 版重新验证过）；2026 年 12 月 15 日，三个全新的智能体会话只拿到 Skill 文件夹和一句用户请求，处理了 8 个请求：5 个交付了第一份成品，其中 3 个带真实配音，另外 3 个被正确地拒绝或指向连接器。这些会话报告了 8 个问题，2.1 版已全部修好。之后第四个全新会话拿 2.1 版又跑了两个请求（一段睡前冥想、一个目录里没有的应用），它查出的问题在 2.2 版里修好了。2.3 版又修了三个问题，是把三个问答类 Skill（知乎、小红书、Netflix）手动走一遍时发现的；2.4 版给剪映 Skill 加了一个工具，检查剪辑表并拼出粗剪，不用再让智能体自己写 ffmpeg 命令；2.5 版让播客或课程系列有一份存下来的提纲，每一集都知道自己是第几集、前面讲过什么；2.6 版加了 `kit.py compare`，列出改稿或译文和原文之间对不上的数字和约定术语，Grammarly、Google 翻译和 LinkedIn 三个 Skill 用它来核对；2.7 版让 Google 相册的相册页真正放得进照片（2.6 版的页面一张都显示不了），并让扫描全能王能把多页合成一个 PDF；2.8 版把 YouTube 观看计划的片段和时间戳跟字幕对一遍，把扫描全能王的索引跟放进去的文件对一遍；2.9 版让深浅按主题分开记：说物理那一集「太难」，历史那几集不会跟着变浅；2.10 版让下厨房的购物清单直接从菜谱生成，同一样食材的用量加在一起，并在每道菜里搜一遍用户的过敏原；2.11 版让 Rocket Money 一条命令导入整份银行或信用卡账单，已经记过的行自动跳过，跳过的和读不出来的行都列出来；2.12 版拿 Keep 和 Nike Run Club 的训练计划和上一周比：总分钟数最多多 10%，上周太累或有缺练就不加量；2.13 版让 Anki 和 Kindle 导入卡片时列出重复的卡、缺一面的行和背面太长的卡；2.14 版让 Rocket Money 直接从账本里找出订阅：同一商家的固定扣款，附上下次扣款日、一年花费、涨价和已经停扣的；2.15 版让小红书攻略的费用卡从价格表自动合计，并对照预算；2.16 版把墨迹天气记下的预报变成当天的决定，超过十二小时的预报不用，官方预警放在最前面；2.17 版把 14 个蓝图中文里指用户的「他」改成「用户」，`validate` 也会拦下这种写法；2.18 版在今日头条的早报发出前检查来源、报道时间、重复和单一来源；2.19 版检查知乎圆桌回答里每种立场有没有主张者、打开过的来源，每处分歧有没有标明类型。出了哪些问题、每个是怎么修的，都写在 [docs/field-test.zh-CN.md](docs/field-test.zh-CN.md)。
+测过，三种方式。每次改动都跑 136 项自动测试，在 Python 3.9 和 3.13 上通过；主 Skill 和它生成的 Skill 能在 OpenClaw 2026.12.12 和 Hermes Agent 0.19.0 上加载（2.20 版重新验证过）；全新的智能体会话只拿到 Skill 文件夹和一句用户请求，处理了 10 个请求：交付了第一份成品（包括真实配音），也正确拒绝了微信、把有官方连接器的 App 指向连接器。它们报告的问题都已修好，怎么修的见 [docs/field-test.zh-CN.md](docs/field-test.zh-CN.md)，每个版本改了什么见 [CHANGELOG.zh-CN.md](CHANGELOG.zh-CN.md)。
+
+**哪些 App 适合？**
+用处在于「为你做出来的东西」或「用你自己的材料做事」的 App：要读、要看、要听的内容（喜马拉雅、今日头条、Calm），记得你错在哪的练习（多邻国、Anki、驾考宝典），替你查清楚的决定（知乎、小红书、Netflix），处理你自己的文件（扫描全能王、剪映、Google 相册），按节奏回顾你自己的记录（Keep、Rocket Money）。这类 App 用起来有「本地感」，背后却要查资料、写、分好几步做。用处在于其他人、实时库存或支付的 App 不适合。
 
 **这是一个操控 App 的自动化工具吗？**
 不是。它从不登录、抓取或自动操作任何 App，只用公开资料和你提供的文件做新的内容。
@@ -443,14 +452,16 @@ tests/                  136 项测试，只用标准库
 docs/selection.zh-CN.md 30 个 App 的依据和排除清单
 docs/flows/             60 张工作流图（30 个 App，中英各一张）
 docs/apps/              每个 App 一页
-docs/field-test.zh-CN.md 三个全新智能体会话的实测记录
+docs/field-test.zh-CN.md 全新智能体会话的实测记录和每处修改
+docs/zh/index.html      站点中文版：30 条工作流、搜索、常见问题
 docs/llms.txt           给语言模型看的项目导览（纯文本）
 tools/build_site.py     从目录生成图和页面
+CHANGELOG.zh-CN.md      每个版本改了什么
 ```
 
 ## 怎么引用
 
-用 [`CITATION.cff`](CITATION.cff)，或：Zhong, Y. (2026). *AnyApp to Personal Agents*（2.19.0 版）. https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
+用 [`CITATION.cff`](CITATION.cff)，或：Zhong, Y. (2026). *AnyApp to Personal Agents*（2.20.0 版）. https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
 
 ## 许可
 
