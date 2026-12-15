@@ -209,6 +209,7 @@ a complete input example for each.
 | `video --images ... --audio FILE --out FILE.mp4` | a slideshow over a voice track (needs `ffmpeg`) | `--seconds` |
 | `cut --in CUTLIST.csv --out FILE.mp4` | a rough cut: the shots of a cut list (`file,in,out,seconds,note`), clips and stills, joined at one size and frame rate (needs `ffmpeg`). The result's `timeline` gives each shot's place in the cut | `--check`, `--target`, `--captions FILE.srt`, `--width`, `--height`, `--fill` |
 | `feed --in FEED.json --out feed.xml` | a podcast feed | `--base-url` (without it the result is marked `degraded`: no app can subscribe to a local file) |
+| `compare --source FILE --result FILE` | nothing: it checks an edit or a translation against its source. Numbers that are in one text and not the other (as digits, so `12,500` equals `12500` and a month name beside a digit counts as its number), word counts, headings and paragraphs. Numbers written in words are not seen | `--avoid FILE` (words the result must not use), `--terms FILE` (`source = target` lines), `--structure`, `--no-longer` |
 
 In a `tts` script, a line that holds only `[pause 8]` (or `[停顿 8]`) is eight seconds of silence,
 and `[at 05:00]` waits until that clock time, for cues that must land on time (a guided run, a

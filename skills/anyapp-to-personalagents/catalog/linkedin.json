@@ -87,8 +87,8 @@
     {
       "id": "check",
       "do": {
-        "en": "Trace every line of the CV and every answer outline back to the source files, delete anything that is not there, and keep each employer, title, date and number identical. List what the person should confirm before sending, such as a figure they gave from memory.",
-        "zh": "把简历的每一行、每个回答提纲都对回原始文件，原文件里没有的一律删掉，雇主、头衔、时间和数字必须一字不差。列出用户发出去之前要自己确认的地方，比如凭记忆报的数字。"
+        "en": "Run `kit.py compare --source PROFILE_OR_CV --result cv.md` with the source as a text file: a number under `added` is in the CV but not in the person's own file, so correct it or delete it, while `missing` only shows what the tailored CV left out. Then trace every line of the CV and every answer outline back to the source files, delete anything that is not there, and keep each employer, title, date and number identical. List what the person should confirm before sending, such as a figure they gave from memory.",
+        "zh": "把原始文件存成文本，运行 `kit.py compare --source 原始文件 --result cv.md`：`added` 里的数字是简历里有、用户自己的文件里没有的，要改正或删掉；`missing` 只是这份简历没用上的内容。再把简历的每一行、每个回答提纲都对回原始文件，原文件里没有的一律删掉，雇主、头衔、时间和数字必须一字不差。列出用户发出去之前要自己确认的地方，比如凭记忆报的数字。"
       },
       "needs": []
     },

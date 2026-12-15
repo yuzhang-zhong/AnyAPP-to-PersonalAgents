@@ -24,6 +24,9 @@ the result says ``"degraded": true`` with a reason and the command exits 0.
   cut   --in CUTLIST.csv --out FILE.mp4 [--check] [--target S] [--captions FILE.srt]
         a rough cut: the shots of a cut list joined into one mp4 (needs ffmpeg)
   feed  --in FEED.json --out feed.xml [--base-url URL]       RSS 2.0 for audio
+  compare --source FILE --result FILE [--avoid FILE] [--terms FILE] [--structure] [--no-longer]
+        a check, not a renderer: the numbers, length and terms of an edit or a
+        translation against its source
 
 Environment: ANYAPP_TTS_BACKENDS (comma list, or "none"), ANYAPP_NO_FFMPEG=1,
 ANYAPP_NO_PILLOW=1, ANYAPP_FONT, ANYAPP_PIPER_MODEL, and for sherpa-onnx
@@ -43,6 +46,7 @@ import subprocess
 import sys
 import tempfile
 import wave
+from collections import Counter
 from datetime import datetime, timedelta, timezone
 from email.utils import format_datetime
 from pathlib import Path
@@ -1447,6 +1451,143 @@ def cmd_cut(args):
     return result
 
 
+# ---------------------------------------------------------------- compare (a result against its source)
+
+MONTHS = {name: number for number, names in enumerate((
+    ("january", "jan"), ("february", "feb"), ("march", "mar"), ("april", "apr"), ("may",), ("june", "jun"),
+    ("july", "jul"), ("august", "aug"), ("september", "sept", "sep"), ("october", "oct"),
+    ("november", "nov"), ("december", "dec")), 1) for name in names}
+MONTH_WORD = re.compile(r"(?<![A-Za-z])(%s)\.?(?![A-Za-z])" % "|".join(sorted(MONTHS, key=len, reverse=True)), re.I)
+WIDE_DIGITS = str.maketrans("０１２３４５６７８９．", "0123456789.")
+NUMBER = re.compile(r"\d+(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?")
+HAN = re.compile(r"[぀-ヿ㐀-鿿豈-﫿]")
+LATIN_WORD = re.compile(r"[A-Za-z0-9À-ɏ]+(?:['’-][A-Za-z0-9À-ɏ]+)*")
+
+
+def number_list(text):
+    """Every number in the text as (normal form, a few words around it); a month name beside a digit counts."""
+    text = text.translate(WIDE_DIGITS)
+
+    def month(match):
+        before, after = text[max(0, match.start() - 12):match.start()], text[match.end():match.end() + 4]
+        near = re.search(r"\d(?:st|nd|rd|th)?,?\s+(?:of\s+)?$", before) or re.match(r"\s*\d", after)
+        return f" {MONTHS[match.group(1).lower()]} " if near else match.group(0)
+
+    text = MONTH_WORD.sub(month, text)
+    found = []
+    for match in NUMBER.finditer(text):
+        value = match.group(0).replace(",", "")
+        if "." in value:
+            value = value.rstrip("0").rstrip(".")
+        value = value.lstrip("0") or "0"
+        if value.startswith("."):
+            value = "0" + value
+        around = text[max(0, match.start() - 24):match.end() + 24]
+        found.append((value, " ".join(around.split())))
+    return found
+
+
+def number_gaps(have, other):
+    """Numbers that `have` holds more often than `other`, in the order they first appear."""
+    left = Counter(value for value, _ in other)
+    gaps, seen = [], {}
+    for value, around in have:
+        if left[value] > 0:
+            left[value] -= 1
+        elif value in seen:
+            seen[value]["times"] += 1
+        else:
+            seen[value] = {"value": value, "times": 1, "near": around}
+            gaps.append(seen[value])
+    return gaps
+
+
+def word_count(text):
+    return len(HAN.findall(text)) + len(LATIN_WORD.findall(HAN.sub(" ", text)))
+
+
+def times_in(term, text):
+    """How often a word or phrase appears; a Latin term must start a word, so plurals count."""
+    pattern = re.escape(term.strip())
+    if not pattern:
+        return 0
+    if re.match(r"[A-Za-z0-9]", term.strip()):
+        pattern = r"(?<![A-Za-z0-9])" + pattern
+    return len(re.findall(pattern, text, re.I))
+
+
+def list_lines(path):
+    rows = []
+    for line in read_text(path).splitlines():
+        line = re.sub(r"^\s*(?:[-*+]\s+|\d+[.)]\s+)", "", line).strip().strip("`\"“”「」").strip()
+        if line and not line.startswith("#"):
+            rows.append(line)
+    return rows
+
+
+def term_pairs(path):
+    """`source = target` lines (also ->, =>, →, a tab, or a two-column table); other lines are notes."""
+    pairs = []
+    for line in read_text(path).splitlines():
+        line = re.sub(r"^\s*[-*+]\s+", "", line).strip()
+        if not line or line.startswith("#"):
+            continue
+        if line.startswith("|"):
+            parts = [cell.strip() for cell in line.strip("|").split("|")][:2]
+            if len(parts) < 2 or not parts[0].strip("-: "):
+                continue
+        else:
+            parts = re.split(r"\s*(?:=>|->|→|=|\t)\s*", line, maxsplit=1)
+        if len(parts) == 2:
+            source, target = (re.split(r"\s*[（(;；]", part, maxsplit=1)[0].strip("`\"“”「」 ") for part in parts)
+            if source and target:
+                pairs.append((source, target))
+    return pairs
+
+
+def text_shape(text):
+    blocks = [block for block in re.split(r"\n\s*\n", text) if block.strip()]
+    return {"words": word_count(text), "headings": len(re.findall(r"(?m)^#{1,6}\s", text)), "paragraphs": len(blocks)}
+
+
+def cmd_compare(args):
+    source, result = read_text(args.source), read_text(args.result)
+    before, after = text_shape(source), text_shape(result)
+    source_numbers, result_numbers = number_list(source), number_list(result)
+    missing, added = number_gaps(source_numbers, result_numbers), number_gaps(result_numbers, source_numbers)
+    problems = []
+    if missing:
+        problems.append("in the source but not in the result: " + ", ".join(row["value"] for row in missing[:12]))
+    if added:
+        problems.append("in the result but not in the source: " + ", ".join(row["value"] for row in added[:12]))
+    out = {"numbers": {"source": len(source_numbers), "result": len(result_numbers),
+                       "missing": missing, "added": added},
+           "words": {"source": before["words"], "result": after["words"]},
+           "headings": {"source": before["headings"], "result": after["headings"]},
+           "paragraphs": {"source": before["paragraphs"], "result": after["paragraphs"]}}
+    if args.structure:
+        for part in ("headings", "paragraphs"):
+            if before[part] != after[part]:
+                problems.append(f"the source has {before[part]} {part}, the result has {after[part]}")
+    if args.no_longer and after["words"] > before["words"]:
+        problems.append(f"the result is longer than the source: {after['words']} words against {before['words']}")
+    if args.avoid:
+        out["avoid"] = [{"word": word, "times": count} for word in list_lines(args.avoid)
+                        for count in [times_in(word, result)] if count]
+        if out["avoid"]:
+            problems.append("words to avoid are in the result: " + ", ".join(row["word"] for row in out["avoid"]))
+    if args.terms:
+        out["terms"] = []
+        for term, agreed in term_pairs(args.terms):
+            wanted, got = times_in(term, source), times_in(agreed, result)
+            if wanted > got:
+                out["terms"].append({"term": term, "agreed": agreed, "in_source": wanted, "in_result": got})
+                problems.append(f"{term!r} appears {wanted}x in the source, {agreed!r} {got}x in the result")
+    out["note"] = ("Only digits are compared. A number written in words, such as three, 三 or 1.2万, "
+                   "is not seen: read those yourself.")
+    return dict({"ok": not problems, "problems": problems}, **out)
+
+
 # ---------------------------------------------------------------- feed
 
 def cmd_feed(args):
@@ -1546,6 +1687,20 @@ FORMATS = {
                         "--width 1080 --height 1920 (default: the first clip's size)",
                         "--fill (crop a shot of another shape to fill the frame; default is black bars)",
                         "--fps 30"]},
+    "compare": {"input": "two text files: --source the original, --result the edit or the translation",
+                "example": "# 报价\n\n交付日期是 2026年3月5日，总价 12,500 元，首付 30%。\n",
+                "result": "# Quote\n\nDelivery is on March 5, 2026. The total is 12,500 yuan, with 30% paid up front.\n",
+                "terms": "首付 = paid up front\n交付 = delivery\n",
+                "rules": ["Numbers are compared as digits: 12,500 equals 12500, 05 equals 5, "
+                          "and a month name beside a digit counts as its number.",
+                          "`missing` is in the source but not in the result; `added` is the other way round. "
+                          "Each has the words around it, to find it by.",
+                          "A number written in words (three, 三, 1.2万) is not seen: read those yourself.",
+                          "The files are only read. Nothing is changed."],
+                "options": ["--avoid avoid.txt (words the result must not use, one per line)",
+                            "--terms glossary.md (lines like `source = target`; other lines are ignored)",
+                            "--structure (headings and paragraphs must match in number)",
+                            "--no-longer (the result may not have more words than the source)"]},
     "feed": {"input": "JSON {title, description, language, items: [{title, file, date, description}]}",
              "example": {"title": "My morning brief", "language": "zh",
                          "items": [{"title": "第 1 集", "file": "ep01.mp3", "date": "2026-03-02"}]},
@@ -1633,6 +1788,15 @@ def build_parser():
                     help="crop a shot of another shape to fill the frame (default: black bars)")
     sp.add_argument("--fps", type=int, default=30)
     add("feed", cmd_feed, "RSS 2.0 for audio units").add_argument("--base-url", metavar="URL")
+    sp = add("compare", cmd_compare, "check an edit or a translation against its source: numbers, length, terms",
+             needs_io=False)
+    sp.add_argument("--source", required=True, metavar="FILE", help="the original text")
+    sp.add_argument("--result", required=True, metavar="FILE", help="the edited or translated text")
+    sp.add_argument("--avoid", metavar="FILE", help="words the result must not use, one per line")
+    sp.add_argument("--terms", metavar="FILE", help="agreed renderings, one `source = target` per line")
+    sp.add_argument("--structure", action="store_true",
+                    help="a problem when the two differ in the number of headings or paragraphs")
+    sp.add_argument("--no-longer", action="store_true", help="a problem when the result has more words")
     return parser
 
 

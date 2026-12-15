@@ -78,9 +78,11 @@ The Jianying blueprint was walked through the same way. Its assemble stage told 
 
 The Ximalaya blueprint was run by hand for two days. It promises series that build on each other, but a brief carried only an episode number and the titles of earlier episodes, so "the next step of the series" was left to whatever the agent could reconstruct. Version 2.5 adds outlines: `app.py series set TOPIC --title T --episode ...` stores one, and each brief on that topic then says which episode it is, what comes next and, in `so_far`, what earlier episodes covered. The Ximalaya and Bilibili blueprints tell the agent to write the outline when a topic has none. This has a test; no fresh session has run it.
 
+Reading the Grammarly, Google Translate and LinkedIn blueprints step by step showed that each one's last line of defence was a check done by eye: "every number identical", "each glossary term rendered the same way", "no word from the avoid list". Those are counts, and counting by eye is where an agent slips. Version 2.6 adds `kit.py compare --source FILE --result FILE`. It lists each number that is in one text and not in the other, with the words around it, and with `--terms`, `--avoid`, `--structure` and `--no-longer` it also checks agreed renderings, avoided words, the number of headings and paragraphs, and length. It compares digits only: on a sample contract it matched `2026年3月5日` with `March 5, 2026` and caught a `PM` where the glossary said `product manager`, and it listed `48.5 万` against `485,000` for a person to look at, because it cannot tell that the two are equal. The three blueprints run it before the sentence-by-sentence read, not in place of it. This has a test; no fresh session has run it.
+
 ## What was not tested?
 
-- The 2.1 fixes were checked by the second round. The changes in 2.2 to 2.5 were checked by the test suite and by hand, not by another fresh session.
+- The 2.1 fixes were checked by the second round. The changes in 2.2 to 2.6 were checked by the test suite and by hand, not by another fresh session.
 - A guide skill or the Jianying skill in a fresh session. Those blueprints were only walked through by the maintainer.
 - A rough cut from real footage. `kit.py cut` was run on generated test clips: a landscape clip with sound, a portrait clip without, and a still.
 - A full agent turn on OpenClaw and Hermes Agent. Both hosts load the skill and three generated skills (validators pass, skills listed as ready), but no model key was available to run a conversation there.
