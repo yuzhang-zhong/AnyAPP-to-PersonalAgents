@@ -6,6 +6,7 @@ Standard library only. Each test gets its own temporary ANYAPP_HOME.
 import importlib.util
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -70,6 +71,10 @@ class Tags(HTMLParser):
 
     def count(self, tag):
         return sum(1 for name, _ in self.tags if name == tag)
+
+
+PNG_1X1 = bytes.fromhex("89504e470d0a1a0a0000000d4948445200000001000000010802000000907753de"
+                        "0000000c49444154789c63f8ffff3f0005fe02fe0def46b80000000049454e44ae426082")
 
 
 def parse_html(path):
@@ -725,6 +730,31 @@ class Kit(Base):
         self.assertEqual(dict(page.tags)["html"]["lang"], "zh")
         self.assertEqual(page.count("li"), 3)
 
+    def test_page_shows_photos_and_reports_the_missing_ones(self):
+        album = self.tmp / "album"
+        (album / "shots").mkdir(parents=True)
+        (album / "shots" / "sea view.png").write_bytes(PNG_1X1)
+        (self.tmp / "far.png").write_bytes(PNG_1X1)
+        source = album / "album.md"
+        source.write_text("# Trip\n\n## Day 1\n\n![The sea](shots/sea view.png)\n![Gone](shots/gone.png)\n\n"
+                          "Text between.\n\n![Elsewhere](../far.png)\n![Web](https://example.com/a.png)\n",
+                          encoding="utf-8")
+        result = self.kit("page", "--in", source, "--out", album / "album.html")
+        self.assertEqual((result["images"], result["missing_images"]),
+                         (4, ["shots/gone.png", "https://example.com/a.png"]))
+        self.assertEqual(len(result["warnings"]), 2)             # two not shown, one outside the folder
+        page = parse_html(result["out"])
+        self.assertEqual(page.count("figure"), 4)
+        self.assertEqual([dict(attrs)["src"] for tag, attrs in page.tags if tag == "img"],
+                         ["shots/sea%20view.png", "../far.png"])
+        self.assertNotIn("example.com", Path(result["out"]).read_text(encoding="utf-8"))
+        one = self.kit("page", "--in", source, "--out", self.tmp / "one.html", "--embed-images")
+        sources = [dict(attrs)["src"] for tag, attrs in parse_html(one["out"]).tags if tag == "img"]
+        self.assertEqual(len(sources), 2)
+        self.assertTrue(all(src.startswith("data:image/") for src in sources))
+        (self.tmp / "none.md").write_text("# A\n\nNo photos.\n", encoding="utf-8")
+        self.assertNotIn("images", self.kit("page", "--in", self.tmp / "none.md", "--out", self.tmp / "none.html"))
+
     def test_page_keeps_small_headings_and_rules(self):
         source = self.tmp / "week.md"
         source.write_text("# Week\n\n## Notes\n\n### Monday\n\nOne line.\n\n---\n\n#### Tuesday\n\nTwo.\n",
@@ -1078,6 +1108,66 @@ class KitScripts(Base):
                         "--result", self.script(example["result"], "en.md"),
                         "--terms", self.script(example["terms"], "glossary.md"), "--structure")
         self.assertEqual((same["ok"], same["numbers"]["source"], same["terms"]), (True, 5, []))
+
+    @unittest.skipUnless(has_pillow(), "Pillow is not installed")
+    def test_photos_are_ordered_by_day_with_soft_and_look_alike_shots_marked(self):
+        import random
+        from PIL import Image, ImageDraw, ImageFilter
+        shots = self.tmp / "shots"
+        shots.mkdir()
+
+        def shot(name, seed, when, blur=0):
+            rand = random.Random(seed)
+            image = Image.new("RGB", (320, 240), (rand.randrange(256), rand.randrange(256), rand.randrange(256)))
+            draw = ImageDraw.Draw(image)
+            for _ in range(30):
+                x, y = rand.randrange(320), rand.randrange(240)
+                draw.rectangle([x, y, x + rand.randrange(10, 80), y + rand.randrange(10, 60)],
+                               fill=(rand.randrange(256), rand.randrange(256), rand.randrange(256)))
+            if blur:
+                image = image.filter(ImageFilter.GaussianBlur(blur))
+            exif = Image.Exif()
+            exif[306] = when
+            image.save(shots / name, exif=exif, quality=90)
+
+        shot("d.jpg", 4, "2026:10:02 09:10:00")
+        shot("a.jpg", 1, "2026:10:01 10:00:00")
+        shot("b.jpg", 1, "2026:10:01 10:00:20")                  # the same picture, twenty seconds later
+        shot("c.jpg", 3, "2026:10:01 15:30:00", blur=5)
+        shot("e.jpg", 5, "2026:10:02 18:45:00")
+        (shots / "notes.txt").write_text("not a photo", encoding="utf-8")
+        out = self.kit("photos", "--images", shots, "--out", self.tmp / "photos.json")
+        self.assertEqual((out["photos"], out["soft"], out["look_alike"], out["from_file_time"]), (5, 1, 1, 0))
+        self.assertEqual([(day["date"], day["count"]) for day in out["days"]], [("2026-10-01", 3), ("2026-10-02", 2)])
+        first = out["days"][0]["photos"]
+        self.assertEqual([Path(p["file"]).name for p in first], ["a.jpg", "b.jpg", "c.jpg"])
+        self.assertEqual(Path(first[1]["like"]).name, "a.jpg")
+        self.assertTrue(first[2]["soft"])
+        self.assertNotIn("like", first[0])
+        self.assertEqual(json.loads((self.tmp / "photos.json").read_text(encoding="utf-8"))["photos"], 5)
+        far = self.kit("photos", "--images", shots / "a.jpg", shots / "b.jpg", "--within", "5")
+        self.assertEqual(far["look_alike"], 0)
+        bare = self.kit("photos", "--images", shots, env={"ANYAPP_NO_PILLOW": "1"})
+        self.assertTrue(bare["degraded"])
+        self.assertEqual((bare["photos"], bare["from_file_time"]), (5, 5))
+
+    @unittest.skipUnless(has_pillow(), "Pillow is not installed")
+    def test_pdf_joins_page_images_in_the_order_given(self):
+        from PIL import Image
+        for name, size in (("p1.png", (900, 1200)), ("p2.jpg", (3000, 4000)), ("p3.png", (800, 600))):
+            Image.new("RGB", size, "white").save(self.tmp / name)
+        out = self.kit("pdf", "--images", self.tmp / "p1.png", self.tmp / "p2.jpg", self.tmp / "p3.png",
+                       "--out", self.tmp / "scan.pdf")
+        self.assertEqual(out["pages"], 3)
+        data = Path(out["out"]).read_bytes()
+        self.assertTrue(data.startswith(b"%PDF"))
+        self.assertEqual(len(re.findall(rb"/Type\s*/Page\b", data)), 3)
+        bare = self.kit("pdf", "--images", self.tmp / "p1.png", "--out", self.tmp / "no.pdf",
+                        env={"ANYAPP_NO_PILLOW": "1"})
+        self.assertTrue(bare["degraded"])
+        self.assertFalse((self.tmp / "no.pdf").exists())
+        self.assertIn("missing.png", self.fails(KIT, "pdf", "--images", self.tmp / "missing.png",
+                                                "--out", self.tmp / "x.pdf")["error"])
 
     def test_compare_finds_changed_numbers_avoided_words_and_dropped_terms(self):
         source = self.script("# Offer\n\nWe ship on 05/03. The fee is 1,250.50 dollars for 3 seats, up 12% on 2025.\n\n"

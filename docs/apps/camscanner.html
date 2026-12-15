@@ -51,7 +51,7 @@ footer{color:var(--mute);font-size:.9rem;padding:40px 20px}.hidden{display:none}
 <ol class="steps">
 <li><strong>Intake</strong> <small>(files)</small> <code>app.py job new --input FILES...</code> opens the job and records a checksum of every file. Never edit or delete the originals.</li>
 <li><strong>Read</strong> <small>(vision)</small> Read each page: look at the image yourself, or run OCR. Record the document type, sender, date, amounts and any reference number, with the page each came from.<br><small>Without <code>vision</code>: Use local OCR (<code>tesseract</code>) if <code>kit.py caps</code> shows it. If there is neither, sort by file name and date only, and list the files that still need a human look.</small></li>
-<li><strong>File</strong> Copy each document to the output folder under the agreed name, grouped by year and category. Multi-page documents become one PDF.</li>
+<li><strong>File</strong> Copy each document to the output folder under the agreed name, grouped by year and category. A document photographed as several pages becomes one PDF: <code>kit.py pdf --images PAGE1 PAGE2 ... --out NAME.pdf</code>, pages in reading order.</li>
 <li><strong>Index</strong> Write <code>index.csv</code> with one row per document: new name, type, sender, date, amount, reference, original file. Add a page with <code>kit.py page</code> that lists what needs action and by when.</li>
 <li><strong>Check</strong> Count: every input appears exactly once in the index. Re-read three documents at random and compare each field with the page.</li>
 <li><strong>Deliver</strong> Report how many were filed, which could not be read and what needs action soonest. <code>app.py job done JOB --output ...</code>, then <code>app.py log</code>.</li>

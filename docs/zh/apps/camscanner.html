@@ -51,7 +51,7 @@ footer{color:var(--mute);font-size:.9rem;padding:40px 20px}.hidden{display:none}
 <ol class="steps">
 <li><strong>收材料</strong> <small>(files)</small> <code>app.py job new --input 文件...</code> 开一单，并给每个文件记下校验值。原件绝不修改、绝不删除。</li>
 <li><strong>读原文</strong> <small>(vision)</small> 逐页读：自己看图，或者跑 OCR。记下文件类型、发件方、日期、金额和编号，并注明出自第几页。<br><small>没有 <code>vision</code>: 如果 <code>kit.py caps</code> 显示有本地 OCR（tesseract）就用它。两样都没有时，只按文件名和日期整理，并列出还需要人看一眼的文件。</small></li>
-<li><strong>归档</strong> 按约定的名字把每份文件复制到输出文件夹，按年份和类别分组。多页的合成一个 PDF。</li>
+<li><strong>归档</strong> 按约定的名字把每份文件复制到输出文件夹，按年份和类别分组。拍成好几页的文件合成一个 PDF：<code>kit.py pdf --images 第1页 第2页 ... --out 文件名.pdf</code>，按阅读顺序给页。</li>
 <li><strong>建索引</strong> 写一份 <code>index.csv</code>，每份文件一行：新文件名、类型、发件方、日期、金额、编号、原文件。再用 <code>kit.py page</code> 出一页，列出哪些需要处理、什么时候到期。</li>
 <li><strong>核对</strong> 清点：每个输入文件在索引里恰好出现一次。随机抽三份重读，把每个字段和原页对一遍。</li>
 <li><strong>交付</strong> 汇报归档了多少份、哪些没读出来、最先要处理的是什么。<code>app.py job done 单号 --output ...</code>，再 <code>app.py log</code>。</li>

@@ -1,6 +1,6 @@
 # AnyApp to Personal Agents：把任何 App 变成 personal agent 自己跑的 Skill
 
-[![tests](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/actions/workflows/test.yml/badge.svg)](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/actions/workflows/test.yml) 版本 2.6.0 · 2026 年 12 月 15 日更新 · MIT 许可
+[![tests](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/actions/workflows/test.yml/badge.svg)](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/actions/workflows/test.yml) 版本 2.7.0 · 2026 年 12 月 15 日更新 · MIT 许可
 
 **AnyApp to Personal Agents 是一个开源的 Agent Skill：把任意一个 App 变成你的个人智能体可以替你运行的 Skill。** 智能体不去点 App 的界面，而是为你一个人把这个 App 的用处重新做一遍：查资料、写、渲染、记住你的偏好，按节奏交付。
 
@@ -317,7 +317,7 @@ flowchart LR
 **第三步：生成。** `anyapp.py scaffold` 写出一个独立的 Skill：一份 `SKILL.md`、蓝图，和两个脚本。
 
 - `app.py` 是记忆：保存你的设置，用 Thompson 采样按评分挑主题，记住每个系列的提纲，让每一集知道前面讲过什么，按 1、2、4、7、15、30 天的莱特纳间隔安排复习，给账本类算出每期回顾，给工作室类的每一单记录校验值。
-- `kit.py` 是工坊：用机器上已有的引擎配音，生成单文件网页、卡片图、用 ffmpeg 合成幻灯片视频和按剪辑表拼粗剪、Anki 卡组、日历文件和播客订阅源；还能把改稿或译文和原文对一遍数字、长度和约定的术语。
+- `kit.py` 是工坊：用机器上已有的引擎配音，生成单文件网页、卡片图、用 ffmpeg 合成幻灯片视频和按剪辑表拼粗剪、Anki 卡组、日历文件和播客订阅源；还能把改稿或译文和原文对一遍数字、长度和约定的术语，把照片按拍摄时间排好并标出偏糊和几乎一样的，把扫描的多页合成一个 PDF。
 
 所有状态都在你自己机器的 `~/.anyapp/<id>/` 里。`app.py export` 可以全部导出查看，`app.py reset --yes` 可以全部删除。
 
@@ -407,7 +407,7 @@ python3 scripts/anyapp.py scaffold my-app.json --out ~/skills
 2026 年 12 月 15 日核对时，目录里的 30 个 App 都没有找到官方 MCP 或智能体连接器，这正是收录它们的原因。核对过程和来源在 [docs/selection.zh-CN.md](docs/selection.zh-CN.md)。已经有连接器的 App 列为 `use-connector`。
 
 **实测过吗？**
-测过，三种方式。121 项自动测试在 Python 3.9 和 3.13 上通过；主 Skill 和三个生成出来的 Skill 能在 OpenClaw 2026.12.12 和 Hermes Agent 0.19.0 上加载（2.6 版重新验证过）；2026 年 12 月 15 日，三个全新的智能体会话只拿到 Skill 文件夹和一句用户请求，处理了 8 个请求：5 个交付了第一份成品，其中 3 个带真实配音，另外 3 个被正确地拒绝或指向连接器。这些会话报告了 8 个问题，2.1 版已全部修好。之后第四个全新会话拿 2.1 版又跑了两个请求（一段睡前冥想、一个目录里没有的应用），它查出的问题在 2.2 版里修好了。2.3 版又修了三个问题，是把三个问答类 Skill（知乎、小红书、Netflix）手动走一遍时发现的；2.4 版给剪映 Skill 加了一个工具，检查剪辑表并拼出粗剪，不用再让智能体自己写 ffmpeg 命令；2.5 版让播客或课程系列有一份存下来的提纲，每一集都知道自己是第几集、前面讲过什么；2.6 版加了 `kit.py compare`，列出改稿或译文和原文之间对不上的数字和约定术语，Grammarly、Google 翻译和 LinkedIn 三个 Skill 用它来核对。出了哪些问题、每个是怎么修的，都写在 [docs/field-test.zh-CN.md](docs/field-test.zh-CN.md)。
+测过，三种方式。124 项自动测试在 Python 3.9 和 3.13 上通过；主 Skill 和生成出来的 Skill 能在 OpenClaw 2026.12.12 和 Hermes Agent 0.19.0 上加载（2.7 版重新验证过）；2026 年 12 月 15 日，三个全新的智能体会话只拿到 Skill 文件夹和一句用户请求，处理了 8 个请求：5 个交付了第一份成品，其中 3 个带真实配音，另外 3 个被正确地拒绝或指向连接器。这些会话报告了 8 个问题，2.1 版已全部修好。之后第四个全新会话拿 2.1 版又跑了两个请求（一段睡前冥想、一个目录里没有的应用），它查出的问题在 2.2 版里修好了。2.3 版又修了三个问题，是把三个问答类 Skill（知乎、小红书、Netflix）手动走一遍时发现的；2.4 版给剪映 Skill 加了一个工具，检查剪辑表并拼出粗剪，不用再让智能体自己写 ffmpeg 命令；2.5 版让播客或课程系列有一份存下来的提纲，每一集都知道自己是第几集、前面讲过什么；2.6 版加了 `kit.py compare`，列出改稿或译文和原文之间对不上的数字和约定术语，Grammarly、Google 翻译和 LinkedIn 三个 Skill 用它来核对；2.7 版让 Google 相册的相册页真正放得进照片（2.6 版的页面一张都显示不了），并让扫描全能王能把多页合成一个 PDF。出了哪些问题、每个是怎么修的，都写在 [docs/field-test.zh-CN.md](docs/field-test.zh-CN.md)。
 
 **这是一个操控 App 的自动化工具吗？**
 不是。它从不登录、抓取或自动操作任何 App，只用公开资料和你提供的文件做新的内容。
@@ -439,7 +439,7 @@ skills/anyapp-to-personalagents/
   references/           方法、蓝图字段、各宿主安装、目录页（中英）
   scripts/anyapp.py     list、find、show、fit、new、validate、check、scaffold、build
   scripts/runtime/      app.py（记忆和节奏）、kit.py（渲染工具）
-tests/                  121 项测试，只用标准库
+tests/                  124 项测试，只用标准库
 docs/selection.zh-CN.md 30 个 App 的依据和排除清单
 docs/flows/             60 张工作流图（30 个 App，中英各一张）
 docs/apps/              每个 App 一页
@@ -450,7 +450,7 @@ tools/build_site.py     从目录生成图和页面
 
 ## 怎么引用
 
-用 [`CITATION.cff`](CITATION.cff)，或：Zhong, Y. (2026). *AnyApp to Personal Agents*（2.6.0 版）. https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
+用 [`CITATION.cff`](CITATION.cff)，或：Zhong, Y. (2026). *AnyApp to Personal Agents*（2.7.0 版）. https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
 
 ## 许可
 

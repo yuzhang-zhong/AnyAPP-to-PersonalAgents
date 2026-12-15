@@ -202,13 +202,15 @@ a complete input example for each.
 | Command | Makes | Main options |
 |---|---|---|
 | `tts --in SCRIPT --out FILE` | speech. Every line is read exactly as written; `A:` and `B:` are speakers only in a script that uses such tags throughout | `--lang`, `--rate`, `--voices A=..,B=..`, `--speakers A,B`, `--estimate` (length without recording), `--sample` (measure this engine's pace), `--no-normalize` |
-| `page --in FILE.md --out FILE.html` | one self-contained page: headings, lists, tables, links, flip cards (`Q:` / `A:`), a checklist (`- [ ]`) | `--audio FILE` (kept relative when beside the page), `--embed-audio` (one file that works anywhere) |
+| `page --in FILE.md --out FILE.html` | one self-contained page: headings, lists, tables, links, photos (`![caption](photo.jpg)` on its own line), flip cards (`Q:` / `A:`), a checklist (`- [ ]`). The result lists `missing_images` | `--audio FILE` (kept relative when beside the page), `--embed-audio` and `--embed-images` (one file that works anywhere) |
 | `deck --in CARDS.json --out NAME` | an Anki import file and a printable sheet; reads the engine's own `cards.json`, with examples | `--tag`, `--title` |
 | `ics --in EVENTS.json --out FILE.ics` | calendar events | per event: `repeat` (`daily`, `weekdays`, `weekly`, `monthly`) or `rrule`, `alarm_minutes` |
 | `cards --in FILE --out DIR` | swipeable PNG cards (needs `image`) | `--width`, `--height`, `--center` (title cards for a video) |
 | `video --images ... --audio FILE --out FILE.mp4` | a slideshow over a voice track (needs `ffmpeg`) | `--seconds` |
 | `cut --in CUTLIST.csv --out FILE.mp4` | a rough cut: the shots of a cut list (`file,in,out,seconds,note`), clips and stills, joined at one size and frame rate (needs `ffmpeg`). The result's `timeline` gives each shot's place in the cut | `--check`, `--target`, `--captions FILE.srt`, `--width`, `--height`, `--fill` |
 | `feed --in FEED.json --out feed.xml` | a podcast feed | `--base-url` (without it the result is marked `degraded`: no app can subscribe to a local file) |
+| `photos --images FILE_OR_FOLDER...` | nothing: it reads photos and returns them in the order taken, by day, with `soft` on a photo far less sharp than the rest and `like` on one that looks nearly the same as an earlier one (needs `image`; without it, file times only) | `--out FILE.json`, `--within SECONDS` |
+| `pdf --images PAGE1 PAGE2 ... --out FILE.pdf` | one PDF from page images, in the order given, each turned upright (needs `image`) | `--max-side` |
 | `compare --source FILE --result FILE` | nothing: it checks an edit or a translation against its source. Numbers that are in one text and not the other (as digits, so `12,500` equals `12500` and a month name beside a digit counts as its number), word counts, headings and paragraphs. Numbers written in words are not seen | `--avoid FILE` (words the result must not use), `--terms FILE` (`source = target` lines), `--structure`, `--no-longer` |
 
 In a `tts` script, a line that holds only `[pause 8]` (or `[停顿 8]`) is eight seconds of silence,
