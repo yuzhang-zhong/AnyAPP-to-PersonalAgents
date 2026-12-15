@@ -34,6 +34,10 @@ the result says ``"degraded": true`` with a reason and the command exits 0.
   costs --in COSTS.json [--people N] [--budget N] [--budget-per-person N] [--out card.md]
         a check, not a renderer: every price times its count, the total and the share per
         person against the budget, and a cost card of five lines or fewer built from them
+  weather --forecast FORECAST.json --points POINTS.json [--now T] [--max-age 12] [--out brief.txt]
+        a check, not a renderer: the forecast hours for each decision point, clothes and
+        rain gear by the person's thresholds, go or move for plans, warnings first, and
+        a problem when the forecast is older than --max-age hours or misses a point
   compare --source FILE --result FILE [--avoid FILE] [--terms FILE] [--structure] [--no-longer]
         a check, not a renderer: the numbers, length and terms of an edit or a
         translation against its source
@@ -1067,6 +1071,251 @@ def cmd_costs(args):
         out["note"] = ("这些价格没有 `seen` 查询日期，卡片上没法注明日期；重新查一次，或者在卡片上说明。"
                        if CJK.search(" ".join(undated)) else
                        "Prices without a `seen` date cannot be dated on the cards; look them up again or say so.")
+    out["problems"] = problems
+    out["ok"] = not problems
+    return out
+
+
+# ---------------------------------------------------------------- weather
+
+CLOTHES = (  # lowest feels-like temperature in the window, in degrees Celsius
+    (26, "light clothes", "短袖薄衣"),
+    (20, "a light long sleeve", "薄长袖"),
+    (14, "a light jacket", "薄外套"),
+    (6, "a warm jacket", "厚外套"),
+    (0, "a winter coat", "冬季大衣"),
+    (-273, "a down coat, gloves and a hat", "羽绒服、手套和帽子"),
+)
+
+
+def weather_time(value, tz):
+    """An ISO time as a naive local time; an offset is turned into the forecast's own zone first."""
+    try:
+        moment = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except ValueError:
+        raise Fail(f"bad time {value!r}: use YYYY-MM-DDTHH:MM")
+    if moment.tzinfo is not None:
+        moment = moment.astimezone(tz) if tz else moment
+        moment = moment.replace(tzinfo=None)
+    return moment
+
+
+def weather_number(hour, *names):
+    for name in names:
+        value = hour.get(name)
+        if value is None or value == "":
+            continue
+        try:
+            return float(value)
+        except (TypeError, ValueError):
+            continue
+    return None
+
+
+def weather_fmt(value):
+    return f"{value:g}" if value is not None else "?"
+
+
+def cmd_weather(args):
+    forecast = read_data(args.forecast)
+    if not isinstance(forecast, dict):
+        raise Fail("the forecast file must be an object with source, issued and places")
+    plan = read_data(args.points)
+    points = plan.get("points", []) if isinstance(plan, dict) else plan
+    if not isinstance(points, list) or not points:
+        raise Fail("no decision points: give a list of {name, place, start, end, kind}")
+    profile = plan.get("profile", {}) if isinstance(plan, dict) else {}
+    problems = []
+    issued_raw = forecast.get("issued")
+    tz = None
+    if issued_raw:
+        aware = datetime.fromisoformat(str(issued_raw).replace("Z", "+00:00"))
+        tz = aware.tzinfo
+    issued = weather_time(issued_raw, tz) if issued_raw else None
+    now = weather_time(args.now, tz) if args.now else (datetime.now(tz).replace(tzinfo=None) if tz
+                                                         else datetime.now())
+    source = str(forecast.get("source") or "").strip()
+    if not source:
+        problems.append({"problem": "no_source"})
+    age = None
+    if issued is None:
+        problems.append({"problem": "no_issue_time"})
+    else:
+        age = round((now - issued).total_seconds() / 3600, 1)
+        if age > args.max_age:
+            problems.append({"problem": "stale_forecast", "age_hours": age, "max_hours": args.max_age})
+        elif age < -0.5:
+            problems.append({"problem": "issued_in_the_future", "issued": str(issued_raw)})
+    rain_gear = float(args.rain_gear if args.rain_gear is not None
+                      else profile.get("rain_gear_above_percent", 40))
+    aqi_limit = float(args.aqi_limit if args.aqi_limit is not None else profile.get("aqi_limit", 150))
+    wind_unit = str(forecast.get("wind_unit") or "force")
+    wind_default = {"force": 6, "km/h": 39, "kmh": 39, "m/s": 10.8, "mph": 25, "kn": 22, "knots": 22}.get(
+        wind_unit.lower(), 6)
+    wind_limit = float(args.wind_limit if args.wind_limit is not None else profile.get("wind_limit", wind_default))
+    feels_cold = bool(args.feels_cold or profile.get("feels_cold"))
+    places = forecast.get("places") or {}
+    hours_by_place = {}
+    for place, hours in places.items():
+        rows = []
+        for hour in hours or []:
+            if isinstance(hour, dict) and hour.get("time"):
+                rows.append((weather_time(hour["time"], tz), hour))
+        hours_by_place[place] = sorted(rows, key=lambda x: x[0])
+    warnings = []
+    for item in forecast.get("warnings") or []:
+        if not isinstance(item, dict):
+            continue
+        start = weather_time(item["from"], tz) if item.get("from") else None
+        end = weather_time(item["until"], tz) if item.get("until") else None
+        warnings.append((item, start, end))
+        if not str(item.get("issuer") or "").strip():
+            problems.append({"problem": "warning_without_issuer", "warning": item.get("kind") or item.get("level")})
+    zh = args.lang == "zh" or (args.lang is None and bool(CJK.search(" ".join(
+        str(p.get("name", "")) for p in points if isinstance(p, dict)))))
+    decisions, lead, used_warnings = [], [], []
+    for point in points:
+        if not isinstance(point, dict):
+            continue
+        name = str(point.get("name") or point.get("place") or "?")
+        place = point.get("place")
+        start = weather_time(point.get("start") or point.get("time"), tz)
+        end = weather_time(point["end"], tz) if point.get("end") else start
+        kind = str(point.get("kind") or "routine").lower()
+        floor = start.replace(minute=0, second=0, microsecond=0)
+        window = [h for t, h in hours_by_place.get(place, []) if floor <= t <= end]
+        decision = {"name": name, "place": place, "start": start.isoformat(timespec="minutes"),
+                    "end": end.isoformat(timespec="minutes"), "kind": kind, "hours": len(window)}
+        in_force = [w for w, a, b in warnings
+                    if (not w.get("place") or w.get("place") in (place, "*", "all"))
+                    and (a is None or a <= end) and (b is None or b >= start)]
+        if in_force:
+            decision["warnings"] = [{k: w.get(k) for k in ("kind", "level", "issuer", "from", "until") if w.get(k)}
+                                    for w in in_force]
+            for w in in_force:
+                if w not in used_warnings:
+                    used_warnings.append(w)
+        far = (start - now).total_seconds() > args.horizon * 86400
+        if not window and not far:
+            problems.append({"problem": "no_forecast", "point": name, "place": place,
+                             "start": decision["start"]})
+            decision["decision"] = "no_forecast"
+            decisions.append(decision)
+            continue
+        if window:
+            def pick(fn, *names):
+                values = [v for v in (weather_number(h, *names) for h in window) if v is not None]
+                return fn(values) if values else None
+            numbers = {"temp_min": pick(min, "temp", "temperature"), "temp_max": pick(max, "temp", "temperature"),
+                       "feels_min": pick(min, "feels", "feels_like", "apparent"),
+                       "rain_pct": pick(max, "rain_pct", "precip_pct", "pop"),
+                       "rain_mm": pick(sum, "rain_mm", "precip_mm"),
+                       "wind": pick(max, "wind", "wind_force", "wind_speed"),
+                       "aqi": pick(max, "aqi")}
+            if numbers["rain_mm"] is not None:
+                numbers["rain_mm"] = round(numbers["rain_mm"], 1)
+            numbers = {k: v for k, v in numbers.items() if v is not None}
+            decision["numbers"] = numbers
+        else:
+            numbers = {}
+        reasons = []
+        if numbers.get("rain_pct") is not None and numbers["rain_pct"] >= 60 or numbers.get("rain_mm", 0) >= 5:
+            reasons.append("rain")
+        if numbers.get("wind") is not None and numbers["wind"] >= wind_limit:
+            reasons.append("wind")
+        if numbers.get("aqi") is not None and numbers["aqi"] > aqi_limit:
+            reasons.append("air")
+        feels = numbers.get("feels_min", numbers.get("temp_min"))
+        if feels is not None:
+            judged = feels - 3 if feels_cold else feels
+            en, cn = next((e, c) for floor_temp, e, c in CLOTHES if judged >= floor_temp)
+            decision["wear"] = cn if zh else en
+            if numbers.get("wind") is not None and numbers["wind"] >= 4 and feels < 10:
+                decision["wear"] += "，要防风" if zh else ", windproof"
+        if numbers.get("rain_pct") is not None:
+            decision["rain_gear"] = numbers["rain_pct"] >= rain_gear
+        if far:
+            decision["decision"] = "holds_for_now"
+            decision["recheck"] = (start - timedelta(days=args.horizon)).date().isoformat()
+        elif in_force:
+            decision["decision"] = "move_or_cancel"
+        elif kind == "plan" and reasons:
+            decision["decision"] = "reconsider"
+            decision["because"] = reasons
+        else:
+            decision["decision"] = "go"
+            if reasons:
+                decision["watch"] = reasons
+        decisions.append(decision)
+    for w in used_warnings:
+        span = "–".join(str(x)[11:16] if len(str(x)) > 10 else str(x) for x in (w.get("from"), w.get("until")) if x)
+        if zh:
+            lead.append(f"预警：{w.get('issuer') or '?'}发布{w.get('level') or ''}{w.get('kind') or ''}预警"
+                        + (f"，{span}" if span else "") + "。")
+        else:
+            lead.append(f"Warning: {w.get('issuer') or '?'} {w.get('level') or ''} {w.get('kind') or ''} warning"
+                        .replace("  ", " ") + (f", {span}" if span else "") + ".")
+    lines = []
+    for d in decisions:
+        n = d.get("numbers", {})
+        when = d["start"][11:16] if d["start"][:10] == now.date().isoformat() else d["start"][5:16].replace("T", " ")
+        facts = []
+        if "temp_min" in n:
+            t = weather_fmt(n["temp_min"]) if n["temp_min"] == n.get("temp_max") else \
+                f"{weather_fmt(n['temp_min'])}–{weather_fmt(n['temp_max'])}"
+            facts.append(f"{t}°C")
+        if "feels_min" in n:
+            facts.append(f"体感 {weather_fmt(n['feels_min'])}" if zh else f"feels like {weather_fmt(n['feels_min'])}")
+        if "wind" in n:
+            facts.append(f"风 {weather_fmt(n['wind'])} 级" if zh and wind_unit == "force"
+                         else f"风 {weather_fmt(n['wind'])} {wind_unit}" if zh
+                         else f"wind {weather_fmt(n['wind'])}" + ("" if wind_unit == "force" else f" {wind_unit}"))
+        if "rain_pct" in n:
+            facts.append(f"降水概率 {weather_fmt(n['rain_pct'])}%" if zh else f"rain chance {weather_fmt(n['rain_pct'])}%")
+        if "aqi" in n:
+            facts.append(f"空气质量指数 {weather_fmt(n['aqi'])}" if zh else f"air quality index {weather_fmt(n['aqi'])}")
+        fact_text = ("，" if zh else ", ").join(facts)
+        verdict = d["decision"]
+        if verdict == "no_forecast":
+            continue
+        if zh:
+            head = {"go": "照常", "reconsider": "要不要改期再想想",
+                    "move_or_cancel": "有预警，改期或取消" if d["kind"] == "plan" else "有预警，尽量换个时间或换种走法",
+                    "holds_for_now": f"暂时照常，{d.get('recheck', '')} 再看一次"}[verdict]
+            parts = [f"{d['name']}（{when}）：" + (head + "。" if d["kind"] == "plan" or verdict != "go" else "")]
+            if fact_text and verdict != "holds_for_now":
+                parts.append(fact_text + "。")
+            if d.get("wear") and verdict != "holds_for_now":
+                parts.append(f"穿{d['wear']}。")
+            if "rain_gear" in d and verdict != "holds_for_now":
+                parts.append("带雨具。" if d["rain_gear"] else "不用带雨具。")
+        else:
+            head = {"go": "on", "reconsider": "think about moving it", "move_or_cancel":
+                    "a warning is in force, move or cancel it" if d["kind"] == "plan" else
+                    "a warning is in force, go at another time or another way if you can",
+                    "holds_for_now": f"holds for now, checked again on {d.get('recheck', '')}"}[verdict]
+            parts = [f"{d['name']} ({when})" + (f": {head}." if d["kind"] == "plan" or verdict != "go" else ":")]
+            if fact_text and verdict != "holds_for_now":
+                parts.append(fact_text[0].upper() + fact_text[1:] + ".")
+            if d.get("wear") and verdict != "holds_for_now":
+                parts.append(f"Wear {d['wear']}.")
+            if "rain_gear" in d and verdict != "holds_for_now":
+                parts.append("Take rain gear." if d["rain_gear"] else "No rain gear.")
+        lines.append(("" if zh else " ").join(parts).strip())
+    tail = None
+    if source and issued_raw:
+        stamp = str(issued_raw)[11:16] if len(str(issued_raw)) > 10 else str(issued_raw)
+        tail = (f"来源：{source}，{str(issued_raw)[:10]} {stamp} 发布。" if zh
+                else f"Source: {source}, issued {str(issued_raw)[:10]} {stamp}.")
+    brief = "\n".join(lead + lines + ([tail] if tail else [])) + "\n"
+    out = {"source": source or None, "issued": issued_raw, "age_hours": age, "thresholds": {
+        "rain_gear_percent": rain_gear, "aqi_limit": aqi_limit, "wind_limit": wind_limit, "feels_cold": feels_cold},
+        "decisions": decisions, "brief": brief}
+    if any(p["problem"] == "stale_forecast" for p in problems):
+        out["note"] = ("预报超过时限，简报里的数字不能用；重新查一次预报再写。" if zh else
+                       "The forecast is too old for the brief; fetch it again before writing.")
+    elif args.out:
+        out["out"] = write_text(args.out, brief)
     out["problems"] = problems
     out["ok"] = not problems
     return out
@@ -2357,6 +2606,20 @@ def build_parser():
     sp.add_argument("--budget", type=float, help="most the whole plan may cost")
     sp.add_argument("--budget-per-person", type=float, help="most one person's share may be")
     sp.add_argument("--out", metavar="FILE.md", help="also write the cost card")
+    sp = add("weather", cmd_weather, "a forecast turned into decisions: clothes, rain gear, go or move, warnings first",
+             needs_io=False)
+    sp.add_argument("--forecast", required=True, metavar="FORECAST.json", help="source, issued, places, warnings")
+    sp.add_argument("--points", required=True, metavar="POINTS.json", help="the day's decision points and profile")
+    sp.add_argument("--now", metavar="YYYY-MM-DDTHH:MM", help="the time the brief is written (default: now)")
+    sp.add_argument("--max-age", type=float, default=12, metavar="HOURS", help="oldest usable forecast (default 12)")
+    sp.add_argument("--horizon", type=float, default=2, metavar="DAYS",
+                    help="plans further out than this hold for now (default 2)")
+    sp.add_argument("--rain-gear", type=float, metavar="PERCENT", help="rain chance that calls for rain gear")
+    sp.add_argument("--aqi-limit", type=float, metavar="N", help="air quality index above which a plan is reconsidered")
+    sp.add_argument("--wind-limit", type=float, metavar="N", help="wind at which a plan is reconsidered (default force 6, or the same in the forecast's unit)")
+    sp.add_argument("--feels-cold", action="store_true", help="dress as if three degrees colder")
+    sp.add_argument("--lang", choices=["en", "zh"], help="language of the brief (default: from the point names)")
+    sp.add_argument("--out", metavar="FILE.txt", help="also write the brief")
     sp = add("pdf", cmd_pdf, "page images joined into one PDF, in the order given", needs_io=False)
     sp.add_argument("--images", nargs="+", required=True, metavar="FILE_OR_FOLDER")
     sp.add_argument("--out", required=True, metavar="FILE.pdf")

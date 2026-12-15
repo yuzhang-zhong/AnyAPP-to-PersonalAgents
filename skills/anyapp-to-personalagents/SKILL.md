@@ -2,7 +2,7 @@
 name: anyapp-to-personalagents
 description: "Turn any app into a skill a personal agent runs for one person. Instead of operating the app, the agent rebuilds what the app is for: it researches, writes, renders, remembers and delivers on a rhythm. Use when the user names an app and wants their own version of it, for example 'turn Ximalaya into my own podcast station', 'make me a Duolingo for my Osaka trip', '把喜马拉雅变成我自己的播客', '给我做一个只属于我的 Keep', or asks what their agent could do in place of an app. Ships 30 ready blueprints for widely used apps in China and the US, a fit gate that says when an app cannot be rebuilt (WeChat) or already has an official connector, and a generator that writes a standalone skill with memory, spaced review and feedback learning."
 license: MIT
-version: 2.15.0
+version: 2.16.0
 ---
 
 # AnyApp to Personal Agents

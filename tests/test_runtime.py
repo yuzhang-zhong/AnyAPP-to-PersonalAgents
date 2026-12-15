@@ -1403,6 +1403,64 @@ class KitScripts(Base):
                          encoding="utf-8")
         self.assertEqual(self.kit("costs", "--in", alone)["card"], "# Cost\n- Hotel 1,200.5 USD\nTotal 1,200.5 USD\n")
 
+    def test_weather_turns_the_forecast_into_decisions_and_refuses_a_stale_one(self):
+        forecast = self.tmp / "forecast.json"
+        forecast.write_text(json.dumps({
+            "source": "北京市气象台", "issued": "2026-12-16T05:00+08:00",
+            "places": {"home": [{"time": "2026-12-16T08:00", "temp": 3, "feels": -1, "rain_pct": 10, "wind": 4,
+                                 "aqi": 62},
+                                {"time": "2026-12-16T18:00", "temp": 2, "feels": -3, "rain_pct": 55, "wind": 3}],
+                       "park": [{"time": "2026-12-16T15:00", "temp": 5, "feels": 2, "rain_pct": 70, "rain_mm": 6,
+                                 "wind": 6, "aqi": 160}]},
+            "warnings": [{"place": "home", "kind": "大风", "level": "蓝色", "issuer": "北京市气象台",
+                          "from": "2026-12-16T17:00+08:00", "until": "2026-12-16T23:00+08:00"}]},
+            ensure_ascii=False), encoding="utf-8")
+        points = self.tmp / "points.json"
+        points.write_text(json.dumps({"profile": {"rain_gear_above_percent": 40}, "points": [
+            {"name": "骑车上班", "place": "home", "start": "2026-12-16T08:10", "end": "2026-12-16T08:50",
+             "kind": "commute"},
+            {"name": "公园跑步", "place": "park", "start": "2026-12-16T15:00", "end": "2026-12-16T16:00",
+             "kind": "plan"},
+            {"name": "骑车回家", "place": "home", "start": "2026-12-16T18:00", "kind": "commute"},
+            {"name": "周六爬香山", "place": "hills", "start": "2026-12-19T08:00", "kind": "plan"}]},
+            ensure_ascii=False), encoding="utf-8")
+        out = self.kit("weather", "--forecast", forecast, "--points", points, "--now", "2026-12-16T06:45",
+                       "--out", self.tmp / "brief.txt")
+        self.assertTrue(out["ok"])
+        self.assertEqual(out["age_hours"], 1.8)
+        ride, run, home, hike = out["decisions"]
+        self.assertEqual((ride["decision"], ride["wear"], ride["rain_gear"]), ("go", "羽绒服、手套和帽子，要防风", False))
+        self.assertEqual((run["decision"], run["because"]), ("reconsider", ["rain", "wind", "air"]))
+        self.assertEqual((home["decision"], home["rain_gear"], home["warnings"][0]["issuer"]),
+                         ("move_or_cancel", True, "北京市气象台"))
+        self.assertEqual((hike["decision"], hike["recheck"]), ("holds_for_now", "2026-12-17"))
+        brief = (self.tmp / "brief.txt").read_text(encoding="utf-8").splitlines()
+        self.assertEqual(brief[0], "预警：北京市气象台发布蓝色大风预警，17:00–23:00。")
+        self.assertEqual(brief[1], "骑车上班（08:10）：3°C，体感 -1，风 4 级，降水概率 10%，空气质量指数 62。"
+                                   "穿羽绒服、手套和帽子，要防风。不用带雨具。")
+        self.assertEqual(brief[4], "周六爬香山（12-19 08:00）：暂时照常，2026-12-17 再看一次。")
+        self.assertEqual(brief[-1], "来源：北京市气象台，2026-12-16 05:00 发布。")
+        stale = self.kit("weather", "--forecast", forecast, "--points", points, "--now", "2026-12-16T19:30",
+                         "--out", self.tmp / "late.txt")
+        self.assertFalse(stale["ok"])
+        self.assertEqual(stale["problems"], [{"problem": "stale_forecast", "age_hours": 14.5, "max_hours": 12}])
+        self.assertFalse((self.tmp / "late.txt").exists())
+        thin = self.tmp / "thin.json"
+        thin.write_text(json.dumps({"issued": "2026-12-16T05:00", "wind_unit": "km/h", "places": {"home": [
+            {"time": "2026-12-16T08:00", "temp": 12, "feels": 11, "rain_pct": 45, "wind": 20}]},
+            "warnings": [{"kind": "heat", "level": "yellow"}]}), encoding="utf-8")
+        english = self.tmp / "english.json"
+        english.write_text(json.dumps([{"name": "Bike to work", "place": "home", "start": "2026-12-16T08:10"},
+                                       {"name": "School run", "place": "school", "start": "2026-12-16T15:30"}]),
+                           encoding="utf-8")
+        loose = self.kit("weather", "--forecast", thin, "--points", english, "--now", "2026-12-16T06:45",
+                         "--feels-cold")
+        self.assertEqual([p["problem"] for p in loose["problems"]], ["no_source", "warning_without_issuer",
+                                                                     "no_forecast"])
+        self.assertEqual(loose["thresholds"]["wind_limit"], 39)
+        self.assertEqual(loose["decisions"][0]["wear"], "a warm jacket")
+        self.assertIn("Take rain gear.", loose["brief"])
+
     def test_shopping_adds_up_ingredients_across_recipes(self):
         eggs = self.script("# 番茄炒蛋\n\n## 用料\n- 鸡蛋 3 个\n- 番茄两个\n- 猪肉 2 两\n- 盐 适量\n\n## 步骤\n1. 打蛋 2 分钟\n",
                            "tomato-eggs.md")
