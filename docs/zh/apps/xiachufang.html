@@ -51,8 +51,8 @@ footer{color:var(--mute);font-size:.9rem;padding:40px 20px}.hidden{display:none}
 <ol class="steps">
 <li><strong>规划</strong> 读 <code>app.py plan</code> 给的任务单：排几顿、哪些口味评分高、最近几周做过哪些菜要避开。选菜时让不耐放的食材在几道菜里共用，快手菜排在忙的那几天。</li>
 <li><strong>查资料</strong> <small>(web)</small> 每道菜对比两个以上的成熟做法，按这家的人数定用量，定下烹饪时间，肉、禽、鱼还要查清安全的中心温度。<br><small>没有 <code>web</code>: 只排自己有把握的家常菜，用常规做法，并说明用量和时间没有对照公开菜谱核对。</small></li>
-<li><strong>写稿</strong> 写三样东西：按天排的菜单；一张购物清单，相同食材合并，用量换算成超市卖的单位，按货架分区；每道菜一页做法，步骤编号，每步写明时间，以及等的时候可以顺手做什么。</li>
-<li><strong>核对</strong> 逐项在所有配料里查找过敏原和忌口食材，酱料和高汤也要查。确认每道菜的每样配料都在购物清单上，或标明家里已有；每道菜都符合给定的时间和厨具。</li>
+<li><strong>写稿</strong> 每道菜写一页做法 <code>菜名.md</code>：一个 <code>## 用料</code> 列表（一行一样食材，写上用量），再加编号的步骤，每步写明时间，以及等的时候可以顺手做什么。然后 <code>kit.py shopping --recipes 菜名.md ... --home pantry.txt --avoid avoid.txt --out list.md</code> 把各道菜的用料合成一张清单，同一样食材的用量加在一起；再换算成超市卖的单位、按货架分区。最后写按天排的菜单。</li>
+<li><strong>核对</strong> <code>kit.py shopping</code> 带上 <code>--avoid</code> 会在每道菜里搜 <code>avoid.txt</code> 里的每个过敏原和忌口食材（一行一个），结果必须一个都没有，<code>unparsed</code> 也必须是空的。然后再把每道菜读一遍，找字面搜索漏掉的，比如用这些东西做的酱料和高汤；并确认每道菜都符合给定的时间和厨具。</li>
 <li><strong>渲染</strong> <code>kit.py page --in menu.md --out menu.html</code> 出菜单和可勾选的购物清单，每道菜再各用一次 <code>kit.py page</code> 出做法页。</li>
 <li><strong>交付</strong> 在买菜那天发出菜单和清单，说明大概要买多少样。<code>app.py log</code> 记录这一周，带上 <code>--tag cuisine=...</code>；每顿吃完请用户打 1 到 5 分：<code>app.py rate last 4 --note &quot;...&quot;</code>。</li>
 </ol>
