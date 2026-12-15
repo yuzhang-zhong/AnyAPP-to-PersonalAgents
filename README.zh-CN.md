@@ -1,6 +1,6 @@
 # AnyApp to Personal Agents：把任何 App 变成 personal agent 自己跑的 Skill
 
-[![tests](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/actions/workflows/test.yml/badge.svg)](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/actions/workflows/test.yml) 版本 2.12.0 · 2026 年 12 月 15 日更新 · MIT 许可
+[![tests](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/actions/workflows/test.yml/badge.svg)](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/actions/workflows/test.yml) 版本 2.13.0 · 2026 年 12 月 15 日更新 · MIT 许可
 
 **AnyApp to Personal Agents 是一个开源的 Agent Skill：把任意一个 App 变成你的个人智能体可以替你运行的 Skill。** 智能体不去点 App 的界面，而是为你一个人把这个 App 的用处重新做一遍：查资料、写、渲染、记住你的偏好，按节奏交付。
 
@@ -407,7 +407,7 @@ python3 scripts/anyapp.py scaffold my-app.json --out ~/skills
 2026 年 12 月 15 日核对时，目录里的 30 个 App 都没有找到官方 MCP 或智能体连接器，这正是收录它们的原因。核对过程和来源在 [docs/selection.zh-CN.md](docs/selection.zh-CN.md)。已经有连接器的 App 列为 `use-connector`。
 
 **实测过吗？**
-测过，三种方式。129 项自动测试在 Python 3.9 和 3.13 上通过；主 Skill 和生成出来的 Skill 能在 OpenClaw 2026.12.12 和 Hermes Agent 0.19.0 上加载（2.12 版重新验证过）；2026 年 12 月 15 日，三个全新的智能体会话只拿到 Skill 文件夹和一句用户请求，处理了 8 个请求：5 个交付了第一份成品，其中 3 个带真实配音，另外 3 个被正确地拒绝或指向连接器。这些会话报告了 8 个问题，2.1 版已全部修好。之后第四个全新会话拿 2.1 版又跑了两个请求（一段睡前冥想、一个目录里没有的应用），它查出的问题在 2.2 版里修好了。2.3 版又修了三个问题，是把三个问答类 Skill（知乎、小红书、Netflix）手动走一遍时发现的；2.4 版给剪映 Skill 加了一个工具，检查剪辑表并拼出粗剪，不用再让智能体自己写 ffmpeg 命令；2.5 版让播客或课程系列有一份存下来的提纲，每一集都知道自己是第几集、前面讲过什么；2.6 版加了 `kit.py compare`，列出改稿或译文和原文之间对不上的数字和约定术语，Grammarly、Google 翻译和 LinkedIn 三个 Skill 用它来核对；2.7 版让 Google 相册的相册页真正放得进照片（2.6 版的页面一张都显示不了），并让扫描全能王能把多页合成一个 PDF；2.8 版把 YouTube 观看计划的片段和时间戳跟字幕对一遍，把扫描全能王的索引跟放进去的文件对一遍；2.9 版让深浅按主题分开记：说物理那一集「太难」，历史那几集不会跟着变浅；2.10 版让下厨房的购物清单直接从菜谱生成，同一样食材的用量加在一起，并在每道菜里搜一遍用户的过敏原；2.11 版让 Rocket Money 一条命令导入整份银行或信用卡账单，已经记过的行自动跳过，跳过的和读不出来的行都列出来；2.12 版拿 Keep 和 Nike Run Club 的训练计划和上一周比：总分钟数最多多 10%，上周太累或有缺练就不加量。出了哪些问题、每个是怎么修的，都写在 [docs/field-test.zh-CN.md](docs/field-test.zh-CN.md)。
+测过，三种方式。130 项自动测试在 Python 3.9 和 3.13 上通过；主 Skill 和生成出来的 Skill 能在 OpenClaw 2026.12.12 和 Hermes Agent 0.19.0 上加载（2.13 版重新验证过）；2026 年 12 月 15 日，三个全新的智能体会话只拿到 Skill 文件夹和一句用户请求，处理了 8 个请求：5 个交付了第一份成品，其中 3 个带真实配音，另外 3 个被正确地拒绝或指向连接器。这些会话报告了 8 个问题，2.1 版已全部修好。之后第四个全新会话拿 2.1 版又跑了两个请求（一段睡前冥想、一个目录里没有的应用），它查出的问题在 2.2 版里修好了。2.3 版又修了三个问题，是把三个问答类 Skill（知乎、小红书、Netflix）手动走一遍时发现的；2.4 版给剪映 Skill 加了一个工具，检查剪辑表并拼出粗剪，不用再让智能体自己写 ffmpeg 命令；2.5 版让播客或课程系列有一份存下来的提纲，每一集都知道自己是第几集、前面讲过什么；2.6 版加了 `kit.py compare`，列出改稿或译文和原文之间对不上的数字和约定术语，Grammarly、Google 翻译和 LinkedIn 三个 Skill 用它来核对；2.7 版让 Google 相册的相册页真正放得进照片（2.6 版的页面一张都显示不了），并让扫描全能王能把多页合成一个 PDF；2.8 版把 YouTube 观看计划的片段和时间戳跟字幕对一遍，把扫描全能王的索引跟放进去的文件对一遍；2.9 版让深浅按主题分开记：说物理那一集「太难」，历史那几集不会跟着变浅；2.10 版让下厨房的购物清单直接从菜谱生成，同一样食材的用量加在一起，并在每道菜里搜一遍用户的过敏原；2.11 版让 Rocket Money 一条命令导入整份银行或信用卡账单，已经记过的行自动跳过，跳过的和读不出来的行都列出来；2.12 版拿 Keep 和 Nike Run Club 的训练计划和上一周比：总分钟数最多多 10%，上周太累或有缺练就不加量；2.13 版让 Anki 和 Kindle 导入卡片时列出重复的卡、缺一面的行和背面太长的卡。出了哪些问题、每个是怎么修的，都写在 [docs/field-test.zh-CN.md](docs/field-test.zh-CN.md)。
 
 **这是一个操控 App 的自动化工具吗？**
 不是。它从不登录、抓取或自动操作任何 App，只用公开资料和你提供的文件做新的内容。
@@ -439,7 +439,7 @@ skills/anyapp-to-personalagents/
   references/           方法、蓝图字段、各宿主安装、目录页（中英）
   scripts/anyapp.py     list、find、show、fit、new、validate、check、scaffold、build
   scripts/runtime/      app.py（记忆和节奏）、kit.py（渲染工具）
-tests/                  129 项测试，只用标准库
+tests/                  130 项测试，只用标准库
 docs/selection.zh-CN.md 30 个 App 的依据和排除清单
 docs/flows/             60 张工作流图（30 个 App，中英各一张）
 docs/apps/              每个 App 一页
@@ -450,7 +450,7 @@ tools/build_site.py     从目录生成图和页面
 
 ## 怎么引用
 
-用 [`CITATION.cff`](CITATION.cff)，或：Zhong, Y. (2026). *AnyApp to Personal Agents*（2.12.0 版）. https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
+用 [`CITATION.cff`](CITATION.cff)，或：Zhong, Y. (2026). *AnyApp to Personal Agents*（2.13.0 版）. https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
 
 ## 许可
 

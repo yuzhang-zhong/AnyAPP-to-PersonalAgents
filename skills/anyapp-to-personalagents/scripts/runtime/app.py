@@ -26,7 +26,7 @@ Every loop
                                          every other note is shown in the next briefs
   stats | today | streak | export | reset --yes
 Coach loops (spaced review, Leitner boxes 1/2/4/7/15/30 days)
-  card add --front F --back B [--example E] [--tag T] [--source S] [--unverified] | card import FILE
+  card add --front F --back B [--example E] [--tag T] [--source S] [--unverified] | card import FILE [--max-words N]
   due [--n N] | grade CARD_ID again|hard|good|easy
 Ledger loops
   add --kind K --value V [--unit U] [--also UNIT=VALUE]... [--at ISO] [--note TEXT]
@@ -1348,21 +1348,51 @@ def read_card_rows(path):
     return rows
 
 
+CJK_CHAR = re.compile(r"[\u3400-\u9fff\uf900-\ufaff]")
+
+
+def answer_length(text):
+    """Words in a card's back: Latin words, plus Chinese characters at 1.6 to a word (25 words ~ 40 characters)."""
+    text = str(text or "")
+    cjk = len(CJK_CHAR.findall(text))
+    words = len(re.findall(r"[^\W\d_]+|\d+(?:[.,]\d+)*", CJK_CHAR.sub(" ", text)))
+    return words + -(-cjk * 10 // 16)
+
+
 def cmd_card_import(ctx, args):
     store = ctx.cards()
-    seen = {c["front"] for c in store["cards"]}
-    added = skipped = 0
-    for row in read_card_rows(args.file):
-        front, back = row.get("front"), row.get("back")
-        if not front or not back or front in seen:
-            skipped += 1
+    seen = {c["front"].strip().lower(): c["front"] for c in store["cards"]}
+    added, duplicates, incomplete, long_backs = 0, [], [], []
+    for number, row in enumerate(read_card_rows(args.file), 1):
+        front, back = str(row.get("front") or "").strip(), str(row.get("back") or "").strip()
+        if not front or not back:
+            incomplete.append({"row": number, "missing": "front" if not front else "back"})
+            continue
+        if front.lower() in seen:
+            duplicates.append(front)
+            continue
+        if args.max_words and answer_length(back) > args.max_words:
+            long_backs.append({"row": number, "front": front, "words": answer_length(back)})
             continue
         new_card(store, front, back, row.get("tag"), row.get("source") or Path(args.file).name, ctx.today,
                  example=row.get("example"), verified=row.get("verified", True) is not False)
-        seen.add(front)
+        seen[front.lower()] = front
         added += 1
     write_json(ctx.path("cards.json"), store)
-    return {"ok": True, "added": added, "skipped": skipped, "total": len(store["cards"])}
+    out = {"ok": not incomplete and not long_backs, "added": added,
+           "skipped": len(duplicates) + len(incomplete) + len(long_backs), "total": len(store["cards"])}
+    if duplicates:
+        out["duplicates"] = duplicates
+    if incomplete:
+        out["incomplete"] = incomplete
+    if long_backs:
+        out["long_backs"] = long_backs
+        out["note"] = ctx.say(
+            f"{len(long_backs)} card(s) have a back longer than {args.max_words} words and were not added. "
+            "Shorten or split them and import the file again; cards already added are left as they are.",
+            f"有 {len(long_backs)} 张卡的背面超过 {args.max_words} 个词（约 {args.max_words * 16 // 10} 个汉字），"
+            "没有加进去。缩短或拆开后再导入一次这个文件，已经加进去的卡不会重复。")
+    return out
 
 
 def cmd_due(ctx, args):
@@ -1993,8 +2023,11 @@ def build_parser():
     sp.add_argument("--source")
     sp.add_argument("--unverified", action="store_true",
                     help="mark the card as not checked against a dictionary or reference")
-    add(card, "import", cmd_card_import,
-        "import cards from TSV (front, back, tag, example) or JSON").add_argument("file")
+    sp = add(card, "import", cmd_card_import,
+             "import cards from TSV (front, back, tag, example) or JSON; repeats and rows missing a side are listed")
+    sp.add_argument("file")
+    sp.add_argument("--max-words", type=int, metavar="N",
+                    help="list cards whose back is longer than N words (a Chinese character counts as 0.6 of a word)")
     add(sub, "due", cmd_due, "coach: cards to review now").add_argument("--n", type=int)
     sp = add(sub, "grade", cmd_grade,
              "coach: record how a card went. again = tomorrow, hard = same interval, "
