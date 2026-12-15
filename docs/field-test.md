@@ -94,9 +94,11 @@ The Keep and Nike Run Club blueprints told the agent to raise weekly minutes by 
 
 The Anki blueprint asks for card backs of 25 words or fewer (about 40 Chinese characters) and no repeated cards, and Kindle for two-sentence answers, but `app.py card import` only reported how many rows it skipped, not which or why, and nothing measured the backs. Version 2.13 lists repeats (a front that matches a kept card, ignoring case) under `duplicates`, rows missing a front or back under `incomplete`, and, with `--max-words N`, backs longer than N words under `long_backs`, counting a Chinese character as 0.6 of a word; those are left out until shortened, and importing the fixed file again adds only what is new. Both blueprints now pass the limit and fix what is listed before a session. This has a test; no fresh session has run it.
 
+The Rocket Money blueprint asked the agent to find recurring charges by reading the ledger: the same merchant at a steady interval and a similar amount, with the next date and the cost per year. Over a few hundred rows that is easy to get wrong, and merchant names carry changing reference numbers. Version 2.14 adds `app.py recurring`, which groups entries by merchant with the numbers and punctuation taken out, names the interval from weekly to yearly, takes the next date from the calendar month for monthly and longer charges, and marks a price rise and a charge that did not come when it was due. Merchants with an irregular pattern are listed apart, and `--out` writes `subscriptions.csv`. It needs three charges, so the blueprint still tells the agent to look for new and yearly subscriptions by hand. This has a test; no fresh session has run it.
+
 ## What was not tested?
 
-- The 2.1 fixes were checked by the second round. The changes in 2.2 to 2.13 were checked by the test suite and by hand, not by another fresh session.
+- The 2.1 fixes were checked by the second round. The changes in 2.2 to 2.14 were checked by the test suite and by hand, not by another fresh session.
 - A guide skill or the Jianying skill in a fresh session. Those blueprints were only walked through by the maintainer.
 - A rough cut from real footage. `kit.py cut` was run on generated test clips: a landscape clip with sound, a portrait clip without, and a still.
 - A full agent turn on OpenClaw and Hermes Agent. Both hosts load the skill and three generated skills (validators pass, skills listed as ready), but no model key was available to run a conversation there.

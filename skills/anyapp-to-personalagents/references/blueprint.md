@@ -98,6 +98,10 @@ Notes on the engine:
   merchant columns by their usual names (or `--at-column` and the like), leaves out rows already in the ledger,
   lists the rows it skipped (`--skip REGEX`) or could not read, and returns sums that show nothing was lost.
   `--value 1`, `--also-column UNIT=NAME` and `--where NAME=TEXT` cover exports such as a reading list.
+- `recurring` groups ledger entries by merchant (the note without numbers and punctuation) and lists those with three
+  or more charges at a steady interval (weekly to yearly) whose amount jumps by more than `--tolerance` (15 percent)
+  at most once, as a price change does: amount, interval, next expected date (calendar months for monthly and
+  longer), cost per year, `price_change` (from, to, since) and `overdue`; the yearly total leaves overdue ones out. Merchants with a pattern it cannot name are listed under `irregular`; `--out FILE.csv` writes the table.
 - `progress NEXT.json` checks a training plan (the same sessions file as `kit.py ics`) against the seven days
   before it: minutes come from each entry's unit or its `--also` minutes, effort from `effort` entries, and a
   session kept from last week's check with nothing recorded that day counts as missed. The plan may add at most

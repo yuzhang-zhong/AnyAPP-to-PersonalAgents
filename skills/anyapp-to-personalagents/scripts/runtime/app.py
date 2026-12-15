@@ -36,6 +36,9 @@ Ledger loops
                                          every row of an export at once; rows already in the
                                          ledger are left out, and the sums show nothing was lost
   review [--period week|month|year] [--end DATE] [--no-mark]
+  recurring [--kind K]... [--since DATE] [--min 3] [--tolerance 0.15] [--out FILE.csv]
+                                         charges from one merchant at a steady interval: amount,
+                                         interval, next expected date and cost per year
   progress NEXT.json [--kind K]... [--cap 10] [--hard 8] [--end DATE]
            [--last MIN] [--effort N] [--missed N] [--dry-run]
                                          checks a training plan against the week before: at most
@@ -1704,6 +1707,127 @@ def cmd_review(ctx, args):
 
 
 
+# ---------------------------------------------------------------- commands: recurring
+
+CADENCES = (("weekly", 7, 5, 9), ("every two weeks", 14, 12, 17), ("monthly", 30.44, 26, 35),
+            ("every two months", 61, 55, 67), ("quarterly", 91.3, 82, 100), ("every six months", 182.6, 170, 195),
+            ("yearly", 365.25, 350, 380))
+CADENCES_ZH = {"weekly": "每周", "every two weeks": "每两周", "monthly": "每月", "every two months": "每两个月",
+               "quarterly": "每季度", "every six months": "每半年", "yearly": "每年"}
+
+
+def merchant_key(note):
+    """A merchant name without card numbers, order numbers, dates and punctuation."""
+    text = str(note or "").lower()
+    text = re.sub(r"(?:#|no\.?|ref|id)\s*[\w-]*\d[\w-]*", " ", text)
+    text = re.sub(r"\d+", " ", text)
+    text = re.sub(r"[^\w㐀-鿿]+", " ", text)
+    return " ".join(w for w in text.split() if len(w) > 1 or re.match(r"[㐀-鿿]", w))
+
+
+CADENCE_MONTHS = {"monthly": 1, "every two months": 2, "quarterly": 3, "every six months": 6, "yearly": 12}
+
+
+def add_months(day, months):
+    month = day.month - 1 + months
+    year, month = day.year + month // 12, month % 12 + 1
+    for last in (31, 30, 29, 28):
+        try:
+            return date(year, month, min(day.day, last))
+        except ValueError:
+            continue
+
+
+def cadence_for(gaps):
+    middle = sorted(gaps)[len(gaps) // 2]
+    for name, days, low, high in CADENCES:
+        if low <= middle <= high and all(low <= g <= high for g in gaps):
+            return name, days
+    return None, middle
+
+
+def cmd_recurring(ctx, args):
+    since = parse_date(args.since) if args.since else None
+    kinds = set(args.kind or [])
+    groups = {}
+    for entry in ctx.entries():
+        if kinds and entry["kind"] not in kinds:
+            continue
+        day = parse_date(entry["at"])
+        if since and day < since:
+            continue
+        key = merchant_key(entry.get("note"))
+        if key:
+            groups.setdefault(key, []).append((day, abs(float(entry["value"])), entry))
+    found, irregular = [], []
+    for key, rows in groups.items():
+        rows.sort(key=lambda r: r[0])
+        days = sorted({r[0] for r in rows})
+        if len(days) < args.min:
+            continue
+        gaps = [(b - a).days for a, b in zip(days, days[1:])]
+        cadence, every = cadence_for(gaps)
+        amounts = [r[1] for r in rows]
+        jumps = [i for i in range(1, len(amounts))
+                 if abs(amounts[i] - amounts[i - 1]) > args.tolerance * max(amounts[i - 1], 0.01)]
+        if cadence is None or len(jumps) > 1:
+            irregular.append({"merchant": rows[-1][2].get("note"), "count": len(rows),
+                              "gaps_days": gaps[-6:]})
+            continue
+        last_day, last_amount, last_entry = rows[-1]
+        if len(rows) != len(days):
+            last_amount = round(sum(r[1] for r in rows if r[0] == last_day), 2)
+        expected = (add_months(last_day, CADENCE_MONTHS[cadence]) if cadence in CADENCE_MONTHS
+                    else last_day + timedelta(days=round(every)))
+        _, _, low, high = next(c for c in CADENCES if c[0] == cadence)
+        item = {"merchant": last_entry.get("note"), "kind": last_entry["kind"], "amount": round(last_amount, 2),
+                "unit": last_entry.get("unit"), "interval": ctx.say(cadence, CADENCES_ZH[cadence]),
+                "every_days": round(every, 1), "count": len(rows), "first": days[0].isoformat(),
+                "last": last_day.isoformat(), "next_expected": expected.isoformat(),
+                "per_year": round(last_amount * 365.25 / every, 2)}
+        moves = [i for i in range(1, len(amounts)) if abs(amounts[i] - amounts[i - 1]) > 0.005 * max(amounts[i - 1], 1)]
+        if moves:
+            i = moves[-1]
+            item["price_change"] = {"from": round(amounts[i - 1], 2), "to": round(amounts[i], 2),
+                                    "since": rows[i][0].isoformat()}
+        if (ctx.today - last_day).days > high:
+            item["overdue"] = True
+        found.append(item)
+    found.sort(key=lambda x: -x["per_year"])
+    units = {x["unit"] for x in found}
+    out = {"ok": True, "recurring": found, "count": len(found),
+           "per_year_total": (round(sum(x["per_year"] for x in found if not x.get("overdue")), 2)
+                              if len(units) <= 1 else None),
+           "irregular": irregular,
+           "note": ctx.say(
+               f"Only merchants with {args.min} or more charges are checked, so a new subscription or a yearly one "
+               "charged once is not here: look for those in the entries. `overdue` means no charge came when one "
+               "was due, which can mean it was cancelled; the yearly total leaves those out. `price_change` gives the latest change of amount and the day it started; a series with more than one large jump is listed as irregular.",
+               f"只看扣款 {args.min} 次及以上的商家，新开的订阅和只扣过一次的年费不会出现在这里，要到记录里找。"
+               "`overdue` 表示该扣的时候没有扣，可能已经取消，一年合计里不算这些。`price_change` 是最近一次金额变化及开始的日期；金额大幅跳动不止一次的，列为不规律。")}
+    if len(units) > 1:
+        out["per_year_by_unit"] = {}
+        for x in (x for x in found if not x.get("overdue")):
+            out["per_year_by_unit"][x["unit"] or ""] = round(out["per_year_by_unit"].get(x["unit"] or "", 0)
+                                                              + x["per_year"], 2)
+    if args.out:
+        import csv
+        path = Path(args.out).expanduser()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with open(path, "w", encoding="utf-8", newline="") as fh:
+            writer = csv.writer(fh)
+            writer.writerow(["merchant", "amount", "unit", "interval", "next_expected", "per_year", "count",
+                             "last", "price_change", "overdue"])
+            for x in found:
+                change = x.get("price_change")
+                writer.writerow([x["merchant"], x["amount"], x["unit"] or "", x["interval"], x["next_expected"],
+                                 x["per_year"], x["count"], x["last"],
+                                 f"{change['from']} -> {change['to']} ({change['since']})" if change else "",
+                                 "yes" if x.get("overdue") else ""])
+        out["out"] = str(path.resolve())
+    return out
+
+
 # ---------------------------------------------------------------- commands: progress
 
 MINUTE_UNITS = {"min": 1.0, "mins": 1.0, "minute": 1.0, "minutes": 1.0, "分钟": 1.0, "分": 1.0,
@@ -2068,6 +2192,14 @@ def build_parser():
                     "(the whole previous month in its first 7 days); year: calendar year to date")
     sp.add_argument("--end", metavar="YYYY-MM-DD", help="last day of the window")
     sp.add_argument("--no-mark", action="store_true", help="peek without recording the review")
+    sp = add(sub, "recurring", cmd_recurring,
+             "ledger: charges from one merchant at a steady interval, with next date and cost per year")
+    sp.add_argument("--kind", action="append", help="look only at these kinds")
+    sp.add_argument("--since", metavar="YYYY-MM-DD", help="ignore entries before this day")
+    sp.add_argument("--min", type=int, default=3, help="fewest charges that count as recurring (default 3)")
+    sp.add_argument("--tolerance", type=float, default=0.15,
+                    help="how far an amount may stray from the usual one, as a share (default 0.15)")
+    sp.add_argument("--out", metavar="FILE.csv", help="also write the table as CSV")
     sp = add(sub, "progress", cmd_progress,
              "ledger: check next week's sessions against the week before (at most 10 percent more minutes)")
     sp.add_argument("file", metavar="NEXT.json",

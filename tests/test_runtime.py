@@ -564,6 +564,43 @@ class CoachLoop(Base):
 class LedgerLoop(Base):
     blueprint = variant("ledger", rhythm={"trigger": "schedule", "default": "weekly Sunday 20:00"})
 
+    def test_recurring_finds_steady_charges_and_flags_changes(self):
+        def add(kind, value, day, note):
+            self.app("add", "--kind", kind, "--value", str(value), "--unit", "USD", "--at", day, "--note", note,
+                     date="2026-12-15")
+        for day in ("2026-06-30", "2026-07-31", "2026-08-31", "2026-09-30", "2026-10-31"):
+            add("Entertainment", 15.49, day, "NETFLIX.COM 866-579")
+        add("Entertainment", 17.99, "2026-11-30", "NETFLIX.COM 866-123")
+        for day in ("2026-07-21", "2026-08-21", "2026-09-21"):
+            add("Software", 9.99, day, "Dropbox*AB12CD")
+        for day in ("2026-11-03", "2026-11-10", "2026-11-17", "2026-11-24", "2026-12-01", "2026-12-08"):
+            add("Fitness", 12, day, "ClassPass Weekly")
+        for day, value in (("2026-11-02", 80), ("2026-11-09", 34), ("2026-11-30", 120)):
+            add("Groceries", value, day, f"Whole Foods #{value}")
+        add("Software", 99, "2025-12-20", "Adobe yearly")
+        for month, value in (("06", 4), ("07", 4), ("08", 4), ("09", 6.25), ("10", 6.25)):
+            add("News", value, f"2026-{month}-17", f"NYTimes Digital #{month}883")
+        for month, value in (("06", 10), ("07", 20), ("08", 10)):
+            add("Software", value, f"2026-{month}-02", "Zoom Video")
+        out = self.app("recurring", "--out", self.tmp / "subs.csv", date="2026-12-15")
+        by = {x["merchant"]: x for x in out["recurring"]}
+        self.assertEqual(list(by), ["ClassPass Weekly", "NETFLIX.COM 866-123", "Dropbox*AB12CD",
+                                    "NYTimes Digital #10883"])
+        self.assertEqual(by["NYTimes Digital #10883"]["price_change"], {"from": 4.0, "to": 6.25, "since": "2026-09-17"})
+        netflix = by["NETFLIX.COM 866-123"]
+        self.assertEqual((netflix["interval"], netflix["count"], netflix["next_expected"]),
+                         ("monthly", 6, "2026-12-30"))
+        self.assertEqual(netflix["price_change"], {"from": 15.49, "to": 17.99, "since": "2026-11-30"})
+        self.assertEqual(by["ClassPass Weekly"]["next_expected"], "2026-12-15")
+        self.assertTrue(by["Dropbox*AB12CD"]["overdue"])
+        self.assertNotIn("overdue", netflix)
+        self.assertEqual(sorted(x["merchant"] for x in out["irregular"]), ["Whole Foods #120", "Zoom Video"])
+        self.assertEqual(out["per_year_total"], round(sum(x["per_year"] for x in out["recurring"] if not x.get("overdue")), 2))
+        rows = (self.tmp / "subs.csv").read_text(encoding="utf-8").splitlines()
+        self.assertEqual((len(rows), rows[0].split(",")[0]), (5, "merchant"))
+        self.assertIn("15.49 -> 17.99 (2026-11-30)", rows[2])
+        self.assertEqual(self.app("recurring", "--min", "7", date="2026-12-15")["count"], 0)
+
     def test_progress_caps_the_rise_and_holds_after_a_missed_session(self):
         for day in ("07", "09", "11", "13"):
             self.app("add", "--kind", "run", "--value", "30", "--unit", "min", "--also", "km=5",

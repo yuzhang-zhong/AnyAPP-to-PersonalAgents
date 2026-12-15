@@ -50,7 +50,7 @@ footer{color:var(--mute);font-size:.9rem;padding:40px 20px}.hidden{display:none}
 <h2>具体分哪几步</h2>
 <ol class="steps">
 <li><strong>记录</strong> <small>(files)</small> 先看 CSV 的表头和前几行，然后运行 <code>app.py import 文件.csv --unit USD --skip &quot;转账相关的词&quot; --dry-run</code>（表头认不出来时，用 <code>--at-column</code>、<code>--value-column</code>、<code>--kind-column</code>、<code>--note-column</code> 指明是哪一列；支出记成负数时加 <code>--negate</code>）。确认 <code>skipped</code> 里的都是自己账户之间的转账，再去掉 <code>--dry-run</code> 正式跑一遍。已经记过的行会自动跳过，读不出来的行都列在 <code>unreadable</code> 里。</li>
-<li><strong>找固定支出</strong> 找出同一商家、间隔稳定、金额相近的扣款。每一项把金额、周期、预计下次扣款日和一年的花费记到 <code>subscriptions.csv</code>。</li>
+<li><strong>找固定支出</strong> <code>app.py recurring --out subscriptions.csv</code> 找出同一商家、间隔稳定、金额相近的扣款，列出金额、周期、预计下次扣款日、一年的花费、有没有涨价、该扣没扣的。每一行都回到对应的记录里核对一遍再用；扣款不到三次的新订阅或年费它看不出来，要自己在记录里找，手动补进文件并说明是哪几项。</li>
 <li><strong>回顾</strong> <code>app.py plan</code> 提示该做回顾时，用 <code>app.py review --period month</code> 取出各类别合计、和上月相比的变化，以及目标完成情况。</li>
 <li><strong>写稿</strong> 只根据这些数字写回顾：三处变化、按年花费排序的订阅表、一件值得做的事。用 <code>kit.py page</code> 出成页面，用 <code>kit.py ics</code> 把下次扣款日做成日历事件。</li>
 <li><strong>退订指引</strong> <small>(web)</small> 用户想停掉的订阅，逐个查清商家接受哪种取消方式，起草取消信或列出步骤。什么都不要发出去。<br><small>没有 <code>web</code>: 起草一封写明扣款日期和金额的普通取消信，并说明没能核实该商家的具体取消步骤。</small></li>
