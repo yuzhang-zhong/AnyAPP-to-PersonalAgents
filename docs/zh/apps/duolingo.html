@@ -49,7 +49,7 @@ footer{color:var(--mute);font-size:.9rem;padding:40px 20px}.hidden{display:none}
 <p><strong>你说：</strong> 给我做一个多邻国，为三月去大阪准备。我会平假名，认识大概 50 个词。</p><p><strong>你拿到：</strong> 每天早上十分钟，内容来自你的行程：在订好的居酒屋点菜、问南海线在哪个站台。答错的词在 1、2、4、7、15、30 天后再出现。</p>
 <h2>具体分哪几步</h2>
 <ol class="steps">
-<li><strong>收材料</strong> 根据用户的目标和材料，挑出最先用得上的 8 到 12 个词或句型。每个用 <code>app.py card add</code> 存成卡片：正面是母语提示，背面是目标语言的答案，再配一句来自用户材料的例句。</li>
+<li><strong>收材料</strong> 根据用户的目标和材料，挑出最先用得上的 8 个左右的词或句型：每天新学几个由设置里的 <code>new_per_day</code> 决定，多出来的排到之后几天。每个用 <code>app.py card add --front 提示 --back 答案 --example &quot;...&quot;</code> 存成卡片：正面是母语提示，背面是目标语言的答案，再配一句来自用户材料的例句。下一步没能核对的卡加上 <code>--unverified</code>。</li>
 <li><strong>查证</strong> <small>(web)</small> 对照词典或语法参考，核对新卡片的拼写、词性、声调符号和正式程度。<br><small>没有 <code>web</code>: 只用有把握的常用高频表达；没法确认的卡片打上标记，让用户自己核对。</small></li>
 <li><strong>规划</strong> <code>app.py plan</code> 给出今天到期的卡片和可以新学的卡片。排好顺序：先复习到期的，再学新的，最后用一张容易的收尾。</li>
 <li><strong>练一轮</strong> 一次只出一题，四种题型混着来：翻译、填空、排词成句、用目标语言回答一个短问题。等用户回答，用一句话纠正，然后 <code>app.py grade 卡片 again|hard|good|easy</code> 记录。</li>

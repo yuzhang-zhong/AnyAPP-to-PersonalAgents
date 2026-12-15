@@ -5,9 +5,10 @@ Standard library only, Python 3.9+. Every command prints JSON unless it says
 otherwise. Nothing here goes online or drives an app.
 
   list [--loop L] [--region R] [--lang en|zh]     the catalog, one line per app
-  find TEXT                                       is this app in the catalog?
+  find TEXT [--like WHAT_IT_DOES]                 is this app in the catalog? what is nearest?
   show ID|FILE [--lang en|zh] [--json]            one blueprint, readable
   fit --value V [--connector yes|no|unknown]      the fit gate for an app that is not listed
+  fit --values                                    the nine values the gate knows, one line each
   new ID --name NAME --loop L [--out FILE]        a blueprint skeleton to fill in
   validate [ID|FILE ...]                          schema check (default: whole catalog)
   check ID|FILE [--have web,schedule,...]         which stages degrade on this machine
@@ -69,6 +70,55 @@ FIT = {
     "payments": ("network-bound", None, "The value is moving money through the service's own rails. An agent must not rebuild that."),
     "device": ("network-bound", None, "The value is hardware or sensors only the app can reach."),
 }
+
+
+FIT_MEANING = {
+    "content": "things to read, watch or hear",
+    "practice": "drills, lessons, cards, quizzes: getting better at something",
+    "decision": "an answer, a recommendation, a plan for one question",
+    "own-files": "work done on the person's own files (scans, clips, photos, drafts)",
+    "own-records": "sense made of what the person logs or exports (runs, spending, books)",
+    "people": "other people being there: chat, friends, followers, sellers, matches",
+    "inventory": "live supply the service holds: rides, rooms, stock, couriers, seats",
+    "payments": "moving money",
+    "device": "hardware or sensors only the app can reach",
+}
+
+# What each listed app is for, in the words people search with. Names and aliases stay in the blueprint.
+KEYWORDS = {
+    "anki": "flashcards spaced repetition memorize memory 闪卡 记忆卡 间隔重复 背诵 记忆",
+    "baicizhan": "vocabulary words english 背单词 单词 词汇 英语",
+    "bilibili": "video learning lectures tutorials 视频 学习 网课 教程",
+    "calm": "meditation sleep mindfulness relax breathing 冥想 助眠 睡眠 正念 放松 呼吸",
+    "camscanner": "scan scanner documents ocr receipts 扫描 文档 文件整理 票据 归档",
+    "dedao": "courses book digest knowledge lectures 听书 课程 知识付费 通识 讲书",
+    "duolingo": "language learning speaking 学外语 语言学习 外语 口语 学语言",
+    "fanqie": "novel fiction audiobook story 小说 网文 有声书 故事",
+    "goodreads": "reading log books tracker 读书 书单 阅读记录 读书记录",
+    "google-news": "news headlines briefing 新闻 时事 简报 早报",
+    "google-photos": "photos album memories 相册 照片 回忆 影集",
+    "google-translate": "translate translation interpreter 翻译 口译",
+    "grammarly": "writing grammar proofreading editing 写作 语法 润色 改稿 校对",
+    "jiakaobaodian": "driving test theory licence license 驾考 驾照 科目一 科目四 考驾照",
+    "jianying": "video editing editor clips 剪辑 剪视频 视频制作 剪片",
+    "keep": "fitness workout training exercise gym 健身 运动 训练 锻炼",
+    "kindle": "reading highlights ebook notes 读书 划线 笔记 电子书 阅读",
+    "linkedin": "job search resume cv career interview 求职 简历 找工作 职场 面试",
+    "moji-weather": "weather forecast 天气 天气预报 穿衣",
+    "netflix": "movies tv shows series watch 电影 电视剧 追剧 看什么 片单",
+    "nike-run-club": "running run jogging marathon 跑步 跑步训练 马拉松",
+    "nyt-games": "puzzle puzzles word game crossword 解谜 字谜 益智 游戏 填字",
+    "rocket-money": "budget subscriptions finance expenses spending 记账 订阅 预算 理财 账单 开销",
+    "toutiao": "news feed headlines 新闻 资讯 头条 热点",
+    "xiachufang": "recipes cooking meal plan dinner 菜谱 做饭 食谱 下厨 吃什么",
+    "xiaohongshu": "guides recommendations lifestyle reviews 攻略 种草 推荐 探店 测评",
+    "ximalaya": "podcast podcasts audio radio 播客 音频 电台 听书",
+    "youtube": "video learning tutorials 视频 学习 教程",
+    "zhihu": "questions answers research 问答 提问 回答 知乎式",
+    "zuoyebang": "homework tutoring study problems 作业 辅导 题目 讲题 学习",
+}
+FILLER = {"app", "apps", "an", "a", "the", "for", "to", "my", "of", "like", "software", "application"}
+FILLER_ZH = ("这个", "那个", "软件", "应用", "一个", "类似", "之类", "的app", "app")
 
 
 class Fail(Exception):
@@ -151,6 +201,7 @@ def validate(bp):
             errs.append(f"{key}: must be an object")
             bp = {**bp, key: {}}
     need(bp.get("schema") == 2, "schema: must be 2")
+    need(bp.get("lang") in (None, "en", "zh"), "lang: en or zh (the language a generated skill runs in)")
     need(isinstance(bp.get("id"), str) and SLUG.match(bp.get("id", "")), "id: lowercase words joined by hyphens")
     app = bp.get("app") or {}
     need(isinstance(app.get("name"), str) and app.get("name"), "app.name: required")
@@ -278,8 +329,43 @@ def cmd_list(args):
     emit({"count": len(rows), "apps": rows})
 
 
+def query_words(text):
+    """(latin words, cjk text) of a query, without filler such as "app" or 这个软件."""
+    lowered = str(text).lower()
+    for word in FILLER_ZH:
+        lowered = lowered.replace(word, " ")
+    latin = [w for w in re.findall(r"[a-z0-9]+", lowered) if w not in FILLER]
+    cjk = "".join(re.findall(r"[^\x00-\x7f]+", lowered))
+    cjk = re.sub(r"[\s，。、！？·]+", "", cjk)
+    return latin, cjk
+
+
+def keywords_of(bp):
+    """Search words for what the app is for: the built-in list, plus its category."""
+    words = KEYWORDS.get(bp.get("id"), "").split()
+    words += re.findall(r"[a-z]+", str((bp.get("app") or {}).get("category", "")).lower())
+    return [w for w in words if w not in ("and",)]
+
+
+def job_match(bp, latin, cjk):
+    """How well a description of a job fits this blueprint: 0 is no fit."""
+    score = 0
+    for word in keywords_of(bp):
+        if re.search(r"[^\x00-\x7f]", word):
+            score += 2 if len(word) >= 2 and cjk and (word in cjk or (len(cjk) >= 2 and cjk in word)) else 0
+        elif word in latin or (len(word) >= 5 and any(len(q) >= 5 and (q.startswith(word) or word.startswith(q))
+                                                    for q in latin)):
+            score += 2
+    return score
+
+
 def cmd_find(args):
-    query = norm(args.text)
+    latin, cjk = query_words(args.text)
+    query = norm(" ".join(latin) + cjk)
+    if not query or (not cjk and len(query) < 2):
+        raise Fail("find needs an app name or what the app does, at least two letters: "
+                   "`find Ximalaya`, `find 喜马拉雅`, `find podcast`, `find 背单词`")
+    short = not cjk and len(query) <= 3                 # "nyt", "keep": whole names only
     hits = []
     for path in catalog_files():
         bp = read(path)
@@ -287,24 +373,47 @@ def cmd_find(args):
         names = [bp.get("id"), app.get("name"), app.get("name_local")] + list(app.get("aliases") or [])
         keys = [norm(n) for n in names if n]
         if any(query == k for k in keys):
-            hits.append((0, bp))
-        elif any(within(query, k) or within(k, query) for k in keys):
-            hits.append((1, bp))
-        elif query and query in norm(app.get("category", "")):
-            hits.append((2, bp))
-    hits.sort(key=lambda h: h[0])
+            hits.append((0, 0, bp))
+        elif not short and any(within(query, k) or within(k, query) for k in keys):
+            hits.append((1, 0, bp))
+        elif short and any(query in re.findall(r"[a-z0-9]+", str(n).lower()) for n in names if n):
+            hits.append((1, 0, bp))                     # a whole word of a name: "nyt" in "NYT Games"
+        else:
+            like_latin, like_cjk = query_words(args.like) if args.like else ([], "")
+            score = job_match(bp, latin + like_latin, cjk + like_cjk)
+            if score:
+                hits.append((2, -score, bp))
+    hits.sort(key=lambda h: (h[0], h[1], h[2]["id"]))
+    named = [bp for tier, _, bp in hits if tier < 2]
+    similar = [bp for tier, _, bp in hits if tier == 2][:3]
     excluded = []
     for item in read(CATALOG / "_excluded.json").get("apps", []) if (CATALOG / "_excluded.json").exists() else []:
         keys = [norm(n) for n in [item.get("name"), item.get("name_local")] + list(item.get("aliases") or []) if n]
-        if any(query == k or within(query, k) or within(k, query) for k in keys):
+        if any(query == k or (not short and (within(query, k) or within(k, query))) for k in keys):
             excluded.append(item)
-    out = {"query": args.text, "matches": [row(bp, args.lang) for _, bp in hits][:8], "excluded": excluded}
-    if hits and hits[0][0] == 0:
-        out["next"] = f"anyapp.py show {hits[0][1]['id']}"
-    elif excluded:
-        out["next"] = "This app is out of scope; tell the person why and offer the nearest listed loop."
-    elif not hits:
-        out["next"] = "Not listed. Run the fit gate (`anyapp.py fit --value ...`), then `anyapp.py new`."
+    out = {"query": args.text, "matches": [row(bp, args.lang) for bp in named][:8],
+           "similar": [row(bp, args.lang) for bp in similar], "excluded": excluded}
+    steps = []
+    if hits and hits[0][0] == 0 and not excluded:
+        out["next"] = f"anyapp.py show {hits[0][2]['id']}"
+        emit(out)
+        return
+    if excluded:
+        steps.append("This app is out of scope: tell the person the reason, and offer what `instead` says "
+                     "(and `how`, when the answer is a connector). Do not build a copy.")
+    if named:
+        ids = ", ".join(bp["id"] for bp in named[:4])
+        steps.append(f"Listed under a matching name: {ids}. Check it is the app the person means, "
+                     f"then `anyapp.py show ID`.")
+    if similar and not named:
+        ids = ", ".join(bp["id"] for bp in similar)
+        steps.append(f"Not listed by name. These blueprints do the same kind of job: {ids}. Use the nearest as it "
+                     f"is (`anyapp.py show ID`), or model a new blueprint on it (`anyapp.py show ID --json`).")
+    if not steps:
+        steps.append("Not listed. First find out what the app does (ask the person, or look it up), and try "
+                     "`find NAME --like WHAT_IT_DOES`. Then run the fit gate (`anyapp.py fit --value ...`) "
+                     "and `anyapp.py new`.")
+    out["next"] = " ".join(steps)
     emit(out)
 
 
@@ -370,6 +479,14 @@ def cmd_show(args):
 # ---------------------------------------------------------------- fit gate and new blueprints
 
 def cmd_fit(args):
+    if args.values or not args.value:
+        emit({"values": {name: {"means": FIT_MEANING[name], "verdict": FIT[name][0], "loop": FIT[name][1]}
+                         for name in FIT},
+              "order": "1. the value decides rebuild, companion or network-bound. 2. for rebuild and companion, "
+                       "an official connector turns the verdict into use-connector. 3. network-bound stays "
+                       "network-bound; a connector is then only the way to reach the real service.",
+              "next": "anyapp.py fit --value VALUE --connector yes|no|unknown"})
+        return
     verdict, loop, reason = FIT[args.value]
     if verdict in VERDICTS and args.connector == "yes":
         verdict, loop = "use-connector", None
@@ -383,6 +500,9 @@ def cmd_fit(args):
     elif verdict == "use-connector":
         out["next"] = "Connect the official connector. Offer a companion skill only for what the connector cannot do."
     else:
+        if args.connector == "yes":
+            out["route"] = ("Use the connector for the live part (the real people, stock or money). It does not "
+                            "make the app rebuildable; build only what sits around it.")
         out["next"] = ("Say plainly that this app cannot be rebuilt, name what the agent can still do "
                        "around it (drafts, summaries of the person's own exports), and stop.")
     emit(out)
@@ -475,101 +595,290 @@ def cmd_check(args):
             entry["fallback"] = {n: t(stage["fallback"][n], args.lang) for n in missing
                                  if n in (stage.get("fallback") or {})}
         stages.append(entry)
-    emit({"id": bp["id"], "runnable": not required, "missing_required": required,
-          "full_quality": not required and all(s["ok"] for s in stages), "stages": stages, "caps": caps})
+    out = {"id": bp["id"], "runnable": not required, "missing_required": required,
+           "full_quality": not required and all(s["ok"] for s in stages), "stages": stages, "caps": caps}
+    if bp["rhythm"]["trigger"] == "schedule" and not caps.get("schedule"):
+        # Not a lower-grade result, so full_quality is untouched; but the person must hear it.
+        when = t(bp["rhythm"].get("default"), args.lang)
+        out["rhythm"] = {"degraded": True, "say": (
+            f"这台机器上没有定时能力，所以不会自动按「{when}」运行；你叫我的时候我就做。" if args.lang == "zh" else
+            f"Nothing here can run on a schedule, so this will not run by itself ({when}); it runs when you ask.")}
+        out["needs_telling"] = True
+    emit(out)
 
 
 RECIPES = {
-    "feed": """1. `python3 scripts/app.py today` shows whether a unit is due and what is already made today.
-2. `python3 scripts/app.py plan` returns one brief per unit: topic, why it was picked, size, depth, titles to avoid repeating, and each stage with fallbacks already resolved for this machine.
-3. Work through the stages below for each brief. Do not skip `check`.
-4. `python3 scripts/app.py log UNIT_ID --title "..." --file PATH --summary "..."` records what was delivered.
-5. Ask for a rating from 1 to 5 and any words. `python3 scripts/app.py rate last 4 --note "too long"`. The next plan uses it.
+    "feed": {
+        "en": """1. `python3 scripts/app.py today` shows whether a unit is due and what is already made today.
+2. `python3 scripts/app.py plan` returns one brief per unit: topic, why it was picked, size, depth, titles to avoid repeating, and each stage with fallbacks already resolved for this machine. Call it once per run. Calling it again is safe: it returns the same units until they are logged. `plan --show` re-reads the plan, `plan --more 1` adds a unit, `drop UNIT_ID` removes one that will not be made.
+3. Read `recent_notes` in each brief and act on every note. They are the person's own words about earlier units.
+4. Work through the stages below for each brief. Do not skip `check`.
+5. `python3 scripts/app.py log UNIT_ID --title "..." --file PATH --summary "..."` records what was delivered. Repeat `--file` for every file handed over.
+6. Ask for a rating from 1 to 5 and any words: `python3 scripts/app.py rate last 4 --note "too long"`. The next plan uses it.
 
-A request such as "do one on X next" goes to `python3 scripts/app.py queue add "X"`; queued requests are served before anything the agent picks.""",
-    "coach": """1. New material from the person becomes cards: `python3 scripts/app.py card add --front "..." --back "..." --tag T --source S`, or `card import FILE` for many.
-2. `python3 scripts/app.py plan` returns today's session: the cards that are due, the new cards that fit, and the streak.
-3. Run the session one card at a time. Show the front, wait for the answer, then show the back and say what was right or wrong.
-4. Grade every card: `python3 scripts/app.py grade CARD_ID again|hard|good|easy`. A missed card comes back tomorrow; a known one moves out to 2, 4, 7, 15, then 30 days.
-5. `python3 scripts/app.py log UNIT_ID --title "..." --summary "..."` closes the session. Say what is due tomorrow.""",
-    "studio": """1. `python3 scripts/app.py job new --input FILE...` opens a job, copies nothing, and records a checksum of every input.
-2. Work through the stages below on the job's files. Never change an input file; write outputs next to the job.
+A request such as "do one on X next" goes to `python3 scripts/app.py queue add "X"`. Queued requests are served before anything the agent picks.""",
+        "zh": """1. `python3 scripts/app.py today`：看今天是否该出新的一份，以及今天已经做了什么。
+2. `python3 scripts/app.py plan`：每一份给一张任务单，里面有主题、选它的理由、长度、深度、不要重复的旧标题，以及在这台机器上已经换好替代做法的各个步骤。每次运行调用一次；重复调用是安全的，没记录交付之前返回的还是同一批。`plan --show` 重看任务单，`plan --more 1` 加一份，`drop UNIT_ID` 去掉不做的那份。
+3. 读每张任务单里的 `recent_notes`，逐条照做。那是用户对前几份的原话。
+4. 按下面的步骤把每张任务单做完，不要跳过 `check`。
+5. `python3 scripts/app.py log UNIT_ID --title "..." --file PATH --summary "..."`：记录交付了什么。交付了几个文件，就写几次 `--file`。
+6. 请用户打 1 到 5 分，并随口说两句：`python3 scripts/app.py rate last 4 --note "太长"`。下一次的任务单会用上。
+
+用户说「下一期讲 X」这类话时，用 `python3 scripts/app.py queue add "X"` 排进队列；队列里的请求排在智能体自己选的主题之前。""",
+    },
+    "coach": {
+        "en": """1. New material from the person becomes cards: `python3 scripts/app.py card add --front "..." --back "..." --example "..." --tag T --source S`, or `card import FILE` for many. Add `--unverified` to a card you could not check against a source.
+2. `python3 scripts/app.py plan` returns today's session: the cards that are due, the new cards that fit, the ones held back for later, and the streak. Calling it again is safe; `plan --show` re-reads it.
+3. Read `recent_notes` in the brief and act on every note.
+4. Run the session one card at a time. Show the front, wait for the answer, then show the back and say what was right or wrong.
+5. Grade every card: `python3 scripts/app.py grade CARD_ID again|hard|good|easy`. A missed card comes back tomorrow; a known one moves out to 2, 4, 7, 15, then 30 days.
+6. `python3 scripts/app.py log UNIT_ID --title "..." --summary "..."` closes the session. Say what is due tomorrow, then ask for a 1-5 rating: `python3 scripts/app.py rate last 4 --note "..."`.""",
+        "zh": """1. 用户给的新材料先做成卡片：`python3 scripts/app.py card add --front "..." --back "..." --example "..." --tag T --source S`，数量多就用 `card import FILE`。没法对照来源核实的卡片加上 `--unverified`。
+2. `python3 scripts/app.py plan`：给出今天这一节，包括到期要复习的卡、放得下的新卡、先压后的卡，以及连续天数。重复调用是安全的，`plan --show` 可以重看。
+3. 读任务单里的 `recent_notes`，逐条照做。
+4. 一张一张来：先出正面，等用户回答，再给背面，并说清哪里对、哪里错。
+5. 每张卡都要评级：`python3 scripts/app.py grade CARD_ID again|hard|good|easy`。没记住的明天再来；记住的依次隔 2、4、7、15、30 天再出现。
+6. `python3 scripts/app.py log UNIT_ID --title "..." --summary "..."`：结束这一节。告诉用户明天有多少要复习，再请用户打 1 到 5 分：`python3 scripts/app.py rate last 4 --note "..."`。""",
+    },
+    "studio": {
+        "en": """1. `python3 scripts/app.py job new --input FILE...` opens a job, copies nothing, and records a checksum of every input.
+2. Work through the stages below on the job's files. Never change an input file; write outputs next to the job, or where the person said.
 3. `python3 scripts/app.py job done JOB_ID --output FILE...` closes the job and records the outputs.
-4. `python3 scripts/app.py log JOB_ID --title "..." --file PATH` adds it to the history, then ask for a 1-5 rating: `python3 scripts/app.py rate last 5`.
+4. `python3 scripts/app.py log JOB_ID --title "..." --file PATH` adds it to the history (repeat `--file` for every output), then ask for a 1-5 rating: `python3 scripts/app.py rate last 5 --note "..."`. Notes come back as `recent_notes` on the next job.
 5. `python3 scripts/app.py job list --open` shows anything left unfinished.""",
-    "ledger": """1. When the person reports something, record it: `python3 scripts/app.py add --kind K --value V --unit U --note "..."`. For an export file, read it and add one entry per row.
-2. `python3 scripts/app.py plan` says whether a review is due and for which window.
-3. `python3 scripts/app.py review` returns the numbers for the window: totals by kind, change against the period before, and progress against goals.
+        "zh": """1. `python3 scripts/app.py job new --input FILE...`：开一单。不复制文件，只给每个输入文件记一个校验值。
+2. 按下面的步骤处理这一单的文件。绝不改动输入文件；成品写在这一单旁边，或者用户指定的位置。
+3. `python3 scripts/app.py job done JOB_ID --output FILE...`：结单，并记下成品。
+4. `python3 scripts/app.py log JOB_ID --title "..." --file PATH`：记进历史（有几个成品就写几次 `--file`），再请用户打 1 到 5 分：`python3 scripts/app.py rate last 5 --note "..."`。用户说的话会作为 `recent_notes` 出现在下一单里。
+5. `python3 scripts/app.py job list --open`：看还有哪些单子没做完。""",
+    },
+    "ledger": {
+        "en": """1. When the person reports something, record it: `python3 scripts/app.py add --kind K --value V --unit U --note "..."`. A second measure of the same entry goes in `--also UNIT=VALUE`. For an export file, read it and add one entry per row.
+2. `python3 scripts/app.py plan` says whether a review is due and for which window. If the person simply asks for a review, skip this and go to step 3.
+3. `python3 scripts/app.py review` returns the numbers for the window: totals by kind and by unit, change against the period before, and progress against goals. `--period week|month|year` picks another window.
 4. Write the review from those numbers only. Work through the stages below.
-5. `python3 scripts/app.py log UNIT_ID --title "..." --file PATH` records it. Ask for a 1-5 rating.""",
-    "guide": """1. Restate the question in one sentence with the constraints that decide it. Ask only for a constraint that would change the answer.
-2. `python3 scripts/app.py plan` returns a brief with the size, the depth, and each stage with fallbacks resolved for this machine.
-3. Work through the stages below. Do not skip `check`.
-4. `python3 scripts/app.py log UNIT_ID --title "..." --file PATH --summary "..."` records the answer so a later question can build on it.
-5. Ask for a 1-5 rating: `python3 scripts/app.py rate last 4 --note "..."`.""",
+5. `python3 scripts/app.py log UNIT_ID --title "..." --file PATH` records it. Ask for a 1-5 rating: `python3 scripts/app.py rate last 4 --note "..."`.""",
+        "zh": """1. 用户报了一条，就记一条：`python3 scripts/app.py add --kind K --value V --unit U --note "..."`。同一条里的第二个数字写在 `--also UNIT=VALUE`。如果是导出文件，读进来，一行记一条。
+2. `python3 scripts/app.py plan`：告诉你是否该出回顾了，以及回顾的是哪一段时间。用户只是想要一份回顾时，跳过这一步，直接做第 3 步。
+3. `python3 scripts/app.py review`：给出这段时间的数字，包括按类别和按单位的合计、和上一期相比的变化、目标完成了多少。`--period week|month|year` 可以换时间段。
+4. 回顾只能根据这些数字来写。按下面的步骤做完。
+5. `python3 scripts/app.py log UNIT_ID --title "..." --file PATH`：记录这份回顾。请用户打 1 到 5 分：`python3 scripts/app.py rate last 4 --note "..."`。""",
+    },
+    "guide": {
+        "en": """1. Restate the question in one sentence with the constraints that decide it. Ask only for a constraint that would change the answer.
+2. `python3 scripts/app.py plan` returns a brief with the size, the depth, and each stage with fallbacks resolved for this machine. Calling it again is safe; `plan --show` re-reads it, `drop UNIT_ID` removes a unit that will not be made.
+3. Read `recent_notes` in the brief and act on every note.
+4. Work through the stages below. Do not skip `check`.
+5. `python3 scripts/app.py log UNIT_ID --title "..." --file PATH --summary "..."` records the answer so a later question can build on it. Repeat `--file` for every file handed over.
+6. Ask for a 1-5 rating: `python3 scripts/app.py rate last 4 --note "..."`.""",
+        "zh": """1. 用一句话复述问题，并带上决定答案的限制条件。只追问会改变答案的条件。
+2. `python3 scripts/app.py plan`：给出任务单，里面有长度、深度，以及在这台机器上已经换好替代做法的各个步骤。重复调用是安全的；`plan --show` 重看，`drop UNIT_ID` 去掉不做的那份。
+3. 读任务单里的 `recent_notes`，逐条照做。
+4. 按下面的步骤做完，不要跳过 `check`。
+5. `python3 scripts/app.py log UNIT_ID --title "..." --file PATH --summary "..."`：记录这份答案，以后的问题可以接着它往下做。交付了几个文件，就写几次 `--file`。
+6. 请用户打 1 到 5 分：`python3 scripts/app.py rate last 4 --note "..."`。""",
+    },
 }
+
+# Profile keys worth naming in "First run", per loop. `app.py keys` lists all of them.
+FIRST_KEYS = {
+    "feed": ("language", "size", "per_day", "hosts", "style", "rhythm"),
+    "guide": ("language", "size", "style"),
+    "coach": ("language", "new_per_day", "size", "style", "rhythm"),
+    "ledger": ("language", "review_period", "goals", "rhythm"),
+    "studio": ("language", "style"),
+}
+KIT_LINES = {
+    "tts": ("speech from a script; lines are read exactly as written, `[pause 8]` is silence",
+            "把稿子读成语音；每一行原样朗读，`[pause 8]` 表示静音 8 秒"),
+    "page": ("one self-contained HTML page: headings, lists, tables, flip cards, checklist, audio player",
+             "一个自带样式的 HTML 页面：标题、列表、表格、翻面卡、清单、音频播放器"),
+    "deck": ("an Anki import file plus a printable sheet", "Anki 导入文件，外加一张可打印的对照表"),
+    "ics": ("calendar events with repeats and reminders", "带重复和提醒的日历事件"),
+    "cards": ("swipeable card images (PNG)", "可以左右滑的图片卡（PNG）"),
+    "video": ("a slideshow video from images and a voice track", "用图片和配音合成的幻灯片视频"),
+    "feed": ("a podcast feed (RSS) for a folder of episodes", "给一个节目文件夹生成播客订阅源（RSS）"),
+    "caps": ("what this machine can do", "这台机器能做什么"),
+}
+UNIT_ZH = {"minutes": "分钟", "seconds": "秒", "words": "词", "pages": "页", "cards": "张卡", "documents": "份文件",
+           "photos": "张照片", "questions": "道题", "sessions": "节", "CV pages": "页简历", "decisions": "个决定",
+           "picks": "个推荐", "stories": "条新闻", "dinners": "顿晚饭"}
+FORMAT_KIT = {"audio": ("tts",), "page": ("page",), "deck": ("deck",), "cards": ("cards",), "video": ("video",),
+              "calendar": ("ics",)}
+
+
+def kit_commands(bp):
+    """The kit commands this blueprint's stages use, in the order they first appear."""
+    blob = json.dumps(bp["stages"], ensure_ascii=False)
+    found = [m for m in re.findall(r"kit\.py ([a-z]+)", blob) if m in KIT_LINES and m != "caps"]
+    found += list(FORMAT_KIT.get(bp["unit"]["format"], ()))
+    return list(dict.fromkeys(found))
 
 
 def skill_md(bp, lang, name):
+    zh = lang == "zh"
+    loop = bp["loop"]
+
+    def say(en, zh_text):
+        return zh_text if zh else en
+
     app = bp["app"]
-    label = app.get("name_local") if lang == "zh" and app.get("name_local") else app["name"]
+    label = app.get("name_local") if zh and app.get("name_local") else app["name"]
+    unit = t(bp["unit"]["name"], lang)
     behavior = t(bp["behavior"], lang).rstrip("。.")
     ask = t(bp["example"]["ask"], lang)
-    desc = (f"{behavior}. A personal rebuild of what people use {app['name']} for: the agent makes it for one "
-            f"person and learns from their feedback; it never opens or automates the app. "
-            f"Use when the user asks for something like: {ask}")
-    desc = desc.replace("<", "").replace(">", "").replace('"', "'")[:1000]
-    out = ["---", f"name: {name}", f'description: "{desc}"', "---", "", f"# {label} → {t(bp['unit']['name'], lang)}", "",
-           t(bp["behavior"], lang), "",
-           f"This skill rebuilds the loop behind {app['name']} for one person. It does not open, scrape or "
-           f"automate the app, and it does not use the app's content. Talk to the person in their own language.",
-           "", "## First run", "",
-           "1. `python3 scripts/app.py init` creates the state folder and prints its path as `home`. Then "
-           "`python3 scripts/kit.py caps --have web,schedule --save HOME` (with that path) records what this "
-           "machine can do. List after `--have` only what you really have: `web` (search and fetch), "
-           "`browser`, `vision`, `schedule`, `message`.",
-           "2. Ask these once, in one message, and accept \"you choose\":"]
+    if zh:
+        desc = (f"{behavior}。把人们用{label}做的那件事，为一个人重做一遍：由智能体来做，并根据反馈越做越准；"
+                f"不打开、也不操作这个 App。适用于用户提出类似这样的请求：{ask}")
+    else:
+        desc = (f"{behavior}. A personal rebuild of what people use {app['name']} for: the agent makes it for one "
+                f"person and learns from their feedback; it never opens or automates the app. "
+                f"Use when the user asks for something like: {ask}")
+    desc = desc.replace("<", "").replace(">", "").replace('"', "'").replace("\\", "/")[:1000]
+    size = dict(bp["unit"]["size"])
+    if zh:
+        size["unit"] = UNIT_ZH.get(size["unit"], size["unit"])
+    closed = t(bp["behavior"], lang).rstrip()
+    if not closed.endswith(("。", ".", "！", "!", "？", "?")):
+        closed += say(".", "。")
+    keys = "`、`".join(FIRST_KEYS[loop]) if zh else "`, `".join(FIRST_KEYS[loop])
+    out = ["---", f"name: {name}", f'description: "{desc}"', "---", "", f"# {label} → {unit}", "",
+           closed, "",
+           say(f"This skill rebuilds the loop behind {app['name']} for one person. It does not open, scrape or "
+               f"automate the app, and it does not use the app's content. Talk to the person in their own language.",
+               f"这个技能把{label}背后的那套循环为一个人重建出来。它不打开、不抓取、不操作这个 App，也不使用 App 里的内容。"
+               f"用用户自己的语言和用户说话。"),
+           "", say("## First run", "## 第一次运行"), "",
+           say("1. `python3 scripts/app.py init` creates the state folder and prints its path as `home`. Then run "
+               "`python3 scripts/kit.py caps --have WHAT_THIS_HOST_HAS --save HOME` with that path, to record what "
+               "this machine can do. After `--have`, list only what you, the agent, really have, from: `web` "
+               "(search and fetch), `browser`, `vision`, `schedule`, `message`. Leave `--have` out if you have none. "
+               "Speech, ffmpeg, image drawing and OCR are probed for you.",
+               "1. `python3 scripts/app.py init`：建立状态文件夹，并把路径作为 `home` 打印出来。接着带上这个路径运行 "
+               "`python3 scripts/kit.py caps --have WHAT_THIS_HOST_HAS --save HOME`，记下这台机器能做什么。"
+               "`--have` 后面只写你这个智能体确实具备的能力，从这几个里选：`web`（搜索和抓取网页）、`browser`、`vision`、"
+               "`schedule`、`message`；一个都没有就不写 `--have`。语音、ffmpeg、画图和 OCR 会自动探测。"),
+           say('2. Ask these once, in one message, and accept "you choose":',
+               "2. 下面这些问题只问一次，放在同一条消息里；用户说「你定」也可以：")]
     out += [f"   - {q}" for q in t(bp["ask_once"], lang)]
-    out += ["3. Store the answers: `python3 scripts/app.py profile --set key=value` and, for topics, "
-            "`python3 scripts/app.py interest NAME WEIGHT` (-1 never, 1 love).",
-            "4. Deliver the first unit in the same turn. Setup is not the result.", "",
-            "## Every run", "", RECIPES[bp["loop"]], "", "## Stages", ""]
+    if loop in ("feed", "guide"):
+        out.append(say(
+            f"3. Store each answer where the engine reads it. A subject or topic: `python3 scripts/app.py interest NAME "
+            f"WEIGHT` (1 a main topic, 0.3 now and then, -1 never). Everything else: `python3 scripts/app.py profile "
+            f"--set key=value`. The keys that matter here are `{keys}`; `python3 scripts/app.py keys` lists all of "
+            f"them with examples. A total such as \"{size['default'] * 2} {size['unit']} each morning\" is `size` times "
+            f"`per_day`: `size={size['default']}` and `per_day=2`. A wish that fits no key goes into `style` in the "
+            f"person's own words.",
+            f"3. 把每个回答存到引擎会读的地方。学科或主题：`python3 scripts/app.py interest NAME WEIGHT`（1 是主打，0.3 "
+            f"是偶尔出现，-1 是永远不要）。其余的用 `python3 scripts/app.py profile --set key=value`。这里用得上的键是 "
+            f"`{keys}`；`python3 scripts/app.py keys` 会列出全部的键和例子。「每天早上一共 {size['default'] * 2} "
+            f"{size['unit']}」这样的总量等于 `size` 乘以 `per_day`，也就是 `size={size['default']}`、`per_day=2`。"
+            f"哪个键都装不下的要求，用用户的原话写进 `style`。"))
+    elif loop == "studio":
+        out.append(say(
+            f"3. Store the answers: `python3 scripts/app.py profile --set key=value`. The keys that matter here are "
+            f"`{keys}`; `python3 scripts/app.py keys` lists all of them. Write how the person wants things named, "
+            f"filed and laid out into `style`, in their own words. What the person says about where and how to file "
+            f"wins over the wording of the stages below.",
+            f"3. 把回答存起来：`python3 scripts/app.py profile --set key=value`。这里用得上的键是 `{keys}`；"
+            f"`python3 scripts/app.py keys` 会列出全部的键。用户希望怎么命名、放在哪里、排成什么样，用用户的原话写进 "
+            f"`style`。用户说的存放位置和整理方式，优先于下面步骤里的写法。"))
+    else:
+        out.append(say(
+            f"3. Store the answers: `python3 scripts/app.py profile --set key=value`. The keys that matter here are "
+            f"`{keys}`; `python3 scripts/app.py keys` lists all of them with examples. A wish that fits no key goes "
+            f"into `style` in the person's own words.",
+            f"3. 把回答存起来：`python3 scripts/app.py profile --set key=value`。这里用得上的键是 `{keys}`；"
+            f"`python3 scripts/app.py keys` 会列出全部的键和例子。哪个键都装不下的要求，用用户的原话写进 `style`。"))
+    out += [say(f"4. Deliver the first {unit} in the same turn. Setup is not the result.",
+                f"4. 在同一轮里交付第一份成品（{unit}）。设置本身不算结果。"), "",
+            say("## Every run", "## 每次运行"), "", RECIPES[loop][lang], "", say("## Stages", "## 步骤"), ""]
     for n, stage in enumerate(bp["stages"], 1):
-        needs = ", ".join(stage.get("needs") or [])
-        out.append(f"{n}. **{stage['id']}**{f' (needs {needs})' if needs else ''}: {t(stage['do'], lang)}")
+        needs = ", ".join(f"`{c}`" for c in stage.get("needs") or [])
+        head = f"{n}. **{stage['id']}**"
+        if needs:
+            head += say(f" (needs {needs})", f"（需要 {needs}）")
+        out.append(head + say(": ", "：") + t(stage["do"], lang))
         for cap, text in (stage.get("fallback") or {}).items():
-            out.append(f"   - Without `{cap}`: {t(text, lang)}")
-    size = bp["unit"]["size"]
-    out += ["", "## The unit", "",
-            f"One {t(bp['unit']['name'], lang)}, format `{bp['unit']['format']}`, {size['default']} {size['unit']} "
-            f"by default (never under {size['min']} or over {size['max']}). The brief from `plan` carries the "
-            f"size for this person; follow the brief.", "",
-            "## Sources", ""]
+            out.append(say(f"   - Without `{cap}`: ", f"   - 没有 `{cap}` 时：") + t(text, lang))
+    commands = kit_commands(bp)
+    if commands:
+        out += ["", say("## Renderers", "## 渲染工具"), ""]
+        out += [f"- `python3 scripts/kit.py {c}`" + say(": ", "：") + KIT_LINES[c][1 if zh else 0] for c in commands]
+        out += ["", say("`python3 scripts/kit.py formats COMMAND` prints a complete input example and the main options. "
+                        "Every result is JSON; `out` is the file that was written and `degraded` means a lower-grade "
+                        "fallback was used.",
+                        "`python3 scripts/kit.py formats COMMAND` 会打印一份完整的输入示例和主要选项。每个命令的结果都是 "
+                        "JSON：`out` 是写出的文件，`degraded` 表示用了降级的替代做法。")]
+        if "tts" in commands:
+            out.append(say(
+                "Before a long recording, run `python3 scripts/kit.py tts --in SCRIPT --out FILE --sample` once: it "
+                "voices the opening and reports this engine's `chars_per_minute`. Size the script to that pace. "
+                "`backend` in the result names the voice engine that was used.",
+                "录长音频之前，先运行一次 `python3 scripts/kit.py tts --in SCRIPT --out FILE --sample`：它只读开头一小段，"
+                "并报告这个语音引擎的 `chars_per_minute`，稿子的字数就按这个语速来定。结果里的 `backend` 是实际使用的语音引擎。"))
+    out += ["", say("## The unit", "## 一份成品"), ""]
+    base = say(f"One {unit}, format `{bp['unit']['format']}`, {size['default']} {size['unit']} by default "
+               f"(never under {size['min']} or over {size['max']}).",
+               f"成品是{unit}，格式是 `{bp['unit']['format']}`，默认 {size['default']} {size['unit']}"
+               f"（不少于 {size['min']}，不超过 {size['max']}）。")
+    if loop in ("feed", "guide", "coach"):
+        base += say(f" The brief from `plan` carries the size for this person; follow the brief. If the person asks "
+                    f"for a size outside that range for one try, use `python3 scripts/app.py plan --size N` for that "
+                    f"run and leave the profile at the normal size.",
+                    f"`plan` 给的任务单里有适合这位用户的长度，照任务单做。用户想试一次超出这个范围的长度时，那一次用 "
+                    f"`python3 scripts/app.py plan --size N`，设置里仍保留平时的长度。")
+    out += [base, "", say("## Sources", "## 素材来源"), ""]
     out += [f"- {s}" for s in t(bp["sources"], lang)]
-    out += ["", "## Checks before delivery", ""]
+    out += ["", say("## Checks before delivery", "## 交付前检查"), ""]
     out += [f"- {c}" for c in t(bp["checks"], lang)]
-    out += ["", "If a check fails, fix the unit and check again. If it still fails, deliver nothing and say what is missing.",
-            "", "## How it learns", "",
-            f"{t(bp['feedback']['signal'], lang)} This tunes: {', '.join(t(bp['feedback']['tunes'], lang))}.", "",
-            "## Rhythm", ""]
+    tunes = say(", ", "、").join(t(bp["feedback"]["tunes"], lang))
+    signal = t(bp["feedback"]["signal"], lang).rstrip()
+    out += ["", say("If a check fails, fix it and check again. If it still fails, deliver nothing and say what is missing.",
+                    "有一项没通过就改，改完再查。还是不过就不要交付，并告诉用户缺了什么。"),
+            "", say("## How it learns", "## 怎么越用越准"), "",
+            say(f"{signal} This tunes: {tunes}.", f"{signal}{'' if signal.endswith(('。', '！', '？')) else '。'}据此调整：{tunes}。"),
+            (say("Ask for the rating when a stage above says to. Words such as \"too long\" or \"too hard\" change the "
+                 "size and depth by themselves; every other note comes back in `recent_notes` and is yours to act on.",
+                 "上面的步骤说什么时候请用户评价，就什么时候问。「太长」「太难」这类话会自动调整长度和深度；其他的话会出现在 "
+                 "`recent_notes` 里，由你来落实。") if loop in ("feed", "guide", "coach") else
+             say("Ask for the rating when a stage above says to. Whatever the person says comes back in `recent_notes` "
+                 "next time and is yours to act on.",
+                 "上面的步骤说什么时候请用户评价，就什么时候问。用户说的话下次会出现在 `recent_notes` 里，由你来落实。")),
+            "", say("## Rhythm", "## 节奏"), ""]
     rhythm = bp["rhythm"]
     if rhythm["trigger"] == "schedule":
-        out.append(f"Default: {t(rhythm.get('default'), lang)}. If the host can schedule, set it up once and tell the "
-                   f"person how to stop it. If it cannot, say so and run when asked; `python3 scripts/app.py today` "
-                   f"says whether a unit is due.")
+        when = t(rhythm.get("default"), lang)
+        out.append(say(
+            f"Default: {when}. If the host can schedule, set it up once and tell the person how to stop it. If it "
+            f"cannot, say so in one sentence and run when asked; `python3 scripts/app.py today` says whether "
+            f"something is due.",
+            f"默认：{when}。宿主能定时的话，设置一次，并告诉用户怎么停掉。不能定时就用一句话说明，改成用户叫的时候再做；"
+            f"`python3 scripts/app.py today` 会说现在有没有到期的。"))
     else:
-        out.append("Runs when the person asks. Nothing is scheduled.")
-    out += ["", "## What stays in the app", "", t(bp["stays_in_app"], lang), "",
-            "## Rules", "",
-            "- Never sign in to, scrape or automate the app, and never copy its paid or licensed content.",
-            "- Work only from public sources and from what the person gives you. Name sources for facts.",
-            "- State lives in `~/.anyapp/" + bp["id"] + "/` (or `$ANYAPP_HOME`). `python3 scripts/app.py export` shows all of it; "
-            "`reset --yes` deletes it. Tell the person where it is the first time.",
-            "- If a tool is missing, use the fallback written on the stage and say what was different. Never fail silently.",
+        out.append(say("Runs when the person asks. Nothing is scheduled.", "用户叫的时候才运行，不设定时。"))
+    out += ["", say("## What stays in the app", "## 留在原 App 里的"), "", t(bp["stays_in_app"], lang), "",
+            say("## Rules", "## 规则"), ""]
+    home = "`~/.anyapp/" + bp["id"] + "/`"
+    out += [say("- Never sign in to, scrape or automate the app, and never copy its paid or licensed content.",
+                "- 绝不登录、抓取或自动操作这个 App，也不复制它的付费内容和版权内容。"),
+            say("- Work only from public sources and from what the person gives you. Name sources for facts.",
+                "- 只用公开资料和用户给的材料。事实要写明出处。"),
+            say(f"- State lives in {home} (or `$ANYAPP_HOME`). `python3 scripts/app.py export` shows all of it; "
+                f"`reset --yes` deletes it. Tell the person where it is the first time.",
+                f"- 状态存在 {home}（或 `$ANYAPP_HOME`）。`python3 scripts/app.py export` 可以看到全部内容，`reset --yes` "
+                f"会删掉它。第一次运行时告诉用户它在哪里。"),
+            say("- If a tool is missing, use the fallback written on the stage and say what was different. Never fail silently.",
+                "- 缺工具时，用步骤里写好的替代做法，并说明哪里不一样。不要悄悄失败。")]
+    if "tts" in commands:
+        out.append(say(
             "- `kit.py tts` uses the first speech engine it finds. `edge-tts` sends the text to Microsoft's speech "
             "service; the others run on this machine. Say which one was used the first time, and set "
             "`ANYAPP_TTS_BACKENDS` if the person wants local only.",
-            "- `python3 scripts/app.py --help` and `python3 scripts/kit.py --help` list every command.", ""]
+            "- `kit.py tts` 会用找到的第一个语音引擎。`edge-tts` 会把文字发给微软的语音服务，其余的都在本机运行。"
+            "第一次要告诉用户用的是哪一个；用户只想用本机引擎时，设置 `ANYAPP_TTS_BACKENDS`。"))
+    out += [say("- `python3 scripts/app.py --help` and `python3 scripts/kit.py --help` list every command.",
+                "- `python3 scripts/app.py --help` 和 `python3 scripts/kit.py --help` 会列出所有命令。"), ""]
     return "\n".join(out)
 
 
@@ -589,6 +898,7 @@ def cmd_scaffold(args):
     (root / "scripts").mkdir(parents=True)
     for file in ("app.py", "kit.py"):
         shutil.copy2(RUNTIME / file, root / "scripts" / file)
+    bp = {**bp, "lang": args.lang}                      # the engine's defaults follow the skill's language
     (root / "blueprint.json").write_text(json.dumps(bp, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (root / "SKILL.md").write_text(skill_md(bp, args.lang, name), encoding="utf-8")
     emit({"ok": True, "skill": name, "path": str(root),
@@ -649,10 +959,12 @@ def main(argv=None):
     p = sub.add_parser("list"); p.add_argument("--loop", choices=LOOPS); p.add_argument("--region", choices=REGIONS)
     p.add_argument("--lang", choices=("en", "zh"), default="en"); p.set_defaults(fn=cmd_list)
     p = sub.add_parser("find"); p.add_argument("text"); p.add_argument("--lang", choices=("en", "zh"), default="en")
+    p.add_argument("--like", metavar="WHAT_IT_DOES", help="what the app is for, to find the nearest blueprint")
     p.set_defaults(fn=cmd_find)
     p = sub.add_parser("show"); p.add_argument("ref"); p.add_argument("--lang", choices=("en", "zh"), default="en")
     p.add_argument("--json", action="store_true"); p.set_defaults(fn=cmd_show)
-    p = sub.add_parser("fit"); p.add_argument("--value", choices=sorted(FIT), required=True)
+    p = sub.add_parser("fit"); p.add_argument("--value", choices=sorted(FIT))
+    p.add_argument("--values", action="store_true", help="list the values the gate knows")
     p.add_argument("--connector", choices=("yes", "no", "unknown"), default="unknown"); p.set_defaults(fn=cmd_fit)
     p = sub.add_parser("new"); p.add_argument("id"); p.add_argument("--name", required=True)
     p.add_argument("--loop", choices=LOOPS, required=True); p.add_argument("--region", choices=REGIONS, default="GLOBAL")

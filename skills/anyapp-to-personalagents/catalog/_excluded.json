@@ -20,8 +20,8 @@
       },
       "source": "general knowledge",
       "instead": {
-        "en": "Nothing is rebuilt; the agent can draft a message for the person to send, or summarise an export or screenshots the person provides.",
-        "zh": "不做重建；智能体可以替用户起草一条由用户自己发出的消息，或者总结用户提供的导出内容和截图。"
+        "en": "Nothing is rebuilt; the agent can draft a message for the person to send, and summarise an export the person provides. It can read screenshots only if it can read images; if it cannot, ask for the text pasted in.",
+        "zh": "不做重建；智能体可以替用户起草一条由用户自己发出的消息，也可以总结用户提供的导出内容。只有智能体能看图时才能读截图；不能看图就请用户把文字贴进来。"
       }
     },
     {
@@ -96,8 +96,8 @@
       },
       "source": "https://eu.36kr.com/zh/p/4053377095390343",
       "instead": {
-        "en": "Nothing is rebuilt; the agent can plan the week's meals (see xiachufang) or compare options the person pastes in, and the person places the order.",
-        "zh": "不做重建；智能体可以排一周的菜单（见 xiachufang 蓝图），或者比较用户贴进来的选项，下单由用户自己来。"
+        "en": "Nothing is rebuilt; the agent can plan the week's meals (see xiachufang), write a guide for choosing where to eat from public sources (see xiaohongshu), or compare options the person pastes in. The person places the order.",
+        "zh": "不做重建；智能体可以排一周的菜单（见 xiachufang 蓝图），根据公开资料写一份去哪儿吃的攻略（见 xiaohongshu 蓝图），或者比较用户贴进来的选项。下单由用户自己来。"
       }
     },
     {
@@ -257,6 +257,10 @@
       "instead": {
         "en": "Connect the official Amap MCP server and let the agent plan routes with it.",
         "zh": "接上高德官方 MCP，让智能体用它规划路线。"
+      },
+      "how": {
+        "en": "Open the host's connector or MCP settings, search for the vendor's name, and connect the official one. Then ask again and the agent works with the real app.",
+        "zh": "打开宿主的连接器或 MCP 设置，搜索这家厂商的名字，接上官方的那一个。接好后再提同样的请求，智能体就能直接用真正的应用。"
       }
     },
     {
@@ -276,6 +280,10 @@
       "instead": {
         "en": "Connect the official Baidu Maps MCP server.",
         "zh": "接上百度地图官方 MCP。"
+      },
+      "how": {
+        "en": "Open the host's connector or MCP settings, search for the vendor's name, and connect the official one. Then ask again and the agent works with the real app.",
+        "zh": "打开宿主的连接器或 MCP 设置，搜索这家厂商的名字，接上官方的那一个。接好后再提同样的请求，智能体就能直接用真正的应用。"
       }
     },
     {
@@ -297,6 +305,10 @@
       "instead": {
         "en": "Use the official WPS MCP server; documents are also ordinary files that any agent can read and write.",
         "zh": "用 WPS 官方 MCP；文档本身也是普通文件，任何智能体都能直接读写。"
+      },
+      "how": {
+        "en": "Open the host's connector or MCP settings, search for the vendor's name, and connect the official one. Then ask again and the agent works with the real app.",
+        "zh": "打开宿主的连接器或 MCP 设置，搜索这家厂商的名字，接上官方的那一个。接好后再提同样的请求，智能体就能直接用真正的应用。"
       }
     },
     {
@@ -317,6 +329,10 @@
       "instead": {
         "en": "Connect the official Feishu / Lark MCP server.",
         "zh": "接上飞书官方 MCP。"
+      },
+      "how": {
+        "en": "Open the host's connector or MCP settings, search for the vendor's name, and connect the official one. Then ask again and the agent works with the real app.",
+        "zh": "打开宿主的连接器或 MCP 设置，搜索这家厂商的名字，接上官方的那一个。接好后再提同样的请求，智能体就能直接用真正的应用。"
       }
     },
     {
@@ -336,6 +352,10 @@
       "instead": {
         "en": "Connect the official DingTalk MCP server.",
         "zh": "接上钉钉官方 MCP。"
+      },
+      "how": {
+        "en": "Open the host's connector or MCP settings, search for the vendor's name, and connect the official one. Then ask again and the agent works with the real app.",
+        "zh": "打开宿主的连接器或 MCP 设置，搜索这家厂商的名字，接上官方的那一个。接好后再提同样的请求，智能体就能直接用真正的应用。"
       }
     },
     {
@@ -356,6 +376,10 @@
       "instead": {
         "en": "Use the official iFinD MCP for data; placing or changing a trade stays with the person.",
         "zh": "数据用官方 iFinD MCP；下单和改单只能由用户自己来。"
+      },
+      "how": {
+        "en": "Open the host's connector or MCP settings, search for the vendor's name, and connect the official one. Then ask again and the agent works with the real app.",
+        "zh": "打开宿主的连接器或 MCP 设置，搜索这家厂商的名字，接上官方的那一个。接好后再提同样的请求，智能体就能直接用真正的应用。"
       }
     },
     {
@@ -377,6 +401,10 @@
       "instead": {
         "en": "Check Meitu's AI open platform for the MCP service before building anything; if it is not there, a studio blueprint is the right shape.",
         "zh": "先到美图 AI 开放平台确认这个 MCP 服务；如果没有，再按 studio 循环写一份蓝图。"
+      },
+      "how": {
+        "en": "Open the host's connector or MCP settings, search for the vendor's name, and connect the official one. Then ask again and the agent works with the real app.",
+        "zh": "打开宿主的连接器或 MCP 设置，搜索这家厂商的名字，接上官方的那一个。接好后再提同样的请求，智能体就能直接用真正的应用。"
       }
     },
     {
@@ -395,6 +423,10 @@
       "instead": {
         "en": "Connect the official Spotify connector.",
         "zh": "接上 Spotify 官方连接器。"
+      },
+      "how": {
+        "en": "Open the host's connector or MCP settings, search for the vendor's name, and connect the official one. Then ask again and the agent works with the real app.",
+        "zh": "打开宿主的连接器或 MCP 设置，搜索这家厂商的名字，接上官方的那一个。接好后再提同样的请求，智能体就能直接用真正的应用。"
       }
     },
     {
@@ -413,6 +445,10 @@
       "instead": {
         "en": "Use the official connector for recommendations; for audio made for you, see the ximalaya and dedao blueprints.",
         "zh": "推荐用官方连接器；想要为你定制的音频，看 ximalaya 和 dedao 蓝图。"
+      },
+      "how": {
+        "en": "Open the host's connector or MCP settings, search for the vendor's name, and connect the official one. Then ask again and the agent works with the real app.",
+        "zh": "打开宿主的连接器或 MCP 设置，搜索这家厂商的名字，接上官方的那一个。接好后再提同样的请求，智能体就能直接用真正的应用。"
       }
     },
     {
@@ -429,6 +465,10 @@
       "instead": {
         "en": "Connect the official Strava MCP; without a subscription, the keep and nike-run-club blueprints work from what you report.",
         "zh": "接上 Strava 官方 MCP；没有订阅的话，keep 和 nike-run-club 蓝图可以根据你报告的数据来做。"
+      },
+      "how": {
+        "en": "Open the host's connector or MCP settings, search for the vendor's name, and connect the official one. Then ask again and the agent works with the real app.",
+        "zh": "打开宿主的连接器或 MCP 设置，搜索这家厂商的名字，接上官方的那一个。接好后再提同样的请求，智能体就能直接用真正的应用。"
       }
     },
     {
@@ -447,6 +487,10 @@
       "instead": {
         "en": "Use the official ChatGPT app where you have it; elsewhere a ledger blueprint over your own CSV export is the right shape.",
         "zh": "能用 ChatGPT 官方应用就用它；其他地方可以按 ledger 循环，基于你自己导出的 CSV 来做。"
+      },
+      "how": {
+        "en": "Open the host's connector or MCP settings, search for the vendor's name, and connect the official one. Then ask again and the agent works with the real app.",
+        "zh": "打开宿主的连接器或 MCP 设置，搜索这家厂商的名字，接上官方的那一个。接好后再提同样的请求，智能体就能直接用真正的应用。"
       }
     },
     {
@@ -465,6 +509,10 @@
       "instead": {
         "en": "Connect the official YNAB MCP.",
         "zh": "接上 YNAB 官方 MCP。"
+      },
+      "how": {
+        "en": "Open the host's connector or MCP settings, search for the vendor's name, and connect the official one. Then ask again and the agent works with the real app.",
+        "zh": "打开宿主的连接器或 MCP 设置，搜索这家厂商的名字，接上官方的那一个。接好后再提同样的请求，智能体就能直接用真正的应用。"
       }
     },
     {
@@ -483,6 +531,10 @@
       "instead": {
         "en": "Use the official connector for hotels; for a one-person travel guide see the xiaohongshu blueprint.",
         "zh": "订酒店用官方连接器；想要一份为你一个人写的旅行攻略，看 xiaohongshu 蓝图。"
+      },
+      "how": {
+        "en": "Open the host's connector or MCP settings, search for the vendor's name, and connect the official one. Then ask again and the agent works with the real app.",
+        "zh": "打开宿主的连接器或 MCP 设置，搜索这家厂商的名字，接上官方的那一个。接好后再提同样的请求，智能体就能直接用真正的应用。"
       }
     },
     {
@@ -499,6 +551,10 @@
       "instead": {
         "en": "Use the official Quizlet connector; for spaced review of your own material see the anki blueprint.",
         "zh": "用 Quizlet 官方连接器；想对自己的材料做间隔复习，看 anki 蓝图。"
+      },
+      "how": {
+        "en": "Open the host's connector or MCP settings, search for the vendor's name, and connect the official one. Then ask again and the agent works with the real app.",
+        "zh": "打开宿主的连接器或 MCP 设置，搜索这家厂商的名字，接上官方的那一个。接好后再提同样的请求，智能体就能直接用真正的应用。"
       }
     },
     {
@@ -515,6 +571,10 @@
       "instead": {
         "en": "Connect the official Coursera connector.",
         "zh": "接上 Coursera 官方连接器。"
+      },
+      "how": {
+        "en": "Open the host's connector or MCP settings, search for the vendor's name, and connect the official one. Then ask again and the agent works with the real app.",
+        "zh": "打开宿主的连接器或 MCP 设置，搜索这家厂商的名字，接上官方的那一个。接好后再提同样的请求，智能体就能直接用真正的应用。"
       }
     },
     {
@@ -534,6 +594,10 @@
       "instead": {
         "en": "Use the official ChatGPT app where you have it; for a step-by-step tutor with a mistake book see the zuoyebang blueprint.",
         "zh": "能用 ChatGPT 官方应用就用它；想要一步步提示加错题本，看 zuoyebang 蓝图。"
+      },
+      "how": {
+        "en": "Open the host's connector or MCP settings, search for the vendor's name, and connect the official one. Then ask again and the agent works with the real app.",
+        "zh": "打开宿主的连接器或 MCP 设置，搜索这家厂商的名字，接上官方的那一个。接好后再提同样的请求，智能体就能直接用真正的应用。"
       }
     },
     {
@@ -552,6 +616,10 @@
       "instead": {
         "en": "Connect the official Canva connector.",
         "zh": "接上 Canva 官方连接器。"
+      },
+      "how": {
+        "en": "Open the host's connector or MCP settings, search for the vendor's name, and connect the official one. Then ask again and the agent works with the real app.",
+        "zh": "打开宿主的连接器或 MCP 设置，搜索这家厂商的名字，接上官方的那一个。接好后再提同样的请求，智能体就能直接用真正的应用。"
       }
     },
     {
@@ -568,6 +636,10 @@
       "instead": {
         "en": "Connect the official Notion MCP.",
         "zh": "接上 Notion 官方 MCP。"
+      },
+      "how": {
+        "en": "Open the host's connector or MCP settings, search for the vendor's name, and connect the official one. Then ask again and the agent works with the real app.",
+        "zh": "打开宿主的连接器或 MCP 设置，搜索这家厂商的名字，接上官方的那一个。接好后再提同样的请求，智能体就能直接用真正的应用。"
       }
     },
     {
@@ -587,6 +659,10 @@
       "instead": {
         "en": "Connect the official Gmail MCP.",
         "zh": "接上 Gmail 官方 MCP。"
+      },
+      "how": {
+        "en": "Open the host's connector or MCP settings, search for the vendor's name, and connect the official one. Then ask again and the agent works with the real app.",
+        "zh": "打开宿主的连接器或 MCP 设置，搜索这家厂商的名字，接上官方的那一个。接好后再提同样的请求，智能体就能直接用真正的应用。"
       }
     },
     {
@@ -605,6 +681,10 @@
       "instead": {
         "en": "Connect the official Google Maps MCP.",
         "zh": "接上 Google Maps 官方 MCP。"
+      },
+      "how": {
+        "en": "Open the host's connector or MCP settings, search for the vendor's name, and connect the official one. Then ask again and the agent works with the real app.",
+        "zh": "打开宿主的连接器或 MCP 设置，搜索这家厂商的名字，接上官方的那一个。接好后再提同样的请求，智能体就能直接用真正的应用。"
       }
     },
     {
@@ -621,6 +701,10 @@
       "instead": {
         "en": "Use the official Pinterest MCP for business data; a personal board is still made by hand in the app.",
         "zh": "商业数据用 Pinterest 官方 MCP；个人画板还是在 App 里手动做。"
+      },
+      "how": {
+        "en": "Open the host's connector or MCP settings, search for the vendor's name, and connect the official one. Then ask again and the agent works with the real app.",
+        "zh": "打开宿主的连接器或 MCP 设置，搜索这家厂商的名字，接上官方的那一个。接好后再提同样的请求，智能体就能直接用真正的应用。"
       }
     },
     {
@@ -639,6 +723,10 @@
       "instead": {
         "en": "Connect the official AllTrails connector.",
         "zh": "接上 AllTrails 官方连接器。"
+      },
+      "how": {
+        "en": "Open the host's connector or MCP settings, search for the vendor's name, and connect the official one. Then ask again and the agent works with the real app.",
+        "zh": "打开宿主的连接器或 MCP 设置，搜索这家厂商的名字，接上官方的那一个。接好后再提同样的请求，智能体就能直接用真正的应用。"
       }
     },
     {
@@ -657,6 +745,10 @@
       "instead": {
         "en": "Connect the official AccuWeather connector; the moji-weather blueprint turns any forecast into a brief for your own day.",
         "zh": "接上 AccuWeather 官方连接器；moji-weather 蓝图可以把任意预报变成针对你这一天的简报。"
+      },
+      "how": {
+        "en": "Open the host's connector or MCP settings, search for the vendor's name, and connect the official one. Then ask again and the agent works with the real app.",
+        "zh": "打开宿主的连接器或 MCP 设置，搜索这家厂商的名字，接上官方的那一个。接好后再提同样的请求，智能体就能直接用真正的应用。"
       }
     },
     {
@@ -675,6 +767,10 @@
       "instead": {
         "en": "Connect the official Evernote MCP.",
         "zh": "接上 Evernote 官方 MCP。"
+      },
+      "how": {
+        "en": "Open the host's connector or MCP settings, search for the vendor's name, and connect the official one. Then ask again and the agent works with the real app.",
+        "zh": "打开宿主的连接器或 MCP 设置，搜索这家厂商的名字，接上官方的那一个。接好后再提同样的请求，智能体就能直接用真正的应用。"
       }
     },
     {
@@ -691,6 +787,10 @@
       "instead": {
         "en": "Connect the official Todoist MCP.",
         "zh": "接上 Todoist 官方 MCP。"
+      },
+      "how": {
+        "en": "Open the host's connector or MCP settings, search for the vendor's name, and connect the official one. Then ask again and the agent works with the real app.",
+        "zh": "打开宿主的连接器或 MCP 设置，搜索这家厂商的名字，接上官方的那一个。接好后再提同样的请求，智能体就能直接用真正的应用。"
       }
     },
     {
@@ -711,6 +811,10 @@
       "instead": {
         "en": "Use the official CapCut plugin where it is offered; elsewhere the jianying blueprint makes a rough cut with ffmpeg.",
         "zh": "能用 CapCut 官方插件就用它；其他地方可以用 jianying 蓝图，靠 ffmpeg 出粗剪。"
+      },
+      "how": {
+        "en": "Open the host's connector or MCP settings, search for the vendor's name, and connect the official one. Then ask again and the agent works with the real app.",
+        "zh": "打开宿主的连接器或 MCP 设置，搜索这家厂商的名字，接上官方的那一个。接好后再提同样的请求，智能体就能直接用真正的应用。"
       }
     },
     {
@@ -729,6 +833,10 @@
       "instead": {
         "en": "Connect the official Adobe connector.",
         "zh": "接上 Adobe 官方连接器。"
+      },
+      "how": {
+        "en": "Open the host's connector or MCP settings, search for the vendor's name, and connect the official one. Then ask again and the agent works with the real app.",
+        "zh": "打开宿主的连接器或 MCP 设置，搜索这家厂商的名字，接上官方的那一个。接好后再提同样的请求，智能体就能直接用真正的应用。"
       }
     }
   ]

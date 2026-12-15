@@ -733,5 +733,199 @@ class Kit(Base):
         self.assertGreater(Path(result["out"]).stat().st_size, 500)
 
 
+
+class KitScripts(Base):
+    """What a script means before any voice engine is involved."""
+
+    def script(self, text, name="script.md"):
+        path = self.tmp / name
+        path.write_text(text, encoding="utf-8")
+        return path
+
+    def test_a_colon_in_a_sentence_is_not_a_speaker(self):
+        kit = load_kit()
+        solo = kit.parse_script(self.script("# 第三集\n\n今天聊潮汐。\n举个例子：钱塘江大潮。\n注意：这句也要读。\n"))
+        self.assertEqual([i["speaker"] for i in solo], [None, None, None])
+        self.assertEqual(solo[1]["text"], "举个例子：钱塘江大潮。")
+        talk = kit.parse_script(self.script("A: Welcome.\nB: Hello.\nA: For example: tides.\n", "talk.md"))
+        self.assertEqual([(i["speaker"], i["text"]) for i in talk],
+                         [("A", "Welcome."), ("B", "Hello."), ("A", "For example: tides.")])
+        named = kit.parse_script(self.script("Host: One line only.\nThen plain text.\nAnd more.\nAnd more.\n", "n.md"),
+                                 declared=["Host"])
+        self.assertEqual(named[0], {"speaker": "Host", "text": "One line only."})
+        front = kit.parse_script(self.script("---\nspeakers: 主持, 嘉宾\n---\n主持：开场。\n正文一。\n正文二。\n正文三。\n", "f.md"))
+        self.assertEqual(front[0], {"speaker": "主持", "text": "开场。"})
+
+    def test_pauses_and_cues_are_read_from_the_script(self):
+        kit = load_kit()
+        items = kit.parse_script(self.script("One.\n\nTwo.\n[pause 8]\n[停顿 2.5]\n<!-- pause 3 -->\n[at 05:00]\nThree.\n"),
+                                 gap=0.4)
+        self.assertEqual(items, [{"speaker": None, "text": "One."}, {"pause": 0.4}, {"speaker": None, "text": "Two."},
+                                 {"pause": 8.0}, {"pause": 2.5}, {"pause": 3.0}, {"at": 300.0},
+                                 {"speaker": None, "text": "Three."}])
+        data = self.script(json.dumps([{"text": "Breathe in."}, {"pause": 4}, {"speaker": "B", "text": "Out."}]), "s.json")
+        self.assertEqual(kit.parse_script(data)[1], {"pause": 4.0})
+
+    def test_estimate_needs_no_engine(self):
+        path = self.script("慢慢吸气。\n[pause 10]\n慢慢呼气。\n")
+        result = self.kit("tts", "--in", path, "--out", self.tmp / "calm.mp3", "--estimate",
+                          env={"ANYAPP_TTS_BACKENDS": "none"})
+        self.assertTrue(result["estimate"])
+        self.assertEqual(result["pauses"], {"count": 1, "seconds": 10.0})
+        self.assertGreater(result["seconds"], 10)
+        self.assertFalse((self.tmp / "calm.mp3").exists())
+        slow = self.kit("tts", "--in", path, "--out", self.tmp / "calm.mp3", "--estimate", "--rate", "0.5")
+        self.assertGreater(slow["seconds"], result["seconds"])
+
+    def test_text_fallback_keeps_pauses_and_guesses_length(self):
+        path = self.script("Easy pace.\n[pause 30]\n[at 02:00]\nPick it up.\n")
+        result = self.kit("tts", "--in", path, "--out", self.tmp / "run.mp3", env={"ANYAPP_TTS_BACKENDS": "none"})
+        text = Path(result["out"]).read_text(encoding="utf-8")
+        self.assertIn("[pause 30]", text)
+        self.assertIn("[at 02:00]", text)
+        self.assertGreaterEqual(result["estimated_seconds"], 120)
+
+    def test_language_is_not_guessed_wrong_in_silence(self):
+        path = self.script("La cuenta, por favor. ¿Dónde está el baño?\n")
+        guessed = self.kit("tts", "--in", path, "--out", self.tmp / "es.mp3", env={"ANYAPP_TTS_BACKENDS": "none"})
+        self.assertEqual(guessed["lang"], "en")
+        self.assertIn("--lang", guessed["warnings"][0])
+        told = self.kit("tts", "--in", path, "--out", self.tmp / "es.mp3", "--lang", "es",
+                        env={"ANYAPP_TTS_BACKENDS": "none"})
+        self.assertEqual(told["lang"], "es")
+        self.assertNotIn("warnings", told)
+        kit = load_kit()
+        self.assertTrue(kit.can_speak("edge-tts", "es") and kit.can_speak("piper", "es"))
+        self.assertFalse(kit.can_speak("sherpa-onnx", "es"))
+
+    def test_a_one_voice_model_is_wrapped_not_broken(self):
+        kit = load_kit()
+
+        class Clip:
+            samples, sample_rate = [0.0] * 800, 8000
+
+        class OneVoice:
+            num_speakers = 1
+
+            def generate(self, text, sid, speed):
+                self.asked = sid
+                return Clip()
+
+        engine = OneVoice()
+        kit._SHERPA["tts"] = engine
+        try:
+            args = type("Args", (), {"rate": 1.0})()
+            made = kit.synth_sherpa("hello", 1, "en", self.tmp / "b", args)
+            self.assertEqual(engine.asked, 0)
+            self.assertTrue(made.is_file())
+            self.assertEqual(kit._SHERPA.get("short_of_voices"), 1)
+        finally:
+            kit._SHERPA.clear()
+
+    def test_silence_matches_the_voice_it_joins(self):
+        kit = load_kit()
+        voice = self.tmp / "voice.wav"
+        with wave.open(str(voice), "wb") as wav:
+            wav.setnchannels(1)
+            wav.setsampwidth(2)
+            wav.setframerate(16000)
+            wav.writeframes(b"\x01\x00" * 16000)
+        quiet = kit.make_silence(2.5, voice, self.tmp / "gap")
+        self.assertEqual(kit.media_seconds(quiet), 2.5)
+        os.environ["ANYAPP_NO_FFMPEG"] = "1"
+        self.addCleanup(os.environ.pop, "ANYAPP_NO_FFMPEG", None)
+        joined = kit.join_audio([voice, quiet, voice], self.tmp / "all.wav")
+        self.assertEqual(kit.media_seconds(joined), 4.5)
+
+    def test_formats_show_a_working_example_for_each_renderer(self):
+        formats = self.kit("formats")
+        self.assertEqual(set(formats), {"tts", "page", "deck", "ics", "cards", "video", "feed"})
+        self.assertEqual(list(self.kit("formats", "ics")), ["ics"])
+        self.assertIn("error", self.fails(KIT, "formats", "teleport"))
+        tts = self.kit("tts", "--in", self.script(formats["tts"]["example"]), "--out", self.tmp / "a.mp3", "--estimate")
+        self.assertEqual((tts["segments"], tts["speakers"], tts["pauses"]["count"]), (2, [], 1))
+        page = self.kit("page", "--in", self.script(formats["page"]["example"], "p.md"), "--out", self.tmp / "p.html")
+        self.assertEqual((page["cards"], page["checklist"]), (1, 1))
+        deck = self.script(json.dumps(formats["deck"]["example"]), "d.json")
+        self.assertEqual(self.kit("deck", "--in", deck, "--out", self.tmp / "d")["cards"], 1)
+        ics = self.script(json.dumps(formats["ics"]["example"]), "e.json")
+        self.assertEqual(self.kit("ics", "--in", ics, "--out", self.tmp / "e.ics")["events"], 1)
+        feed = self.script(json.dumps(formats["feed"]["example"], ensure_ascii=False), "f.json")
+        self.assertEqual(self.kit("feed", "--in", feed, "--out", self.tmp / "feed.xml")["items"], 1)
+
+
+class KitPages(Base):
+    def test_markdown_tables_lists_and_links(self):
+        source = self.tmp / "week.md"
+        source.write_text("# Week 3\n\nOpening with **bold**, *soft*, `code` and a [link](https://example.org/a?b=1).\n"
+                          "Second line, see https://example.org/plan.\n\n## Sessions\n1. Tuesday easy\n2. Thursday hard\n\n"
+                          "| Day | Minutes |\n|---|---|\n| Tue | 30 |\n| Thu | 45 |\n\n- loose <b>item</b>\n"
+                          "- [bad](javascript:alert(1))\n", encoding="utf-8")
+        result = self.kit("page", "--in", source, "--out", self.tmp / "week.html")
+        page = parse_html(result["out"])
+        self.assertEqual((page.count("ol"), page.count("table"), page.count("th"), page.count("td")), (1, 1, 2, 4))
+        self.assertEqual((page.count("strong"), page.count("em"), page.count("code"), page.count("b")), (1, 1, 1, 0))
+        links = [a["href"] for t, a in page.tags if t == "a"]
+        self.assertEqual(links, ["https://example.org/a?b=1", "https://example.org/plan"])
+        self.assertIn("[bad](javascript:alert(1))", "".join(page.text))
+
+    def test_audio_is_linked_from_where_the_page_sits(self):
+        site = self.tmp / "site"
+        (site / "audio").mkdir(parents=True)
+        (site / "audio" / "ep1.mp3").write_bytes(b"ID3" + b"\x00" * 64)
+        (self.tmp / "elsewhere.mp3").write_bytes(b"ID3")
+        source = self.tmp / "p.md"
+        source.write_text("# Ep 1\n\nNotes.\n", encoding="utf-8")
+        near = self.kit("page", "--in", source, "--out", site / "index.html", "--audio", site / "audio" / "ep1.mp3")
+        self.assertEqual(near["audio"], "audio/ep1.mp3")
+        self.assertNotIn("warnings", near)
+        self.assertEqual(dict(parse_html(near["out"]).tags)["audio"]["src"], "audio/ep1.mp3")
+        far = self.kit("page", "--in", source, "--out", site / "index.html", "--audio", self.tmp / "elsewhere.mp3")
+        self.assertEqual(far["audio"], "../elsewhere.mp3")
+        self.assertIn("--embed-audio", far["warnings"][0])
+        one = self.kit("page", "--in", source, "--out", site / "one.html", "--audio",
+                       site / "audio" / "ep1.mp3", "--embed-audio")
+        self.assertEqual(one["audio"], "embedded")
+        self.assertTrue(dict(parse_html(one["out"]).tags)["audio"]["src"].startswith("data:audio/mpeg;base64,"))
+        self.assertIn("error", self.fails(KIT, "page", "--in", source, "--out", site / "x.html",
+                                          "--audio", site / "missing.mp3", "--embed-audio"))
+
+    def test_deck_from_the_engine_cards_with_examples(self):
+        source = self.tmp / "cards.json"
+        source.write_text(json.dumps({"cards": [
+            {"id": "c1", "front": "la cuenta", "back": "the bill", "tag": "food", "example": "La cuenta, <por> favor.",
+             "box": 1, "due": "2026-03-03", "source": "menu photo"},
+            {"id": "c2", "front": "el tren", "back": "the train", "tag": "travel"}]}), encoding="utf-8")
+        result = self.kit("deck", "--in", source, "--out", self.tmp / "es.tsv", "--title", "Week 1")
+        lines = Path(result["tsv"]).read_text(encoding="utf-8").splitlines()
+        self.assertEqual(lines[1], "#html:true")
+        self.assertEqual(lines[3].split("\t"), ["la cuenta", "the bill<br><i>La cuenta, &lt;por&gt; favor.</i>", "food"])
+        sheet = parse_html(result["sheet"])
+        self.assertEqual((sheet.count("tr"), sheet.count("i"), sheet.count("small")), (2, 1, 1))
+        self.assertIn("Week 1", "".join(sheet.text))
+        self.assertEqual(self.kit("deck", "--in", source, "--out", self.tmp / "food", "--tag", "food")["cards"], 1)
+        self.assertIn("error", self.fails(KIT, "deck", "--in", source, "--out", self.tmp / "none", "--tag", "nope"))
+        tsv = self.tmp / "in.tsv"
+        tsv.write_text("#separator:tab\nword\tmeaning\ttag\tan example\n", encoding="utf-8")
+        self.assertIn("<i>an example</i>", Path(self.kit("deck", "--in", tsv, "--out", self.tmp / "t")["tsv"]).read_text())
+
+    def test_ics_repeat_and_reminder(self):
+        source = self.tmp / "events.json"
+        source.write_text(json.dumps({"events": [{"title": "Easy run", "start": "2026-03-03T07:00", "minutes": 30,
+                                                  "repeat": "weekdays", "alarm_minutes": 15}]}))
+        text = Path(self.kit("ics", "--in", source, "--out", self.tmp / "run.ics")["out"]).read_text(encoding="utf-8")
+        self.assertIn("RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR", text)
+        self.assertIn("BEGIN:VALARM\nACTION:DISPLAY\nDESCRIPTION:Easy run\nTRIGGER:-PT15M\nEND:VALARM", text)
+
+    def test_feed_without_an_address_says_so(self):
+        source = self.tmp / "feed.json"
+        source.write_text(json.dumps({"title": "Mine", "items": [{"title": "One", "file": "ep1.mp3"}]}))
+        result = self.kit("feed", "--in", source, "--out", self.tmp / "feed.xml")
+        self.assertTrue(result["degraded"])
+        self.assertIn("--base-url", result["reason"])
+        self.assertNotIn("about:blank", Path(result["out"]).read_text(encoding="utf-8"))
+        ET.parse(result["out"])
+
+
 if __name__ == "__main__":
     unittest.main()

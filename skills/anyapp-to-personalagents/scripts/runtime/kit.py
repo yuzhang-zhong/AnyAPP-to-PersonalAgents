@@ -5,14 +5,20 @@ Standard library plus optional extras (Pillow, edge-tts, sherpa-onnx, ffmpeg).
 Each command prints one JSON object. A missing tool never crashes a pipeline:
 the result says ``"degraded": true`` with a reason and the command exits 0.
 
+  formats [COMMAND]                           a complete input example for each renderer
   caps  [--have web,image,...] [--save DIR]   what this machine and agent can do
-  tts   --in SCRIPT --out FILE [--lang zh|en] [--voice V] [--voices A=v1,B=v2]
-        speech from a text file or a speaker-tagged script ("A: ...", "B: ...")
+  tts   --in SCRIPT --out FILE [--lang CODE] [--voice V] [--voices A=v1,B=v2]
+        [--estimate | --sample] [--gap S] [--no-normalize] [--force]
+        speech from a text file. A line is spoken exactly as written; "A: ..." and
+        "B: ..." are speakers only in a script that uses such tags throughout.
+        "[pause 8]" on its own line is 8 seconds of silence; "[at 05:00]" waits until
+        that clock time; a blank line is a short gap.
         backends in order: edge-tts, sherpa-onnx, piper, say, espeak-ng, espeak
         none available: writes <out>.read-aloud.txt and carries on
-  page  --in FILE.json|.md --out FILE.html [--audio FILE]   one self-contained page
-  deck  --in CARDS.json|.tsv --out NAME        Anki TSV plus a printable sheet
-  ics   --in EVENTS.json --out FILE.ics        calendar events
+  page  --in FILE.json|.md --out FILE.html [--audio FILE] [--embed-audio]
+        one self-contained page: headings, lists, tables, links, cards, checklist
+  deck  --in CARDS.json|.tsv --out NAME [--tag T]   Anki TSV plus a printable sheet
+  ics   --in EVENTS.json --out FILE.ics        calendar events, repeats and reminders
   cards --in CARDS.json|.md --out DIR          text cards as PNG (needs Pillow)
   video --images A.png B.png --out FILE.mp4 [--audio FILE]   slideshow (needs ffmpeg)
   feed  --in FEED.json --out feed.xml [--base-url URL]       RSS 2.0 for audio
@@ -43,7 +49,21 @@ from xml.sax.saxutils import escape as xml_escape, quoteattr
 TTS_ORDER = ("edge-tts", "sherpa-onnx", "piper", "say", "espeak-ng", "espeak")
 DECLARABLE = ("web", "browser", "image", "vision", "schedule", "message", "ocr", "tts")
 EDGE_VOICES = {"zh": ("zh-CN-XiaoxiaoNeural", "zh-CN-YunxiNeural"),
-               "en": ("en-US-AriaNeural", "en-US-GuyNeural")}
+               "en": ("en-US-AriaNeural", "en-US-GuyNeural"),
+               "es": ("es-ES-ElviraNeural", "es-ES-AlvaroNeural"),
+               "fr": ("fr-FR-DeniseNeural", "fr-FR-HenriNeural"),
+               "de": ("de-DE-KatjaNeural", "de-DE-ConradNeural"),
+               "ja": ("ja-JP-NanamiNeural", "ja-JP-KeitaNeural"),
+               "ko": ("ko-KR-SunHiNeural", "ko-KR-InJoonNeural"),
+               "pt": ("pt-BR-FranciscaNeural", "pt-BR-AntonioNeural"),
+               "it": ("it-IT-ElsaNeural", "it-IT-DiegoNeural"),
+               "ru": ("ru-RU-SvetlanaNeural", "ru-RU-DmitryNeural"),
+               "ar": ("ar-SA-ZariyahNeural", "ar-SA-HamedNeural"),
+               "hi": ("hi-IN-SwaraNeural", "hi-IN-MadhurNeural")}
+# Characters per second at normal speed, for sizing a script before it is voiced.
+PACE = {"zh": 4.5, "ja": 7.0, "ko": 6.0}
+PACE_DEFAULT = 15.0
+LOUDNORM = "loudnorm=I=-16:TP=-1.5:LRA=11"
 FONT_PATHS = (
     "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
     "/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc",
@@ -67,6 +87,10 @@ LATIN_FONTS = (
 )
 CJK = re.compile(r"[\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef]")
 SPEAKER = re.compile(r"^\s*\*{0,2}([A-Za-z\u4e00-\u9fff][\w\u4e00-\u9fff ]{0,15}?)\*{0,2}\s*[:：]\*{0,2}\s*(.+)$")
+PAUSE = re.compile(r"^(?:\[\s*(?:pause|silence|停顿|静音)\s*[:：]?\s*(\d+(?:\.\d+)?)\s*(?:s|sec|seconds|秒)?\s*\]"
+                   r"|<!--\s*pause\s+(\d+(?:\.\d+)?)\s*-->)$", re.I)
+AT = re.compile(r"^\[\s*(?:at|@)\s*(?:(\d{1,2}):)?(\d{1,3}):(\d{2})\s*\]$", re.I)
+ACCENTED = re.compile(r"[ñáéíóúüçàèìòùâêîôûäößãõœ¿¡]", re.I)
 
 
 class Fail(Exception):
@@ -202,26 +226,80 @@ def cmd_caps(args):
 
 # ---------------------------------------------------------------- tts
 
-def parse_script(path):
-    """Segments [{speaker, text}] from JSON, or from text with optional "A: ..." tags."""
+def spoken(text):
+    """Strip markdown that should not be read out."""
+    return re.sub(r"[*_`]+", "", re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", text)).strip()
+
+
+def parse_script(path, declared=(), gap=0.0):
+    """Items in order: {"speaker", "text"}, {"pause": seconds} or {"at": clock seconds}.
+
+    A line is spoken as written. Its "Name:" prefix is a speaker only when the name was
+    declared (--voices, --speakers, or `speakers:` in the front matter) or when the script
+    is plainly a dialogue: some tag repeats, there are at most four, and tagged lines are
+    at least a third of all lines. So "For example: ..." in a one-host script stays whole.
+    """
     raw = read_text(path)
     if Path(path).suffix.lower() == ".json":
         data = json.loads(raw)
         rows = data.get("segments", []) if isinstance(data, dict) else data
-        return [{"speaker": r.get("speaker"), "text": str(r["text"]).strip()}
-                for r in rows if isinstance(r, dict) and str(r.get("text", "")).strip()]
-    body = re.sub(r"\A---\n.*?\n---\n", "", raw, flags=re.S)
-    segments = []
-    for line in body.splitlines():
+        items = []
+        for row in rows:
+            if not isinstance(row, dict):
+                continue
+            if row.get("pause") is not None:
+                items.append({"pause": float(row["pause"])})
+            elif row.get("at") is not None:
+                items.append({"at": float(row["at"])})
+            elif str(row.get("text", "")).strip():
+                items.append({"speaker": row.get("speaker"), "text": str(row["text"]).strip()})
+        return items
+    declared = {d.strip() for d in declared if d and d.strip()}
+    front = re.match(r"\A---\n(.*?)\n---\n", raw, flags=re.S)
+    if front:
+        named = re.search(r"^speakers\s*[:：]\s*(.+)$", front.group(1), flags=re.M | re.I)
+        if named:
+            declared |= {n.strip() for n in re.split(r"[,，、]", named.group(1)) if n.strip()}
+    rows, blank = [], False
+    for line in (raw[front.end():] if front else raw).splitlines():
         line = line.strip()
-        if not line or line.startswith(("#", "```", "<!--", "---", ">")):
+        pause, at = PAUSE.match(line), AT.match(line)
+        if pause:
+            rows.append(("pause", float(pause.group(1) or pause.group(2))))
+        elif at:
+            rows.append(("at", int(at.group(1) or 0) * 3600 + int(at.group(2)) * 60 + int(at.group(3))))
+        elif not line:
+            blank = True
             continue
-        match = SPEAKER.match(line)
-        speaker, text = (match.group(1).strip(), match.group(2)) if match else (None, line)
-        text = re.sub(r"[*_`]+", "", re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", text)).strip()
-        if text:
-            segments.append({"speaker": speaker, "text": text})
-    return segments
+        elif line.startswith(("#", "```", "<!--", "---", ">")):
+            continue
+        else:
+            if blank and rows and rows[-1][0] == "line":
+                rows.append(("gap", gap))
+            match = SPEAKER.match(line)
+            rows.append(("line", match.group(1).strip() if match else None,
+                         match.group(2) if match else None, line))
+        blank = False
+    lines = [r for r in rows if r[0] == "line"]
+    counts = {}
+    for row in lines:
+        if row[1]:
+            counts[row[1]] = counts.get(row[1], 0) + 1
+    dialogue = (any(n >= 2 for n in counts.values()) and len(counts) <= 4
+                and sum(counts.values()) * 3 >= len(lines))
+    real = declared | (set(counts) if dialogue else set())
+    items = []
+    for row in rows:
+        if row[0] == "line":
+            speaker = row[1] if row[1] in real else None
+            text = spoken(row[2] if speaker else row[3])
+            if text:
+                items.append({"speaker": speaker, "text": text})
+        elif row[0] == "at":
+            items.append({"at": float(row[1])})
+        elif row[1] > 0:
+            items.append({"pause": float(row[1])})
+    return items
 
 
 def voice_for(speaker, order, lang, args):
@@ -237,7 +315,7 @@ def voice_for(speaker, order, lang, args):
 def synth_edge(text, voice, lang, out, args):
     import asyncio
     import edge_tts
-    name = voice if isinstance(voice, str) else EDGE_VOICES.get(lang, EDGE_VOICES["en"])[voice]
+    name = voice if isinstance(voice, str) else EDGE_VOICES.get(lang[:2], EDGE_VOICES["en"])[voice]
     path = out.with_suffix(".mp3")
     asyncio.run(edge_tts.Communicate(text, name).save(str(path)))
     return path
@@ -270,7 +348,12 @@ def synth_sherpa(text, voice, lang, out, args):
     import array
     sid = int(voice) if isinstance(voice, int) or str(voice).isdigit() else 0
     sid += int(os.environ.get("ANYAPP_SHERPA_SID", "0") or 0) if not isinstance(voice, str) else 0
-    audio = sherpa_engine().generate(text, sid=sid, speed=args.rate)
+    engine = sherpa_engine()
+    voices = int(getattr(engine, "num_speakers", 0) or 0)
+    if voices and sid >= voices:  # a model with fewer voices than the script has speakers
+        _SHERPA["short_of_voices"] = voices
+        sid %= voices
+    audio = engine.generate(text, sid=sid, speed=args.rate)
     pcm = array.array("h", (max(-32768, min(32767, int(s * 32767))) for s in audio.samples))
     if sys.byteorder == "big":
         pcm.byteswap()
@@ -296,7 +379,7 @@ def synth_cli(builder):
 
 def espeak_cmd(binary):
     def build(text, voice, lang, path):
-        name = voice if isinstance(voice, str) else ({"zh": "cmn" if binary == "espeak-ng" else "zh"}.get(lang, "en"))
+        name = voice if isinstance(voice, str) else ("cmn" if lang == "zh" and binary == "espeak-ng" else lang)
         return [binary, "-v", name, "-w", str(path), text], None
     return build
 
@@ -315,7 +398,52 @@ SYNTH = {
 }
 
 
-def join_audio(parts, out):
+def audio_format(path):
+    """(sample rate, channels) of an audio file, or (24000, 1) when it cannot be read."""
+    path = Path(path)
+    if path.suffix.lower() == ".wav":
+        try:
+            with wave.open(str(path), "rb") as wav:
+                return wav.getframerate(), wav.getnchannels()
+        except (wave.Error, EOFError):
+            pass
+    if which("ffprobe"):
+        done = run(["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries",
+                    "stream=sample_rate,channels", "-of", "csv=p=0", str(path)])
+        cells = done.stdout.decode().strip().split(",")
+        if len(cells) >= 2 and cells[0].isdigit() and cells[1].isdigit():
+            return int(cells[0]), int(cells[1])
+    return 24000, 1
+
+
+def make_silence(seconds, like, path):
+    """Silence in the same format as `like`, so it joins cleanly. None when it cannot be made."""
+    like, path = Path(like), Path(path)
+    if like.suffix.lower() == ".wav":
+        with wave.open(str(like), "rb") as src:
+            params = src.getparams()
+        out = path.with_suffix(".wav")
+        with wave.open(str(out), "wb") as dst:
+            dst.setparams(params)
+            frame = b"\x00" * (params.sampwidth * params.nchannels)
+            left = int(round(seconds * params.framerate))
+            while left > 0:
+                chunk = min(left, params.framerate)
+                dst.writeframes(frame * chunk)
+                left -= chunk
+        return out
+    if which("ffmpeg"):
+        rate, channels = audio_format(like)
+        out = path.with_suffix(like.suffix)
+        done = run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i",
+                    f"anullsrc=r={rate}:cl={'mono' if channels == 1 else 'stereo'}",
+                    "-t", f"{seconds:.3f}", str(out)])
+        if done.returncode == 0 and out.is_file():
+            return out
+    return None
+
+
+def join_audio(parts, out, normalize=False):
     """Join segment files into `out`. ffmpeg when present, else stdlib for wav/mp3."""
     out = Path(out)
     if which("ffmpeg"):
@@ -325,8 +453,9 @@ def join_audio(parts, out):
                                encoding="utf-8")
             codec = {".mp3": ["-c:a", "libmp3lame", "-q:a", "4"], ".wav": ["-c:a", "pcm_s16le"],
                      ".m4a": ["-c:a", "aac", "-b:a", "128k"]}.get(out.suffix.lower(), [])
+            tune = ["-af", LOUDNORM, "-ar", str(audio_format(parts[0])[0])] if normalize else []
             done = run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(listing),
-                        "-vn"] + codec + [str(out)])
+                        "-vn"] + tune + codec + [str(out)])
         if done.returncode == 0 and out.is_file():
             return out
     kinds = {p.suffix.lower() for p in parts}
@@ -348,37 +477,149 @@ def join_audio(parts, out):
     return out
 
 
+def can_speak(backend, lang):
+    """Can this backend pronounce this language? Unknown engines get the benefit of the doubt."""
+    if backend == "edge-tts":
+        return lang[:2] in EDGE_VOICES
+    if backend == "sherpa-onnx":
+        return lang[:2] in [c.strip() for c in os.environ.get("ANYAPP_SHERPA_LANGS", "zh,en").split(",")]
+    return True
+
+
+def pace(lang, rate):
+    return PACE.get(lang[:2], PACE_DEFAULT) * (rate or 1.0)
+
+
+def voice_items(items, backend, lang, order, out, args, warnings):
+    """Speak every line, make every silence, join. Returns (file, seconds of silence, normalized)."""
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        sequence, clock, first, silent = [], 0.0, None, 0.0
+        for index, item in enumerate(items):
+            if "text" in item:
+                part = SYNTH[backend](item["text"], voice_for(item["speaker"], order, lang, args), lang,
+                                      tmp / f"seg{index:04d}", args)
+                first = first or part
+                length = media_seconds(part)
+                if length is not None and length < 0.3 and len(item["text"]) > 3:
+                    warnings.append(f"line {index + 1} came out {length:.2f} s long, probably not spoken: "
+                                    + item["text"][:40])
+                clock = None if clock is None or length is None else clock + length
+                sequence.append(part)
+            else:
+                if "at" in item:
+                    if clock is None:
+                        warnings.append("[at] needs audio lengths; install ffmpeg (ffprobe) for this voice engine")
+                        continue
+                    wait = item["at"] - clock
+                    if wait < 0:
+                        warnings.append(f"the cue at {int(item['at'] // 60):02d}:{int(item['at'] % 60):02d} "
+                                        f"starts {-wait:.0f} s late: the lines before it run long")
+                        continue
+                else:
+                    wait = item["pause"]
+                if wait > 0:
+                    sequence.append(("silence", wait))
+                    silent += wait
+                    clock = None if clock is None else clock + wait
+        if first is None:
+            raise RuntimeError("nothing was voiced")
+        parts = []
+        for index, entry in enumerate(sequence):
+            if isinstance(entry, tuple):
+                quiet = make_silence(entry[1], first, tmp / f"gap{index:04d}")
+                if quiet is None:
+                    warnings.append("pauses were skipped: this voice engine writes mp3 and ffmpeg is missing")
+                    silent -= entry[1]
+                    continue
+                entry = quiet
+            parts.append(entry)
+        normalize = bool(which("ffmpeg")) and not args.no_normalize
+        return join_audio(parts, out, normalize=normalize), round(silent, 2), normalize
+
+
 def cmd_tts(args):
-    segments = parse_script(args.input)
+    mapping = dict(pair.split("=", 1) for pair in (args.voices or "").split(",") if "=" in pair)
+    declared = list(mapping) + (args.speakers or "").split(",")
+    items = parse_script(args.input, declared, args.gap)
+    segments = [i for i in items if "text" in i]
     if not segments:
         raise Fail("the script has no speakable lines")
     out = Path(args.out)
-    out.parent.mkdir(parents=True, exist_ok=True)
     chars = sum(len(s["text"]) for s in segments)
-    lang = args.lang or ("zh" if CJK.search(" ".join(s["text"] for s in segments)) else "en")
+    everything = " ".join(s["text"] for s in segments)
+    lang = (args.lang or ("zh" if CJK.search(everything) else "en")).lower()
+    warnings = []
+    if not args.lang and lang == "en" and ACCENTED.search(everything):
+        warnings.append("the script has accented letters and no --lang: it will be read with an English "
+                        "voice. Pass --lang es, fr, de, pt ... for the right one.")
     order = []
     for seg in segments:
         if seg["speaker"] and seg["speaker"] not in order:
             order.append(seg["speaker"])
+    marked = [i for i in items if "pause" in i]
+    base = {"segments": len(segments), "chars": chars, "lang": lang, "speakers": order,
+            "pauses": {"count": len(marked), "seconds": round(sum(i["pause"] for i in marked), 2)}}
+    last_cue = max([i["at"] for i in items if "at" in i] or [0])
+    guess = round(max(chars / pace(lang, args.rate) + base["pauses"]["seconds"], last_cue), 1)
+    if args.estimate:
+        return dict(base, ok=True, estimate=True, seconds=guess, chars_per_minute=round(pace(lang, args.rate) * 60),
+                    note="A guess from typical pace. `--sample` voices the opening and measures this engine.")
+    if args.sample:
+        budget, kept = (70 if lang[:2] in PACE else 220), []
+        for seg in segments:
+            kept.append(seg)
+            budget -= len(seg["text"])
+            if budget <= 0:
+                break
+        items, out = kept, out.with_name(out.stem + ".sample" + out.suffix)
+    out.parent.mkdir(parents=True, exist_ok=True)
     errors = {}
     for backend in tts_backends():
-        with tempfile.TemporaryDirectory() as tmp:
-            try:
-                parts = [SYNTH[backend](seg["text"], voice_for(seg["speaker"], order, lang, args), lang,
-                                        Path(tmp) / f"seg{index:04d}", args)
-                         for index, seg in enumerate(segments)]
-                final = join_audio(parts, out)
-            except Exception as exc:  # a broken backend must not stop the pipeline
-                errors[backend] = str(exc)[:300]
-                continue
-        return {"ok": True, "backend": backend, "out": str(final), "segments": len(segments),
-                "chars": chars, "lang": lang, "speakers": order, "seconds": media_seconds(final),
-                "tried": errors}
-    lines = [(f"{s['speaker']}: " if s["speaker"] else "") + s["text"] for s in segments]
+        if not can_speak(backend, lang) and not args.force:
+            errors[backend] = f"this engine does not speak {lang}; --force uses it anyway, with the wrong accent"
+            continue
+        if not can_speak(backend, lang):
+            warnings.append(f"{backend} does not speak {lang}: the audio will have the wrong accent")
+        try:
+            final, silent, normalized = voice_items(items, backend, lang, order, out, args, warnings)
+        except Exception as exc:  # a broken backend must not stop the pipeline
+            errors[backend] = str(exc)[:300]
+            continue
+        if backend == "sherpa-onnx" and _SHERPA.pop("short_of_voices", 0) and len(order) > 1:
+            warnings.append(f"this voice model has fewer voices than the script has speakers ({len(order)}): "
+                            "some speakers sound the same. Tell the person, or write the script for one host.")
+        seconds = media_seconds(final)
+        result = dict(base, ok=True, backend=backend, out=str(final), seconds=seconds,
+                      normalized=normalized, tried=errors)
+        if final.suffix.lower() != Path(args.out).suffix.lower():
+            result["note"] = (f"written as {final.suffix} because ffmpeg is missing; "
+                              f"{Path(args.out).suffix} needs ffmpeg")
+        if args.sample:
+            voiced = sum(len(i["text"]) for i in items)
+            rate = voiced / seconds if seconds else pace(lang, args.rate)
+            result.update(sample=True, sample_chars=voiced, chars_per_minute=round(rate * 60),
+                          full_estimate_seconds=round(max(chars / rate + base["pauses"]["seconds"], last_cue), 1))
+        if warnings:
+            result["warnings"] = warnings
+        return result
+    lines = []
+    for item in items:
+        if "text" in item:
+            lines.append((f"{item['speaker']}: " if item["speaker"] else "") + item["text"])
+        elif item.get("pause", 0) >= 1:
+            lines.append(f"[pause {item['pause']:g}]")
+        elif "at" in item:
+            lines.append(f"[at {int(item['at'] // 60):02d}:{int(item['at'] % 60):02d}]")
     fallback = write_text(str(out) + ".read-aloud.txt", "\n\n".join(lines) + "\n")
-    return {"ok": True, "backend": None, "fallback": "text", "degraded": True, "out": fallback,
-            "segments": len(segments), "chars": chars, "lang": lang, "speakers": order,
-            "reason": "no speech backend available", "tried": errors}
+    reason = "no speech backend available"
+    if errors and all("does not speak" in e for e in errors.values()):
+        reason = f"no installed voice engine speaks {lang}"
+    result = dict(base, ok=True, backend=None, fallback="text", degraded=True, out=fallback,
+                  reason=reason, tried=errors, estimated_seconds=guess)
+    if warnings:
+        result["warnings"] = warnings
+    return result
 
 
 # ---------------------------------------------------------------- page
@@ -391,7 +632,10 @@ font:17px/1.65 system-ui,-apple-system,"PingFang SC","Noto Sans CJK SC","Microso
 main{max-width:42rem;margin:0 auto;padding:1.5rem 1.1rem 4rem}h1{font-size:1.7rem;line-height:1.25;margin:.4rem 0}
 h2{font-size:1.15rem;margin:2rem 0 .5rem;padding-top:1rem;border-top:1px solid var(--line)}
 .sub,.foot{color:var(--mute)}.foot{font-size:.85rem;margin-top:3rem}audio{width:100%;margin:1rem 0}
-ul{padding-left:1.2rem}li{margin:.3rem 0}.check{list-style:none;padding:0}
+ul,ol{padding-left:1.4rem}li{margin:.3rem 0}.check{list-style:none;padding:0}a{color:var(--acc)}
+code{background:var(--card);border:1px solid var(--line);border-radius:.3rem;padding:0 .3rem;font-size:.9em}
+.grid{overflow-x:auto}table{border-collapse:collapse;margin:1rem 0}th,td{border:1px solid var(--line);padding:.4rem .7rem;text-align:left}
+th{background:var(--card)}
 .check label{display:flex;gap:.6rem;align-items:flex-start;padding:.45rem 0;border-bottom:1px solid var(--line)}
 .check input{margin-top:.4rem;width:1.1rem;height:1.1rem;accent-color:var(--acc)}
 .check input:checked+span{color:var(--mute);text-decoration:line-through}
@@ -409,46 +653,106 @@ c.addEventListener('change',function(){saved[i]=c.checked;try{localStorage.setIt
 """
 
 
+def table_cells(line):
+    return [cell.strip() for cell in line.strip().strip("|").split("|")]
+
+
 def page_from_markdown(text):
-    """A small, safe subset: # title, ## sections, lists, - [ ] checklist, Q:/A: cards."""
+    """A small, safe subset: # title, ## sections, paragraphs, - and 1. lists, | tables |,
+    - [ ] checklist, Q:/A: cards. Inline: **bold**, *italic*, `code`, [text](url), bare URLs."""
     doc = {"title": "", "sections": [], "cards": [], "checklist": []}
-    section, question, para = None, None, []
+    state = {"section": None, "question": None, "para": []}
+
+    def section():
+        if state["section"] is None:
+            doc["sections"].append({"heading": "", "blocks": []})
+            state["section"] = doc["sections"][-1]
+        return state["section"]
 
     def flush():
-        if para:
-            target = section if section is not None else new_section("")
-            target["body"] = (target.get("body", "") + "\n\n" + " ".join(para)).strip()
-            para.clear()
+        if state["para"]:
+            section()["blocks"].append({"p": "\n".join(state["para"])})
+            state["para"] = []
 
-    def new_section(heading):
-        doc["sections"].append({"heading": heading, "body": "", "items": []})
-        return doc["sections"][-1]
+    def extend(kind, value):
+        blocks = section()["blocks"]
+        if not blocks or kind not in blocks[-1]:
+            blocks.append({kind: []})
+        blocks[-1][kind].append(value)
 
     for line in text.splitlines():
         stripped = line.strip()
         check = re.match(r"^[-*] \[[ xX]\] (.+)$", stripped)
+        numbered = re.match(r"^\d{1,3}[.)、]\s+(.+)$", stripped)
         if not stripped:
             flush()
         elif stripped.startswith("# ") and not doc["title"]:
             doc["title"] = stripped[2:].strip()
         elif stripped.startswith("#"):
             flush()
-            section = new_section(stripped.lstrip("#").strip())
+            doc["sections"].append({"heading": stripped.lstrip("#").strip(), "blocks": []})
+            state["section"] = doc["sections"][-1]
         elif check:
+            flush()
             doc["checklist"].append(check.group(1))
         elif re.match(r"^[-*] ", stripped):
             flush()
-            section = section if section is not None else new_section("")
-            section["items"].append(stripped[2:].strip())
+            extend("ul", stripped[2:].strip())
+        elif numbered:
+            flush()
+            extend("ol", numbered.group(1).strip())
+        elif stripped.startswith("|") and stripped.endswith("|") and len(stripped) > 2:
+            flush()
+            if re.fullmatch(r"\|?[\s:|-]+\|?", stripped):      # the |---|---| line: first row is a header
+                blocks = section()["blocks"]
+                if blocks and "table" in blocks[-1]:
+                    blocks[-1]["header"] = True
+            else:
+                extend("table", table_cells(stripped))
         elif re.match(r"^Q[:：]", stripped):
-            question = stripped[2:].strip()
-        elif re.match(r"^A[:：]", stripped) and question:
-            doc["cards"].append({"front": question, "back": stripped[2:].strip()})
-            question = None
+            flush()
+            state["question"] = stripped[2:].strip()
+        elif re.match(r"^A[:：]", stripped) and state["question"]:
+            doc["cards"].append({"front": state["question"], "back": stripped[2:].strip()})
+            state["question"] = None
         else:
-            para.append(stripped)
+            state["para"].append(stripped)
     flush()
     return doc
+
+
+def inline(text):
+    """Escape everything, then allow bold, italic, code and links to http(s), mailto or local files."""
+    out = html.escape(str(text))
+    out = re.sub(r"`([^`]+)`", r"<code>\1</code>", out)
+    out = re.sub(r"\[([^\]]+)\]\(((?:https?://|mailto:)[^)\s]+|[\w.][\w./%#?=&;~-]*)\)",
+                 r'<a href="\2">\1</a>', out)
+    out = re.sub(r"(?<![\"=>/\w])(https?://[^\s<]*[^\s<.,;:!?)\]）。，；：！？])", r'<a href="\1">\1</a>', out)
+    out = re.sub(r"\*\*(?!\s)(.+?)(?<!\s)\*\*", r"<strong>\1</strong>", out)
+    return re.sub(r"(?<![*\w])\*(?![\s*])(.+?)(?<![\s*])\*(?![*\w])", r"<em>\1</em>", out)
+
+
+def render_blocks(section):
+    parts = []
+    for block in section.get("blocks") or []:
+        if block.get("p"):
+            parts.append("<p>" + inline(block["p"]).replace("\n", "<br>") + "</p>")
+        for tag in ("ul", "ol"):
+            if block.get(tag):
+                parts.append(f"<{tag}>" + "".join(f"<li>{inline(i)}</li>" for i in block[tag]) + f"</{tag}>")
+        if block.get("table"):
+            rows = [[str(c) for c in row] for row in block["table"]]
+            head = rows.pop(0) if block.get("header") and rows else None
+            body = "".join("<tr>" + "".join(f"<td>{inline(c)}</td>" for c in row) + "</tr>" for row in rows)
+            top = "<tr>" + "".join(f"<th>{inline(c)}</th>" for c in head) + "</tr>" if head else ""
+            parts.append(f'<div class="grid"><table>{top}{body}</table></div>')
+    for block in re.split(r"\n\s*\n", str(section.get("body") or "")):
+        if block.strip():
+            parts.append("<p>" + inline(block.strip()).replace("\n", "<br>") + "</p>")
+    if section.get("items"):
+        tag = "ol" if section.get("ordered") else "ul"
+        parts.append(f"<{tag}>" + "".join(f"<li>{inline(i)}</li>" for i in section["items"]) + f"</{tag}>")
+    return parts
 
 
 def render_page(doc, audio=None):
@@ -457,28 +761,24 @@ def render_page(doc, audio=None):
     parts = [f"<h1>{esc(title)}</h1>"]
     if doc.get("subtitle"):
         parts.append(f'<p class="sub">{esc(str(doc["subtitle"]))}</p>')
-    audio = audio or doc.get("audio")
     if audio:
         parts.append(f'<audio controls preload="metadata" src="{esc(str(audio), quote=True)}"></audio>')
     for section in doc.get("sections") or []:
         if section.get("heading"):
             parts.append(f"<h2>{esc(str(section['heading']))}</h2>")
-        for block in re.split(r"\n\s*\n", str(section.get("body") or "")):
-            if block.strip():
-                parts.append("<p>" + esc(block.strip()).replace("\n", "<br>") + "</p>")
-        if section.get("items"):
-            parts.append("<ul>" + "".join(f"<li>{esc(str(i))}</li>" for i in section["items"]) + "</ul>")
+        parts += render_blocks(section)
     if doc.get("cards"):
         parts.append('<div class="cards">' + "".join(
-            f'<button class="flip" type="button"><div class="front">{esc(str(c.get("front", "")))}</div>'
-            f'<div class="back">{esc(str(c.get("back", "")))}</div></button>'
+            f'<button class="flip" type="button"><div class="front">{inline(c.get("front", ""))}</div>'
+            f'<div class="back">{inline(c.get("back", ""))}'
+            + (f'<br><em>{inline(c["example"])}</em>' if c.get("example") else "") + "</div></button>"
             for c in doc["cards"]) + "</div>")
     if doc.get("checklist"):
         parts.append('<ul class="check">' + "".join(
-            f'<li><label><input type="checkbox"><span>{esc(str(item))}</span></label></li>'
+            f'<li><label><input type="checkbox"><span>{inline(item)}</span></label></li>'
             for item in doc["checklist"]) + "</ul>")
     if doc.get("footer"):
-        parts.append(f'<p class="foot">{esc(str(doc["footer"]))}</p>')
+        parts.append(f'<p class="foot">{inline(doc["footer"])}</p>')
     key = hashlib.sha256(title.encode("utf-8")).hexdigest()[:12]
     lang = esc(str(doc.get("lang") or ("zh" if CJK.search(title) else "en")), quote=True)
     return (f'<!doctype html>\n<html lang="{lang}"><head><meta charset="utf-8">'
@@ -488,20 +788,51 @@ def render_page(doc, audio=None):
             + f"\n</main><script>{PAGE_JS}</script></body></html>\n")
 
 
+def page_audio(audio, out, embed, warnings):
+    """Where the page should point for its audio: beside the page, or inside it."""
+    if not audio or re.match(r"^[a-z][a-z0-9+.-]*:", str(audio), re.I):
+        return audio
+    path = Path(str(audio)).expanduser()
+    if embed:
+        if not path.is_file():
+            raise Fail(f"no audio file at {path}")
+        size = path.stat().st_size
+        if size > 15 * 1024 * 1024:
+            warnings.append(f"the audio is {size / 1048576:.0f} MB; an embedded page this large is slow to "
+                            "open and hard to send. Keep the audio beside the page instead.")
+        import base64
+        kind = {".mp3": "audio/mpeg", ".m4a": "audio/mp4", ".wav": "audio/wav", ".ogg": "audio/ogg"}.get(
+            path.suffix.lower(), "audio/mpeg")
+        return f"data:{kind};base64," + base64.b64encode(path.read_bytes()).decode("ascii")
+    if not path.is_absolute() and not path.exists():
+        return str(audio)                       # already relative to the page, as the caller wrote it
+    relative = os.path.relpath(path.resolve(), Path(out).resolve().parent).replace(os.sep, "/")
+    if relative.startswith(".."):
+        warnings.append("the audio is outside the page's folder, so the page plays it only on this machine. "
+                        "Put the audio beside the page, or use --embed-audio for one file that works anywhere.")
+    return relative
+
+
 def cmd_page(args):
     source = Path(args.input)
     doc = read_data(source) if source.suffix.lower() == ".json" else page_from_markdown(read_text(source))
     if not isinstance(doc, dict):
         raise Fail("page input must be a JSON object or markdown")
-    out = write_text(args.out, render_page(doc, args.audio))
-    return {"ok": True, "out": out, "sections": len(doc.get("sections") or []),
-            "cards": len(doc.get("cards") or []), "checklist": len(doc.get("checklist") or []),
-            "audio": args.audio or doc.get("audio")}
+    warnings = []
+    audio = page_audio(args.audio or doc.get("audio"), args.out, args.embed_audio, warnings)
+    out = write_text(args.out, render_page(doc, audio))
+    result = {"ok": True, "out": out, "sections": len(doc.get("sections") or []),
+              "cards": len(doc.get("cards") or []), "checklist": len(doc.get("checklist") or []),
+              "audio": "embedded" if str(audio or "").startswith("data:") else audio}
+    if warnings:
+        result["warnings"] = warnings
+    return result
 
 
 # ---------------------------------------------------------------- deck
 
 def load_cards(path):
+    """Cards from a JSON list, the engine's own cards.json, or TSV (front, back, tag, example)."""
     path = Path(path)
     if path.suffix.lower() == ".json":
         data = read_data(path)
@@ -511,26 +842,44 @@ def load_cards(path):
         for line in read_text(path).splitlines():
             cells = line.split("\t")
             if line.strip() and not line.startswith("#") and len(cells) >= 2:
-                rows.append({"front": cells[0], "back": cells[1], "tag": cells[2] if len(cells) > 2 else ""})
-    cards = [{"front": str(r.get("front", "")).strip(), "back": str(r.get("back", "")).strip(),
-              "tag": str(r.get("tag") or "").strip()} for r in rows if isinstance(r, dict)]
+                rows.append({"front": cells[0], "back": cells[1], "tag": cells[2] if len(cells) > 2 else "",
+                             "example": cells[3] if len(cells) > 3 else ""})
+    text = lambda row, key: str(row.get(key) or "").strip()  # noqa: E731
+    cards = [{key: text(r, key) for key in ("front", "back", "tag", "example", "source")}
+             for r in rows if isinstance(r, dict)]
     return [c for c in cards if c["front"] and c["back"]]
 
 
 def cmd_deck(args):
     cards = load_cards(args.input)
+    if args.tag:
+        cards = [c for c in cards if c["tag"] == args.tag]
     if not cards:
-        raise Fail("no cards with both a front and a back")
+        raise Fail("no cards with both a front and a back" + (f" and the tag {args.tag}" if args.tag else ""))
     base = Path(args.out)
     base = base.with_suffix("") if base.suffix.lower() in (".tsv", ".html") else base
     clean = lambda s: re.sub(r"[\t\r\n]+", " ", s)  # noqa: E731
-    tsv = "#separator:tab\n#html:false\n#tags column:3\n" + "".join(
-        f"{clean(c['front'])}\t{clean(c['back'])}\t{clean(c['tag']).replace(' ', '_')}\n" for c in cards)
-    rows = "".join(f"<tr><td>{html.escape(c['front'])}</td><td>{html.escape(c['back'])}</td></tr>" for c in cards)
-    sheet = ('<!doctype html>\n<html><head><meta charset="utf-8"><title>Cards</title><style>'
+    rich = any(c["example"] for c in cards)       # an example needs a second line on the back
+    esc = html.escape if rich else (lambda s: s)
+    tsv = f"#separator:tab\n#html:{'true' if rich else 'false'}\n#tags column:3\n"
+    for card in cards:
+        back = esc(clean(card["back"]))
+        if card["example"]:
+            back += "<br><i>" + esc(clean(card["example"])) + "</i>"
+        tsv += f"{esc(clean(card['front']))}\t{back}\t{clean(card['tag']).replace(' ', '_')}\n"
+    zh = bool(CJK.search(" ".join(c["front"] + c["back"] for c in cards)))
+    title = args.title or ("卡片" if zh else "Cards")
+    rows = "".join(
+        f"<tr><td>{html.escape(c['front'])}</td><td>{html.escape(c['back'])}"
+        + (f"<br><i>{html.escape(c['example'])}</i>" if c["example"] else "")
+        + (f"<br><small>{html.escape(c['source'])}</small>" if c["source"] else "") + "</td></tr>"
+        for c in cards)
+    sheet = (f'<!doctype html>\n<html lang="{"zh" if zh else "en"}"><head><meta charset="utf-8">'
+             f"<title>{html.escape(title)}</title><style>"
              "body{font:15px/1.5 system-ui,sans-serif;margin:2rem}table{border-collapse:collapse;width:100%}"
-             "td{border:1px solid #999;padding:.6rem;vertical-align:top;width:50%}"
-             "tr{page-break-inside:avoid}</style></head><body><table>" + rows + "</table></body></html>\n")
+             "td{border:1px solid #999;padding:.6rem;vertical-align:top;width:50%}small{color:#777}"
+             f"tr{{page-break-inside:avoid}}</style></head><body><h1>{html.escape(title)}</h1><table>"
+             + rows + "</table></body></html>\n")
     return {"ok": True, "cards": len(cards), "tsv": write_text(str(base) + ".tsv", tsv),
             "sheet": write_text(str(base) + ".html", sheet),
             "import_hint": "Anki: File > Import, pick the .tsv; the header lines set tab separation and tags."}
@@ -598,8 +947,13 @@ def cmd_ics(args):
         for field, name in (("description", "DESCRIPTION"), ("location", "LOCATION")):
             if event.get(field):
                 lines.append(f"{name}:" + ics_text(event[field]))
-        if event.get("rrule"):
-            lines.append("RRULE:" + re.sub(r"[\r\n]", "", str(event["rrule"])))
+        repeat = {"daily": "FREQ=DAILY", "weekly": "FREQ=WEEKLY", "monthly": "FREQ=MONTHLY",
+                  "weekdays": "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR"}.get(str(event.get("repeat", "")).lower())
+        if event.get("rrule") or repeat:
+            lines.append("RRULE:" + re.sub(r"[\r\n]", "", str(event.get("rrule") or repeat)))
+        if event.get("alarm_minutes") is not None:
+            lines += ["BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + ics_text(title),
+                      f"TRIGGER:-PT{int(float(event['alarm_minutes']))}M", "END:VALARM"]
         lines.append("END:VEVENT")
     lines.append("END:VCALENDAR")
     out = write_text(args.out, "\r\n".join(ics_fold(line) for line in lines) + "\r\n", newline="")
@@ -747,11 +1101,64 @@ def cmd_feed(args):
             f"<enclosure url={quoteattr(str(url))} length=\"{int(size)}\" type=\"{kind}\"/></item>")
     xml = ('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel>'
            f"<title>{xml_escape(str(data['title']))}</title>"
-           f"<link>{xml_escape(base or 'about:blank')}</link>"
+           f"<link>{xml_escape(base or './')}</link>"
            f"<description>{xml_escape(str(data.get('description', '')))}</description>"
            f"<language>{xml_escape(str(data.get('language', 'en')))}</language>\n"
            + "\n".join(items) + "\n</channel></rss>\n")
-    return {"ok": True, "out": write_text(out, xml), "items": len(items), "base_url": base or None}
+    result = {"ok": True, "out": write_text(out, xml), "items": len(items), "base_url": base or None}
+    if not base:
+        result.update(degraded=True, reason=(
+            "no --base-url, so the feed points at file names only. A podcast app can subscribe once this "
+            "folder is served over http(s): run again with --base-url set to that address. Until then, "
+            "deliver the audio files and the page directly."))
+    return result
+
+
+# ---------------------------------------------------------------- formats
+
+FORMATS = {
+    "tts": {"input": "script.md, script.txt, or JSON [{\"speaker\": \"A\", \"text\": \"...\"}, {\"pause\": 3}]",
+            "example": "# Episode 3\n\n今天聊聊潮汐。举个例子：钱塘江大潮。\n\n[pause 2]\n\n下一段从这里开始。\n",
+            "dialogue": "A: Welcome back.\nB: Glad to be here.\nA: Let's start.\n",
+            "timed": "[at 00:00]\nEasy pace for five minutes.\n[at 05:00]\nPick it up for one minute.\n",
+            "rules": ["A line is spoken exactly as written.",
+                      "\"A:\" and \"B:\" are speakers only when the script uses such tags throughout, "
+                      "or when you pass --speakers A,B or --voices A=...,B=...",
+                      "[pause N] (or [停顿 N]) on its own line is N seconds of silence.",
+                      "[at MM:SS] waits until that clock time, for cues that must land on time.",
+                      "A blank line is a short gap (--gap, default 0.35 s). Headings are not read."],
+            "options": ["--lang es|fr|ja|...", "--rate 0.85", "--estimate", "--sample", "--no-normalize"]},
+    "page": {"input": "page.md, or JSON {title, subtitle, sections:[{heading, body, items}], cards, checklist, footer}",
+             "example": "# Week 3\n\nOne opening line with **bold** and a [link](https://example.org).\n\n"
+                        "## Sessions\n1. Tuesday: easy 30 min\n2. Thursday: intervals\n\n"
+                        "| Day | Minutes |\n|---|---|\n| Tue | 30 |\n\nQ: What is a tempo run?\nA: Comfortably hard.\n\n"
+                        "- [ ] Rate this plan\n",
+             "options": ["--audio episode.mp3 (kept relative when beside the page)", "--embed-audio (one file)"]},
+    "deck": {"input": "cards.json [{front, back, tag, example, source}], the engine's own cards.json, or TSV",
+             "example": [{"front": "la cuenta", "back": "the bill", "example": "La cuenta, por favor.", "tag": "food"}],
+             "options": ["--tag food", "--title \"Week 1\""]},
+    "ics": {"input": "JSON {events: [...]} or a list",
+            "example": {"events": [{"title": "Easy run", "start": "2026-03-03T07:00", "minutes": 30,
+                                    "tz": "Asia/Shanghai", "repeat": "weekly", "alarm_minutes": 15,
+                                    "description": "30 min, conversational pace"}]},
+            "options": ["repeat: daily|weekdays|weekly|monthly, or rrule", "alarm_minutes", "start: YYYY-MM-DD for all day"]},
+    "cards": {"input": "cards.json [{title, body, footer}] or markdown split by lines of ---",
+              "example": "# Why tides come twice a day\nThe Moon pulls the near side harder than the far side.\n---\n"
+                         "# Spring tides\nSun and Moon line up.\n",
+              "options": ["--width 1080 --height 1350", "--background", "--ink", "--accent"]},
+    "video": {"input": "--images a.png b.png [--audio voice.mp3]", "example": None,
+              "options": ["--seconds 3 (per image; default spreads images over the audio)", "--width 1080"]},
+    "feed": {"input": "JSON {title, description, language, items: [{title, file, date, description}]}",
+             "example": {"title": "My morning brief", "language": "zh",
+                         "items": [{"title": "第 1 集", "file": "ep01.mp3", "date": "2026-03-02"}]},
+             "options": ["--base-url https://host/folder (needed before a podcast app can subscribe)"]},
+}
+
+
+def cmd_formats(args):
+    if args.name and args.name not in FORMATS:
+        raise Fail("formats knows: " + ", ".join(FORMATS))
+    return {args.name: FORMATS[args.name]} if args.name else FORMATS
 
 
 # ---------------------------------------------------------------- CLI
@@ -768,23 +1175,39 @@ def build_parser():
     sub = parser.add_subparsers(dest="command", metavar="COMMAND")
 
     def add(name, fn, text, needs_io=True):
-        sp = sub.add_parser(name, help=text, description=text)
+        sp = sub.add_parser(name, help=text, description=text,
+                            epilog=f"Input example: kit.py formats {name}" if name in FORMATS else None)
         sp.set_defaults(fn=fn)
         if needs_io:
             sp.add_argument("--in", dest="input", required=True, metavar="FILE", help="input file")
             sp.add_argument("--out", required=True, metavar="PATH", help="where to write")
         return sp
 
+    sp = add("formats", cmd_formats, "a complete input example and the main options for each renderer",
+             needs_io=False)
+    sp.add_argument("name", nargs="?", metavar="COMMAND")
     sp = add("caps", cmd_caps, "probe what this machine and agent can do", needs_io=False)
     sp.add_argument("--have", metavar="A,B", help="capabilities the agent has itself: " + ", ".join(DECLARABLE))
     sp.add_argument("--save", metavar="DIR", help="also write DIR/caps.json for app.py")
-    sp = add("tts", cmd_tts, "speech from a text file or a speaker-tagged script")
-    sp.add_argument("--lang", choices=("zh", "en"), help="default: guessed from the text")
+    sp = add("tts", cmd_tts, "speech from a text file; lines are spoken as written, [pause N] is silence")
+    sp.add_argument("--lang", metavar="CODE", help="zh, en, es, fr, ja ... (default: zh or en, guessed)")
     sp.add_argument("--voice", help="one voice for every line")
     sp.add_argument("--voices", metavar="A=V1,B=V2", help="a voice per speaker tag")
+    sp.add_argument("--speakers", metavar="A,B", help="names that are speaker tags in this script")
     sp.add_argument("--rate", type=float, default=1.0, help="speed where the backend supports it")
-    add("page", cmd_page, "one self-contained HTML page").add_argument("--audio", metavar="FILE")
-    add("deck", cmd_deck, "Anki TSV plus a printable sheet")
+    sp.add_argument("--gap", type=float, default=0.35, metavar="SECONDS",
+                    help="silence for a blank line between paragraphs (0 for none)")
+    sp.add_argument("--estimate", action="store_true", help="no audio: how long the script should run")
+    sp.add_argument("--sample", action="store_true",
+                    help="voice only the opening, measure this engine's pace, estimate the whole")
+    sp.add_argument("--no-normalize", action="store_true", help="skip loudness levelling (needs ffmpeg)")
+    sp.add_argument("--force", action="store_true", help="use an engine that does not speak --lang")
+    sp = add("page", cmd_page, "one self-contained HTML page")
+    sp.add_argument("--audio", metavar="FILE", help="audio to play at the top; kept relative to the page")
+    sp.add_argument("--embed-audio", action="store_true", help="put the audio inside the page: one file")
+    sp = add("deck", cmd_deck, "Anki TSV plus a printable sheet")
+    sp.add_argument("--tag", help="only cards with this tag")
+    sp.add_argument("--title", help="heading of the printable sheet")
     add("ics", cmd_ics, "calendar events").add_argument("--stamp", help=argparse.SUPPRESS)
     sp = add("cards", cmd_cards, "text cards as PNG files in a folder")
     sp.add_argument("--width", type=int, default=1080)

@@ -4,7 +4,11 @@
   "app": {
     "name": "Ximalaya",
     "name_local": "喜马拉雅",
-    "aliases": ["Himalaya", "喜马拉雅FM", "ximalaya fm"],
+    "aliases": [
+      "Himalaya",
+      "喜马拉雅FM",
+      "ximalaya fm"
+    ],
     "region": "CN",
     "category": "audio and podcasts",
     "usage": {
@@ -29,20 +33,49 @@
     "zh": "为你一个人开一个播客电台：每天早上就你关注的领域查资料、写稿、配音，出成连续的系列，一集接着一集往深里讲"
   },
   "unit": {
-    "name": {"en": "episode", "zh": "一集节目"},
+    "name": {
+      "en": "episode",
+      "zh": "一集节目"
+    },
     "format": "audio",
-    "size": {"default": 12, "min": 5, "max": 30, "unit": "minutes"}
+    "size": {
+      "default": 12,
+      "min": 5,
+      "max": 30,
+      "unit": "minutes"
+    }
   },
   "ask_once": [
-    {"en": "Which subjects should the station cover? Name three to eight, general or professional.", "zh": "电台讲哪些领域？说三到八个，通识或专业都行。"},
-    {"en": "When do you listen, and for how long in total?", "zh": "一般什么时候听，一次总共听多久？"},
-    {"en": "One host explaining, or two hosts talking it through?", "zh": "一个人讲，还是两个人对谈？"},
-    {"en": "Mandarin, English, or both?", "zh": "中文、英文，还是都要？"}
+    {
+      "en": "Which subjects should the station cover? Name three to eight, general or professional.",
+      "zh": "电台讲哪些领域？说三到八个，通识或专业都行。"
+    },
+    {
+      "en": "When do you listen, and for how long in total?",
+      "zh": "一般什么时候听，一次总共听多久？"
+    },
+    {
+      "en": "One host explaining, or two hosts talking it through?",
+      "zh": "一个人讲，还是两个人对谈？"
+    },
+    {
+      "en": "Mandarin, English, or both?",
+      "zh": "中文、英文，还是都要？"
+    }
   ],
   "sources": [
-    {"en": "Primary and reference sources found by web search: papers, official documents, textbooks, encyclopedias, the original talk or book.", "zh": "联网找到的一手和参考资料：论文、官方文件、教材、百科、原始演讲或原书。"},
-    {"en": "Files and links the person hands over.", "zh": "用户自己给的文件和链接。"},
-    {"en": "The station's own history, so a series continues instead of restarting.", "zh": "电台自己的历史记录，让系列接着往下讲而不是从头再来。"}
+    {
+      "en": "Primary and reference sources found by web search: papers, official documents, textbooks, encyclopedias, the original talk or book.",
+      "zh": "联网找到的一手和参考资料：论文、官方文件、教材、百科、原始演讲或原书。"
+    },
+    {
+      "en": "Files and links the person hands over.",
+      "zh": "用户自己给的文件和链接。"
+    },
+    {
+      "en": "The station's own history, so a series continues instead of restarting.",
+      "zh": "电台自己的历史记录，让系列接着往下讲而不是从头再来。"
+    }
   ],
   "stages": [
     {
@@ -59,7 +92,9 @@
         "en": "Find three or more independent sources for the episode. Note every fact with its source. Prefer primary sources over summaries.",
         "zh": "为这一集找三个以上相互独立的来源，每个事实都记下出处。优先一手资料，少用二手总结。"
       },
-      "needs": ["web"],
+      "needs": [
+        "web"
+      ],
       "fallback": {
         "web": {
           "en": "Work from what you know and from files the person gave. Open the episode by saying it was made without fresh research, and keep to settled knowledge.",
@@ -86,10 +121,12 @@
     {
       "id": "voice",
       "do": {
-        "en": "`kit.py tts --in script.md --out episode.mp3`. For two hosts, tag lines `A:` and `B:`. Then `kit.py page` for show notes with sources, and `kit.py feed` so a podcast app can subscribe.",
-        "zh": "`kit.py tts --in script.md --out episode.mp3` 配音。两个人对谈时每行用 `A:`、`B:` 开头。再用 `kit.py page` 出带来源的节目笔记，用 `kit.py feed` 出订阅源，播客 App 可以直接订阅。"
+        "en": "`kit.py tts --in script.md --out episode.mp3`. Every line is read exactly as written. For two hosts, start every line with `A:` or `B:`. `[pause 2]` on its own line is a silence. Then `kit.py page --audio episode.mp3` for show notes with sources (keep the audio beside the page), and `kit.py feed --base-url ...` once the folder is served somewhere, so a podcast app can subscribe.",
+        "zh": "`kit.py tts --in script.md --out episode.mp3` 配音，每一行都会原样读出来。两个人对谈时，每一行都用 `A:` 或 `B:` 开头。单独一行的 `[pause 2]` 表示停顿。再用 `kit.py page --audio episode.mp3` 出带来源的节目笔记（音频和页面放在同一个文件夹），等这个文件夹有了网址，再用 `kit.py feed --base-url ...` 出订阅源，播客 App 就能订阅。"
       },
-      "needs": ["tts"],
+      "needs": [
+        "tts"
+      ],
       "fallback": {
         "tts": {
           "en": "Deliver the script as a read-aloud page (`kit.py page`) and say that no voice engine is installed. `pip install edge-tts` adds one.",
@@ -106,29 +143,74 @@
       "needs": []
     }
   ],
-  "caps": {"required": ["write"], "preferred": ["web", "tts"]},
-  "state": {
-    "profile": {"per_day": 2, "hosts": 1, "rhythm": "daily 07:00"},
-    "arms": ["series", "style"]
+  "caps": {
+    "required": [
+      "write"
+    ],
+    "preferred": [
+      "web",
+      "tts"
+    ]
   },
-  "rhythm": {"trigger": "schedule", "default": {"en": "daily 07:00", "zh": "每天 07:00"}},
+  "state": {
+    "profile": {
+      "per_day": 2,
+      "hosts": 1,
+      "rhythm": "daily 07:00"
+    },
+    "arms": [
+      "series",
+      "style"
+    ]
+  },
+  "rhythm": {
+    "trigger": "schedule",
+    "default": {
+      "en": "daily 07:00",
+      "zh": "每天 07:00"
+    }
+  },
   "feedback": {
     "signal": {
       "en": "A 1-5 rating per episode, plus words such as too long, too shallow or more of this.",
       "zh": "每集 1 到 5 分，加上「太长」「太浅」「多来点这个」这类一句话。"
     },
     "tunes": [
-      {"en": "which subjects come up more often", "zh": "哪些领域出现得更多"},
-      {"en": "episode length", "zh": "每集时长"},
-      {"en": "depth", "zh": "讲多深"},
-      {"en": "which series continue", "zh": "哪些系列继续做"}
+      {
+        "en": "which subjects come up more often",
+        "zh": "哪些领域出现得更多"
+      },
+      {
+        "en": "episode length",
+        "zh": "每集时长"
+      },
+      {
+        "en": "depth",
+        "zh": "讲多深"
+      },
+      {
+        "en": "which series continue",
+        "zh": "哪些系列继续做"
+      }
     ]
   },
   "checks": [
-    {"en": "Every factual claim traces to a noted source, and the show notes list them.", "zh": "每个事实都能对上记下的出处，节目笔记里列出来源。"},
-    {"en": "The script runs within 15 percent of the length in the brief.", "zh": "稿子长度和任务单要求相差不超过 15%。"},
-    {"en": "It teaches something that no earlier episode in the series covered.", "zh": "这一集讲了本系列前几集没讲过的东西。"},
-    {"en": "The audio file exists, plays, and matches the script.", "zh": "音频文件存在、能播放、和稿子一致。"}
+    {
+      "en": "Every factual claim traces to a noted source, and the show notes list them.",
+      "zh": "每个事实都能对上记下的出处，节目笔记里列出来源。"
+    },
+    {
+      "en": "The script runs within 15 percent of the length in the brief.",
+      "zh": "稿子长度和任务单要求相差不超过 15%。"
+    },
+    {
+      "en": "It teaches something that no earlier episode in the series covered.",
+      "zh": "这一集讲了本系列前几集没讲过的东西。"
+    },
+    {
+      "en": "The audio file exists, plays, and matches the script.",
+      "zh": "音频文件存在、能播放、和稿子一致。"
+    }
   ],
   "stays_in_app": {
     "en": "Audiobooks, licensed shows and the hosts you already follow. The station makes new episodes; it never copies or re-voices theirs.",

@@ -17,8 +17,8 @@ Keep exercising week after week without having to work out what to do next.
 
 ## What are the steps?
 
-1. **Capture** When the person reports a session, record two entries: `app.py add --kind run --value 35 --unit min --note "..."` with the kind they did, and `app.py add --kind effort --value 6` for how hard it felt. If they mention pain, record it in the note and follow the pain rule in the checks.
-2. **Review** `app.py plan` says whether the weekly review is due. If it is, `app.py review` returns minutes per kind, the change from the week before, mean effort and progress against goals.
+1. **Capture** When the person reports a session, record it as one entry with everything they measured: `app.py add --kind run --value 35 --unit min --also km=5.2 --note "..."`, with the kind they did. Then `app.py add --kind effort --value 6` for how hard it felt. If they mention pain, record it in the note and follow the pain rule in the checks.
+2. **Review** `app.py plan` says whether the weekly review is due and which week it covers: the seven days ending on the review day, so a review run late still covers Monday to Sunday. Run `app.py review` then, or whenever the person asks for a review. It returns minutes and distance per kind, the change from the week before, mean effort and progress against goals.
 3. **Write** Write the review from those numbers only: what was done, what changed, one thing that went well. Then plan next week: raise total minutes by at most 10 percent, hold or cut if mean effort was above 8 or sessions were missed, and write each session as a card with warm-up, main set and cool-down.
 4. **Guidance** (`web`) Check the progression and any unfamiliar exercise against a published training reference, and name it in the plan.
    - Without `web`: Keep to common exercises and the 10 percent rule, and say the plan was not checked against a reference this week.

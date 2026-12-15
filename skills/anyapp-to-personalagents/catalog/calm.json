@@ -4,7 +4,13 @@
   "app": {
     "name": "Calm",
     "name_local": null,
-    "aliases": ["Calm app", "calm.com", "Calm sleep stories", "Calm 冥想", "Calm 睡眠"],
+    "aliases": [
+      "Calm app",
+      "calm.com",
+      "Calm sleep stories",
+      "Calm 冥想",
+      "Calm 睡眠"
+    ],
     "region": "US",
     "category": "sleep and meditation",
     "usage": {
@@ -29,20 +35,49 @@
     "zh": "每晚为你写一段睡前音频并配音：一个助眠故事，或者一段呼吸引导，场景你来选，节奏放得很慢，每晚都不重样。它只是帮你放松，不是治疗，这一点它会说明白"
   },
   "unit": {
-    "name": {"en": "wind-down session", "zh": "一段睡前音频"},
+    "name": {
+      "en": "wind-down session",
+      "zh": "一段睡前音频"
+    },
     "format": "audio",
-    "size": {"default": 15, "min": 5, "max": 40, "unit": "minutes"}
+    "size": {
+      "default": 15,
+      "min": 5,
+      "max": 40,
+      "unit": "minutes"
+    }
   },
   "ask_once": [
-    {"en": "Which settings calm you? Name a few, such as rain on a cabin roof, a night train or a slow walk on a beach.", "zh": "什么样的场景让你觉得安静？说几个，比如木屋屋顶上的雨声、夜行的火车、海边慢慢散步。"},
-    {"en": "A story to follow, guided breathing, or a mix of both?", "zh": "想听故事，还是跟着做呼吸，或者两样都来一点？"},
-    {"en": "When do you go to bed, and how many minutes should a session last?", "zh": "一般几点上床？一段听多少分钟合适？"},
-    {"en": "Is there anything a session should leave out, such as water, heights, or being asked to hold your breath?", "zh": "有没有不想听到的内容？比如水、高处，或者让你憋气。"}
+    {
+      "en": "Which settings calm you? Name a few, such as rain on a cabin roof, a night train or a slow walk on a beach.",
+      "zh": "什么样的场景让你觉得安静？说几个，比如木屋屋顶上的雨声、夜行的火车、海边慢慢散步。"
+    },
+    {
+      "en": "A story to follow, guided breathing, or a mix of both?",
+      "zh": "想听故事，还是跟着做呼吸，或者两样都来一点？"
+    },
+    {
+      "en": "When do you go to bed, and how many minutes should a session last?",
+      "zh": "一般几点上床？一段听多少分钟合适？"
+    },
+    {
+      "en": "Is there anything a session should leave out, such as water, heights, or being asked to hold your breath?",
+      "zh": "有没有不想听到的内容？比如水、高处，或者让你憋气。"
+    }
   ],
   "sources": [
-    {"en": "The person's chosen settings, their requests for tonight and their notes on earlier sessions.", "zh": "用户选的场景、对今晚的要求，以及对之前几段音频的意见。"},
-    {"en": "The agent's own writing. No story, script or narrator's voice is taken from Calm or any other app, book or recording.", "zh": "智能体自己写的内容。不取用 Calm 或其他 App、书籍、录音里的故事、文稿，也不模仿任何主播的声音。"},
-    {"en": "The log of earlier sessions, so a setting or an opening line does not repeat within two weeks.", "zh": "之前各段的记录，保证两周之内场景和开头不重复。"}
+    {
+      "en": "The person's chosen settings, their requests for tonight and their notes on earlier sessions.",
+      "zh": "用户选的场景、对今晚的要求，以及对之前几段音频的意见。"
+    },
+    {
+      "en": "The agent's own writing. No story, script or narrator's voice is taken from Calm or any other app, book or recording.",
+      "zh": "智能体自己写的内容。不取用 Calm 或其他 App、书籍、录音里的故事、文稿，也不模仿任何主播的声音。"
+    },
+    {
+      "en": "The log of earlier sessions, so a setting or an opening line does not repeat within two weeks.",
+      "zh": "之前各段的记录，保证两周之内场景和开头不重复。"
+    }
   ],
   "stages": [
     {
@@ -80,10 +115,12 @@
     {
       "id": "voice",
       "do": {
-        "en": "`kit.py tts --in session.md --out tonight.mp3 --rate 0.85` records it in one soft, steady voice, slowed where the voice engine allows. Keep the same voice every night unless the person asks for another.",
-        "zh": "`kit.py tts --in session.md --out tonight.mp3 --rate 0.85` 用一个柔和平稳的声音录下来，语音引擎支持的话会放慢语速。每晚用同一个声音，除非用户要求换。"
+        "en": "`kit.py tts --in session.md --out tonight.mp3 --rate 0.85` records it in one soft, steady voice, slowed where the voice engine allows. Put each silence on its own line as `[pause 8]` (seconds); every other line is read exactly as written, so leave out stage directions. `--estimate` shows how long the script will run before you record it. Keep the same voice every night unless the person asks for another.",
+        "zh": "`kit.py tts --in session.md --out tonight.mp3 --rate 0.85` 用一个柔和平稳的声音录下来，语音引擎支持的话会放慢语速。每段留白单独写一行 `[pause 8]`（单位是秒）；其余每一行都会原样读出来，所以不要写舞台提示。录之前可以加 `--estimate` 看这份稿子会有多长。每晚用同一个声音，除非用户要求换。"
       },
-      "needs": ["tts"],
+      "needs": [
+        "tts"
+      ],
       "fallback": {
         "tts": {
           "en": "Deliver the script as a read-aloud page with `kit.py page`, which the phone's own screen reader can speak, and say that no voice engine is installed. `pip install edge-tts` adds one.",
@@ -100,31 +137,82 @@
       "needs": []
     }
   ],
-  "caps": {"required": ["write"], "preferred": ["tts"]},
-  "state": {
-    "profile": {"per_day": 1, "rhythm": "daily 22:00", "kind": "sleep story", "voice_rate": 0.85},
-    "arms": ["kind", "setting"]
+  "caps": {
+    "required": [
+      "write"
+    ],
+    "preferred": [
+      "tts"
+    ]
   },
-  "rhythm": {"trigger": "schedule", "default": {"en": "daily 22:00", "zh": "每天 22:00"}},
+  "state": {
+    "profile": {
+      "per_day": 1,
+      "rhythm": "daily 22:00",
+      "kind": "sleep story",
+      "voice_rate": 0.85
+    },
+    "arms": [
+      "kind",
+      "setting"
+    ]
+  },
+  "rhythm": {
+    "trigger": "schedule",
+    "default": {
+      "en": "daily 22:00",
+      "zh": "每天 22:00"
+    }
+  },
   "feedback": {
     "signal": {
       "en": "A 1-5 rating the next day, and words such as too long, too much happening, or I was asleep before the end.",
       "zh": "第二天打的 1 到 5 分，加上「太长」「内容太多」「没听完就睡着了」这样的一句话。"
     },
     "tunes": [
-      {"en": "which settings come back", "zh": "哪些场景会再出现"},
-      {"en": "session length", "zh": "每段多长"},
-      {"en": "the balance of story and breathing", "zh": "故事和呼吸各占多少"},
-      {"en": "how much happens in a story", "zh": "故事里发生多少事"}
+      {
+        "en": "which settings come back",
+        "zh": "哪些场景会再出现"
+      },
+      {
+        "en": "session length",
+        "zh": "每段多长"
+      },
+      {
+        "en": "the balance of story and breathing",
+        "zh": "故事和呼吸各占多少"
+      },
+      {
+        "en": "how much happens in a story",
+        "zh": "故事里发生多少事"
+      }
     ]
   },
   "checks": [
-    {"en": "The script holds no suspense, danger, loud event, deadline or question the listener must answer.", "zh": "稿子里没有悬念、危险、突然的响动、时间上的催促，也没有需要听的人回答的问题。"},
-    {"en": "It makes no claim to treat or cure anything, and the first session and the skill's own description say it is relaxation and not therapy or medical advice.", "zh": "没有任何能治疗或治愈什么的说法；第一段音频和这个技能自己的介绍里都写明：这只是放松，不是治疗，也不是医疗建议。"},
-    {"en": "If the person described serious sleep or mental-health trouble, the reply pointed them to a doctor or mental health professional, and to emergency help if they may be in danger, before any session was offered.", "zh": "用户说到严重的睡眠或心理困扰时，回复里先建议对方去看医生或心理专业人员，可能有危险时提醒联系急救或危机热线，然后才提要不要听音频。"},
-    {"en": "Breathing guidance has no hold longer than four seconds and tells the listener to return to normal breathing if it feels uncomfortable.", "zh": "呼吸引导里屏息不超过四秒，并提醒听的人觉得不舒服就恢复自然呼吸。"},
-    {"en": "The script is within 15 percent of the length in the brief at the slow pace, and the audio file plays to the end.", "zh": "按慢语速计算，稿子长度和任务单要求相差不超过 15%，音频文件能从头播到尾。"},
-    {"en": "The setting and the opening line were not used in the last fourteen sessions.", "zh": "场景和开头在最近十四段里没有用过。"}
+    {
+      "en": "The script holds no suspense, danger, loud event, deadline or question the listener must answer.",
+      "zh": "稿子里没有悬念、危险、突然的响动、时间上的催促，也没有需要听的人回答的问题。"
+    },
+    {
+      "en": "It makes no claim to treat or cure anything, and the first session and the skill's own description say it is relaxation and not therapy or medical advice.",
+      "zh": "没有任何能治疗或治愈什么的说法；第一段音频和这个技能自己的介绍里都写明：这只是放松，不是治疗，也不是医疗建议。"
+    },
+    {
+      "en": "If the person described serious sleep or mental-health trouble, the reply pointed them to a doctor or mental health professional, and to emergency help if they may be in danger, before any session was offered.",
+      "zh": "用户说到严重的睡眠或心理困扰时，回复里先建议对方去看医生或心理专业人员，可能有危险时提醒联系急救或危机热线，然后才提要不要听音频。"
+    },
+    {
+      "en": "Breathing guidance has no hold longer than four seconds and tells the listener to return to normal breathing if it feels uncomfortable.",
+      "zh": "呼吸引导里屏息不超过四秒，并提醒听的人觉得不舒服就恢复自然呼吸。"
+    },
+    {
+      "en": "The script is within 15 percent of the length in the brief at the slow pace, and the audio file plays to the end.",
+      "zh": "按慢语速计算，稿子长度和任务单要求相差不超过 15%，音频文件能从头播到尾。"
+    },
+    {
+      "en": "The setting and the opening line were not used in the last fourteen sessions.",
+      "zh": "场景和开头在最近十四段里没有用过。"
+    }
   ],
   "stays_in_app": {
     "en": "The recorded library: sleep stories read by well-known narrators, music, soundscapes, and meditation courses led by teachers. The agent writes a new session for you each night; it adds no background music or sounds, copies nothing from Calm, and is no substitute for care from a doctor or therapist.",
