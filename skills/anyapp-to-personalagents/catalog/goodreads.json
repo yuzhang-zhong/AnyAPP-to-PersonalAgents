@@ -4,7 +4,12 @@
   "app": {
     "name": "Goodreads",
     "name_local": null,
-    "aliases": ["Good Reads", "goodreads.com", "好读", "Goodreads 书单"],
+    "aliases": [
+      "Good Reads",
+      "goodreads.com",
+      "好读",
+      "Goodreads 书单"
+    ],
     "region": "US",
     "category": "reading log and book tracking",
     "usage": {
@@ -29,21 +34,53 @@
     "zh": "替你记阅读日志：书从你导出的 Goodreads 书库文件里来，或者读完一本时你说一句；每个月它写一份回顾，读了几本、多少页、哪些打了高分以及为什么，再挑出接下来的三本并各给一个理由；每年还做一页「年度阅读」"
   },
   "unit": {
-    "name": {"en": "monthly reading review", "zh": "一份月度阅读回顾"},
+    "name": {
+      "en": "monthly reading review",
+      "zh": "一份月度阅读回顾"
+    },
     "format": "page",
-    "size": {"default": 1, "min": 1, "max": 3, "unit": "pages"}
+    "size": {
+      "default": 1,
+      "min": 1,
+      "max": 3,
+      "unit": "pages"
+    }
   },
   "ask_once": [
-    {"en": "Can you export your library (My Books, Import and export, Export Library) and hand over the CSV, or will you report each book as you finish it?", "zh": "你能导出书库（My Books，Import and export，Export Library）把 CSV 交给我吗？还是每读完一本告诉我一声？"},
-    {"en": "How many books a month are you aiming for, if any?", "zh": "每个月想读几本？没有目标也可以。"},
-    {"en": "When you give a book 4 or 5 stars, what usually earned it: the ideas, the writing, the story?", "zh": "你给一本书打 4 星或 5 星，通常是因为什么：观点、文笔，还是故事？"},
-    {"en": "Which books are you already thinking of reading next?", "zh": "接下来已经想读哪些书？"}
+    {
+      "en": "Can you export your library (My Books, Import and export, Export Library) and hand over the CSV, or will you report each book as you finish it?",
+      "zh": "你能导出书库（My Books，Import and export，Export Library）把 CSV 交给我吗？还是每读完一本告诉我一声？"
+    },
+    {
+      "en": "How many books a month are you aiming for, if any?",
+      "zh": "每个月想读几本？没有目标也可以。"
+    },
+    {
+      "en": "When you give a book 4 or 5 stars, what usually earned it: the ideas, the writing, the story?",
+      "zh": "你给一本书打 4 星或 5 星，通常是因为什么：观点、文笔，还是故事？"
+    },
+    {
+      "en": "Which books are you already thinking of reading next?",
+      "zh": "接下来已经想读哪些书？"
+    }
   ],
   "sources": [
-    {"en": "The person's library CSV export: one row per book with title, author, their rating, page count, date read, shelf and review.", "zh": "用户导出的书库 CSV：每本书一行，有书名、作者、自己的评分、页数、读完日期、书架和书评。"},
-    {"en": "Books the person reports in a sentence: title, date finished, stars and why.", "zh": "用户用一句话报告的书：书名、读完日期、几星、为什么。"},
-    {"en": "The log so far and earlier monthly reviews.", "zh": "到目前为止的日志和之前的月度回顾。"},
-    {"en": "Book facts found by web search (author, page count, year), for reported books and for the next three picks.", "zh": "联网查到的图书信息（作者、页数、出版年份），用于用户口头报告的书和接下来要推荐的三本。"}
+    {
+      "en": "The person's library CSV export: one row per book with title, author, their rating, page count, date read, shelf and review.",
+      "zh": "用户导出的书库 CSV：每本书一行，有书名、作者、自己的评分、页数、读完日期、书架和书评。"
+    },
+    {
+      "en": "Books the person reports in a sentence: title, date finished, stars and why.",
+      "zh": "用户用一句话报告的书：书名、读完日期、几星、为什么。"
+    },
+    {
+      "en": "The log so far and earlier monthly reviews.",
+      "zh": "到目前为止的日志和之前的月度回顾。"
+    },
+    {
+      "en": "Book facts found by web search (author, page count, year), for reported books and for the next three picks.",
+      "zh": "联网查到的图书信息（作者、页数、出版年份），用于用户口头报告的书和接下来要推荐的三本。"
+    }
   ],
   "stages": [
     {
@@ -52,7 +89,9 @@
         "en": "Read the header row of the CSV, then each row: title, author, the person's rating, number of pages, date read, shelf and review. Keep the books on the read shelf that have a date read, and set the to-read shelf aside for the `next` stage.",
         "zh": "先读 CSV 的表头，再逐行读：书名、作者、用户的评分、页数、读完日期、书架和书评。留下「已读」书架上有读完日期的书，「想读」书架先放一边，留给 `next` 那一步用。"
       },
-      "needs": ["files"],
+      "needs": [
+        "files"
+      ],
       "fallback": {
         "files": {
           "en": "Ask the person to list the books they finished: title, author, date finished, stars from 1 to 5 and one line on why.",
@@ -71,8 +110,8 @@
     {
       "id": "review",
       "do": {
-        "en": "`app.py plan` says whether the monthly review is due. If it is, `app.py review --period month` returns books and pages for the last 30 days, the mean rating, the change from the 30 days before and progress against the goal.",
-        "zh": "`app.py plan` 会说明月度回顾是否到期。到期就运行 `app.py review --period month`，得到最近 30 天读的本数和页数、平均评分、和前 30 天相比的变化，以及目标完成情况。"
+        "en": "`app.py plan` says whether the monthly review is due. If it is, `app.py review --period month` returns books and pages for the calendar month (the whole previous month when run in its first week), the mean rating, the change from the month before and progress against the goal. `--period year` gives the year so far.",
+        "zh": "`app.py plan` 会说明月回顾是否到期。到期就运行 `app.py review --period month`，得到这个自然月的本数和页数（月初第一周运行时是上一整个月）、平均评分、和上个月相比的变化以及目标完成情况。`--period year` 给出今年到目前为止的数字。"
       },
       "needs": []
     },
@@ -90,7 +129,9 @@
         "en": "Choose the next three books, from the to-read shelf first, and give each one reason tied to a book the person rated high. Confirm each title, author and page count, and that it is not already in the log.",
         "zh": "挑出接下来的三本书，优先从「想读」书架里选，每本给一个理由，并且要和用户打过高分的某本书挂上钩。核对每本的书名、作者和页数，确认它不在已读记录里。"
       },
-      "needs": ["web"],
+      "needs": [
+        "web"
+      ],
       "fallback": {
         "web": {
           "en": "Choose only from the to-read shelf and from books you are sure exist, and say that the details were not checked.",
@@ -107,35 +148,83 @@
       "needs": []
     }
   ],
-  "caps": {"required": ["write"], "preferred": ["files", "web"]},
+  "caps": {
+    "required": [
+      "write"
+    ],
+    "preferred": [
+      "files",
+      "web"
+    ]
+  },
   "state": {
     "profile": {
       "review_period": "month",
       "rhythm": "monthly",
-      "goals": {"book": {"target": 2, "per": "total"}},
+      "goals": {
+        "book": {
+          "target": 2,
+          "per": "total"
+        }
+      },
       "next_books": 3
     },
-    "arms": ["genre"]
+    "arms": [
+      "genre"
+    ]
   },
-  "rhythm": {"trigger": "schedule", "default": {"en": "monthly, on the 1st", "zh": "每月 1 日"}},
+  "rhythm": {
+    "trigger": "schedule",
+    "default": {
+      "en": "monthly, on the 1st",
+      "zh": "每月 1 日"
+    }
+  },
   "feedback": {
     "signal": {
       "en": "A 1-5 rating of each review's picks, which of the three books the person reads next, and the stars they give it afterwards.",
       "zh": "用户给每期推荐打的 1 到 5 分、三本里实际接着读了哪本，以及读完后给它打了几星。"
     },
     "tunes": [
-      {"en": "which genres and authors the picks lean toward", "zh": "推荐偏向哪些类型和作者"},
-      {"en": "how long the picked books are", "zh": "推荐的书有多厚"},
-      {"en": "how much of the review is numbers and how much is reflection", "zh": "回顾里数字和感想各占多少"},
-      {"en": "the monthly goal", "zh": "每月的目标"}
+      {
+        "en": "which genres and authors the picks lean toward",
+        "zh": "推荐偏向哪些类型和作者"
+      },
+      {
+        "en": "how long the picked books are",
+        "zh": "推荐的书有多厚"
+      },
+      {
+        "en": "how much of the review is numbers and how much is reflection",
+        "zh": "回顾里数字和感想各占多少"
+      },
+      {
+        "en": "the monthly goal",
+        "zh": "每月的目标"
+      }
     ]
   },
   "checks": [
-    {"en": "Every number in the review comes from `app.py review` or from the entries in `app.py export`; nothing is estimated.", "zh": "回顾里的每个数字都来自 `app.py review` 或 `app.py export` 里的记录，没有估算。"},
-    {"en": "Each finished book is in the ledger exactly once, dated from the file or by the person.", "zh": "每本读完的书在账本里恰好出现一次，日期来自文件或用户本人。"},
-    {"en": "Every reason given for a high rating is the person's own, from their review text or what they said.", "zh": "每个高分理由都是用户自己的，出自他写的书评或者说过的话。"},
-    {"en": "Each of the next three books is real, is not already in the log, and has a reason that names a book the person rated high.", "zh": "推荐的三本书都真实存在、不在已读记录里，理由里点出了用户打过高分的某本书。"},
-    {"en": "Nothing was posted, rated or shelved on Goodreads on the person's behalf.", "zh": "没有替用户在 Goodreads 上发书评、打分或改书架。"}
+    {
+      "en": "Every number in the review comes from `app.py review` or from the entries in `app.py export`; nothing is estimated.",
+      "zh": "回顾里的每个数字都来自 `app.py review` 或 `app.py export` 里的记录，没有估算。"
+    },
+    {
+      "en": "Each finished book is in the ledger exactly once, dated from the file or by the person.",
+      "zh": "每本读完的书在账本里恰好出现一次，日期来自文件或用户本人。"
+    },
+    {
+      "en": "Every reason given for a high rating is the person's own, from their review text or what they said.",
+      "zh": "每个高分理由都是用户自己的，出自他写的书评或者说过的话。"
+    },
+    {
+      "en": "Each of the next three books is real, is not already in the log, and has a reason that names a book the person rated high.",
+      "zh": "推荐的三本书都真实存在、不在已读记录里，理由里点出了用户打过高分的某本书。"
+    },
+    {
+      "en": "Nothing was posted, rated or shelved on Goodreads on the person's behalf.",
+      "zh": "没有替用户在 Goodreads 上发书评、打分或改书架。"
+    }
   ],
   "stays_in_app": {
     "en": "Friends' updates, community reviews and ratings, groups, the yearly Reading Challenge and the book database. The agent keeps a private log from your export; it never signs in, posts a review or changes a shelf for you.",

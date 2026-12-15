@@ -4,7 +4,9 @@
   "app": {
     "name": "Duolingo",
     "name_local": "多邻国",
-    "aliases": ["duo lingo"],
+    "aliases": [
+      "duo lingo"
+    ],
     "region": "US",
     "category": "language learning",
     "usage": {
@@ -29,26 +31,52 @@
     "zh": "用你自己的生活来编一门外语课：从你真正要用的旅行、工作或在追的剧里取材，每次十分钟，答错的词按间隔重复再回来"
   },
   "unit": {
-    "name": {"en": "practice session", "zh": "一次练习"},
+    "name": {
+      "en": "practice session",
+      "zh": "一次练习"
+    },
     "format": "text",
-    "size": {"default": 10, "min": 5, "max": 25, "unit": "minutes"}
+    "size": {
+      "default": 10,
+      "min": 5,
+      "max": 25,
+      "unit": "minutes"
+    }
   },
   "ask_once": [
-    {"en": "Which language, and what will you use it for in the next three months?", "zh": "学哪门语言？接下来三个月打算用它做什么？"},
-    {"en": "What can you already do in it? Say a sentence if you can.", "zh": "现在到什么程度？能说的话先说一句。"},
-    {"en": "How many minutes a day, and at what time?", "zh": "每天几分钟，什么时候练？"}
+    {
+      "en": "Which language, and what will you use it for in the next three months?",
+      "zh": "学哪门语言？接下来三个月打算用它做什么？"
+    },
+    {
+      "en": "What can you already do in it? Say a sentence if you can.",
+      "zh": "现在到什么程度？能说的话先说一句。"
+    },
+    {
+      "en": "How many minutes a day, and at what time?",
+      "zh": "每天几分钟，什么时候练？"
+    }
   ],
   "sources": [
-    {"en": "The person's own material: an itinerary, emails they must write, a menu, subtitles of a show, a textbook chapter.", "zh": "用户自己的材料：行程、要写的邮件、菜单、在看的剧的字幕、课本的某一章。"},
-    {"en": "Their mistakes in earlier sessions, kept as cards.", "zh": "之前练习里答错的内容，都存成了卡片。"},
-    {"en": "A learner's dictionary or grammar reference found by web search, to confirm usage.", "zh": "联网查到的学习型词典或语法参考，用来确认用法。"}
+    {
+      "en": "The person's own material: an itinerary, emails they must write, a menu, subtitles of a show, a textbook chapter.",
+      "zh": "用户自己的材料：行程、要写的邮件、菜单、在看的剧的字幕、课本的某一章。"
+    },
+    {
+      "en": "Their mistakes in earlier sessions, kept as cards.",
+      "zh": "之前练习里答错的内容，都存成了卡片。"
+    },
+    {
+      "en": "A learner's dictionary or grammar reference found by web search, to confirm usage.",
+      "zh": "联网查到的学习型词典或语法参考，用来确认用法。"
+    }
   ],
   "stages": [
     {
       "id": "intake",
       "do": {
-        "en": "From the person's goal and material, pick 8 to 12 words or patterns they will need first. Add each as a card with `app.py card add`: the prompt in their language, the answer in the target language, one example sentence from their own material.",
-        "zh": "根据用户的目标和材料，挑出最先用得上的 8 到 12 个词或句型。每个用 `app.py card add` 存成卡片：正面是母语提示，背面是目标语言的答案，再配一句来自用户材料的例句。"
+        "en": "From the person's goal and material, pick the 8 or so words or patterns they will need first: `new_per_day` in the profile sets how many are introduced a day, and anything beyond it waits for the following days. Add each with `app.py card add --front PROMPT --back ANSWER --example \"...\"`: the prompt in their language, the answer in the target language, one example sentence from their own material. Add `--unverified` to any card you could not check in the next stage.",
+        "zh": "根据用户的目标和材料，挑出最先用得上的 8 个左右的词或句型：每天新学几个由设置里的 `new_per_day` 决定，多出来的排到之后几天。每个用 `app.py card add --front 提示 --back 答案 --example \"...\"` 存成卡片：正面是母语提示，背面是目标语言的答案，再配一句来自用户材料的例句。下一步没能核对的卡加上 `--unverified`。"
       },
       "needs": []
     },
@@ -58,7 +86,9 @@
         "en": "Confirm spelling, gender, tone marks and register of new cards against a dictionary or grammar reference.",
         "zh": "对照词典或语法参考，核对新卡片的拼写、词性、声调符号和正式程度。"
       },
-      "needs": ["web"],
+      "needs": [
+        "web"
+      ],
       "fallback": {
         "web": {
           "en": "Keep to common, high-frequency language you are sure of, and mark any card you could not confirm so the person can check it.",
@@ -88,7 +118,9 @@
         "en": "For three items, play the sentence with `kit.py tts` and ask the person to repeat or to answer aloud in writing what they heard.",
         "zh": "挑三题用 `kit.py tts` 把句子读出来，让用户跟读，或者把听到的内容写下来。"
       },
-      "needs": ["tts"],
+      "needs": [
+        "tts"
+      ],
       "fallback": {
         "tts": {
           "en": "Give a plain pronunciation guide in text and skip the listening items.",
@@ -105,28 +137,68 @@
       "needs": []
     }
   ],
-  "caps": {"required": ["write"], "preferred": ["web", "tts"]},
-  "state": {
-    "profile": {"new_per_day": 8, "rhythm": "daily 08:00"},
-    "arms": ["exercise"]
+  "caps": {
+    "required": [
+      "write"
+    ],
+    "preferred": [
+      "web",
+      "tts"
+    ]
   },
-  "rhythm": {"trigger": "schedule", "default": {"en": "daily 08:00", "zh": "每天 08:00"}},
+  "state": {
+    "profile": {
+      "new_per_day": 8,
+      "rhythm": "daily 08:00"
+    },
+    "arms": [
+      "exercise"
+    ]
+  },
+  "rhythm": {
+    "trigger": "schedule",
+    "default": {
+      "en": "daily 08:00",
+      "zh": "每天 08:00"
+    }
+  },
   "feedback": {
     "signal": {
       "en": "Each answer is graded again, hard, good or easy, and the person can say too easy or too hard.",
       "zh": "每道题记为 again、hard、good 或 easy，用户也可以直接说「太简单」「太难」。"
     },
     "tunes": [
-      {"en": "when each card returns", "zh": "每张卡片什么时候再出现"},
-      {"en": "how many new cards a day", "zh": "每天学几张新卡"},
-      {"en": "session length", "zh": "每次练多久"},
-      {"en": "which exercise types appear more", "zh": "哪种题型多出"}
+      {
+        "en": "when each card returns",
+        "zh": "每张卡片什么时候再出现"
+      },
+      {
+        "en": "how many new cards a day",
+        "zh": "每天学几张新卡"
+      },
+      {
+        "en": "session length",
+        "zh": "每次练多久"
+      },
+      {
+        "en": "which exercise types appear more",
+        "zh": "哪种题型多出"
+      }
     ]
   },
   "checks": [
-    {"en": "Every new word or pattern comes from the person's goal or material, not from a generic list.", "zh": "每个新词或句型都来自用户的目标或材料，不是通用词表。"},
-    {"en": "Answers on new cards were confirmed against a reference, or the card is marked unconfirmed.", "zh": "新卡片的答案对照参考资料确认过，没确认的打了标记。"},
-    {"en": "Every item in the session was graded.", "zh": "这次练习的每一题都记了结果。"}
+    {
+      "en": "Every new word or pattern comes from the person's goal or material, not from a generic list.",
+      "zh": "每个新词或句型都来自用户的目标或材料，不是通用词表。"
+    },
+    {
+      "en": "Answers on new cards were confirmed against a reference, or the card is marked unconfirmed.",
+      "zh": "新卡片的答案对照参考资料确认过，没确认的打了标记。"
+    },
+    {
+      "en": "Every item in the session was graded.",
+      "zh": "这次练习的每一题都记了结果。"
+    }
   ],
   "stays_in_app": {
     "en": "Leagues, friends, the streak you already have and the full graded course. This is a second course about your own life, not a replacement for theirs.",

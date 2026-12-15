@@ -7,8 +7,12 @@ Agent Skills folders with a `SKILL.md` at the root, so every host below can load
 - Skill folder in the repository: `skills/anyapp-to-personalagents`
 
 Commands on this page come from each host's own documentation. The local installs marked
-"tested" were also run on real installs (OpenClaw 2026.12.12, Hermes Agent 0.19.0) with an
-earlier version of this skill.
+"tested" were run with version 2.0 on real installs of OpenClaw 2026.12.12 and Hermes Agent
+0.19.0 on 2026-12-15: the skill validators pass, the skill is listed as ready or enabled, and
+three generated skills load. No full agent turn was run on those two hosts. Separately, three
+fresh agent sessions ran eight requests end to end with the skill. Version 2.1 changes the
+scripts and the wording of generated skills, not the skill format; its frontmatter is checked
+by the test suite.
 
 ## This skill
 

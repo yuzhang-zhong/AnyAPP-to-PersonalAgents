@@ -10,19 +10,24 @@ remembers, schedules and scores.
 
 Every loop
   init [--set k=v] [--interest name=w]   create the profile (safe to repeat)
+  keys                                   every profile key this skill reads, with examples
   profile [--set k=v] [--caps FILE]      show or change settings; store a capability probe
-  interest NAME WEIGHT                   -1 never .. 1 love
+  interest NAME WEIGHT                   -1 never, 0..1 how large a share
   queue add TEXT [--tag T] | list | drop ID      explicit requests, served first
-  plan [--n N] [--size S]                briefs for the next unit(s), stages with fallbacks resolved
-  log UNIT_ID --title T [--file P] [--summary S] [--topic X] [--tag k=v]
-  rate UNIT_ID|last STARS [--note TEXT]  1-5 stars; notes such as "too long" tune size and depth
+  plan [--n N] [--more N] [--size S] [--show] [--dry-run]
+                                         briefs for the next unit(s). Safe to repeat: units that are
+                                         planned and not yet logged come back with the same ids
+  drop UNIT_ID                           remove a planned unit that will not be made
+  log UNIT_ID --title T [--file P]... [--summary S] [--topic X] [--tag k=v]
+  rate UNIT_ID|last STARS [--note TEXT]  1-5 stars; "too long" and the like tune size and depth,
+                                         every other note is shown in the next briefs
   stats | today | streak | export | reset --yes
 Coach loops (spaced review, Leitner boxes 1/2/4/7/15/30 days)
-  card add --front F --back B [--tag T] [--source S] | card import FILE
+  card add --front F --back B [--example E] [--tag T] [--source S] [--unverified] | card import FILE
   due [--n N] | grade CARD_ID again|hard|good|easy
 Ledger loops
-  add --kind K --value V [--unit U] [--at ISO] [--note TEXT]
-  review [--period week|month] [--end DATE] [--no-mark]
+  add --kind K --value V [--unit U] [--also UNIT=VALUE]... [--at ISO] [--note TEXT]
+  review [--period week|month|year] [--end DATE] [--no-mark]
 Studio loops
   job new --input P... [--preset P] | job done JOB_ID --output P... | job list [--open]
 
@@ -48,7 +53,33 @@ SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 LANG_KEY = re.compile(r"[a-z]{2}(?:-[A-Za-z]{2,4})?")
 DAYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
 ZH_DAYS = "一二三四五六日"
-PERIOD_DAYS = {"week": 7, "month": 30}
+PERIODS = ("week", "month", "year")
+DAY_NAMES = ("mon(?:day)?", "tue(?:s|sday)?", "wed(?:nesday)?", "thu(?:r|rs|rsday)?", "fri(?:day)?",
+             "sat(?:urday)?", "sun(?:day)?")
+# Profile keys the engine itself reads: key -> (loops, meaning en, meaning zh, example)
+KEYS = (
+    ("language", LOOPS, "Language of the engine's own sentences and of what gets made.",
+     "引擎自己的句子和成品用的语言。", "language=zh"),
+    ("rhythm", LOOPS, "When the loop runs: daily HH:MM, weekdays HH:MM, weekly sun HH:MM, monthly 1 HH:MM.",
+     "什么时候跑：每天 07:30、工作日 07:30、每周日 20:00、每月1号 09:00。", "rhythm=\"weekly sun 20:00\""),
+    ("size", LOOPS, "Size of one unit, in the unit the blueprint names (see `plan`).",
+     "一份成品的大小，单位由蓝图决定（见 `plan` 的输出）。", "size=12"),
+    ("depth", LOOPS, "-2 easiest .. 2 hardest; moved by rating notes such as \"too hard\".",
+     "-2 最浅 .. 2 最深；评价里写「太难」「太浅」会自动调整。", "depth=1"),
+    ("style", LOOPS, "Free text on how it should sound or look; copied into every brief.",
+     "风格要求，随便写；每份任务单都会带上。", "style=\"two hosts, plain words, no jargon\""),
+    ("hosts", ("feed", "guide"), "Voices or presenters, a number or a list; copied into every brief.",
+     "主持人或声音，写数量或名单；每份任务单都会带上。", "hosts=2"),
+    ("per_day", ("feed", "guide"), "Units per day the loop is due.", "到期当天做几份。", "per_day=1"),
+    ("interests", ("feed", "guide"), "Topic -> weight. -1 never, 0..1 how large a share. Use `interest`.",
+     "主题 -> 权重。-1 永不出现，0..1 表示占比。用 `interest` 命令改。", "interests.history=0.8"),
+    ("new_per_day", ("coach",), "New cards introduced per day; the rest wait.", "每天新学几张卡，多的排到后面。",
+     "new_per_day=8"),
+    ("review_period", ("ledger",), "week, month or year.", "week、month 或 year。", "review_period=month"),
+    ("goals", ("ledger",), "Kind -> number (daily target) or {target, per: day|week|total|entry, direction}.",
+     "类别 -> 数字（每日目标）或 {target, per: day|week|total|entry, direction}。",
+     "goals.run={\"target\": 20, \"per\": \"week\"}"),
+)
 NUDGES = (
     ("size", -1, ("too long", "太长", "shorter", "短一点")),
     ("size", +1, ("too short", "太短", "longer", "再长", "长一点")),
@@ -218,10 +249,14 @@ class Ctx:
 
     def default_profile(self):
         size = (self.bp.get("unit") or {}).get("size") or {}
-        prof = {"language": self._lang or "en", "interests": {}, "size": size.get("default"),
+        lang = self._lang or (self.bp.get("lang") if self.bp.get("lang") in ("en", "zh") else None) or "en"
+        prof = {"language": lang, "interests": {}, "size": size.get("default"),
                 "depth": 0, "per_day": 1, "new_per_day": 10, "goals": {},
                 "review_period": "week", "created": self.today.isoformat()}
         prof.update(copy.deepcopy((self.bp.get("state") or {}).get("profile") or {}))
+        beat = (self.bp.get("rhythm") or {}).get("default")
+        if isinstance(beat, dict) and beat.get(lang):
+            prof["rhythm"] = beat[lang]
         return prof
 
     def save_profile(self):
@@ -264,25 +299,61 @@ class Ctx:
 
 # ---------------------------------------------------------------- shared logic
 
+def parse_rhythm(text):
+    """Read "weekly sun 20:00", "every Sunday", "工作日 07:30" or "每月1号 09:00" into its parts."""
+    text = str(text or "").lower().strip()
+    clock = re.search(r"(?<![\d:])\d{1,2}:\d{2}(?![\d:])", text)
+    rest = text.replace(clock.group(0), " ") if clock else text
+    named = [i for i, name in enumerate(DAY_NAMES) if re.search(rf"\b{name}s?\b", rest)]
+    named += [i for i, c in enumerate(ZH_DAYS) if any(w + c in rest for w in ("周", "星期", "礼拜"))]
+    if any(w in rest for w in ("周天", "星期天", "礼拜天")):
+        named.append(6)
+    kind, month_day = None, None
+    if "weekday" in rest or "工作日" in rest:
+        kind = "weekdays"
+    elif "month" in rest or "每月" in rest:
+        number = re.search(r"\d{1,2}", rest)
+        kind, month_day = "monthly", min(28, max(1, int(number.group(0)))) if number else 1
+    elif named or "week" in rest or "每周" in rest:
+        kind, named = "weekly", sorted(set(named)) or [0]
+    elif any(w in rest for w in ("daily", "every day", "everyday", "each day", "每天", "每日", "天天")) \
+            or (clock and not rest.strip(" ,，at@")):
+        kind = "daily"
+    return {"kind": kind, "days": named if kind == "weekly" else [], "month_day": month_day,
+            "at": clock.group(0) if clock else None}
+
+
 def rhythm(ctx):
     """When this loop wants to run, read from the profile or the blueprint."""
     spec = ctx.bp.get("rhythm") or {}
-    text = str(ctx.profile().get("rhythm") or ctx.t(spec.get("default")) or "").lower()
+    text = str(ctx.profile().get("rhythm") or ctx.t(spec.get("default")) or "")
     trigger = spec.get("trigger") or ("schedule" if text else "on-demand")
+    beat = parse_rhythm(text)
     weekday, due = ctx.today.weekday(), False
     if trigger == "schedule":
-        if "weekday" in text or "工作日" in text:
+        if beat["kind"] == "weekdays":
             due = weekday < 5
-        elif "monthly" in text or "每月" in text:
-            due = ctx.today.day == 1
-        elif "week" in text or "每周" in text:
-            named = [i for i, d in enumerate(DAYS) if re.search(rf"\b{d}", text)]
-            named += [i for i, c in enumerate(ZH_DAYS) if "周" + c in text or "星期" + c in text]
-            due = weekday in named if named else weekday == 0
+        elif beat["kind"] == "monthly":
+            due = ctx.today.day == beat["month_day"]
+        elif beat["kind"] == "weekly":
+            due = weekday in beat["days"]
         else:
             due = True
-    clock = re.search(r"\b\d{1,2}:\d{2}\b", text)
-    return {"trigger": trigger, "text": text, "due_today": due, "at": clock.group(0) if clock else None}
+    return {"trigger": trigger, "text": text.lower(), "kind": beat["kind"], "due_today": due,
+            "at": beat["at"], "weekday": beat["days"][0] if beat["kind"] == "weekly" else None}
+
+
+def rhythm_note(ctx, beat=None):
+    """One sentence to pass on when the loop wants a schedule and this host has none."""
+    beat = beat or rhythm(ctx)
+    caps = read_json(ctx.path("caps.json"))
+    have = (caps or {}).get("caps", caps or {})
+    if beat["trigger"] != "schedule" or caps is None or have.get("schedule"):
+        return None
+    return ctx.say("This host has no scheduler, so nothing runs by itself: it runs when you ask. "
+                   "Say so once, and offer a calendar reminder instead.",
+                   "这个环境没有定时器，不会自己按时运行，你叫它的时候才跑。跟对方说明一次，"
+                   "可以改成给一个日历提醒。")
 
 
 def resolve_stages(ctx):
@@ -345,13 +416,19 @@ def pick_topics(ctx, count):
     pool = {k: v for k, v in table.items() if v["weight"] > -1 and not v.get("learned")}
     history = ctx.history()
     last_topic = history[-1].get("topic") if history else None
+    turns = {}
+    for row in history + pending_briefs(ctx):
+        if row.get("topic"):
+            turns[row["topic"]] = turns.get(row["topic"], 0) + 1
     used = {}
     while len(picks) < count:
         if not pool:
             picks.append({"topic": None, "source": "open"})
             continue
+        # A side interest (weight under 0.5) waits until every main one has had a first turn.
+        fresh = [n for n in pool if pool[n]["weight"] >= 0.5 and not turns.get(n) and not used.get(n)]
         best, best_score = None, -1.0
-        for name in sorted(pool):
+        for name in sorted(fresh or pool):
             arm = pool[name]
             score = ctx.rng.betavariate(arm["alpha"], arm["beta"]) * 0.5 ** used.get(name, 0)
             if name == last_topic and not used.get(name):
@@ -379,10 +456,40 @@ def why(ctx, pick):
 
 
 def issue_ids(ctx, count):
-    """Reserve the next unit ids for today: YYYYMMDD-NN."""
+    """Reserve the next unit ids for today: YYYYMMDD-NN. Numbers are never reused after a drop."""
     issued = ctx.issued()
-    start = len(issued["briefs"])
-    return issued, [f"{ctx.today:%Y%m%d}-{start + i + 1:02d}" for i in range(count)]
+    numbers = [int(b["unit_id"].rsplit("-", 1)[-1]) for b in issued["briefs"]
+               if re.fullmatch(r"\d{8}-\d+", str(b.get("unit_id", "")))]
+    start = max([int(issued.get("next") or 1)] + [n + 1 for n in numbers])
+    issued["next"] = start + count
+    return issued, [f"{ctx.today:%Y%m%d}-{start + i:02d}" for i in range(count)]
+
+
+def pending_briefs(ctx, day=None):
+    """Units planned for the day that have not been logged yet."""
+    logged = {h["unit_id"] for h in ctx.history()}
+    return [b for b in ctx.issued(day)["briefs"] if b.get("unit_id") not in logged]
+
+
+def recent_notes(ctx, topic=None):
+    """What the person said about earlier units: the last 3 notes, plus the last 2 on this topic."""
+    noted = [r for r in ctx.ratings() if (r.get("note") or "").strip()]
+    chosen = noted[-3:]
+    if topic:
+        chosen += [r for r in noted if r.get("topic") == topic and r not in chosen][-2:]
+    chosen.sort(key=lambda r: (r.get("date") or "", noted.index(r)), reverse=True)
+    return [{"note": r["note"], "stars": r["stars"], "topic": r.get("topic"), "date": r.get("date"),
+             "unit_id": r["unit_id"]} for r in chosen]
+
+
+def voice_of(ctx):
+    """Profile settings every writer needs, whatever the loop."""
+    prof = ctx.profile()
+    out = {"language": prof.get("language") or ctx.lang}
+    for key in ("hosts", "style"):
+        if prof.get(key) not in (None, "", []):
+            out[key] = prof[key]
+    return out
 
 
 def size_of(ctx, override=None):
@@ -402,14 +509,20 @@ def nudge(ctx, note):
             new = max(-2, min(2, int(prof.get("depth", 0)) + sign))
         else:
             old = prof.get("size", spec.get("default"))
-            if not isinstance(old, (int, float)):
+            if not isinstance(old, (int, float)) or isinstance(old, bool):
                 continue
+            whole = isinstance(old, int) and isinstance(spec.get("default", old), int)
             new = old * (1 + 0.12 * sign)
-            if isinstance(spec.get("default", old), int) and isinstance(old, int):
-                new = round(new) if round(new) != old else old + sign
+            new = (round(new) if round(new) != old else old + sign) if whole else round(new, 1)
+            # Stay inside the blueprint's range, but never push against what the person asked:
+            # "too long" only ever shortens, "too short" only ever lengthens.
+            low, high = spec.get("min"), spec.get("max")
+            if sign < 0:
+                floor = low if isinstance(low, (int, float)) and old >= low else (1 if whole else 0.5)
+                new = min(old, max(floor, new))
             else:
-                new = round(new, 1)
-            new = max(spec.get("min", new), min(spec.get("max", new), new))
+                ceiling = high if isinstance(high, (int, float)) and old <= high else new
+                new = max(old, min(ceiling, new))
         if new != prof.get(field):
             changes[field] = {"from": prof.get(field), "to": new}
             prof[field] = new
@@ -457,28 +570,83 @@ def due_cards(ctx, limit=None):
     return due, new
 
 
+def held_back(ctx, new):
+    """New cards that exist but wait for another day."""
+    return max(0, sum(1 for c in ctx.cards()["cards"] if not c.get("seen")) - len(new))
+
+
+def month_start(day):
+    return day.replace(day=1)
+
+
+def next_month(day, months=1):
+    for _ in range(months):
+        day = (day.replace(day=28) + timedelta(days=4)).replace(day=1)
+    return day
+
+
 def review_window(ctx, period, end=None):
-    if period not in PERIOD_DAYS:
-        raise Fail("period must be week or month")
-    days = PERIOD_DAYS[period]
-    end = end or ctx.today
-    start = end - timedelta(days=days - 1)
-    return days, start, end
+    """(start, end, previous_start, previous_end).
+
+    week   the 7 days ending on the rhythm's day (weekly sun: Monday to Sunday). Run on another
+           day, it reviews the last complete week. Without a weekly rhythm, the 7 days ending today.
+    month  the calendar month to date, or the whole previous month during the first 7 days.
+    year   the calendar year to date.
+    --end moves the last day of the window.
+    """
+    if period not in PERIODS:
+        raise Fail("period must be week, month or year")
+    today = ctx.today
+    if period == "week":
+        if end is None:
+            day = rhythm(ctx)["weekday"]
+            end = today if day is None else today - timedelta(days=(today.weekday() - day) % 7)
+        start = end - timedelta(days=6)
+        return start, end, start - timedelta(days=7), start - timedelta(days=1)
+    if period == "month":
+        if end is None:
+            end = month_start(today) - timedelta(days=1) if today.day <= 7 else today
+        start = month_start(end)
+        return start, end, month_start(start - timedelta(days=1)), start - timedelta(days=1)
+    end = end or today
+    start = date(end.year, 1, 1)
+    try:
+        before = end.replace(year=end.year - 1)
+    except ValueError:
+        before = end.replace(year=end.year - 1, day=28)
+    return start, end, date(end.year - 1, 1, 1), before
 
 
 def review_due(ctx):
-    """Is a ledger review due today? Returns (due, period, last_review, next_due)."""
+    """Is a ledger review due today? Returns (due, period, last_review, next_due).
+
+    next_due is the next rhythm day after the window already reviewed, so a late review
+    does not push every later one back.
+    """
     period = ctx.profile().get("review_period", "week")
-    days = PERIOD_DAYS.get(period, 7)
+    if period not in PERIODS:
+        period = "week"
     last = parse_date((ctx.meta().get("last_review") or {}).get(period))
     entries = ctx.entries()
-    if last:
-        next_due = last + timedelta(days=days)
-    elif entries:
-        first = min(parse_date(e["at"]) for e in entries)
-        next_due = first + timedelta(days=days - 1)
-    else:
+    if not last and not entries:
         return False, period, None, None
+    first = min(parse_date(e["at"]) for e in entries) if entries else last
+    if period == "week":
+        day = rhythm(ctx)["weekday"]
+        if last:
+            next_due = last + timedelta(days=7 if day is None else (day - last.weekday() - 1) % 7 + 1)
+        else:
+            next_due = first + timedelta(days=6 if day is None else (day - first.weekday()) % 7)
+    elif period == "month":
+        if last:
+            whole = last == next_month(last) - timedelta(days=1)
+            next_due = next_month(last, 2 if whole else 1)
+        else:
+            next_due = next_month(first)
+    else:
+        base = last or first
+        whole = bool(last) and (last.month, last.day) == (12, 31)
+        next_due = date(base.year + (2 if whole else 1), 1, 1)
     return ctx.today >= next_due, period, last, next_due
 
 
@@ -494,18 +662,64 @@ def job_brief(job):
 
 # ---------------------------------------------------------------- commands: every loop
 
+def known_keys(ctx):
+    own = set((ctx.bp.get("state") or {}).get("profile") or {})
+    return {k[0] for k in KEYS} | own | {"created"}
+
+
+def apply_settings(ctx, prof, pairs):
+    """Write --set pairs into the profile; return what the caller should know about them."""
+    warnings, notes = [], []
+    defaults = ctx.default_profile()
+    spec = (ctx.bp.get("unit") or {}).get("size") or {}
+    for key, raw in pairs:
+        value, top = parse_value(raw), key.split(".", 1)[0]
+        if top == "caps":
+            raise Fail(ctx.say("capabilities are not a profile setting: use `profile --caps FILE`",
+                               "能力探测结果不是设置项：请用 `profile --caps 文件`"))
+        if top not in known_keys(ctx):
+            warnings.append(ctx.say(f"{key}: saved, but nothing reads this key. `app.py keys` lists the ones that count.",
+                                    f"{key}：已保存，但没有任何地方会读这个键。运行 `app.py keys` 看哪些键有用。"))
+        if isinstance(defaults.get(key), list) and isinstance(value, str):
+            value = [part.strip() for part in re.split(r"[,，、]", value) if part.strip()]
+        if key == "rhythm" and parse_rhythm(value)["kind"] is None:
+            warnings.append(ctx.say(
+                f"rhythm {value!r} was not understood and will run as daily. Write it like "
+                "\"daily 07:30\", \"weekdays 07:30\", \"weekly sun 20:00\" or \"monthly 1 09:00\".",
+                f"没看懂 rhythm {value!r}，会按每天处理。请写成「每天 07:30」「工作日 07:30」"
+                "「每周日 20:00」或「每月1号 09:00」。"))
+        if key == "review_period" and value not in PERIODS:
+            raise Fail("review_period must be week, month or year")
+        if key == "size" and isinstance(value, (int, float)) and not isinstance(value, bool):
+            low, high = spec.get("min"), spec.get("max")
+            if isinstance(low, (int, float)) and value < low:
+                notes.append(ctx.say(f"size {value} is below the usual minimum of {low}; kept because you asked.",
+                                     f"size {value} 低于通常的下限 {low}；按你的要求保留。"))
+            if isinstance(high, (int, float)) and value > high:
+                notes.append(ctx.say(f"size {value} is above the usual maximum of {high}; kept because you asked.",
+                                     f"size {value} 高于通常的上限 {high}；按你的要求保留。"))
+        set_path(prof, key, value)
+    out = {}
+    if warnings:
+        out["warnings"] = warnings
+    if notes:
+        out["notes"] = notes
+    return out
+
+
 def cmd_init(ctx, args):
     created = not ctx.path("profile.json").exists()
     prof = ctx.profile()
     if getattr(args, "lang", None):
         prof["language"] = args.lang
-    for key, value in parse_pairs(args.set, "--set"):
-        set_path(prof, key, parse_value(value))
+    extra = apply_settings(ctx, prof, parse_pairs(args.set, "--set"))
     for name, weight in parse_pairs(args.interest, "--interest"):
         prof.setdefault("interests", {})[name] = clamp_weight(weight)
     ctx.save_profile()
-    return {"ok": True, "created": created, "id": ctx.bp["id"], "loop": ctx.loop,
-            "home": str(ctx.dir), "profile": prof}
+    out = {"ok": True, "created": created, "id": ctx.bp["id"], "loop": ctx.loop,
+           "home": str(ctx.dir), "profile": prof}
+    out.update(extra)
+    return out
 
 
 def clamp_weight(text):
@@ -517,19 +731,41 @@ def clamp_weight(text):
 
 def cmd_profile(ctx, args):
     prof = ctx.profile()
-    for key, value in parse_pairs(args.set, "--set"):
-        set_path(prof, key, parse_value(value))
+    extra = apply_settings(ctx, prof, parse_pairs(args.set, "--set"))
     if args.set:
         ctx.save_profile()
     out = {"profile": prof, "home": str(ctx.dir)}
+    out.update(extra)
     if args.caps:
         caps = read_json(args.caps)
         if not isinstance(caps, dict):
             raise Fail(f"no capability JSON at {args.caps}")
         write_json(ctx.path("caps.json"), caps)
         out["caps_saved"] = True
-    out["caps"] = read_json(ctx.path("caps.json"))
+    caps = read_json(ctx.path("caps.json"))
+    out["caps"] = caps.get("caps", caps) if isinstance(caps, dict) else None
     return out
+
+
+def cmd_keys(ctx, args):
+    """Every profile key that changes what this skill does."""
+    prof, own = ctx.profile(), (ctx.bp.get("state") or {}).get("profile") or {}
+    rows = [{"key": key, "meaning": ctx.say(en, zh), "example": f"profile --set {example}",
+             "now": prof.get(key)} for key, loops, en, zh, example in KEYS if ctx.loop in loops]
+    engine = {row["key"] for row in rows}
+    for key in own:
+        if key not in engine:
+            rows.append({"key": key, "now": prof.get(key), "example": f"profile --set {key}=...",
+                         "meaning": ctx.say("Set by this app's blueprint; the stages read it.",
+                                            "这个 App 的蓝图自带的设置，各步骤会用到。")})
+    size = (ctx.bp.get("unit") or {}).get("size") or {}
+    return {"id": ctx.bp["id"], "loop": ctx.loop, "keys": rows,
+            "size": {k: size.get(k) for k in ("default", "min", "max", "unit")},
+            "rhythm_examples": ["daily 07:30", "weekdays 07:30", "weekly sun 20:00", "monthly 1 09:00",
+                                "每天 07:30", "工作日 07:30", "每周日 20:00", "每月1号 09:00"],
+            "other_commands": {"interest NAME WEIGHT": ctx.say("-1 never, 0..1 share of units",
+                                                               "-1 永不出现，0..1 占比"),
+                               "queue add TEXT": ctx.say("one request, served first", "点播一条，优先安排")}}
 
 
 def cmd_interest(ctx, args):
@@ -559,93 +795,174 @@ def cmd_queue_drop(ctx, args):
     queue = ctx.queue()
     kept = [i for i in queue["items"] if i["id"] != args.id]
     if len(kept) == len(queue["items"]):
-        raise Fail(f"no queue item {args.id}")
+        raise Fail(ctx.say(f"no queue item {args.id}", f"队列里没有 {args.id}"))
     queue["items"] = kept
     write_json(ctx.path("queue.json"), queue)
     return {"ok": True, "dropped": args.id, "items": kept}
 
 
 def cmd_plan(ctx, args):
-    planner = {"coach": plan_coach, "ledger": plan_ledger, "studio": plan_studio}.get(ctx.loop, plan_feed)
     out = {"id": ctx.bp["id"], "loop": ctx.loop, "date": ctx.today.isoformat()}
+    if getattr(args, "show", False):
+        logged = {h["unit_id"] for h in ctx.history()}
+        out["briefs"] = [dict(b, logged=b.get("unit_id") in logged) for b in ctx.issued()["briefs"]]
+        out["shown"] = True
+        return out
+    args.dry = bool(getattr(args, "dry_run", False))
+    planner = {"coach": plan_coach, "ledger": plan_ledger, "studio": plan_studio}.get(ctx.loop, plan_feed)
     out.update(planner(ctx, args))
     out.update(resolve_stages(ctx))
     out["checks"] = ctx.t(ctx.bp.get("checks") or [])
+    note = rhythm_note(ctx)
+    if note:
+        out["rhythm_note"] = note
+    if args.dry:
+        out["dry_run"] = True
     return out
 
 
 def plan_feed(ctx, args):
-    count = args.n if args.n is not None else int(ctx.profile().get("per_day", 1))
-    if count < 1:
-        raise Fail("--n must be at least 1")
+    want = args.n if args.n is not None else int(ctx.profile().get("per_day", 1))
+    more = getattr(args, "more", None)
+    if want < 1 or (more is not None and more < 1):
+        raise Fail(ctx.say("--n and --more must be at least 1", "--n 和 --more 至少是 1"))
+    waiting = pending_briefs(ctx)
+    count = more if more is not None else max(0, want - len(waiting))
     picks, queue = pick_topics(ctx, count)
     issued, ids = issue_ids(ctx, count)
     unit = ctx.bp.get("unit") or {}
     history = ctx.history()
+    episodes = {}
+    for row in history + waiting:
+        if row.get("topic"):
+            episodes[row["topic"]] = episodes.get(row["topic"], 0) + 1
     briefs = []
     for unit_id, pick in zip(ids, picks):
-        recent = [h.get("title") for h in history if pick["topic"] and h.get("topic") == pick["topic"]][-5:]
-        brief = {"unit_id": unit_id, "topic": pick["topic"], "source": pick["source"],
+        topic = pick["topic"]
+        recent = [h.get("title") for h in history if topic and h.get("topic") == topic][-5:]
+        episodes[topic] = episodes.get(topic, 0) + 1
+        brief = {"unit_id": unit_id, "topic": topic, "source": pick["source"],
                  "why": why(ctx, pick), "unit": ctx.t(unit.get("name")), "format": unit.get("format"),
                  "size": size_of(ctx, args.size), "depth": ctx.profile().get("depth", 0),
+                 "series_episode": episodes[topic] if topic else len(history) + len(waiting) + len(briefs) + 1,
                  "avoid_repeating": recent}
+        brief.update(voice_of(ctx))
         if pick["source"] == "queue":
             brief["request"] = pick["request"]
             for item in queue["items"]:
                 if item["id"] == pick["queue_id"]:
                     item.update(status="planned", unit_id=unit_id)
         briefs.append(brief)
-    issued["briefs"].extend(briefs)
-    write_json(ctx.plan_file(), issued)
-    if any(p["source"] == "queue" for p in picks):
-        write_json(ctx.path("queue.json"), queue)
-    return {"briefs": briefs}
+    if briefs and not args.dry:
+        issued["briefs"].extend(briefs)
+        write_json(ctx.plan_file(), issued)
+        if any(p["source"] == "queue" for p in picks):
+            write_json(ctx.path("queue.json"), queue)
+    out = [dict(b, reused=True) for b in waiting] + briefs
+    for brief in out:
+        brief["recent_notes"] = recent_notes(ctx, brief.get("topic"))
+    return {"briefs": out, "reused": len(waiting), "added": len(briefs)}
 
 
 def plan_coach(ctx, args):
     due, new = due_cards(ctx, args.n)
-    issued, ids = issue_ids(ctx, 1)
-    brief = {"unit_id": ids[0], "unit": ctx.t((ctx.bp.get("unit") or {}).get("name")),
-             "due": due, "new": new, "counts": {"due": len(due), "new": len(new)},
+    waiting = pending_briefs(ctx)
+    if waiting:
+        issued, unit_id = None, waiting[0]["unit_id"]
+    else:
+        issued, ids = issue_ids(ctx, 1)
+        unit_id = ids[0]
+    held = held_back(ctx, new)
+    brief = {"unit_id": unit_id, "unit": ctx.t((ctx.bp.get("unit") or {}).get("name")),
+             "due": due, "new": new, "counts": {"due": len(due), "new": len(new)}, "held_back": held,
              "size": size_of(ctx, args.size), "depth": ctx.profile().get("depth", 0),
-             "streak": streak_info(ctx),
+             "streak": streak_info(ctx), "recent_notes": recent_notes(ctx),
              "why": ctx.say(f"{len(due)} card(s) are due for review and {len(new)} new one(s) fit today.",
                             f"今天有 {len(due)} 张卡到期复习，可以再学 {len(new)} 张新卡。")}
-    issued["briefs"].append({"unit_id": ids[0], "due": [c["id"] for c in due],
-                             "new": [c["id"] for c in new]})
-    write_json(ctx.plan_file(), issued)
-    return {"briefs": [brief]}
+    if held:
+        brief["why"] += ctx.say(f" {held} more new card(s) wait for another day (new_per_day).",
+                                f"另有 {held} 张新卡排到之后几天（new_per_day）。")
+    brief.update(voice_of(ctx))
+    if waiting:
+        brief["reused"] = True
+    elif not args.dry:
+        issued["briefs"].append({"unit_id": unit_id, "due": [c["id"] for c in due],
+                                 "new": [c["id"] for c in new]})
+        write_json(ctx.plan_file(), issued)
+    return {"briefs": [brief], "reused": len(waiting[:1]), "added": 0 if waiting else 1}
 
 
 def plan_ledger(ctx, args):
     due, period, last, next_due = review_due(ctx)
-    days, start, end = review_window(ctx, period)
+    start, end, _, _ = review_window(ctx, period)
     review = {"period": period, "due": due, "last_review": last.isoformat() if last else None,
               "next_due": next_due.isoformat() if next_due else None,
               "window": {"start": start.isoformat(), "end": end.isoformat()},
-              "entries_in_window": sum(start <= parse_date(e["at"]) <= end for e in ctx.entries())}
-    briefs = []
-    if due:
+              "entries_in_window": sum(start <= parse_date(e["at"]) <= end for e in ctx.entries()),
+              "any_time": ctx.say("A review can be run whenever the person asks: `review` needs no plan.",
+                                  "对方随时要回顾都可以直接运行 `review`，不需要先 plan。")}
+    briefs, waiting = [], pending_briefs(ctx)
+    if waiting:
+        briefs = [dict(b, reused=True) for b in waiting]
+    elif due:
         issued, ids = issue_ids(ctx, 1)
         briefs.append({"unit_id": ids[0], "unit": ctx.t((ctx.bp.get("unit") or {}).get("name")),
                        "period": period, "window": review["window"],
                        "why": ctx.say(f"A {period} of entries is ready to review.",
                                       "这一期的记录够了，可以做回顾。")})
-        issued["briefs"].extend(briefs)
-        write_json(ctx.plan_file(), issued)
-    return {"briefs": briefs, "review": review}
+        briefs[0].update(voice_of(ctx))
+        if not args.dry:
+            issued["briefs"].extend(briefs)
+            write_json(ctx.plan_file(), issued)
+    for brief in briefs:
+        brief["recent_notes"] = recent_notes(ctx)
+    return {"briefs": briefs, "review": review, "reused": len(waiting),
+            "added": 0 if waiting else len(briefs)}
 
 
 def plan_studio(ctx, args):
     return {"briefs": [], "open_jobs": [job_brief(j) for j in open_jobs(ctx)]}
 
 
+def unit_day(unit_id):
+    if not re.match(r"\d{8}-", unit_id):
+        return None
+    try:
+        return date(int(unit_id[:4]), int(unit_id[4:6]), int(unit_id[6:8]))
+    except ValueError:
+        return None
+
+
 def find_brief(ctx, unit_id):
-    day = parse_date(f"{unit_id[:4]}-{unit_id[4:6]}-{unit_id[6:8]}") if re.match(r"\d{8}-", unit_id) else None
+    day = unit_day(unit_id)
     for brief in (ctx.issued(day)["briefs"] if day else []):
         if brief.get("unit_id") == unit_id:
             return brief
     return {}
+
+
+def cmd_drop(ctx, args):
+    """Remove a planned unit that will not be made. A queued request goes back in the queue."""
+    day = unit_day(args.unit_id)
+    issued = ctx.issued(day) if day else {"briefs": []}
+    if not any(b.get("unit_id") == args.unit_id for b in issued["briefs"]):
+        raise Fail(ctx.say(f"no planned unit {args.unit_id}", f"没有计划中的 {args.unit_id}"))
+    if any(h["unit_id"] == args.unit_id for h in ctx.history()):
+        raise Fail(ctx.say(f"{args.unit_id} is already logged as delivered; it cannot be dropped",
+                           f"{args.unit_id} 已经记为交付，不能再撤掉"))
+    issued["next"] = max(int(issued.get("next") or 1), len(issued["briefs"]) + 1)
+    issued["briefs"] = [b for b in issued["briefs"] if b.get("unit_id") != args.unit_id]
+    write_json(ctx.plan_file(day), issued)
+    queue, requeued = ctx.queue(), 0
+    for item in queue["items"]:
+        if item.get("unit_id") == args.unit_id:
+            item.pop("unit_id", None)
+            item["status"] = "queued"
+            requeued += 1
+    if requeued:
+        write_json(ctx.path("queue.json"), queue)
+    return {"ok": True, "dropped": args.unit_id, "requeued": requeued,
+            "still_planned": [b["unit_id"] for b in pending_briefs(ctx, day)]}
 
 
 def cmd_log(ctx, args):
@@ -666,11 +983,11 @@ def cmd_log(ctx, args):
 
 def cmd_rate(ctx, args):
     if not 1 <= args.stars <= 5:
-        raise Fail("stars must be 1 to 5")
+        raise Fail(ctx.say("stars must be 1 to 5", "星级只能是 1 到 5"))
     history = ctx.history()
     if args.unit_id == "last":
         if not history:
-            raise Fail("nothing has been logged yet")
+            raise Fail(ctx.say("nothing has been logged yet", "还没有记录过任何成品"))
         entry = history[-1]
     else:
         entry = next((h for h in reversed(history) if h["unit_id"] == args.unit_id), None)
@@ -681,8 +998,18 @@ def cmd_rate(ctx, args):
     append_jsonl(ctx.path("ratings.jsonl"), row)
     changes = nudge(ctx, args.note)
     arm = arms(ctx).get(row["topic"]) if row["topic"] else None
-    return {"ok": True, "rated": row, "arm": arm, "tuned": changes,
-            "size": ctx.profile().get("size"), "depth": ctx.profile().get("depth")}
+    out = {"ok": True, "rated": row, "arm": arm, "tuned": changes,
+           "size": ctx.profile().get("size"), "depth": ctx.profile().get("depth")}
+    if (args.note or "").strip():
+        out["carried_forward"] = True
+        if not changes:
+            out["not_tuned"] = True
+            out["hint"] = ctx.say(
+                "The note changed no setting. It is kept and comes back as `recent_notes` in the next "
+                "briefs, so whoever writes the next unit must read and follow it.",
+                "这条评价没有改动任何设置，但已经保存，会出现在之后任务单的 `recent_notes` 里；"
+                "写下一份的时候必须读它、照着改。")
+    return out
 
 
 def cmd_stats(ctx, args):
@@ -732,7 +1059,8 @@ def cmd_today(ctx, args):
         want = int(ctx.profile().get("per_day", 1)) if beat["due_today"] else 0
         out["briefs_needed"] = max(want - len(issued), waiting, 0)
         if out["briefs_needed"]:
-            out["next"].append(f"plan --n {out['briefs_needed']}")
+            flag = "--more" if out["pending_units"] else "--n"
+            out["next"].append(f"plan {flag} {out['briefs_needed']}")
     elif ctx.loop == "coach":
         due, new = due_cards(ctx)
         out.update(cards_due=len(due), new_available=len(new))
@@ -752,6 +1080,9 @@ def cmd_today(ctx, args):
     out["next"] += [f"log {u} --title ..." for u in out["pending_units"]]
     out["next"] += [f"rate {u} <1-5>" for u in out["unrated"]]
     out["nothing_due"] = not out["next"]
+    note = rhythm_note(ctx, beat)
+    if note:
+        out["rhythm_note"] = note
     return out
 
 
@@ -773,7 +1104,8 @@ def cmd_export(ctx, args):
 
 def cmd_reset(ctx, args):
     if not args.yes:
-        raise Fail("reset deletes all state for this app; repeat with --yes")
+        raise Fail(ctx.say("reset deletes all state for this app; repeat with --yes",
+                           "reset 会删掉这个 App 的全部记录；确定的话加上 --yes 再运行"))
     existed = ctx.dir.is_dir()
     if existed and ctx.dir.name == ctx.bp["id"]:
         shutil.rmtree(ctx.dir)
@@ -782,10 +1114,14 @@ def cmd_reset(ctx, args):
 
 # ---------------------------------------------------------------- commands: coach
 
-def new_card(store, front, back, tag, source, today):
+def new_card(store, front, back, tag, source, today, example=None, verified=True):
     card = {"id": f"c{store['next']:04d}", "front": front, "back": back, "tag": tag,
             "source": source, "box": 0, "due": None, "seen": False, "reps": 0, "lapses": 0,
             "added": today.isoformat()}
+    if example:
+        card["example"] = example
+    if not verified:
+        card["verified"] = False
     store["cards"].append(card)
     store["next"] += 1
     return card
@@ -794,8 +1130,9 @@ def new_card(store, front, back, tag, source, today):
 def cmd_card_add(ctx, args):
     store = ctx.cards()
     if any(c["front"] == args.front for c in store["cards"]):
-        raise Fail("a card with this front already exists")
-    card = new_card(store, args.front, args.back, args.tag, args.source, ctx.today)
+        raise Fail(ctx.say("a card with this front already exists", "已经有一张正面相同的卡"))
+    card = new_card(store, args.front, args.back, args.tag, args.source, ctx.today,
+                    example=args.example, verified=not args.unverified)
     write_json(ctx.path("cards.json"), store)
     return {"ok": True, "card": card, "total": len(store["cards"])}
 
@@ -815,7 +1152,8 @@ def read_card_rows(path):
         cells = line.split("\t")
         if len(cells) >= 2:
             rows.append({"front": cells[0].strip(), "back": cells[1].strip(),
-                         "tag": cells[2].strip() if len(cells) > 2 else None})
+                         "tag": cells[2].strip() if len(cells) > 2 and cells[2].strip() else None,
+                         "example": cells[3].strip() if len(cells) > 3 else None})
     return rows
 
 
@@ -828,7 +1166,8 @@ def cmd_card_import(ctx, args):
         if not front or not back or front in seen:
             skipped += 1
             continue
-        new_card(store, front, back, row.get("tag"), row.get("source") or Path(args.file).name, ctx.today)
+        new_card(store, front, back, row.get("tag"), row.get("source") or Path(args.file).name, ctx.today,
+                 example=row.get("example"), verified=row.get("verified", True) is not False)
         seen.add(front)
         added += 1
     write_json(ctx.path("cards.json"), store)
@@ -838,22 +1177,24 @@ def cmd_card_import(ctx, args):
 def cmd_due(ctx, args):
     due, new = due_cards(ctx, args.n)
     return {"date": ctx.today.isoformat(), "due": due, "new": new,
-            "counts": {"due": len(due), "new": len(new)}}
+            "counts": {"due": len(due), "new": len(new)}, "held_back": held_back(ctx, new)}
 
 
 def cmd_grade(ctx, args):
     store = ctx.cards()
     card = next((c for c in store["cards"] if c["id"] == args.card_id), None)
     if card is None:
-        raise Fail(f"no card {args.card_id}")
+        raise Fail(ctx.say(f"no card {args.card_id}", f"没有卡片 {args.card_id}"))
     first = not card.get("seen")
     box = card["box"]
+    # again: back to box 1 (tomorrow). hard: same box. good: one box up. easy: two boxes up.
+    # A new card answered well the first time therefore comes back in 2 days, not tomorrow.
     if args.grade == "again":
         box, card["lapses"] = 0, card["lapses"] + (0 if first else 1)
-    elif args.grade == "good" and not first:
+    elif args.grade == "good":
         box = min(box + 1, len(BOXES) - 1)
     elif args.grade == "easy":
-        box = min(box + (1 if first else 2), len(BOXES) - 1)
+        box = min(box + 2, len(BOXES) - 1)
     card.update(box=box, seen=True, reps=card["reps"] + 1, last=ctx.today.isoformat(),
                 due=(ctx.today + timedelta(days=BOXES[box])).isoformat())
     if first:
@@ -871,8 +1212,22 @@ def cmd_grade(ctx, args):
 def cmd_add(ctx, args):
     at = args.at or ctx.now()
     parse_date(at)
+    also = {}
+    for unit, value in parse_pairs(args.also, "--also"):
+        try:
+            also[unit] = float(value)
+        except ValueError:
+            raise Fail(f"--also expects UNIT=NUMBER, got {unit}={value}")
+    if args.value2 is not None:
+        if not args.unit2:
+            raise Fail("--value2 needs --unit2")
+        also[args.unit2] = args.value2
+    if args.unit and args.unit in also:
+        raise Fail(f"{args.unit} is given twice: as --unit and as a second measure")
     row = {"id": f"e{len(ctx.entries()) + 1:04d}", "kind": args.kind, "value": args.value,
            "unit": args.unit, "at": at, "note": args.note}
+    if also:
+        row["also"] = also
     append_jsonl(ctx.path("entries.jsonl"), row)
     return {"ok": True, "entry": row, "entries": len(ctx.entries())}
 
@@ -882,11 +1237,17 @@ def summarise(entries, start, end):
     for entry in entries:
         if not start <= parse_date(entry["at"]) <= end:
             continue
-        cell = kinds.setdefault(entry["kind"], {"count": 0, "sum": 0.0, "values": [], "unit": None})
+        cell = kinds.setdefault(entry["kind"], {"count": 0, "sum": 0.0, "values": [], "unit": None,
+                                                "by_unit": {}})
         cell["count"] += 1
         cell["sum"] += entry["value"]
         cell["values"].append(entry["value"])
         cell["unit"] = entry.get("unit") or cell["unit"]
+        measures = dict(entry.get("also") or {})
+        if entry.get("unit"):
+            measures[entry["unit"]] = entry["value"]
+        for unit, value in measures.items():
+            cell["by_unit"][unit] = round(cell["by_unit"].get(unit, 0.0) + value, 4)
     for cell in kinds.values():
         values = cell.pop("values")
         cell.update(sum=round(cell["sum"], 4), mean=round(cell["sum"] / len(values), 4),
@@ -899,45 +1260,58 @@ def goal_check(goal, cell, days):
     if isinstance(goal, (int, float)):
         goal = {"target": goal}
     per, target = goal.get("per", "day"), float(goal["target"])
-    total = cell["sum"] if cell else 0.0
-    actual = {"day": total / days, "week": total * 7 / days, "total": total,
-              "entry": cell["mean"] if cell else 0.0}.get(per, total / days)
     at_most = goal.get("direction") == "at_most"
-    return {"target": target, "per": per, "direction": "at_most" if at_most else "at_least",
-            "actual": round(actual, 4), "met": actual <= target if at_most else actual >= target}
+    out = {"target": target, "per": per, "direction": "at_most" if at_most else "at_least"}
+    if not cell or not cell.get("count"):
+        out.update(actual=None, met=False, no_data=True)   # nothing recorded is not a goal met
+        return out
+    total = cell["sum"]
+    actual = {"day": total / days, "week": total * 7 / days, "total": total,
+              "entry": cell["mean"]}.get(per, total / days)
+    out.update(actual=round(actual, 4), met=actual <= target if at_most else actual >= target)
+    return out
 
 
 def cmd_review(ctx, args):
     period = args.period or ctx.profile().get("review_period", "week")
-    days, start, end = review_window(ctx, period, parse_date(args.end))
-    prev_end = start - timedelta(days=1)
-    prev_start = prev_end - timedelta(days=days - 1)
+    start, end, prev_start, prev_end = review_window(ctx, period, parse_date(args.end))
+    days, prev_days = (end - start).days + 1, (prev_end - prev_start).days + 1
     entries = ctx.entries()
     current, previous = summarise(entries, start, end), summarise(entries, prev_start, prev_end)
     goals = ctx.profile().get("goals") or {}
-    kinds = {}
+    kinds, totals = {}, {}
     for kind in sorted(set(current) | set(previous) | set(goals)):
         cell = dict(current.get(kind) or {"count": 0, "sum": 0.0, "mean": None, "min": None,
-                                           "max": None, "unit": (previous.get(kind) or {}).get("unit")})
+                                           "max": None, "unit": (previous.get(kind) or {}).get("unit"),
+                                           "by_unit": {}})
         cell["daily_mean"] = round(cell["sum"] / days, 4)
         before = previous.get(kind)
-        cell["previous"] = {k: before[k] for k in ("count", "sum", "mean")} if before else None
+        cell["previous"] = {k: before[k] for k in ("count", "sum", "mean", "by_unit")} if before else None
         if before:
             delta = round(cell["sum"] - before["sum"], 4)
             cell["change"] = {"sum": delta,
                               "pct": round(100 * delta / before["sum"], 1) if before["sum"] else None}
         if kind in goals:
             cell["goal"] = goal_check(goals[kind], current.get(kind), days)
+        for unit, value in cell["by_unit"].items():
+            totals[unit] = round(totals.get(unit, 0.0) + value, 4)
         kinds[kind] = cell
     if not args.no_mark:
         meta = ctx.meta()
         meta.setdefault("last_review", {})[period] = end.isoformat()
         write_json(ctx.path("meta.json"), meta)
-    return {"period": period, "days": days,
-            "window": {"start": start.isoformat(), "end": end.isoformat()},
-            "previous_window": {"start": prev_start.isoformat(), "end": prev_end.isoformat()},
-            "entries": sum(c["count"] for c in current.values()), "kinds": kinds,
-            "marked": not args.no_mark}
+    out = {"period": period, "days": days,
+           "window": {"start": start.isoformat(), "end": end.isoformat()},
+           "previous_window": {"start": prev_start.isoformat(), "end": prev_end.isoformat(),
+                               "days": prev_days},
+           "entries": sum(c["count"] for c in current.values()), "kinds": kinds,
+           "totals_by_unit": totals, "marked": not args.no_mark}
+    if not args.no_mark:
+        out["next_due"] = (review_due(ctx)[3] or end).isoformat()
+    if not out["entries"]:
+        out["empty"] = ctx.say("No entries fall inside this window. Check the dates, or pass --end.",
+                               "这段时间里没有记录。核对一下日期，或者用 --end 指定结束日。")
+    return out
 
 
 # ---------------------------------------------------------------- commands: studio
@@ -1018,10 +1392,13 @@ def build_parser():
     sp = add(sub, "init", cmd_init, "create the profile from blueprint defaults (safe to repeat)")
     sp.add_argument("--set", action="append", metavar="KEY=VALUE", help="profile value, dotted keys allowed")
     sp.add_argument("--interest", action="append", metavar="NAME=WEIGHT", help="interest from -1 to 1")
+    add(sub, "keys", cmd_keys, "every profile key this skill reads, what it means, and an example")
     sp = add(sub, "profile", cmd_profile, "show or change the profile; store a capability probe")
     sp.add_argument("--set", action="append", metavar="KEY=VALUE")
     sp.add_argument("--caps", metavar="FILE", help="capability JSON from `kit.py caps`")
-    sp = add(sub, "interest", cmd_interest, "set how much the person wants a topic (-1 = never)")
+    sp = add(sub, "interest", cmd_interest,
+             "set how much the person wants a topic: -1 never appears, 0 to 1 is its share of units "
+             "(0.5 and up is a main topic and gets a first turn before side topics)")
     sp.add_argument("name")
     sp.add_argument("weight")
 
@@ -1033,16 +1410,25 @@ def build_parser():
     add(queue, "drop", cmd_queue_drop, "remove a request").add_argument("id")
 
     sp = add(sub, "plan", cmd_plan, "briefs for the next unit(s) with stages and checks")
-    sp.add_argument("--n", type=int, help="how many units (coach: card limit)")
+    sp.add_argument("--n", type=int, help="how many units the day should have (coach: card limit). "
+                    "Units already planned and not logged count toward it and come back unchanged")
+    sp.add_argument("--more", type=int, metavar="N", help="add N units on top of what is already planned")
     sp.add_argument("--size", type=float, help="override the unit size for this plan")
+    sp.add_argument("--show", action="store_true", help="print the saved plan for the date; change nothing")
+    sp.add_argument("--dry-run", "--peek", dest="dry_run", action="store_true",
+                    help="work out the plan without saving it (use with --date to look ahead)")
+    add(sub, "drop", cmd_drop, "remove a planned unit that will not be made").add_argument("unit_id")
     sp = add(sub, "log", cmd_log, "record a delivered unit")
     sp.add_argument("unit_id")
     sp.add_argument("--title", required=True)
-    sp.add_argument("--file", action="append", metavar="PATH")
+    sp.add_argument("--file", action="append", metavar="PATH",
+                    help="a file that was delivered; repeat for each file (audio, page, deck ...)")
     sp.add_argument("--summary")
     sp.add_argument("--topic")
     sp.add_argument("--tag", action="append", metavar="KEY=VALUE", help="extra dimension, e.g. length=long")
-    sp = add(sub, "rate", cmd_rate, "rate a unit 1-5; notes tune size and depth")
+    sp = add(sub, "rate", cmd_rate,
+             "rate a unit 1-5. Notes with \"too long\", \"too short\", \"too hard\", \"too easy\" "
+             "(or 太长 太短 太难 太浅) tune size and depth; every note is shown in the next briefs")
     sp.add_argument("unit_id", help="a unit id, or `last`")
     sp.add_argument("stars", type=int)
     sp.add_argument("--note")
@@ -1056,11 +1442,17 @@ def build_parser():
     sp = add(card, "add", cmd_card_add, "add one card")
     sp.add_argument("--front", required=True)
     sp.add_argument("--back", required=True)
+    sp.add_argument("--example", help="one sentence that uses it, shown with the answer")
     sp.add_argument("--tag")
     sp.add_argument("--source")
-    add(card, "import", cmd_card_import, "import cards from TSV or JSON").add_argument("file")
+    sp.add_argument("--unverified", action="store_true",
+                    help="mark the card as not checked against a dictionary or reference")
+    add(card, "import", cmd_card_import,
+        "import cards from TSV (front, back, tag, example) or JSON").add_argument("file")
     add(sub, "due", cmd_due, "coach: cards to review now").add_argument("--n", type=int)
-    sp = add(sub, "grade", cmd_grade, "coach: record how a card went")
+    sp = add(sub, "grade", cmd_grade,
+             "coach: record how a card went. again = tomorrow, hard = same interval, "
+             "good = next interval (a new card: 2 days), easy = skip one interval (a new card: 4 days)")
     sp.add_argument("card_id")
     sp.add_argument("grade", choices=("again", "hard", "good", "easy"))
 
@@ -1068,11 +1460,17 @@ def build_parser():
     sp.add_argument("--kind", required=True)
     sp.add_argument("--value", required=True, type=float)
     sp.add_argument("--unit")
+    sp.add_argument("--also", action="append", metavar="UNIT=VALUE",
+                    help="a second measure of the same entry, e.g. --value 42 --unit min --also km=7.5")
+    sp.add_argument("--value2", type=float, help="same as --also, with --unit2")
+    sp.add_argument("--unit2")
     sp.add_argument("--at", metavar="ISO", help="date or date-time (default now)")
     sp.add_argument("--note")
     sp = add(sub, "review", cmd_review, "ledger: totals for a period against the one before and goals")
-    sp.add_argument("--period", choices=tuple(PERIOD_DAYS))
-    sp.add_argument("--end", metavar="YYYY-MM-DD")
+    sp.add_argument("--period", choices=PERIODS,
+                    help="week: the 7 days ending on the rhythm's day; month: calendar month to date "
+                    "(the whole previous month in its first 7 days); year: calendar year to date")
+    sp.add_argument("--end", metavar="YYYY-MM-DD", help="last day of the window")
     sp.add_argument("--no-mark", action="store_true", help="peek without recording the review")
 
     job = group("job", "studio: one piece of work on the person's files")

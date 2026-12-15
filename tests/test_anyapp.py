@@ -213,6 +213,21 @@ class Fit(Base):
                 else:
                     self.assertEqual((got["verdict"], got["loop"]), ("use-connector", None))
 
+    def test_a_connector_does_not_make_a_network_app_rebuildable(self):
+        got = self.out("fit", "--value", "people", "--connector", "yes")
+        self.assertEqual(got["verdict"], "network-bound")
+        self.assertIn("connector", got["route"])
+        self.assertNotIn("route", self.out("fit", "--value", "people", "--connector", "no"))
+
+    def test_values_are_listed_with_their_meaning(self):
+        got = self.out("fit", "--values")
+        self.assertEqual(set(got["values"]), set(anyapp.FIT))
+        self.assertTrue(all(v["means"] for v in got["values"].values()))
+        self.assertEqual(got, self.out("fit"))
+        skill = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+        for value in anyapp.FIT:
+            self.assertIn(f"`{value}`", skill, f"SKILL.md does not name the fit value {value}")
+
     def test_unknown_connector_asks_to_check_first(self):
         got = self.out("fit", "--value", "content")
         self.assertEqual(got["verdict"], "rebuild")
@@ -279,8 +294,57 @@ class Find(Base):
 
     def test_unknown_app_points_to_the_fit_gate(self):
         got = self.out("find", "zzqx-no-such-app")
-        self.assertEqual((got["matches"], got["excluded"]), ([], []))
+        self.assertEqual((got["matches"], got["similar"], got["excluded"]), ([], [], []))
         self.assertIn("fit", got["next"])
+        self.assertIn("what the app does", got["next"])
+
+    def test_by_what_the_app_does(self):
+        table = {"播客": "ximalaya", "背单词": "baicizhan", "记账": "rocket-money", "冥想": "calm", "健身": "keep",
+                 "菜谱": "xiachufang", "天气": "moji-weather", "扫描": "camscanner", "剪辑": "jianying",
+                 "翻译": "google-translate", "跑步": "nike-run-club", "相册": "google-photos", "简历": "linkedin",
+                 "解谜": "nyt-games", "podcast": "ximalaya", "a meditation app": "calm", "这个背单词的软件": "baicizhan",
+                 "flashcards": "anki", "weather": "moji-weather"}
+        for query, expected in table.items():
+            with self.subTest(query=query):
+                got = self.out("find", query)
+                ids = [m["id"] for m in got["matches"] + got["similar"]]
+                self.assertIn(expected, ids)
+                self.assertTrue(got["next"])
+                self.assertLessEqual(len(got["similar"]), 3)
+
+    def test_every_blueprint_can_be_found_by_its_job(self):
+        for path in catalog_files():
+            bp = read(path)
+            words = anyapp.KEYWORDS.get(bp["id"], "").split()
+            self.assertTrue(any(re.search(r"[^\x00-\x7f]", w) for w in words), f"{bp['id']}: no Chinese search words")
+            self.assertTrue(any(re.fullmatch(r"[a-z]+", w) for w in words), f"{bp['id']}: no English search words")
+
+    def test_unlisted_app_with_a_hint_gets_the_nearest(self):
+        bare = self.out("find", "Headspace")
+        self.assertEqual((bare["matches"], bare["similar"]), ([], []))
+        hinted = self.out("find", "Headspace", "--like", "meditation")
+        self.assertEqual([m["id"] for m in hinted["similar"]], ["calm"])
+        self.assertIn("show ID --json", hinted["next"])
+
+    def test_short_and_empty_queries(self):
+        for query in ("", "a", "app", "这个软件", "the"):
+            with self.subTest(query=query):
+                done = self.cli("find", query, code=2)
+                self.assertIn("at least two letters", json.loads(done.stderr.strip().splitlines()[-1])["error"])
+        self.assertEqual(self.out("find", "ke")["matches"], [])                  # not Keep, not anything
+        self.assertEqual([m["id"] for m in self.out("find", "nyt")["matches"]], ["nyt-games"])
+        self.assertEqual(self.out("find", "keep")["next"], "anyapp.py show keep")
+
+    def test_connector_apps_say_how_to_connect(self):
+        got = self.out("find", "Notion")
+        notion = next(item for item in got["excluded"] if item["name"] == "Notion")
+        self.assertEqual(notion["verdict"], "use-connector")
+        self.assertTrue(notion["how"]["en"] and notion["how"]["zh"])
+        self.assertNotIn("http", notion["how"]["en"])
+        self.assertIn("`how`", got["next"])
+        listed = read(CATALOG / "_excluded.json")["apps"]
+        for item in listed:
+            self.assertEqual("how" in item, item["verdict"] == "use-connector", item["name"])
 
 
 class ReadCatalog(Base):
@@ -313,6 +377,15 @@ class ReadCatalog(Base):
         self.assertFalse(any("web" in s.get("missing", []) for s in declared["stages"]))
         self.assertEqual([s["id"] for s in got["stages"]], [s["id"] for s in bp["stages"]])
 
+    def test_check_says_when_nothing_can_schedule(self):
+        got = self.out("check", "ximalaya", "--have", "web", "--lang", "zh")
+        self.assertTrue(got["needs_telling"] and got["rhythm"]["degraded"])
+        self.assertRegex(got["rhythm"]["say"], r"[\u4e00-\u9fff]")
+        self.assertIn("by itself", self.out("check", "ximalaya")["rhythm"]["say"])
+        self.assertNotIn("rhythm", self.out("check", "ximalaya", "--have", "web,schedule"))
+        self.assertFalse(self.out("check", "ximalaya")["caps"]["schedule"])      # never guessed from cron
+        self.assertNotIn("rhythm", self.out("check", "camscanner"))            # on demand: nothing to schedule
+
 
 class Scaffold(Base):
     def check_frontmatter(self, text, where):
@@ -338,7 +411,7 @@ class Scaffold(Base):
         for rel in ("SKILL.md", "blueprint.json", "scripts/app.py", "scripts/kit.py"):
             self.assertTrue((root / rel).is_file(), rel)
             self.assertIn(rel, made["files"])
-        self.assertEqual(read(root / "blueprint.json"), self.example())
+        self.assertEqual(read(root / "blueprint.json"), {**self.example(), "lang": "en"})
         for file in ("app.py", "kit.py"):
             self.assertTrue(filecmp.cmp(root / "scripts" / file, RUNTIME / file, shallow=False), file)
         text = (root / "SKILL.md").read_text(encoding="utf-8")
@@ -383,6 +456,64 @@ class Scaffold(Base):
                 self.assertEqual((plan["id"], plan["loop"]), (bp["id"], loop))
                 self.assertEqual([s["id"] for s in plan["stages"]], [s["id"] for s in bp["stages"]])
                 self.assertIsInstance(plan["briefs"], list)
+
+    def prose(self, text):
+        """Lines of a generated SKILL.md with code, stage ids and the frontmatter taken out."""
+        body = text.split("\n---\n", 1)[1]
+        for line in body.split("\n"):
+            bare = re.sub(r"`[^`]*`", "", line)
+            bare = re.sub(r"\*\*[a-z0-9-]+\*\*", "", bare)
+            if bare.strip():
+                yield line, bare
+
+    def test_a_chinese_skill_is_written_in_chinese(self):
+        for path in catalog_files():
+            bp = read(path)
+            text = anyapp.skill_md(bp, "zh", f"my-{bp['id']}")
+            self.assertRegex(frontmatter(text)["description"], r"[\u4e00-\u9fff]")
+            for line, bare in self.prose(text):
+                with self.subTest(blueprint=bp["id"], line=line[:60]):
+                    if re.search(r"[A-Za-z]{2,}", bare):
+                        self.assertRegex(bare, r"[\u4e00-\u9fff]", "an English-only line in a Chinese skill")
+                    self.assertNotRegex(bare, r"[\u4e00-\u9fff]\.(\s|$)", "an English full stop after Chinese")
+            for heading in ("## 第一次运行", "## 每次运行", "## 步骤", "## 交付前检查", "## 规则"):
+                self.assertIn(heading, text, bp["id"])
+
+    def test_an_english_skill_has_no_chinese_prose(self):
+        for path in catalog_files():
+            bp = read(path)
+            local = bp["app"].get("name_local") or ""
+            text = anyapp.skill_md(bp, "en", f"my-{bp['id']}")
+            for line, bare in self.prose(text):
+                rest = bare.replace(local, "") if local else bare
+                if re.search(r"[\u4e00-\u9fff]", rest):
+                    # Chinese inside quotes is an example of what the person might say or a name; a bare sentence is not.
+                    self.assertRegex(rest, r"[A-Za-z]{3,}", f"{bp['id']}: {line[:60]}")
+
+    def test_the_skill_names_what_its_loop_needs(self):
+        feed = anyapp.skill_md(self.example("ximalaya"), "en", "x")
+        for needle in ("`per_day`", "app.py keys", "WHAT_THIS_HOST_HAS", "recent_notes", "plan --show", "--sample",
+                       "`backend`", "kit.py formats", "## Renderers", "plan --size"):
+            self.assertIn(needle, feed)
+        self.assertNotIn("--have web,schedule", feed)
+        studio = anyapp.skill_md(self.example("camscanner"), "en", "x")
+        for word in ("interest", "per_day", "topic", "plan --size"):
+            self.assertNotIn(word, studio, f"a studio skill talks about {word}")
+        self.assertIn("wins over", studio)
+        ledger = anyapp.skill_md(self.example("keep"), "en", "x")
+        self.assertIn("`review_period`", ledger)
+        self.assertIn("simply asks for a review", ledger)
+        self.assertNotIn("interest", ledger)
+        self.assertIn("kit.py ics", ledger)
+
+    def test_scaffold_language_reaches_the_engine(self):
+        made = self.out("scaffold", "ximalaya", "--out", self.tmp / "skills", "--lang", "zh")
+        root = Path(made["path"])
+        self.assertEqual(read(root / "blueprint.json")["lang"], "zh")
+        init = self.out("--home", self.tmp / "home", "init", script=root / "scripts" / "app.py")
+        self.assertEqual(init["profile"]["language"], "zh")
+        bad = {**self.example(), "lang": "fr"}
+        self.assertTrue(any("lang" in e for e in anyapp.validate(bad)))
 
     def test_frontmatter_for_every_blueprint(self):
         for path in catalog_files():

@@ -4,7 +4,14 @@
   "app": {
     "name": "Nike Run Club",
     "name_local": null,
-    "aliases": ["NRC", "Nike Run", "Nike+ Run Club", "Nike Running", "耐克跑步", "Nike 跑步俱乐部"],
+    "aliases": [
+      "NRC",
+      "Nike Run",
+      "Nike+ Run Club",
+      "Nike Running",
+      "耐克跑步",
+      "Nike 跑步俱乐部"
+    ],
     "region": "US",
     "category": "running and guided runs",
     "usage": {
@@ -29,20 +36,49 @@
     "zh": "给你做戴着耳机听的跑步指导：每次计划好的跑步配一段音频，有热身、按时间报的间歇，还有你喜欢的那种鼓励方式；内容根据你报告的跑步情况来编，每周调整一次"
   },
   "unit": {
-    "name": {"en": "guided run", "zh": "一次跑步指导"},
+    "name": {
+      "en": "guided run",
+      "zh": "一次跑步指导"
+    },
     "format": "audio",
-    "size": {"default": 30, "min": 15, "max": 90, "unit": "minutes"}
+    "size": {
+      "default": 30,
+      "min": 15,
+      "max": 90,
+      "unit": "minutes"
+    }
   },
   "ask_once": [
-    {"en": "What are you running for, and by when: a first 5 km, a faster 10 km, or simply three runs a week?", "zh": "跑步是为了什么？想在什么时候做到：第一次跑完 5 公里、10 公里跑得更快，还是每周能跑三次就好？"},
-    {"en": "Which days and how many minutes can you run, and what have you run in the last month?", "zh": "每周哪几天能跑、每次能跑多少分钟？最近一个月跑了些什么？"},
-    {"en": "Any injury, pain or medical advice that limits your running?", "zh": "有没有伤病、疼痛，或者医生对跑步提过什么限制？"},
-    {"en": "How should the voice sound (calm, cheerful, strict, funny), and how much talking do you want?", "zh": "声音要什么风格：平静、活泼、严格还是幽默？话多一点还是少一点？"}
+    {
+      "en": "What are you running for, and by when: a first 5 km, a faster 10 km, or simply three runs a week?",
+      "zh": "跑步是为了什么？想在什么时候做到：第一次跑完 5 公里、10 公里跑得更快，还是每周能跑三次就好？"
+    },
+    {
+      "en": "Which days and how many minutes can you run, and what have you run in the last month?",
+      "zh": "每周哪几天能跑、每次能跑多少分钟？最近一个月跑了些什么？"
+    },
+    {
+      "en": "Any injury, pain or medical advice that limits your running?",
+      "zh": "有没有伤病、疼痛，或者医生对跑步提过什么限制？"
+    },
+    {
+      "en": "How should the voice sound (calm, cheerful, strict, funny), and how much talking do you want?",
+      "zh": "声音要什么风格：平静、活泼、严格还是幽默？话多一点还是少一点？"
+    }
   ],
   "sources": [
-    {"en": "The person's own report of each run: minutes or distance, effort from 1 to 10, how it felt, anything that hurt.", "zh": "用户每次跑完的自述：跑了多少分钟或多远、1 到 10 的吃力程度、感觉怎么样、有没有哪里不舒服。"},
-    {"en": "The history of sessions and their ratings.", "zh": "之前每次跑步指导的记录和评分。"},
-    {"en": "Published running guidance found by web search, such as public health activity guidelines and coaching references, for progression and session structure.", "zh": "联网找到的公开跑步指引，比如公共卫生机构的运动建议和教练参考资料，用来定进阶幅度和课程结构。"}
+    {
+      "en": "The person's own report of each run: minutes or distance, effort from 1 to 10, how it felt, anything that hurt.",
+      "zh": "用户每次跑完的自述：跑了多少分钟或多远、1 到 10 的吃力程度、感觉怎么样、有没有哪里不舒服。"
+    },
+    {
+      "en": "The history of sessions and their ratings.",
+      "zh": "之前每次跑步指导的记录和评分。"
+    },
+    {
+      "en": "Published running guidance found by web search, such as public health activity guidelines and coaching references, for progression and session structure.",
+      "zh": "联网找到的公开跑步指引，比如公共卫生机构的运动建议和教练参考资料，用来定进阶幅度和课程结构。"
+    }
   ],
   "stages": [
     {
@@ -59,7 +95,9 @@
         "en": "Check the session's structure and the week's progression against a published running reference, and name it in the cue sheet.",
         "zh": "对照公开的跑步参考资料核对这次课的结构和这周的进阶幅度，并在口令表里写明参考了什么。"
       },
-      "needs": ["web"],
+      "needs": [
+        "web"
+      ],
       "fallback": {
         "web": {
           "en": "Keep to easy running, walk breaks and simple intervals under the 10 percent rule, and say the session was not checked against a reference.",
@@ -78,10 +116,13 @@
     {
       "id": "voice",
       "do": {
-        "en": "Run `kit.py tts --in cue-NN.txt --out cue-NN.mp3` for each cue, then use ffmpeg to place every clip at its clock time over silence, so `run.mp3` lasts the whole run and speaks at the right moments.",
-        "zh": "每条口令各跑一次 `kit.py tts --in cue-NN.txt --out cue-NN.mp3`，再用 ffmpeg 把这些片段按各自的时间点铺在静音上，让 `run.mp3` 和整次跑步一样长，到点就开口。"
+        "en": "Write the cues into one file, `cues.md`, with a line such as `[at 05:00]` before each cue; `kit.py tts --in cues.md --out run.mp3` then speaks every cue at its clock time and fills the rest with silence, so `run.mp3` lasts the whole run. If the result carries a warning that a cue starts late, shorten the cue before it.",
+        "zh": "把口令写进同一个文件 `cues.md`，每条口令前面单独写一行时间，比如 `[at 05:00]`；`kit.py tts --in cues.md --out run.mp3` 会让每条口令在对应的时间点开口，其余时间填上静音，这样 `run.mp3` 和整次跑步一样长。结果里如果提示某条口令开始晚了，就把它前面那条口令写短一点。"
       },
-      "needs": ["tts", "ffmpeg"],
+      "needs": [
+        "tts",
+        "ffmpeg"
+      ],
       "fallback": {
         "tts": {
           "en": "Deliver the cue sheet as a page (`kit.py page --in cues.md --out run.html`) to follow with a watch, and say that no voice engine is installed.",
@@ -110,30 +151,80 @@
       "needs": []
     }
   ],
-  "caps": {"required": ["write"], "preferred": ["web", "tts", "ffmpeg"]},
-  "state": {
-    "profile": {"per_day": 1, "rhythm": "weekly tue thu sat 06:30", "week": "easy, intervals, long", "tone": "calm"},
-    "arms": ["kind", "tone"]
+  "caps": {
+    "required": [
+      "write"
+    ],
+    "preferred": [
+      "web",
+      "tts",
+      "ffmpeg"
+    ]
   },
-  "rhythm": {"trigger": "schedule", "default": {"en": "weekly tue thu sat 06:30", "zh": "每周二、周四、周六 06:30"}},
+  "state": {
+    "profile": {
+      "per_day": 1,
+      "rhythm": "weekly tue thu sat 06:30",
+      "week": "easy, intervals, long",
+      "tone": "calm"
+    },
+    "arms": [
+      "kind",
+      "tone"
+    ]
+  },
+  "rhythm": {
+    "trigger": "schedule",
+    "default": {
+      "en": "weekly tue thu sat 06:30",
+      "zh": "每周二、周四、周六 06:30"
+    }
+  },
   "feedback": {
     "signal": {
       "en": "The person's report after each run (minutes, effort from 1 to 10, anything that hurt) and a 1-5 rating of the session, with words such as too long, too hard or talk less.",
       "zh": "用户每次跑完的报告（多少分钟、1 到 10 的吃力程度、有没有哪里不舒服），加上给这次指导打的 1 到 5 分，以及「太长」「太难」「少说点」这类一句话。"
     },
     "tunes": [
-      {"en": "session length", "zh": "每次跑多久"},
-      {"en": "how hard the intervals are", "zh": "间歇的强度"},
-      {"en": "the mix of easy, interval and long runs", "zh": "轻松跑、间歇跑和长距离的搭配"},
-      {"en": "how much the voice talks, and in what tone", "zh": "声音说多少话、用什么语气"}
+      {
+        "en": "session length",
+        "zh": "每次跑多久"
+      },
+      {
+        "en": "how hard the intervals are",
+        "zh": "间歇的强度"
+      },
+      {
+        "en": "the mix of easy, interval and long runs",
+        "zh": "轻松跑、间歇跑和长距离的搭配"
+      },
+      {
+        "en": "how much the voice talks, and in what tone",
+        "zh": "声音说多少话、用什么语气"
+      }
     ]
   },
   "checks": [
-    {"en": "Every cue has a clock time, the times are in order, and the last cue ends at the planned length.", "zh": "每条口令都有时间点，时间按顺序排列，最后一条结束在计划的时长上。"},
-    {"en": "The audio file exists and plays; in the full-length version, three cues picked at random start within five seconds of their clock time.", "zh": "音频文件存在、能播放；完整时长的版本里随机抽三条口令，开口时间和口令表相差不超过五秒。"},
-    {"en": "This week's planned minutes are no more than 10 percent above last week's reported minutes, and lower if effort was above 8.", "zh": "这周计划的总时长比上周报告的最多高 10%；吃力程度超过 8 时要更低。"},
-    {"en": "The session opens by saying it is not medical advice and to stop on pain, dizziness or chest discomfort.", "zh": "每次指导开头都说明这不是医疗建议，出现疼痛、头晕或胸闷要停下。"},
-    {"en": "After any report of pain or injury, the next plan has no hard running and tells the person to see a doctor before continuing.", "zh": "用户报告过疼痛或受伤后，下一份计划里没有强度跑，并提醒先看医生再继续。"}
+    {
+      "en": "Every cue has a clock time, the times are in order, and the last cue ends at the planned length.",
+      "zh": "每条口令都有时间点，时间按顺序排列，最后一条结束在计划的时长上。"
+    },
+    {
+      "en": "The audio file exists and plays; in the full-length version, three cues picked at random start within five seconds of their clock time.",
+      "zh": "音频文件存在、能播放；完整时长的版本里随机抽三条口令，开口时间和口令表相差不超过五秒。"
+    },
+    {
+      "en": "This week's planned minutes are no more than 10 percent above last week's reported minutes, and lower if effort was above 8.",
+      "zh": "这周计划的总时长比上周报告的最多高 10%；吃力程度超过 8 时要更低。"
+    },
+    {
+      "en": "The session opens by saying it is not medical advice and to stop on pain, dizziness or chest discomfort.",
+      "zh": "每次指导开头都说明这不是医疗建议，出现疼痛、头晕或胸闷要停下。"
+    },
+    {
+      "en": "After any report of pain or injury, the next plan has no hard running and tells the person to see a doctor before continuing.",
+      "zh": "用户报告过疼痛或受伤后，下一份计划里没有强度跑，并提醒先看医生再继续。"
+    }
   ],
   "stays_in_app": {
     "en": "GPS distance and pace, heart rate from a watch, Nike's own guided runs and coaches, challenges, badges and friends. The agent cannot measure your run or hear your breathing; it goes by what you report, and it never copies Nike's audio.",

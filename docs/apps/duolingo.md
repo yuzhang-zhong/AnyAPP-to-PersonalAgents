@@ -17,7 +17,7 @@ Keep a language moving forward in a few minutes a day.
 
 ## What are the steps?
 
-1. **Intake** From the person's goal and material, pick 8 to 12 words or patterns they will need first. Add each as a card with `app.py card add`: the prompt in their language, the answer in the target language, one example sentence from their own material.
+1. **Intake** From the person's goal and material, pick the 8 or so words or patterns they will need first: `new_per_day` in the profile sets how many are introduced a day, and anything beyond it waits for the following days. Add each with `app.py card add --front PROMPT --back ANSWER --example "..."`: the prompt in their language, the answer in the target language, one example sentence from their own material. Add `--unverified` to any card you could not check in the next stage.
 2. **Verify** (`web`) Confirm spelling, gender, tone marks and register of new cards against a dictionary or grammar reference.
    - Without `web`: Keep to common, high-frequency language you are sure of, and mark any card you could not confirm so the person can check it.
 3. **Plan** `app.py plan` returns the cards due today and the new ones that fit. Order them: due cards first, then new, ending on an easy one.

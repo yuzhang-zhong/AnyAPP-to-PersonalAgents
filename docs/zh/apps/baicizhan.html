@@ -50,7 +50,7 @@ footer{color:var(--mute);font-size:.9rem;padding:40px 20px}.hidden{display:none}
 <h2>具体分哪几步</h2>
 <ol class="steps">
 <li><strong>收材料</strong> 读用户给的文本，结合他的水平和已有卡片，挑出他多半不认识的词和短语。把词表给他看，认识的让他划掉。</li>
-<li><strong>做卡片</strong> 剩下的每个词用 <code>app.py card add --front 单词 --back &quot;...&quot; --tag 主题 --source &quot;文本标题&quot;</code> 存成卡片。背面写这个语境下的意思、原文里的那句话，以及一个助记：词根、谐音或者一个画面。</li>
+<li><strong>做卡片</strong> 剩下的每个词用 <code>app.py card add --front 单词 --back &quot;...&quot; --example &quot;原文里的那句话&quot; --tag 主题 --source &quot;文本标题&quot;</code> 存成卡片。背面写这个语境下的意思和一个助记：词根、谐音或者一个画面。每天新学几个由设置里的 <code>new_per_day</code> 决定，多的排到后面。</li>
 <li><strong>查证</strong> <small>(web)</small> 对照学习型词典核对每张新卡的词义、词性和发音；助记如果用了错误的词源，改掉。<br><small>没有 <code>web</code>: 有把握的词义保留，没把握的在卡片上标「未核实」；所有词根类助记都注明只是帮助记忆，不代表真实词源。</small></li>
 <li><strong>练一轮</strong> <code>app.py plan</code> 给出今天到期的卡片和可以新学的卡片。每个词放回原句里出题，等用户说出意思，再亮出背面，并用 <code>app.py grade 卡片号 again|hard|good|easy</code> 记录。</li>
 <li><strong>收尾</strong> 说一下今天复习了多少词、错了哪些、明天有多少到期，然后用 <code>app.py log</code> 记录。用户需要时，先 <code>app.py export</code> 把卡片导出成文件，再用 <code>kit.py deck --in cards.json --out deck</code> 生成可以导入 Anki 的卡组。</li>

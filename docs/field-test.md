@@ -25,21 +25,24 @@ No script crashed. The three refusals each took one command.
 
 ## What went wrong?
 
-These are the problems the sessions reported, worst first. They are tracked for the next release.
+These are the problems the sessions reported, worst first. All eight are fixed in version 2.1, each with a test.
 
-| Problem | Effect | Status |
+| Problem | Effect | Status in 2.1 |
 |---|---|---|
-| The ledger's weekly review covers "the 7 days ending today", not the week that ends on the review day | Run on a Tuesday, the Keep review missed Monday's run until the end date was given by hand | open |
-| A rating note that is not about length or depth ("more examples", "more silence") is stored but does not reach the next unit | The next unit does not reflect the note | open |
-| In a one-host Chinese script, a line that opens with a short phrase and a colon ("举个例子：") is read as a speaker tag | Those words are dropped from the audio | open |
-| A skill generated with `--lang zh` has English headings and procedure text | It works, but does not read as a Chinese skill | open |
-| The voice command cannot insert pauses | A meditation session needed a manual ffmpeg join | open |
-| Calling `plan` twice on one day issues a second unit | A stray pending unit stays in the state | open |
-| `find` matches category words in English only | "背单词" and "记账" find nothing; "vocabulary" and "budget" work | open |
-| Input formats for the renderers and the profile keys are not written in the generated skill | The sessions had to read the scripts | open |
+| The ledger's weekly review covered "the 7 days ending today", not the week that ends on the review day | Run on a Tuesday, the Keep review missed Monday's run until the end date was given by hand | Fixed. The week is the seven days that end on the rhythm's weekday; month and year are calendar periods. |
+| A rating note that is not about length or depth ("more examples", "more silence") was stored but did not reach the next unit | The next unit did not reflect the note | Fixed. Every brief carries `recent_notes`, and `rate` says when a note tunes nothing by itself. |
+| In a one-host Chinese script, a line that opens with a short phrase and a colon ("举个例子：") was read as a speaker tag | Those words were dropped from the audio | Fixed. A line is read as written; tags count as speakers only in a script that uses them throughout, or when declared. |
+| A skill generated with `--lang zh` had English headings and procedure text | It worked, but did not read as a Chinese skill | Fixed. The whole generated skill is written in the scaffold language, and the engine's defaults follow it. |
+| The voice command could not insert pauses | A meditation session needed a manual ffmpeg join | Fixed. `[pause 8]` is silence and `[at 05:00]` places a cue on the clock; loudness is levelled. |
+| Calling `plan` twice on one day issued a second unit | A stray pending unit stayed in the state | Fixed. `plan` returns the same units until they are logged; `plan --more` and `drop` change the plan on purpose. |
+| `find` matched category words in English only | "背单词" and "记账" found nothing; "vocabulary" and "budget" worked | Fixed. Every blueprint has Chinese and English search words; an unlisted app gets the nearest blueprints. |
+| Input formats for the renderers and the profile keys were not written in the generated skill | The sessions had to read the scripts | Fixed. `app.py keys` and `kit.py formats` print them, and the generated skill names both. |
+
+The same sessions asked for smaller things that 2.1 also adds: a second measure on one log entry (`--also km=5.2`), a length estimate before recording (`tts --estimate`, `--sample`), tables and links in pages, audio linked or embedded so a page plays after it is moved, reminders in calendar files, and a clear message when a schedule or a feed address is missing.
 
 ## What was not tested?
 
+- The fixes above were checked by the test suite and by hand with a local voice model, not by a second round of fresh agent sessions.
 - A full agent turn on OpenClaw and Hermes Agent. Both hosts load the skill and three generated skills (validators pass, skills listed as ready), but no model key was available to run a conversation there.
 - A scheduled run. The test host had no scheduler, so rhythm was exercised by asking for a given date.
 - Audio against script, word for word. The host had no speech recognition.

@@ -91,18 +91,27 @@ Notes on the engine:
 - `today` says what is due and which commands to run next. A scheduler should call it first.
 
 Profile keys the engine reads from `state.profile`: `per_day` (feed and guide, default 1),
-`new_per_day` (coach, default 10), `review_period` (`week` or `month`), `goals` (ledger, keyed by
-entry kind: a number is a daily minimum, or `{"target": N, "per": "day|week|total|entry",
-"direction": "at_least|at_most"}`), `rhythm`, `size`, `depth`, `language`. Any other key is stored
-for the agent to read.
+`new_per_day` (coach, default 10), `review_period` (`week`, `month` or `year`), `goals` (ledger,
+keyed by entry kind: a number is a daily minimum, or `{"target": N, "per": "day|week|total|entry",
+"direction": "at_least|at_most"}`), `rhythm`, `size`, `depth`, `language`, `style` and `hosts`
+(the last two are copied into every brief). `app.py keys` prints the keys a loop reads, with an
+example for each. Any other key is stored for the agent to read, and setting it returns a
+warning in case it was a misspelling.
 
-Rhythm text is read by `today` to decide whether a unit is due. It understands `weekdays`
-(工作日) as Monday to Friday, `monthly` (每月) as the 1st, `weekly` with day names such as
-`weekly mon wed fri` (每周一、周三) as those days, or Monday when no day is named, and treats
-anything else as every day. Use those words. "Every Sunday" contains none of them, so it reads
-as every day. A time written `HH:MM` is reported as `at`. `state.profile.rhythm`, when set,
-is read instead of `rhythm.default`. The engine treats `event` like `on-demand`: nothing is
-ever due by the calendar.
+The engine reads `rhythm.default` in either language. It understands:
+
+| Written as | Read as |
+|---|---|
+| `daily 07:30`, `每天 07:30`, or a bare `21:30` | every day |
+| `weekdays 07:30`, `工作日 07:30` | Monday to Friday |
+| `weekly sun 20:00`, `every Sunday 20:00`, `每周日 20:00`, `weekly mon wed fri` | those days each week; Monday when no day is named |
+| `monthly 1 09:00`, `monthly, on the 15th`, `每月15号 09:00` | that day each month; the 1st when no day is named |
+
+A time written `HH:MM` is reported as `at`. Text the engine cannot read is treated as every day,
+and `init` and `profile --set rhythm=...` return a warning so the agent can rewrite it.
+`state.profile.rhythm`, when set, is read instead of `rhythm.default`. For a ledger, the weekly
+review covers the seven days that end on the rhythm's weekday. The engine treats `event` like
+`on-demand`: nothing is ever due by the calendar.
 
 `state.arms` names tags. When a unit is logged with `log ... --tag style=dialogue`, its rating is
 grouped under that tag and `stats` reports the mean stars per value.
@@ -119,7 +128,7 @@ grouped under that tag and `stats` reports the mean stars per value.
 | `ffmpeg` | `ffmpeg` is on the PATH | mixed audio segments can be joined and images turned into a video |
 | `image` | Pillow can be imported, or declared | PNG cards can be drawn, or the agent has its own image tool |
 | `ocr` | `tesseract` is on the PATH, or declared | text can be read out of images |
-| `schedule` | `crontab` or `cron` is on the PATH, or declared | something can run the skill at a set time |
+| `schedule` | declared only: a `crontab` on the PATH does not start an agent turn | the host can run the skill at a set time |
 | `web` | declared | the agent can search the web and fetch pages |
 | `browser` | declared | the agent can drive a browser |
 | `vision` | declared | the agent can look at images |
@@ -183,6 +192,32 @@ Filled in for a weekly reading digest, with `"caps": {"required": ["write"], "pr
  "degraded": true, "missing": ["web"],
  "fallback": {"web": "Work from the files the person gave ..."}, "blocked": []}
 ```
+
+## Renderers
+
+Stages hand their output to `kit.py`. Promise only what is here. `kit.py formats COMMAND` prints
+a complete input example for each.
+
+| Command | Makes | Main options |
+|---|---|---|
+| `tts --in SCRIPT --out FILE` | speech. Every line is read exactly as written; `A:` and `B:` are speakers only in a script that uses such tags throughout | `--lang`, `--rate`, `--voices A=..,B=..`, `--speakers A,B`, `--estimate` (length without recording), `--sample` (measure this engine's pace), `--no-normalize` |
+| `page --in FILE.md --out FILE.html` | one self-contained page: headings, lists, tables, links, flip cards (`Q:` / `A:`), a checklist (`- [ ]`) | `--audio FILE` (kept relative when beside the page), `--embed-audio` (one file that works anywhere) |
+| `deck --in CARDS.json --out NAME` | an Anki import file and a printable sheet; reads the engine's own `cards.json`, with examples | `--tag`, `--title` |
+| `ics --in EVENTS.json --out FILE.ics` | calendar events | per event: `repeat` (`daily`, `weekdays`, `weekly`, `monthly`) or `rrule`, `alarm_minutes` |
+| `cards --in FILE --out DIR` | swipeable PNG cards (needs `image`) | `--width`, `--height` |
+| `video --images ... --audio FILE --out FILE.mp4` | a slideshow over a voice track (needs `ffmpeg`) | `--seconds` |
+| `feed --in FEED.json --out feed.xml` | a podcast feed | `--base-url` (without it the result is marked `degraded`: no app can subscribe to a local file) |
+
+In a `tts` script, a line that holds only `[pause 8]` (or `[停顿 8]`) is eight seconds of silence,
+and `[at 05:00]` waits until that clock time, for cues that must land on time (a guided run, a
+timed drill). A blank line is a short gap. Write stage text that tells the agent to use these
+markers instead of stage directions, which would be read aloud.
+
+## The `lang` key
+
+`scaffold --lang zh` writes `"lang": "zh"` at the top level of the generated `blueprint.json`.
+The engine uses it for the profile's default language and for the rhythm text. Catalog
+blueprints leave it out; `validate` accepts `en`, `zh` or no key.
 
 ## Before you scaffold
 
