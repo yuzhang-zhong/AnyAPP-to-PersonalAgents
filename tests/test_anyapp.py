@@ -297,6 +297,11 @@ class New(Base):
         path.write_text(json.dumps(filled, ensure_ascii=False), encoding="utf-8")
         self.assertEqual(anyapp.validate(filled), [])
         skill = self.out("scaffold", path, "--out", self.tmp / "skills")         # no --lang: the blueprint's own
+        self.assertEqual(skill["skill"], "my-demo-zh")
+        mine = dict(filled, id="my-notes")                                      # the id SKILL.md's example uses
+        (self.tmp / "my-notes.json").write_text(json.dumps(mine, ensure_ascii=False), encoding="utf-8")
+        self.assertEqual(self.out("scaffold", self.tmp / "my-notes.json", "--out", self.tmp / "skills")["skill"],
+                         "my-notes")                                            # not my-my-notes
         text = (Path(skill["path"]) / "SKILL.md").read_text(encoding="utf-8")
         self.assertIn("## 第一次运行", text)
 

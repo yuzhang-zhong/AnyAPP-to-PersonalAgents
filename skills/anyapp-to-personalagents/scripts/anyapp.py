@@ -1011,7 +1011,7 @@ def cmd_scaffold(args):
     if errs:
         raise Fail("blueprint is not valid: " + "; ".join(errs[:5]))
     args.lang = args.lang or bp.get("lang") or "en"
-    name = args.name or f"my-{bp['id']}"
+    name = args.name or (bp["id"] if bp["id"].startswith("my-") else f"my-{bp['id']}")
     if not SLUG.match(name) or len(name) > 64:
         raise Fail("--name: lowercase words joined by hyphens, at most 64 characters")
     root = Path(args.out).expanduser() / name
