@@ -1529,8 +1529,56 @@ def cmd_job_done(ctx, args):
     changed = [i["path"] for i in job["inputs"]
                if not Path(i["path"]).is_file() or sha256(i["path"]) != i["sha256"]]
     job.update(status="done", outputs=outputs, finished=ctx.now(), originals_changed=changed)
+    result = {"ok": True, "job": job, "originals_intact": not changed}
+    if args.index:
+        job["index"] = result["index"] = index_check(job, args.index, args.column)
+        result["ok"] = not result["index"]["problems"]
     write_json(manifest, job)
-    return {"ok": True, "job": job, "originals_intact": not changed}
+    return result
+
+
+INDEX_ORIGINAL = ("original", "original file", "original_file", "source", "input", "原文件", "原件", "源文件")
+INDEX_NAME = ("new name", "new_name", "name", "file", "filename", "新文件名", "文件名", "名称")
+
+
+def index_check(job, index, column=None):
+    """Every input once in the index's original-file column, and no two rows with the same new name."""
+    import csv
+    with open(str(index), newline="", encoding="utf-8-sig") as handle:
+        table = [row for row in csv.reader(handle) if any(cell.strip() for cell in row)]
+    if not table:
+        raise Fail(f"{index} is empty")
+    header = [cell.strip().lower() for cell in table[0]]
+    wanted = [column.strip().lower()] if column else INDEX_ORIGINAL
+    found = next((header.index(name) for name in wanted if name in header), None)
+    if found is None:
+        raise Fail(f"{index} has no column for the original file (one of: {', '.join(wanted)}); "
+                   "name it with --column")
+    named = next((header.index(name) for name in INDEX_NAME if name in header and header.index(name) != found), None)
+    rows = table[1:]
+    def key(text):
+        return Path(text.strip()).name.lower()
+    listed = [key(row[found]) if found < len(row) else "" for row in rows]
+    inputs = [Path(i["path"]).name.lower() for i in job["inputs"]]
+    missing = [Path(i["path"]).name for i in job["inputs"] if key(i["path"]) not in listed]
+    repeated = sorted({name for name in inputs if listed.count(name) > 1})
+    unknown = sorted({name for name in listed if name and name not in inputs})
+    blank = [number for number, name in enumerate(listed, 2) if not name]
+    names = [row[named].strip().lower() for row in rows if named is not None and named < len(row) and row[named].strip()]
+    clashes = sorted({name for name in names if names.count(name) > 1})
+    problems = []
+    if missing:
+        problems.append(f"{len(missing)} input(s) are not in the index: " + ", ".join(missing[:10]))
+    if repeated:
+        problems.append("listed more than once: " + ", ".join(repeated[:10]))
+    if unknown:
+        problems.append("in the index but not an input of this job: " + ", ".join(unknown[:10]))
+    if blank:
+        problems.append("rows with no original file: " + ", ".join(str(n) for n in blank[:10]))
+    if clashes:
+        problems.append("two rows share a new name: " + ", ".join(clashes[:10]))
+    return {"rows": len(rows), "inputs": len(inputs), "problems": problems,
+            "name_column": table[0][named].strip() if named is not None else None}
 
 
 def cmd_job_list(ctx, args):
@@ -1670,6 +1718,9 @@ def build_parser():
     sp = add(job, "done", cmd_job_done, "close a job and check originals are intact")
     sp.add_argument("job_id")
     sp.add_argument("--output", nargs="+", required=True, metavar="PATH")
+    sp.add_argument("--index", metavar="FILE.csv",
+                    help="also check that every input appears once in this index and no new name repeats")
+    sp.add_argument("--column", metavar="NAME", help="the index column that holds the original file name")
     add(job, "list", cmd_job_list, "show jobs").add_argument("--open", action="store_true")
     return parser
 

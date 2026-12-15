@@ -654,6 +654,41 @@ class StudioLoop(Base):
         self.assertEqual(len(done["job"]["originals_changed"]), 1)
 
 
+    def test_job_done_checks_the_index_against_the_inputs(self):
+        scans = []
+        for name in ("bill.jpg", "lease-1.jpg", "lease-2.jpg", "receipt.png"):
+            path = self.tmp / name
+            path.write_text(name)
+            scans.append(path)
+        job = self.app("job", "new", "--input", *scans)["job"]
+        index = self.tmp / "index.csv"
+        index.write_text("new name,type,date,original file\n"
+                         "2026-03 Power bill.pdf,bill,2026-03-01,bill.jpg\n"
+                         "2026 Lease.pdf,lease,2026-01-10,lease-1.jpg\n"
+                         "2026 Lease.pdf,lease,2026-01-10,lease-2.jpg\n"
+                         "Old receipt.pdf,receipt,,photos/bill.jpg\n"
+                         "Mystery.pdf,other,,scan-9.jpg\n", encoding="utf-8")
+        done = self.app("job", "done", job["id"], "--output", index, "--index", index)
+        self.assertFalse(done["ok"])
+        self.assertTrue(done["originals_intact"])
+        problems = done["index"]["problems"]
+        self.assertEqual((done["index"]["rows"], done["index"]["inputs"], len(problems)), (5, 4, 4))
+        self.assertIn("receipt.png", problems[0])
+        self.assertIn("bill.jpg", problems[1])
+        self.assertIn("scan-9.jpg", problems[2])
+        self.assertIn("2026 lease.pdf", problems[3])
+        self.assertEqual(done["index"]["name_column"], "new name")
+        fixed = self.tmp / "fixed.csv"
+        fixed.write_text("新文件名,原文件\n电费.pdf,bill.jpg\n租约第1页.pdf,lease-1.jpg\n"
+                         "租约第2页.pdf,lease-2.jpg\n收据.pdf,receipt.png\n", encoding="utf-8")
+        again = self.app("job", "new", "--input", *scans)["job"]
+        good = self.app("job", "done", again["id"], "--output", fixed, "--index", fixed)
+        self.assertTrue(good["ok"])
+        self.assertEqual(good["index"]["problems"], [])
+        self.assertIn("column", self.fails(APP, "job", "done", again["id"], "--output", fixed,
+                                           "--index", fixed, "--column", "source")["error"])
+
+
 class Kit(Base):
     def test_caps_shape(self):
         caps = self.kit("caps", "--have", "web,message", env={"ANYAPP_TTS_BACKENDS": "none"})
@@ -1168,6 +1203,29 @@ class KitScripts(Base):
         self.assertFalse((self.tmp / "no.pdf").exists())
         self.assertIn("missing.png", self.fails(KIT, "pdf", "--images", self.tmp / "missing.png",
                                                 "--out", self.tmp / "x.pdf")["error"])
+
+    def test_timecheck_holds_a_watch_plan_to_its_transcript(self):
+        transcript = self.script("1\n00:00:00,000 --> 00:01:30,000\nIntro\n\n2\n00:01:30,000 --> 00:04:10,000\n"
+                                 "Why tides happen\n\n3\n00:04:10,000 --> 00:07:45,000\nThe moon\n\n"
+                                 "4\n00:07:45,000 --> 00:10:20,000\nThe sun\n\n5\n00:10:20,000 --> 00:14:00,000\n"
+                                 "Spring tides\n", "transcript.srt")
+        plan = self.script("# Plan\n\n- 1:30-4:10 why\n- 4:10 – 7:45 the moon\n- 10:20-14:00 spring tides\n\n"
+                           "- The moon pulls the water (4:30).\n\nQ: What pulls most?\nA: The moon (5:00).\n"
+                           "Q: When are spring tides?\nA: At new and full moon (12:10).\n", "plan.md")
+        good = self.kit("timecheck", "--transcript", transcript, "--plan", plan, "--target", "10", "--questions", "2")
+        self.assertTrue(good["ok"], good["problems"])
+        self.assertEqual((good["total"], good["timestamps"], good["questions"], len(good["cuts"])),
+                         ("9:55", 3, 2, 3))
+        bad = self.script("- 4:10-7:45 the moon\n- 1:30-4:20 why\n- 13:00-15:30 too far\n- 9:02-9:40 mid-line\n\n"
+                          "Q: One?\nA: Yes (8:00).\n", "bad.md")
+        out = self.kit("timecheck", "--transcript", transcript, "--plan", bad, "--target", "20", "--questions", "2")
+        self.assertFalse(out["ok"])
+        text = "\n".join(out["problems"])
+        for expected in ("4:20", "15:30 is after the transcript ends", "9:02", "line 2 (1:30-4:20) starts before",
+                         "not 20 minutes", "answer 8:00", "1 questions"):
+            self.assertIn(expected, text)
+        self.assertIn("no time ranges", "\n".join(self.kit("timecheck", "--transcript", transcript, "--plan",
+                                                         self.script("Just notes at 1:00.\n", "n.md"))["problems"]))
 
     def test_compare_finds_changed_numbers_avoided_words_and_dropped_terms(self):
         source = self.script("# Offer\n\nWe ship on 05/03. The fee is 1,250.50 dollars for 3 seats, up 12% on 2025.\n\n"

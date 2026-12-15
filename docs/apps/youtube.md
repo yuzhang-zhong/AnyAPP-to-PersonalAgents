@@ -23,7 +23,7 @@ Get what matters out of a long video without giving it the whole evening.
 3. **Map** Split the transcript into segments where the subject changes, each with a start time, an end time and one line on what is said. Mark each segment as core, supporting or skippable for what the person wants from the video.
 4. **Cut** Choose segments in their original order until they add up to the target length, within one minute. For each cut write the start, the end, the duration and one line on why it is worth watching, then say in one line what was left out.
 5. **Notes** Write six to ten notes in your own words, each with the timestamp where it is said and at most one short quoted sentence. Then write five quiz questions that can be answered from the chosen cuts alone, each with its answer and timestamp.
-6. **Deliver** Put the cut list, the notes and the quiz (as `Q:` and `A:` lines, which become flip cards) into `plan.md` and run `kit.py page --in plan.md --out watch-plan.html`. Then `app.py job done JOB --output watch-plan.html`, `app.py log` it with `--tag subject=...`, and ask for a 1-5 rating.
+6. **Deliver** Put the cut list (each cut as `12:30-15:10` and its reason), the notes and the quiz (as `Q:` and `A:` lines, which become flip cards, each answer with its timestamp) into `plan.md`. Run `kit.py timecheck --transcript transcript.txt --plan plan.md --target MINUTES --questions N` and fix every problem it lists, then `kit.py page --in plan.md --out watch-plan.html`. Then `app.py job done JOB --output watch-plan.html`, `app.py log` it with `--tag subject=...`, and ask for a 1-5 rating.
 
 ## What does it ask you, once?
 

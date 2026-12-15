@@ -26,6 +26,8 @@ the result says ``"degraded": true`` with a reason and the command exits 0.
   feed  --in FEED.json --out feed.xml [--base-url URL]       RSS 2.0 for audio
   photos --images FILE_OR_FOLDER... [--out FILE.json]
         photos in the order taken, by day; soft and look-alike shots marked (needs Pillow)
+  timecheck --transcript FILE --plan FILE.md [--target MINUTES] [--questions N]
+        a watch plan's cuts: in the transcript, in order, adding up; notes inside the cuts
   pdf   --images PAGE1 PAGE2 ... --out FILE.pdf              page images as one PDF (needs Pillow)
   compare --source FILE --result FILE [--avoid FILE] [--terms FILE] [--structure] [--no-longer]
         a check, not a renderer: the numbers, length and terms of an edit or a
@@ -1794,6 +1796,74 @@ def cmd_pdf(args):
     return {"ok": True, "out": str(out), "pages": len(pages), "bytes": out.stat().st_size}
 
 
+# ---------------------------------------------------------------- timecheck (a watch plan against its transcript)
+
+CLOCK = r"(?:\d{1,2}:)?\d{1,2}:\d{2}(?:[.,]\d+)?"
+CLOCK_RE = re.compile(r"(?<![\d:])(" + CLOCK + r")(?![\d:])")
+RANGE_RE = re.compile(r"(?<![\d:])(" + CLOCK + r")\s*(?:-{1,2}>?|–|—|~|→|to|至|到)\s*(" + CLOCK + r")(?![\d:])")
+
+
+def clock_text(seconds):
+    whole = int(round(seconds))
+    hours, rest = divmod(whole, 3600)
+    return f"{hours}:{rest // 60:02d}:{rest % 60:02d}" if hours else f"{rest // 60}:{rest % 60:02d}"
+
+
+def cmd_timecheck(args):
+    """Check a plan's time ranges and timestamps against the transcript they came from."""
+    marks = sorted({clock_seconds(t) for t in CLOCK_RE.findall(read_text(args.transcript))})
+    if not marks:
+        raise Fail("no timestamps in the transcript (expected 0:00 or 00:00:01,000 style times)")
+    end = marks[-1]
+    cuts, points, questions = [], [], 0
+    for number, line in enumerate(read_text(args.plan).splitlines(), 1):
+        stripped = line.strip()
+        if re.match(r"^(Q|问)\s*[:：]", stripped):
+            questions += 1
+        spans = RANGE_RE.findall(stripped)
+        for start, stop in spans:
+            cuts.append({"line": number, "start": clock_seconds(start), "end": clock_seconds(stop),
+                         "text": f"{start}-{stop}"})
+        rest = RANGE_RE.sub(" ", stripped)
+        for stamp in CLOCK_RE.findall(rest):
+            points.append({"line": number, "at": clock_seconds(stamp), "text": stamp,
+                           "answer": bool(re.match(r"^(A|答)\s*[:：]", stripped))})
+    problems = []
+    if not cuts:
+        problems.append("the plan has no time ranges (write each cut as 12:30-15:10)")
+    near = args.slack
+    for cut in cuts:
+        where = f"line {cut['line']} ({cut['text']})"
+        if cut["end"] <= cut["start"]:
+            problems.append(f"{where}: ends before it starts")
+        for side in ("start", "end"):
+            value = cut[side]
+            if value > end + near:
+                problems.append(f"{where}: {side} {clock_text(value)} is after the transcript ends ({clock_text(end)})")
+            elif min(abs(value - m) for m in marks) > near:
+                problems.append(f"{where}: no line of the transcript is within {near:g} s of {clock_text(value)}")
+    for before, after in zip(cuts, cuts[1:]):
+        if after["start"] < before["end"] - 1e-6:
+            problems.append(f"line {after['line']} ({after['text']}) starts before the cut on line "
+                            f"{before['line']} ends: cuts must be in order and must not overlap")
+    total = sum(max(0.0, c["end"] - c["start"]) for c in cuts)
+    if args.target is not None and abs(total - args.target * 60) > args.within * 60 + 1e-6:
+        problems.append(f"the cuts add up to {clock_text(total)}, not {args.target:g} minutes "
+                        f"(within {args.within:g} min)")
+    outside = [p for p in points if not any(c["start"] - 1e-6 <= p["at"] <= c["end"] + 1e-6 for c in cuts)]
+    for point in outside:
+        kind = "answer" if point["answer"] else "timestamp"
+        problems.append(f"line {point['line']}: {kind} {point['text']} is not inside any chosen cut")
+    if args.questions is not None and questions != args.questions:
+        problems.append(f"{questions} questions (Q: lines), not {args.questions}")
+    return {"ok": not problems, "problems": problems, "transcript_end": clock_text(end),
+            "cuts": [{"line": c["line"], "start": clock_text(c["start"]), "end": clock_text(c["end"]),
+                      "seconds": round(c["end"] - c["start"], 1)} for c in cuts],
+            "total": clock_text(total), "total_seconds": round(total, 1),
+            "timestamps": len(points), "outside_cuts": len(outside), "questions": questions,
+            "note": "Times are checked, not meaning: still read each note against the transcript at its time."}
+
+
 # ---------------------------------------------------------------- feed
 
 def cmd_feed(args):
@@ -2005,6 +2075,15 @@ def build_parser():
     sp.add_argument("--out", metavar="FILE.json", help="also write the result here")
     sp.add_argument("--within", type=float, default=120, metavar="SECONDS",
                     help="how close in time two photos must be to count as look-alikes (default 120)")
+    sp = add("timecheck", cmd_timecheck, "a watch plan's time ranges and timestamps against its transcript",
+             needs_io=False)
+    sp.add_argument("--transcript", required=True, metavar="FILE")
+    sp.add_argument("--plan", required=True, metavar="FILE.md")
+    sp.add_argument("--target", type=float, metavar="MINUTES", help="what the cuts should add up to")
+    sp.add_argument("--within", type=float, default=1, metavar="MINUTES", help="allowed difference (default 1)")
+    sp.add_argument("--questions", type=int, metavar="N", help="how many Q: lines the plan should have")
+    sp.add_argument("--slack", type=float, default=3, metavar="SECONDS",
+                    help="how far a cut's start or end may be from a transcript line (default 3)")
     sp = add("pdf", cmd_pdf, "page images joined into one PDF, in the order given", needs_io=False)
     sp.add_argument("--images", nargs="+", required=True, metavar="FILE_OR_FOLDER")
     sp.add_argument("--out", required=True, metavar="FILE.pdf")

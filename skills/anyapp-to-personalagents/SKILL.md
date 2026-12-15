@@ -2,7 +2,7 @@
 name: anyapp-to-personalagents
 description: "Turn any app into a skill a personal agent runs for one person. Instead of operating the app, the agent rebuilds what the app is for: it researches, writes, renders, remembers and delivers on a rhythm. Use when the user names an app and wants their own version of it, for example 'turn Ximalaya into my own podcast station', 'make me a Duolingo for my Osaka trip', '把喜马拉雅变成我自己的播客', '给我做一个只属于我的 Keep', or asks what their agent could do in place of an app. Ships 30 ready blueprints for widely used apps in China and the US, a fit gate that says when an app cannot be rebuilt (WeChat) or already has an official connector, and a generator that writes a standalone skill with memory, spaced review and feedback learning."
 license: MIT
-version: 2.7.0
+version: 2.8.0
 ---
 
 # AnyApp to Personal Agents
@@ -96,7 +96,7 @@ python3 scripts/anyapp.py scaffold ID --out SKILLS_DIR --lang zh
 
 `SKILLS_DIR` is where this host keeps skills, so the new skill is found next time (`references/hosts.md` lists the folder for OpenClaw, Hermes, Claude Code and Codex). If you cannot write there, use a folder in the workspace and tell the person where it is.
 
-The result is a folder `my-ID/` with its own `SKILL.md`, the blueprint, and two scripts: `app.py` (profile, planning, series outlines, history, ratings, spaced review, ledger reviews, job records) and `kit.py` (speech, pages with photos, card images, slideshow video, rough cuts from a cut list, Anki decks, calendar files, podcast feeds, a check of an edit or a translation against its source, photos put in order with blurred and look-alike shots marked, and scanned pages joined into one PDF).
+The result is a folder `my-ID/` with its own `SKILL.md`, the blueprint, and two scripts: `app.py` (profile, planning, series outlines, history, ratings, spaced review, ledger reviews, job records) and `kit.py` (speech, pages with photos, card images, slideshow video, rough cuts from a cut list, Anki decks, calendar files, podcast feeds, a check of an edit or a translation against its source, photos put in order with blurred and look-alike shots marked, scanned pages joined into one PDF, and a check of a watch plan's times against its transcript).
 
 If the person wants one result and no habit ("just this once"), skip the scaffold: follow the blueprint's stages by hand and deliver.
 

@@ -93,8 +93,8 @@
     {
       "id": "deliver",
       "do": {
-        "en": "Put the cut list, the notes and the quiz (as `Q:` and `A:` lines, which become flip cards) into `plan.md` and run `kit.py page --in plan.md --out watch-plan.html`. Then `app.py job done JOB --output watch-plan.html`, `app.py log` it with `--tag subject=...`, and ask for a 1-5 rating.",
-        "zh": "把片段清单、笔记和小测题（写成 `Q:`、`A:` 两行，页面上会变成翻面卡片）放进 `plan.md`，运行 `kit.py page --in plan.md --out watch-plan.html`。然后 `app.py job done 单号 --output watch-plan.html`，用 `app.py log` 记录并带上 `--tag subject=...`，请用户打 1 到 5 分。"
+        "en": "Put the cut list (each cut as `12:30-15:10` and its reason), the notes and the quiz (as `Q:` and `A:` lines, which become flip cards, each answer with its timestamp) into `plan.md`. Run `kit.py timecheck --transcript transcript.txt --plan plan.md --target MINUTES --questions N` and fix every problem it lists, then `kit.py page --in plan.md --out watch-plan.html`. Then `app.py job done JOB --output watch-plan.html`, `app.py log` it with `--tag subject=...`, and ask for a 1-5 rating.",
+        "zh": "把片段清单（每段写成 `12:30-15:10` 加上理由）、笔记和小测题（写成 `Q:`、`A:` 两行，页面上会变成翻面卡片，每个答案带时间戳）放进 `plan.md`。运行 `kit.py timecheck --transcript transcript.txt --plan plan.md --target 分钟数 --questions 题数`，把它列出的问题全部改掉，再运行 `kit.py page --in plan.md --out watch-plan.html`。然后 `app.py job done 单号 --output watch-plan.html`，用 `app.py log` 记录并带上 `--tag subject=...`，请用户打 1 到 5 分。"
       },
       "needs": []
     }

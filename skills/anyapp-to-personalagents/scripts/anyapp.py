@@ -817,6 +817,8 @@ KIT_LINES = {
     "feed": ("a podcast feed (RSS) for a folder of episodes", "给一个节目文件夹生成播客订阅源（RSS）"),
     "photos": ("photos in the order they were taken, grouped by day, with soft and look-alike shots marked",
                "把照片按拍摄时间排好、按天分组，并标出偏糊的和几乎一样的"),
+    "timecheck": ("a check: a watch plan's cuts and timestamps against the transcript",
+                  "一项检查：把观看计划里的片段和时间戳跟字幕对一遍"),
     "pdf": ("page images joined into one PDF", "把一页页图片合成一个 PDF"),
     "compare": ("a check: the numbers, length and agreed terms of an edit or a translation against its source",
                 "一项检查：把改稿或译文和原文对一遍数字、长度和约定的术语"),

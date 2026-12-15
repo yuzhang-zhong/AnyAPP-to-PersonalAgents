@@ -84,16 +84,16 @@
     {
       "id": "check",
       "do": {
-        "en": "Count: every input appears exactly once in the index. Re-read three documents at random and compare each field with the page.",
-        "zh": "清点：每个输入文件在索引里恰好出现一次。随机抽三份重读，把每个字段和原页对一遍。"
+        "en": "`app.py job done JOB --output ... --index index.csv` checks that every input appears exactly once in the index's original-file column and that no new name repeats; fix what it lists and run it again. Re-read three documents at random and compare each field with the page.",
+        "zh": "`app.py job done 单号 --output ... --index index.csv` 会核对每个输入文件在索引的「原文件」一列里恰好出现一次、新文件名没有重复；把它列出的问题改掉后再跑一遍。随机抽三份重读，把每个字段和原页对一遍。"
       },
       "needs": []
     },
     {
       "id": "deliver",
       "do": {
-        "en": "Report how many were filed, which could not be read and what needs action soonest. `app.py job done JOB --output ...`, then `app.py log`.",
-        "zh": "汇报归档了多少份、哪些没读出来、最先要处理的是什么。`app.py job done 单号 --output ...`，再 `app.py log`。"
+        "en": "Report how many were filed, which could not be read and what needs action soonest. Then `app.py log`.",
+        "zh": "汇报归档了多少份、哪些没读出来、最先要处理的是什么。再 `app.py log`。"
       },
       "needs": []
     }
