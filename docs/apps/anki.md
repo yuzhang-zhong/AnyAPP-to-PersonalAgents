@@ -1,6 +1,6 @@
 <img src="../icons/anki.svg" alt="" width="56" height="56">
 
-# Turn Anki into a skill your personal agent runs
+# Turn Anki into a component of your personal agent
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Anki. It rebuilds what the app is for:** Turns any document into a deck you will actually finish: 20 to 40 atomic cards from a chapter or PDF, each checked against the source, with a daily review in chat and an export that Anki imports. If you use Anki, the deck goes there; if you do not, the agent is the reviewer.
 
@@ -26,7 +26,9 @@ Remember what you studied for months, not days.
 3. **Verify** Reread every card beside the passage it came from. Fix or delete any card whose answer the source does not state, whose question could be answered two ways, or which repeats another card.
    - **Goes back to Cards**: A card does not match the source
 4. **Session** `app.py plan` returns the cards due today and the new ones that fit. Show one front at a time, wait for the answer, show the back and record `app.py grade CARD_ID again|hard|good|easy`; a card missed twice is reworded or split before it comes back.
+   - **Repeats, up to 4 rounds**: until No card is due or the time is up
 5. **Export** For people who use Anki, copy this deck's cards (those with its tag) from `cards.json` in the state folder into `NAME.json` and run `kit.py deck --in NAME.json --out NAME`, which writes NAME.tsv for Anki's File > Import and NAME.html to print. After the import, ask whether reviews move to Anki or stay in chat, so that no card is reviewed in two places.
+   - **Only when**: The person uses Anki
 6. **Wrap** Say how many cards were reviewed, which were missed, how many are due tomorrow and how many of the deck have not been introduced yet. `app.py log` the session with `--tag deck=NAME`.
 
 ## What does it ask you, once?

@@ -1,6 +1,6 @@
 <img src="../icons/duolingo.svg" alt="" width="56" height="56">
 
-# Turn Duolingo into a skill your personal agent runs
+# Turn Duolingo into a component of your personal agent
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Duolingo. It rebuilds what the app is for:** Builds a language course out of your own life: ten-minute sessions drawn from the trip, job or show you actually care about, with spaced review of every word you missed.
 
@@ -25,9 +25,11 @@ Keep a language moving forward in a few minutes a day.
    - **You confirm**: Are the trip details and phrases right?
 3. **Plan** `app.py plan` returns the cards due today and the new ones that fit. Order them: due cards first, then new, ending on an easy one.
 4. **Session** One item at a time, mix four exercise types: translate, fill the gap, put the words in order, answer a short question in the target language. Wait for each answer. Correct in one line, then `app.py grade CARD again|hard|good|easy`.
+   - **Repeats, up to 3 rounds**: until Three right in a row
    - **Goes back to Plan**: A phrase missed twice
 5. **Speak** (`tts`) For three items, play the sentence with `kit.py tts` and ask the person to repeat or to answer aloud in writing what they heard.
    - Without `tts`: Give a plain pronunciation guide in text and skip the listening items.
+   - **Only when**: A voice engine is installed
 6. **Wrap** Say what was learned, what was missed and how many cards are due tomorrow. `app.py log` the session. Once a week, add a short dialogue set in the person's real situation.
 
 ## What does it ask you, once?

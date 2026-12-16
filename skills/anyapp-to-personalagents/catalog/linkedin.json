@@ -4,7 +4,12 @@
   "app": {
     "name": "LinkedIn",
     "name_local": "领英",
-    "aliases": ["Linked In", "linkdin", "linkedin.com", "领英 LinkedIn"],
+    "aliases": [
+      "Linked In",
+      "linkdin",
+      "linkedin.com",
+      "领英 LinkedIn"
+    ],
     "region": "US",
     "category": "professional profile and job search",
     "usage": {
@@ -20,6 +25,23 @@
   },
   "verdict": "companion",
   "loop": "studio",
+  "native": {
+    "name": {
+      "en": "Skills match score",
+      "zh": "技能匹配度"
+    },
+    "does": {
+      "en": "LinkedIn scores how well your listed skills match a posting's requirements.",
+      "zh": "领英给你列出的技能和职位要求的匹配程度打分。"
+    },
+    "here": {
+      "en": "Each requirement is matched to real evidence; the CV styles you keep become the default.",
+      "zh": "每条要求都对上一段真实经历；你保留的简历风格会变成默认。"
+    },
+    "settings": {
+      "explore": 0.3
+    }
+  },
   "job": {
     "en": "Apply for a job with a CV and a note that fit that posting, and walk into the interview prepared.",
     "zh": "投一个职位时，简历和附信都对得上这份招聘，面试也心里有数。"
@@ -29,21 +51,53 @@
     "zh": "拿你自己的个人资料导出或简历，加上一份招聘启事，做出一套申请材料：一份针对这个职位改过的简历、一封附信、五个很可能被问到的面试题，每题的回答提纲都取自你的真实经历。它不编造经历，不替你给任何人发消息，也不替你投递"
   },
   "unit": {
-    "name": {"en": "application pack", "zh": "一套申请材料"},
+    "name": {
+      "en": "application pack",
+      "zh": "一套申请材料"
+    },
     "format": "file",
-    "size": {"default": 2, "min": 1, "max": 3, "unit": "CV pages"}
+    "size": {
+      "default": 2,
+      "min": 1,
+      "max": 3,
+      "unit": "CV pages"
+    }
   },
   "ask_once": [
-    {"en": "Where is your profile export or your current CV? On LinkedIn the export is under Settings > Data privacy > Get a copy of your data.", "zh": "你的个人资料导出或现有简历放在哪？在领英可以从「设置 > 数据隐私 > 获取数据副本」导出。"},
-    {"en": "What kinds of roles are you applying for, and in which country? This sets the length and conventions of the CV.", "zh": "打算投哪类职位，在哪个国家或地区？这决定简历的篇幅和格式习惯。"},
-    {"en": "Is there anything in your history you want kept short or left out, such as a brief job or a gap?", "zh": "经历里有没有想一笔带过或者不写的部分，比如一段很短的工作或一段空档？"},
-    {"en": "How do you write: plain and direct, or more formal? Paste a paragraph of your own if you can.", "zh": "你平时怎么写东西：直白一些，还是正式一些？方便的话贴一段你自己写的文字。"}
+    {
+      "en": "Where is your profile export or your current CV? On LinkedIn the export is under Settings > Data privacy > Get a copy of your data.",
+      "zh": "你的个人资料导出或现有简历放在哪？在领英可以从「设置 > 数据隐私 > 获取数据副本」导出。"
+    },
+    {
+      "en": "What kinds of roles are you applying for, and in which country? This sets the length and conventions of the CV.",
+      "zh": "打算投哪类职位，在哪个国家或地区？这决定简历的篇幅和格式习惯。"
+    },
+    {
+      "en": "Is there anything in your history you want kept short or left out, such as a brief job or a gap?",
+      "zh": "经历里有没有想一笔带过或者不写的部分，比如一段很短的工作或一段空档？"
+    },
+    {
+      "en": "How do you write: plain and direct, or more formal? Paste a paragraph of your own if you can.",
+      "zh": "你平时怎么写东西：直白一些，还是正式一些？方便的话贴一段你自己写的文字。"
+    }
   ],
   "sources": [
-    {"en": "The person's own LinkedIn data export (the files about their profile, positions, education and skills) or their CV, handed over as files.", "zh": "用户自己的领英数据导出（其中关于个人资料、任职经历、教育背景和技能的文件）或现有简历，以文件形式提供。"},
-    {"en": "One job posting, saved by the person as a file: a PDF, a text file or a saved page.", "zh": "一份招聘启事，由用户自己存成文件：PDF、文本或保存下来的网页。"},
-    {"en": "The employer's own website, found by web search, for what the company does and how it describes the work.", "zh": "联网找到的雇主官网，用来了解这家公司做什么、怎么描述这份工作。"},
-    {"en": "Earlier packs and the person's corrections to them, kept in `voice.md` in the state folder.", "zh": "之前做过的申请材料和用户的修改意见，记在状态文件夹的 `voice.md` 里。"}
+    {
+      "en": "The person's own LinkedIn data export (the files about their profile, positions, education and skills) or their CV, handed over as files.",
+      "zh": "用户自己的领英数据导出（其中关于个人资料、任职经历、教育背景和技能的文件）或现有简历，以文件形式提供。"
+    },
+    {
+      "en": "One job posting, saved by the person as a file: a PDF, a text file or a saved page.",
+      "zh": "一份招聘启事，由用户自己存成文件：PDF、文本或保存下来的网页。"
+    },
+    {
+      "en": "The employer's own website, found by web search, for what the company does and how it describes the work.",
+      "zh": "联网找到的雇主官网，用来了解这家公司做什么、怎么描述这份工作。"
+    },
+    {
+      "en": "Earlier packs and the person's corrections to them, kept in `voice.md` in the state folder.",
+      "zh": "之前做过的申请材料和用户的修改意见，记在状态文件夹的 `voice.md` 里。"
+    }
   ],
   "stages": [
     {
@@ -52,11 +106,19 @@
         "en": "`app.py job new --input PROFILE_OR_CV POSTING` opens the job and records a checksum of each file. Read the person's history and the posting; from a LinkedIn export, open only the files about the person, never the messages or connections.",
         "zh": "`app.py job new --input 资料或简历 招聘启事` 开一单，并给每个文件记下校验值。读用户的经历和这份启事；如果是领英导出，只打开关于用户本人的文件，不看私信和人脉。"
       },
-      "needs": ["files"]
+      "needs": [
+        "files"
+      ]
     },
     {
       "id": "match",
-      "gate": {"kind": "taste", "ask": {"en": "Which roles to apply for", "zh": "申请哪几个职位"}},
+      "gate": {
+        "kind": "taste",
+        "ask": {
+          "en": "Which roles to apply for",
+          "zh": "申请哪几个职位"
+        }
+      },
       "do": {
         "en": "List what the posting asks for, must-haves first. Beside each requirement write the entry in the person's history that shows it, with its dates, or the word \"gap\", and save the table as `match.md` in the job's work folder.",
         "zh": "列出启事的要求，硬性条件排在前面。每条要求旁边写上用户经历里能证明它的那一条，带上起止时间；找不到就写「缺口」。把这张表存成工作文件夹里的 `match.md`。"
@@ -65,11 +127,16 @@
     },
     {
       "id": "employer",
+      "after": [
+        "intake"
+      ],
       "do": {
         "en": "Read the employer's own site for what it makes, whom it serves and the words it uses for this kind of work. Note two facts worth mentioning in the cover note, each with the page it came from.",
         "zh": "读雇主官网，弄清它做什么、服务谁、怎么称呼这类工作。记下两条值得写进附信的事实，各注明出自哪个页面。"
       },
-      "needs": ["web"],
+      "needs": [
+        "web"
+      ],
       "fallback": {
         "web": {
           "en": "Work from the posting alone, make no claim about the company beyond what the posting says, and tell the person the employer was not looked up.",
@@ -79,6 +146,10 @@
     },
     {
       "id": "write",
+      "after": [
+        "match",
+        "employer"
+      ],
       "do": {
         "en": "Write `cv.md` with the same jobs, titles, dates and numbers, reordered and reworded so the evidence for this posting comes first, and `cover-note.md` in under 200 words in the person's voice. Write `questions.md`: five likely questions, each with an outline (the situation, what you did, the result) tied to a real entry, one of them about the largest gap with an honest way to answer it.",
         "zh": "写 `cv.md`：工作、头衔、时间和数字都不变，只调整顺序和措辞，让最能对上这份启事的内容排在前面；再用用户自己的口吻写一封 200 词以内的 `cover-note.md`。写 `questions.md`：五个很可能被问到的问题，每题配一个提纲（当时的情况、你做了什么、结果如何），都落在一段真实经历上，其中一题针对最大的缺口，并给出一个诚实的答法。"
@@ -86,17 +157,44 @@
       "needs": []
     },
     {
-      "id": "check",
-      "back": {"to": "write", "when": {"en": "A claim is not in your CV", "zh": "有说法简历里没有"}},
+      "id": "prep",
       "do": {
-        "en": "Run `kit.py compare --source PROFILE_OR_CV --result cv.md` with the source as a text file: a number under `added` is in the CV but not in the person's own file, so correct it or delete it, while `missing` only shows what the tailored CV left out. Then trace every line of the CV and every answer outline back to the source files, delete anything that is not there, and keep each employer, title, date and number identical. List what the person should confirm before sending, such as a figure they gave from memory.",
-        "zh": "把原始文件存成文本，运行 `kit.py compare --source 原始文件 --result cv.md`：`added` 里的数字是简历里有、用户自己的文件里没有的，要改正或删掉；`missing` 只是这份简历没用上的内容。再把简历的每一行、每个回答提纲都对回原始文件，原文件里没有的一律删掉，雇主、头衔、时间和数字必须一字不差。列出用户发出去之前要自己确认的地方，比如凭记忆报的数字。"
+        "en": "Write five likely interview questions for this posting, each with a short answer built from a real entry in the CV.",
+        "zh": "针对这个职位写五个可能被问到的面试题，每题配一个用简历里真实经历写成的简短回答。"
       },
       "needs": []
     },
     {
+      "id": "check",
+      "after": [
+        "write"
+      ],
+      "do": {
+        "en": "Run `kit.py compare --source PROFILE_OR_CV --result cv.md` with the source as a text file: a number under `added` is in the CV but not in the person's own file, so correct it or delete it, while `missing` only shows what the tailored CV left out. Then trace every line of the CV and every answer outline back to the source files, delete anything that is not there, and keep each employer, title, date and number identical. List what the person should confirm before sending, such as a figure they gave from memory.",
+        "zh": "把原始文件存成文本，运行 `kit.py compare --source 原始文件 --result cv.md`：`added` 里的数字是简历里有、用户自己的文件里没有的，要改正或删掉；`missing` 只是这份简历没用上的内容。再把简历的每一行、每个回答提纲都对回原始文件，原文件里没有的一律删掉，雇主、头衔、时间和数字必须一字不差。列出用户发出去之前要自己确认的地方，比如凭记忆报的数字。"
+      },
+      "needs": [],
+      "back": {
+        "to": "write",
+        "when": {
+          "en": "A claim is not in your CV",
+          "zh": "有说法简历里没有"
+        }
+      }
+    },
+    {
       "id": "deliver",
-      "gate": {"kind": "consent", "ask": {"en": "Nothing is sent to an employer without you", "zh": "不经你点头，不发给任何雇主"}},
+      "after": [
+        "check",
+        "prep"
+      ],
+      "gate": {
+        "kind": "consent",
+        "ask": {
+          "en": "Nothing is sent to an employer without you",
+          "zh": "不经你点头，不发给任何雇主"
+        }
+      },
       "do": {
         "en": "`kit.py page --in cv.md --out cv.html` gives a CV that prints to PDF. `app.py job done JOB --output cv.md cv.html cover-note.md questions.md`, then `app.py log`, and hand the pack over with the gaps named; the person reviews it and sends it themselves.",
         "zh": "`kit.py page --in cv.md --out cv.html` 出一份可以直接打印成 PDF 的简历。`app.py job done 单号 --output cv.md cv.html cover-note.md questions.md`，再 `app.py log`，交付时把缺口说清楚；材料由用户自己过目、自己投递。"
@@ -104,30 +202,78 @@
       "needs": []
     }
   ],
-  "caps": {"required": ["write", "files"], "preferred": ["web"]},
-  "state": {
-    "profile": {"note_words": 200, "questions": 5, "variant": "en-US"},
-    "arms": ["role", "industry"]
+  "caps": {
+    "required": [
+      "write",
+      "files"
+    ],
+    "preferred": [
+      "web"
+    ]
   },
-  "rhythm": {"trigger": "on-demand", "default": {"en": "when there is a posting worth applying to", "zh": "看到值得投的职位的时候"}},
+  "state": {
+    "profile": {
+      "note_words": 200,
+      "questions": 5,
+      "variant": "en-US"
+    },
+    "arms": [
+      "role",
+      "industry"
+    ]
+  },
+  "rhythm": {
+    "trigger": "on-demand",
+    "default": {
+      "en": "when there is a posting worth applying to",
+      "zh": "看到值得投的职位的时候"
+    }
+  },
   "feedback": {
     "signal": {
       "en": "The person edits the CV or the note, says a line overstates or undersells, and later reports whether the application led to an interview.",
       "zh": "用户改了简历或附信，指出哪句说过头了或者说轻了，之后再告诉它这次投递有没有换来面试。"
     },
     "tunes": [
-      {"en": "which achievements lead the CV", "zh": "简历里哪些成绩放在最前面"},
-      {"en": "the tone and length of the cover note", "zh": "附信的语气和长短"},
-      {"en": "words the person never uses", "zh": "用户从来不用的词"},
-      {"en": "which kinds of questions to prepare", "zh": "该准备哪类面试题"}
+      {
+        "en": "which achievements lead the CV",
+        "zh": "简历里哪些成绩放在最前面"
+      },
+      {
+        "en": "the tone and length of the cover note",
+        "zh": "附信的语气和长短"
+      },
+      {
+        "en": "words the person never uses",
+        "zh": "用户从来不用的词"
+      },
+      {
+        "en": "which kinds of questions to prepare",
+        "zh": "该准备哪类面试题"
+      }
     ]
   },
   "checks": [
-    {"en": "Every employer, title, date, degree and number in the tailored CV is identical to the source file.", "zh": "改好的简历里，每个雇主、头衔、时间、学位和数字都和原始文件完全一致。"},
-    {"en": "No skill, tool, certificate or achievement appears that is not in the person's own files; requirements they do not meet are listed as gaps, not papered over.", "zh": "用户自己的文件里没有的技能、工具、证书和成绩一概不出现；达不到的要求列为缺口，不加掩饰。"},
-    {"en": "Each of the five answer outlines names the real role or project it draws on.", "zh": "五个回答提纲各自写明取材于哪段真实的工作或项目。"},
-    {"en": "The cover note is under 200 words and says nothing about the employer that was not read in the posting or on the employer's own site.", "zh": "附信不超过 200 词，关于雇主的说法都能在启事或雇主官网上找到。"},
-    {"en": "Nothing was sent, posted or submitted: the output is files on disk, and the original files are unchanged (checksums match).", "zh": "没有发送、发布或提交任何东西：产出只是磁盘上的文件，原始文件没有改动（校验值一致）。"}
+    {
+      "en": "Every employer, title, date, degree and number in the tailored CV is identical to the source file.",
+      "zh": "改好的简历里，每个雇主、头衔、时间、学位和数字都和原始文件完全一致。"
+    },
+    {
+      "en": "No skill, tool, certificate or achievement appears that is not in the person's own files; requirements they do not meet are listed as gaps, not papered over.",
+      "zh": "用户自己的文件里没有的技能、工具、证书和成绩一概不出现；达不到的要求列为缺口，不加掩饰。"
+    },
+    {
+      "en": "Each of the five answer outlines names the real role or project it draws on.",
+      "zh": "五个回答提纲各自写明取材于哪段真实的工作或项目。"
+    },
+    {
+      "en": "The cover note is under 200 words and says nothing about the employer that was not read in the posting or on the employer's own site.",
+      "zh": "附信不超过 200 词，关于雇主的说法都能在启事或雇主官网上找到。"
+    },
+    {
+      "en": "Nothing was sent, posted or submitted: the output is files on disk, and the original files are unchanged (checksums match).",
+      "zh": "没有发送、发布或提交任何东西：产出只是磁盘上的文件，原始文件没有改动（校验值一致）。"
+    }
   ],
   "stays_in_app": {
     "en": "Your network, recruiters, messages, the feed, job search and the apply button. The agent does not sign in to LinkedIn, read anyone's profile, contact anyone or apply; it works from the files you hand it and gives you files to send yourself.",

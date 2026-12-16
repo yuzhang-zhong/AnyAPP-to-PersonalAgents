@@ -1,12 +1,12 @@
 <img src="../icons/bilibili.svg" alt="" width="56" height="56">
 
-# Turn Bilibili into a skill your personal agent runs
+# Turn Bilibili into a component of your personal agent
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Bilibili. It rebuilds what the app is for:** Makes explainer video lessons for you alone: it scripts each lesson, draws the cards, records the voice and cuts them into a short video, as a series that starts from what you already know.
 
 [简体中文](bilibili.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `feed` · Blueprint: `catalog/bilibili.json`
 
-![Workflow for Bilibili: Plan → Research → Script → Check → Render → Deliver](../flows/bilibili.svg)
+![Workflow for Bilibili: Plan → Research → Script → Check → Draw → Voice → Cut → Deliver](../flows/bilibili.svg)
 
 ## What job does it do for you?
 
@@ -26,11 +26,14 @@ Learn a subject by watching short, clear explainer videos, one after another.
 3. **Script** Write the lesson as 6 to 12 cards. Each card has a title of a few words, at most three short lines on screen, and the narration spoken over it, about 20 seconds per card. Open with a question, end with a recap and one exercise.
 4. **Check** Read the cards and narration against the notes. Fix any fact without a source, any card that cannot be read in five seconds, and any step that skips something the series has not taught.
    - **Goes back to Research**: A claim has no source
-5. **Render** (`image`, `tts`, `ffmpeg`) `kit.py cards --in cards.json --out frames` draws the cards, `kit.py tts --in narration.md --out voice.mp3` records the voice, and `kit.py video --images frames/*.png --audio voice.mp3 --out lesson.mp4` cuts the lesson.
+5. **Draw** (`image`) `kit.py cards --in cards.json --out frames` draws the cards.
    - Without `image`: Skip the video. Deliver the lesson as a page with `kit.py page`, one section per card, with the audio attached if a voice engine exists.
-   - Without `tts`: Make a silent video with the narration written on each card as a caption line, or a page if there is no ffmpeg either.
-   - Without `ffmpeg`: Deliver the card images and the audio as a page with `kit.py page --audio`, and say that ffmpeg is needed to make a video file.
-6. **Deliver** Send the video with the lesson title, its place in the series and the exercise. `app.py log` it with `--tag series=...`, then ask for a 1-5 rating and whether the pace was right.
+6. **Voice** (`tts`) `kit.py tts --in narration.md --out voice.mp3` records the narration, one card's lines at a time.
+   - Without `tts`: Make a silent video with the narration written on each card as a caption line.
+7. **Cut** (`ffmpeg`) `kit.py video --images frames/*.png --audio voice.mp3 --out lesson.mp4` cuts the cards to the voice, each card on screen while its lines are read.
+   - Without `ffmpeg`: Send the cards and the audio separately, with the order, and say that ffmpeg is not installed.
+   - **Goes back to Script**: A card is too short to read
+8. **Deliver** Send the video with the lesson title, its place in the series and the exercise. `app.py log` it with `--tag series=...`, then ask for a 1-5 rating and whether the pace was right.
 
 ## What does it ask you, once?
 

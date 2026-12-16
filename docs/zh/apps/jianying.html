@@ -56,12 +56,12 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 </head>
 <body>
 <header>
-<a class="brand" href="../../">AnyApp to Personal Agents</a>
-<span class="nav"><a href="../../">全部 30 个 App</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/jianying.html">English</a></span>
+<a class="brand" href="../../zh/">AnyApp to Personal Agents</a>
+<span class="nav"><a href="../../zh/">全部 30 个 App</a><a href="../../zh/try.html">体验</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/jianying.html">English</a></span>
 </header>
 <main>
 <img class="app-icon" src="../../icons/jianying.svg" alt="" width="56" height="56">
-<h1>把剪映 (Jianying)变成 personal agent 自己跑的 Skill</h1>
+<h1>把剪映 (Jianying)变成你的 personal agent 的一个组件</h1>
 <p class="lead"><strong>用开源的 AnyApp to Personal Agents，agent 不去操作剪映，而是把它的用处重建出来：</strong> 用你自己的素材出一版粗剪：交来视频片段，附上台词稿或一段说明，它给出剪辑表、字幕文件和标题卡；机器上有 ffmpeg 的话，再拼出一条草稿视频，剩下的精修你回剪映做。</p>
 <p><span class="tag">工作室循环</span><span class="tag">中国</span><span class="tag">video</span></p>
 <img class="flow" src="../../flows/jianying.zh.svg" alt="剪映 的工作流图" width="1000">
@@ -73,6 +73,7 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <ol class="steps">
 <li><strong>收材料</strong> <small>(files)</small> <code>app.py job new --input 素材...</code> 开一单，并给每段素材记下校验值。读一遍台词稿或说明，记下目标时长和横竖屏。原素材绝不修改、挪动或删除。</li>
 <li><strong>记录</strong> <small>(vision)</small> 每段素材抽几帧看一遍，写一份场记：文件名、每个可用片段的起止时间、画面里发生了什么、说了什么，以及抖动、虚焦、收音差这类毛病。<br><small>没有 <code>vision</code>: 只根据台词稿或用户的说明来写场记，每一条都标明「没看过画面」，并请用户确认最要紧的三个镜头从哪里开始、到哪里结束。</small></li>
+<li><strong>上字幕</strong> 根据逐字稿写 <code>captions.srt</code>，每行最多 16 个汉字或 42 个字母，时间和说话对齐。</li>
 <li><strong>做卡片</strong> <small>(image)</small> 把片头标题和需要的分段标题写进 <code>titles.json</code>，每张几个字，用 <code>kit.py cards --in titles.json --out cards --center</code> 画成图片，文件名是 <code>cards/card-01.png</code> 这样往下排。用 <code>--width</code> 和 <code>--height</code> 调成和视频一样的横竖屏比例。<br><small>没有 <code>image</code>: 不出图片。把每个标题的文字写进 <code>cutlist.csv</code> 里对应镜头的 <code>note</code> 一栏，用户回剪映套一个文字模板打上去就行。</small></li>
 <li><strong>剪辑</strong> 写出 <code>cutlist.csv</code>，表头是 <code>file,in,out,seconds,note</code>，按顺序每个镜头一行：素材文件、在这段素材里的入点和出点，<code>note</code> 里写为什么用它。标题卡也占一行：<code>file</code> 写图片，<code>seconds</code> 写停留几秒。最抓人的画面放在前三秒。<code>kit.py cut --in cutlist.csv --check --target 目标秒数</code> 会对照素材检查每一行，并在 <code>timeline</code> 里给出每个镜头在成片里的起止时间；<code>problems</code> 里列出的问题都要改掉。再根据台词稿写 <code>captions.srt</code>，时间照这份 <code>timeline</code> 来算，每条字幕最多两行短句，然后加上 <code>--captions captions.srt</code> 再检查一遍。<br><small class="mark"><strong>你来确认</strong>：渲染前确认剪辑表</small></li>
 <li><strong>汇总</strong> <small>(ffmpeg)</small> <code>kit.py cut --in cutlist.csv --out draft.mp4 --width 宽 --height 高</code> 会按剪辑表把每个镜头从素材里截成新文件，标题卡作为静帧停留，再按顺序拼起来，分辨率和帧率统一。横竖屏不一样的镜头会留黑边，加 <code>--fill</code> 就裁切成满屏。看一下结果里的 <code>seconds</code> 和 <code>planned_seconds</code> 是否一致。<code>captions.srt</code> 作为单独的文件放在视频旁边。<br><small>没有 <code>ffmpeg</code>: 不拼视频。交付剪辑表、字幕文件和标题卡，说明这台机器没有装 ffmpeg，用户可以照着剪辑表在剪映里一行一行地剪。<code>kit.py cut --check</code> 仍然会给出时间线。</small><br><small class="mark"><strong>退回「剪辑」</strong>：片段超时</small></li>

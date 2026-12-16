@@ -56,12 +56,12 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 </head>
 <body>
 <header>
-<a class="brand" href="../../">AnyApp to Personal Agents</a>
-<span class="nav"><a href="../../">全部 30 个 App</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/goodreads.html">English</a></span>
+<a class="brand" href="../../zh/">AnyApp to Personal Agents</a>
+<span class="nav"><a href="../../zh/">全部 30 个 App</a><a href="../../zh/try.html">体验</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/goodreads.html">English</a></span>
 </header>
 <main>
 <img class="app-icon" src="../../icons/goodreads.svg" alt="" width="56" height="56">
-<h1>把Goodreads变成 personal agent 自己跑的 Skill</h1>
+<h1>把Goodreads变成你的 personal agent 的一个组件</h1>
 <p class="lead"><strong>用开源的 AnyApp to Personal Agents，agent 不去操作Goodreads，而是把它的用处重建出来：</strong> 替你记阅读日志：书从你导出的 Goodreads 书库文件里来，或者读完一本时你说一句；每个月它写一份回顾，读了几本、多少页、哪些打了高分以及为什么，再挑出接下来的三本并各给一个理由；每年还做一页「年度阅读」。</p>
 <p><span class="tag">账本循环</span><span class="tag">美国</span><span class="tag">page</span></p>
 <img class="flow" src="../../flows/goodreads.zh.svg" alt="Goodreads 的工作流图" width="1000">
@@ -72,7 +72,7 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <h2>具体分哪几步</h2>
 <ol class="steps">
 <li><strong>记录</strong> <small>(files)</small> 先读 CSV 的表头，再逐行读：书名、作者、用户的评分、页数、读完日期、书架和书评。留下「已读」书架上有读完日期的书，「想读」书架先放一边，留给 <code>next</code> 那一步用。<br><small>没有 <code>files</code>: 请用户把读完的书列出来：书名、作者、读完日期、1 到 5 星的评分，再加一句为什么。</small></li>
-<li><strong>记一笔</strong> 每本读完但还没进账本的书（<code>app.py export</code> 能看到已有记录），按读完那天的日期记几条：<code>app.py add --kind book --value 1 --at 日期 --note &quot;书名 | 作者&quot;</code>，<code>app.py add --kind pages --value 320 --unit pages --at 日期 --note &quot;书名&quot;</code>，打过分的再加一条 <code>app.py add --kind rating --value 5 --at 日期 --note &quot;书名：理由&quot;</code>。没有读完日期的书列出来请用户补，不要自己猜。</li>
+<li><strong>记一笔</strong> 每本读完但还没进账本的书（<code>app.py export</code> 能看到已有记录），按读完那天的日期记几条：<code>app.py add --kind book --value 1 --at 日期 --note &quot;书名 | 作者&quot;</code>，<code>app.py add --kind pages --value 320 --unit pages --at 日期 --note &quot;书名&quot;</code>，打过分的再加一条 <code>app.py add --kind rating --value 5 --at 日期 --note &quot;书名：理由&quot;</code>。没有读完日期的书列出来请用户补，不要自己猜。<br><small class="mark"><strong>有时才做</strong>：来了新的导出文件或刚读完一本</small></li>
 <li><strong>回顾</strong> <code>app.py plan</code> 会说明月回顾是否到期。到期就运行 <code>app.py review --period month</code>，得到这个自然月的本数和页数（月初第一周运行时是上一整个月）、平均评分、和上个月相比的变化以及目标完成情况。<code>--period year</code> 给出今年到目前为止的数字。</li>
 <li><strong>写稿</strong> 只根据这些数字写回顾：读了几本、多少页，每本 4 星和 5 星的书配上用户自己说的理由，再写这些高分书有什么共同点。做「年度阅读」时，从 <code>app.py export</code> 里把全年的记录加总，再列出最厚的一本、评分最高的五本和读得最多的那个月。<br><small class="mark"><strong>退回「回顾」</strong>：数字和记录对不上</small></li>
 <li><strong>下一步</strong> <small>(web)</small> 挑出接下来的三本书，优先从「想读」书架里选，每本给一个理由，并且要和用户打过高分的某本书挂上钩。核对每本的书名、作者和页数，确认它不在已读记录里。<br><small>没有 <code>web</code>: 只从「想读」书架和你确定存在的书里选，并说明书目信息没有联网核对。</small><br><small class="mark"><strong>你来确认</strong>：从下一本书的候选里挑</small></li>

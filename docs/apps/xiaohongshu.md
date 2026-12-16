@@ -1,12 +1,12 @@
 <img src="../icons/xiaohongshu.svg" alt="" width="56" height="56">
 
-# Turn Xiaohongshu into a skill your personal agent runs
+# Turn Xiaohongshu into a component of your personal agent
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Xiaohongshu. It rebuilds what the app is for:** Writes a guide for one person and one decision: a set of swipeable cards with the picks, prices as seen and dated, a checklist and what to skip, all fitted to your budget, dates and taste.
 
 [简体中文](xiaohongshu.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `guide` · Blueprint: `catalog/xiaohongshu.json`
 
-![Workflow for Xiaohongshu: Clarify → Research → Write → Check → Render → Deliver](../flows/xiaohongshu.svg)
+![Workflow for Xiaohongshu: Clarify → Research → Rank → Write → Check → Render → Deliver](../flows/xiaohongshu.svg)
 
 ## What job does it do for you?
 
@@ -23,12 +23,14 @@ Before a trip, a purchase or a first try at something, find out what people who 
    - **You confirm**: Budget, dates and must-haves
 2. **Research** (`web`) Collect more options than the guide will use. For each, read the official page and two independent opinions, and note the price, the opening hours, the booking rule and the date you saw them.
    - Without `web`: Build the guide from what the person supplies and what you know, mark every price and opening time as unchecked, and list what they should confirm before going.
-3. **Write** Write the cards in this order: a cover with the plan in one line, one card per pick with why it suits this person and the dated price, a card on what to skip and why, a checklist, a cost total. One idea per card, no more than five short lines. For the cost card, put every price in `costs.json` (item, amount, qty, per person or group, the day you saw it as `seen`, currency) and let `kit.py costs --in costs.json --people N --budget B --out cost.md` add it up and write the card.
-4. **Check** Confirm every pick is open on the person's dates and within budget, the times between stops are realistic, and the cost card adds up: `kit.py costs` must return ok, with no unpriced item, no mixed currencies and nothing over budget, and every price in `undated` is looked up again or marked as undated on its card.
+   - **Repeats, up to 3 rounds**: until There are twice as many options as picks
+3. **Rank** Put the options in a file and run `app.py rank options.json`: options that break a limit are left out with the reason, the rest are scored on the person's criteria.
+4. **Write** Write the cards in this order: a cover with the plan in one line, one card per pick with why it suits this person and the dated price, a card on what to skip and why, a checklist, a cost total. One idea per card, no more than five short lines. For the cost card, put every price in `costs.json` (item, amount, qty, per person or group, the day you saw it as `seen`, currency) and let `kit.py costs --in costs.json --people N --budget B --out cost.md` add it up and write the card.
+5. **Check** Confirm every pick is open on the person's dates and within budget, the times between stops are realistic, and the cost card adds up: `kit.py costs` must return ok, with no unpriced item, no mixed currencies and nothing over budget, and every price in `undated` is looked up again or marked as undated on its card.
    - **Goes back to Research**: A place is closed or a price is stale
-5. **Render** (`image`) `kit.py cards --in guide.json --out guide --width 1080 --height 1440` draws the swipeable cards. Also make `kit.py page` with the checklist and source links.
+6. **Render** (`image`) `kit.py cards --in guide.json --out guide --width 1080 --height 1440` draws the swipeable cards. Also make `kit.py page` with the checklist and source links.
    - Without `image`: Deliver the whole guide as one page with `kit.py page`, one section per card.
-6. **Deliver** Send the cards with the single most important tip in one line. `app.py log` with `--tag kind=...`, then ask for a 1-5 rating, and ask again after they have used the guide.
+7. **Deliver** Send the cards with the single most important tip in one line. `app.py log` with `--tag kind=...`, then ask for a 1-5 rating, and ask again after they have used the guide.
 
 ## What does it ask you, once?
 

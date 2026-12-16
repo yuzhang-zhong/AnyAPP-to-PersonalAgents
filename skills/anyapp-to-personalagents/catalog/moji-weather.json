@@ -4,7 +4,13 @@
   "app": {
     "name": "Moji Weather",
     "name_local": "墨迹天气",
-    "aliases": ["Moji", "MojiWeather", "moji tianqi", "墨迹", "墨迹天气App"],
+    "aliases": [
+      "Moji",
+      "MojiWeather",
+      "moji tianqi",
+      "墨迹",
+      "墨迹天气App"
+    ],
     "region": "CN",
     "category": "weather",
     "usage": {
@@ -20,6 +26,26 @@
   },
   "verdict": "rebuild",
   "loop": "feed",
+  "native": {
+    "name": {
+      "en": "Minute rain nowcast",
+      "zh": "分钟级降雨预报"
+    },
+    "does": {
+      "en": "Moji Weather forecasts rain minute by minute for your exact spot and alerts before it starts.",
+      "zh": "墨迹天气对你所在的位置做分钟级降雨预报，开始下之前提醒你。"
+    },
+    "here": {
+      "en": "Forecasts go stale in hours, and each decision uses your own thresholds for cold, rain and wind.",
+      "zh": "预报几小时就过时，每个决定都按你自己对冷、雨、风的阈值来定。"
+    },
+    "settings": {
+      "half_life_days": 0.25,
+      "diversity": 0.2,
+      "explore": 0.1,
+      "series_boost": 1.0
+    }
+  },
   "job": {
     "en": "Know what today's weather means for what I am about to do.",
     "zh": "知道今天的天气对我接下来要做的事意味着什么。"
@@ -29,20 +55,49 @@
     "zh": "每天给你一份「今天怎么过」的简报：读公开的天气预报，把它变成针对你这一天的决定，比如 8:10 骑车上班穿什么、周六的爬山还去不去，每个决定后面都带着依据的数字"
   },
   "unit": {
-    "name": {"en": "daily brief", "zh": "一份当日简报"},
+    "name": {
+      "en": "daily brief",
+      "zh": "一份当日简报"
+    },
     "format": "text",
-    "size": {"default": 4, "min": 2, "max": 8, "unit": "decisions"}
+    "size": {
+      "default": 4,
+      "min": 2,
+      "max": 8,
+      "unit": "decisions"
+    }
   },
   "ask_once": [
-    {"en": "Where do you live and work, and how and when do you travel between them?", "zh": "你住在哪、在哪上班？平时几点出门、怎么去？"},
-    {"en": "What do you do outdoors in a normal week: running, laundry on the balcony, school runs, weekend trips?", "zh": "平常一周有哪些事和天气有关：跑步、阳台晾衣服、接送孩子、周末出游？"},
-    {"en": "Do you feel the cold or the heat more than most people, and is there an air quality level above which you change plans?", "zh": "你比一般人怕冷还是怕热？空气质量差到什么程度会改计划？"},
-    {"en": "What time should the brief arrive?", "zh": "简报几点发给你？"}
+    {
+      "en": "Where do you live and work, and how and when do you travel between them?",
+      "zh": "你住在哪、在哪上班？平时几点出门、怎么去？"
+    },
+    {
+      "en": "What do you do outdoors in a normal week: running, laundry on the balcony, school runs, weekend trips?",
+      "zh": "平常一周有哪些事和天气有关：跑步、阳台晾衣服、接送孩子、周末出游？"
+    },
+    {
+      "en": "Do you feel the cold or the heat more than most people, and is there an air quality level above which you change plans?",
+      "zh": "你比一般人怕冷还是怕热？空气质量差到什么程度会改计划？"
+    },
+    {
+      "en": "What time should the brief arrive?",
+      "zh": "简报几点发给你？"
+    }
   ],
   "sources": [
-    {"en": "A public forecast for the person's places, found by web search: the national weather service's hourly forecast, air quality readings and official warnings. In China that is the Central Meteorological Observatory and local meteorological bureaus.", "zh": "联网查到的公开预报，范围是用户常去的几个地点：国家气象部门的逐小时预报、空气质量数据和官方预警。在国内就是中央气象台和各地气象局发布的信息。"},
-    {"en": "The person's day: commute times, regular outdoor habits and plans they add with `app.py queue add`.", "zh": "用户的这一天：通勤时间、固定的户外习惯，以及用 `app.py queue add` 加进来的计划。"},
-    {"en": "Earlier briefs and ratings, which show whether the advice ran too warm or too cold for this person.", "zh": "之前的简报和评分，从中能看出给这位用户的穿衣建议是偏厚了还是偏薄了。"}
+    {
+      "en": "A public forecast for the person's places, found by web search: the national weather service's hourly forecast, air quality readings and official warnings. In China that is the Central Meteorological Observatory and local meteorological bureaus.",
+      "zh": "联网查到的公开预报，范围是用户常去的几个地点：国家气象部门的逐小时预报、空气质量数据和官方预警。在国内就是中央气象台和各地气象局发布的信息。"
+    },
+    {
+      "en": "The person's day: commute times, regular outdoor habits and plans they add with `app.py queue add`.",
+      "zh": "用户的这一天：通勤时间、固定的户外习惯，以及用 `app.py queue add` 加进来的计划。"
+    },
+    {
+      "en": "Earlier briefs and ratings, which show whether the advice ran too warm or too cold for this person.",
+      "zh": "之前的简报和评分，从中能看出给这位用户的穿衣建议是偏厚了还是偏薄了。"
+    }
   ],
   "stages": [
     {
@@ -54,12 +109,25 @@
       "needs": []
     },
     {
+      "id": "day",
+      "do": {
+        "en": "Read the day's fixed points from the profile and any message: commute hours, outdoor plans, who needs dressing. Each becomes a place and an hour to check.",
+        "zh": "从档案和消息里读出今天的固定安排：通勤时间、户外计划、要给谁穿衣服。每一项变成一个要查的地点和时间。"
+      },
+      "needs": []
+    },
+    {
       "id": "forecast",
+      "after": [
+        "plan"
+      ],
       "do": {
         "en": "Fetch the public forecast for each place and hour on the list: temperature, feels-like, chance and amount of rain, wind, air quality and any official warning. Note the source and the time it was issued. Save the notes as `forecast.json`: `source`, `issued` with its time zone, `places` holding each place's hours (`time`, `temp`, `feels`, `rain_pct`, `rain_mm`, `wind`, `aqi`) and `warnings` (`place`, `kind`, `level`, `issuer`, `from`, `until`).",
         "zh": "查出清单上每个地点、每个钟点的公开预报：气温、体感温度、降水概率和雨量、风力、空气质量，以及正在生效的官方预警。记下来源和发布时间。把记录存成 `forecast.json`：`source`、带时区的 `issued`、`places`（每个地点的逐小时数据：`time`、`temp`、`feels`、`rain_pct`、`rain_mm`、`wind`、`aqi`）和 `warnings`（`place`、`kind`、`level`、`issuer`、`from`、`until`）。"
       },
-      "needs": ["web"],
+      "needs": [
+        "web"
+      ],
       "fallback": {
         "web": {
           "en": "Ask the person to paste today's forecast for their places and work from that. If they cannot, send one line saying the forecast could not be checked today, and give no advice from memory.",
@@ -69,7 +137,17 @@
     },
     {
       "id": "decide",
-      "gate": {"kind": "taste", "ask": {"en": "Do these calls match your day?", "zh": "这些安排符合你的一天吗？"}},
+      "after": [
+        "forecast",
+        "day"
+      ],
+      "gate": {
+        "kind": "taste",
+        "ask": {
+          "en": "Do these calls match your day?",
+          "zh": "这些安排符合你的一天吗？"
+        }
+      },
       "do": {
         "en": "Turn each decision point into one decision using the forecast for that hour and the person's own thresholds in the profile: layers and rain gear for the commute, go, move or cancel for each plan. For a plan more than two days out, say it holds for now and name when it will be checked again. Put the decision points and the profile thresholds in `points.json` and run `kit.py weather --forecast forecast.json --points points.json --out brief.txt`: it takes each point's hours, picks clothes and rain gear by those thresholds, marks plans to reconsider when rain, wind or air passes them, puts warnings first and draws a first brief to edit. Any problem it lists, such as a stale forecast or a point with no forecast hour, is fixed before writing.",
         "zh": "根据对应钟点的预报和用户资料里自己定的标准，把每个时间点变成一个决定：通勤穿几层、带不带雨具；每个计划是照常、改时间还是取消。两天以后的计划只说「目前可以」，并写明哪天再确认。把这些时间点和资料里的标准写进 `points.json`，运行 `kit.py weather --forecast forecast.json --points points.json --out brief.txt`：它按每个时间点取对应钟点的预报，按这些标准定穿衣和雨具，雨、风或空气质量超过标准的计划标成「再想想」，预警放在最前面，并写出一份简报初稿供修改。它列出的问题，比如预报过期、某个时间点没有预报，都要先解决再写简报。"
@@ -86,15 +164,40 @@
     },
     {
       "id": "check",
-      "back": {"to": "forecast", "when": {"en": "Forecast older than 12 hours", "zh": "预报超过 12 小时"}},
       "do": {
         "en": "Compare every number in the brief with the forecast notes, and every hour with the person's schedule. Remove any line that rests on a forecast older than twelve hours or on no forecast at all.",
         "zh": "把简报里的每个数字和记下的预报对一遍，每个钟点和用户的日程对一遍。依据的预报超过十二小时，或者根本没有预报依据的那一行，直接删掉。"
+      },
+      "needs": [],
+      "back": {
+        "to": "forecast",
+        "when": {
+          "en": "Forecast older than 12 hours",
+          "zh": "预报超过 12 小时"
+        }
+      }
+    },
+    {
+      "id": "heads-up",
+      "after": [
+        "decide"
+      ],
+      "when": {
+        "en": "Rain falls in a commute window",
+        "zh": "通勤时段会下雨"
+      },
+      "do": {
+        "en": "Send one line now: when the rain starts, for how long, and what to take. The full brief follows.",
+        "zh": "马上发一句：雨几点开始、下多久、该带什么。完整的简报随后发。"
       },
       "needs": []
     },
     {
       "id": "deliver",
+      "after": [
+        "check",
+        "heads-up"
+      ],
       "do": {
         "en": "Send the brief as plain text. `app.py log UNIT_ID --title \"...\" --summary \"...\"`, and in the evening ask for a 1-5 rating and whether the clothing advice was too warm or too cold, then store it with `app.py rate last STARS --note \"...\"`.",
         "zh": "用纯文字把简报发出去。`app.py log 单元号 --title \"...\" --summary \"...\"` 记录；晚上请用户打 1 到 5 分，问一句穿衣建议是偏厚了还是偏薄了，再用 `app.py rate last 分数 --note \"...\"` 存下来。"
@@ -102,30 +205,79 @@
       "needs": []
     }
   ],
-  "caps": {"required": ["write"], "preferred": ["web"]},
-  "state": {
-    "profile": {"per_day": 1, "rhythm": "daily 06:45", "temperature_unit": "celsius", "rain_gear_above_percent": 40, "feels_cold": false},
-    "arms": ["decision", "place"]
+  "caps": {
+    "required": [
+      "write"
+    ],
+    "preferred": [
+      "web"
+    ]
   },
-  "rhythm": {"trigger": "schedule", "default": {"en": "daily 06:45", "zh": "每天 06:45"}},
+  "state": {
+    "profile": {
+      "per_day": 1,
+      "rhythm": "daily 06:45",
+      "temperature_unit": "celsius",
+      "rain_gear_above_percent": 40,
+      "feels_cold": false
+    },
+    "arms": [
+      "decision",
+      "place"
+    ]
+  },
+  "rhythm": {
+    "trigger": "schedule",
+    "default": {
+      "en": "daily 06:45",
+      "zh": "每天 06:45"
+    }
+  },
   "feedback": {
     "signal": {
       "en": "A 1-5 rating per brief, and words such as I was cold, I did not need the raincoat, or too many lines.",
       "zh": "每份简报 1 到 5 分，加上「今天穿少了」「雨衣白带了」「太啰嗦」这样的一句话。"
     },
     "tunes": [
-      {"en": "how warm the clothing advice runs", "zh": "穿衣建议偏厚还是偏薄"},
-      {"en": "the chance of rain at which rain gear is advised", "zh": "降水概率到多少才建议带雨具"},
-      {"en": "which decisions appear every day", "zh": "哪些决定每天都要说"},
-      {"en": "how many lines the brief has", "zh": "简报写几行"}
+      {
+        "en": "how warm the clothing advice runs",
+        "zh": "穿衣建议偏厚还是偏薄"
+      },
+      {
+        "en": "the chance of rain at which rain gear is advised",
+        "zh": "降水概率到多少才建议带雨具"
+      },
+      {
+        "en": "which decisions appear every day",
+        "zh": "哪些决定每天都要说"
+      },
+      {
+        "en": "how many lines the brief has",
+        "zh": "简报写几行"
+      }
     ]
   },
   "checks": [
-    {"en": "Every temperature, percentage, wind level and air quality value in the brief matches the forecast notes for that place and hour.", "zh": "简报里的每个气温、概率、风力和空气质量数值，都和记下的那个地点、那个钟点的预报一致。"},
-    {"en": "The brief names the forecast source and its issue time, and the forecast is no more than twelve hours old.", "zh": "简报写明了预报的来源和发布时间，而且预报发布不超过十二小时。"},
-    {"en": "When an official warning is in force for one of the person's places, the brief leads with it, names who issued it and never advises going out against it.", "zh": "用户常去的地点有官方预警生效时，简报把它放在第一行，写明发布单位，并且不给出与预警相反的出行建议。"},
-    {"en": "Every line is a decision about this person's day, not a general description of the weather.", "zh": "每一行都是针对这位用户今天的一个决定，而不是泛泛地描述天气。"},
-    {"en": "If no forecast could be read, the message says so and contains no advice.", "zh": "没查到预报时，消息里如实说明，不包含任何建议。"}
+    {
+      "en": "Every temperature, percentage, wind level and air quality value in the brief matches the forecast notes for that place and hour.",
+      "zh": "简报里的每个气温、概率、风力和空气质量数值，都和记下的那个地点、那个钟点的预报一致。"
+    },
+    {
+      "en": "The brief names the forecast source and its issue time, and the forecast is no more than twelve hours old.",
+      "zh": "简报写明了预报的来源和发布时间，而且预报发布不超过十二小时。"
+    },
+    {
+      "en": "When an official warning is in force for one of the person's places, the brief leads with it, names who issued it and never advises going out against it.",
+      "zh": "用户常去的地点有官方预警生效时，简报把它放在第一行，写明发布单位，并且不给出与预警相反的出行建议。"
+    },
+    {
+      "en": "Every line is a decision about this person's day, not a general description of the weather.",
+      "zh": "每一行都是针对这位用户今天的一个决定，而不是泛泛地描述天气。"
+    },
+    {
+      "en": "If no forecast could be read, the message says so and contains no advice.",
+      "zh": "没查到预报时，消息里如实说明，不包含任何建议。"
+    }
   ],
   "stays_in_app": {
     "en": "The live radar map, minute-by-minute rain alerts where you are standing, typhoon tracks and push warnings. The agent reads a published forecast once or twice a day; for weather that is changing right now, look at the app or the official warning.",

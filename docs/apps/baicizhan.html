@@ -57,11 +57,11 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <body>
 <header>
 <a class="brand" href="../">AnyApp to Personal Agents</a>
-<span class="nav"><a href="../">All 30 apps</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/baicizhan.html">简体中文</a></span>
+<span class="nav"><a href="../">All 30 apps</a><a href="../try.html">Try it</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/baicizhan.html">简体中文</a></span>
 </header>
 <main>
 <img class="app-icon" src="../icons/baicizhan.svg" alt="" width="56" height="56">
-<h1>Turn Baicizhan into a skill your personal agent runs</h1>
+<h1>Turn Baicizhan into a component of your personal agent</h1>
 <p class="lead"><strong>With the open-source AnyApp to Personal Agents skill, your agent does not operate Baicizhan. It rebuilds what the app is for:</strong> Builds your word list from what you actually read: paste an article, paper or subtitle file and it picks the words you probably do not know, makes each a card with a memory hook and the sentence you met it in, and brings them back on a spaced schedule.</p>
 <p><span class="tag">Coach loop</span><span class="tag">China</span><span class="tag">text</span></p>
 <img class="flow" src="../flows/baicizhan.svg" alt="Workflow diagram for Baicizhan" width="1000">
@@ -73,8 +73,9 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <ol class="steps">
 <li><strong>Intake</strong> Read the text and pick the words and phrases this person probably does not know, judged by their level and by the cards they already have. Show the list and let them strike out the ones they know.<br><small class="mark"><strong>You confirm</strong>: Are these the words you want?</small></li>
 <li><strong>Cards</strong> For each remaining word, <code>app.py card add --front WORD --back &quot;...&quot; --example &quot;the sentence from the text&quot; --tag TOPIC --source &quot;title of the text&quot;</code>. The back holds the meaning in this context and one memory hook: a word root, a sound-alike or a vivid image. <code>new_per_day</code> in the profile sets how many new words come up each day; the rest wait their turn.</li>
+<li><strong>Picture</strong> <small>(image)</small> For each word, draw one picture that shows its meaning, without the word on it, with <code>kit.py cards</code>. A word that cannot be pictured gets its example sentence instead.<br><small>Without <code>image</code>: Describe each picture in one line instead and say that no image tool is installed.</small></li>
 <li><strong>Verify</strong> <small>(web)</small> Check each new card&#x27;s meaning, part of speech and pronunciation against a learner&#x27;s dictionary, and correct any memory hook that rests on a false word origin.<br><small>Without <code>web</code>: Keep the meanings you are sure of, mark the others as unconfirmed on the card, and label every word-root hook as a memory aid, not etymology.</small><br><small class="mark"><strong>Goes back to Cards</strong>: A sentence misuses the word</small></li>
-<li><strong>Session</strong> <code>app.py plan</code> returns the cards due today and the new ones that fit. Show each word inside its original sentence, wait for the meaning, then show the back and record <code>app.py grade CARD_ID again|hard|good|easy</code>.</li>
+<li><strong>Session</strong> <code>app.py plan</code> returns the cards due today and the new ones that fit. Show each word inside its original sentence, wait for the meaning, then show the back and record <code>app.py grade CARD_ID again|hard|good|easy</code>.<br><small class="mark"><strong>Repeats, up to 3 rounds</strong>: until Every missed word is right once</small></li>
 <li><strong>Wrap</strong> Say how many words were reviewed, which were missed and how many are due tomorrow, then <code>app.py log</code> the session. On request, <code>app.py export</code> the cards to a file and <code>kit.py deck --in cards.json --out deck</code> to make a deck Anki can import.</li>
 </ol>
 <h2>What does it ask you, once?</h2><ul><li>What do you read in English, and what is it for: an exam, papers in your field, work, shows?</li><li>What is your level? An exam score, or tell me three words from your last reading that you had to look up.</li><li>How many new words a day, and when do you review?</li></ul>
@@ -82,7 +83,7 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <h2>Which algorithm runs the loop?</h2><p><strong>Knowledge tracing</strong>. The same method as Duolingo&#x27;s half-life regression (Settles and Meeder, 2016) on top of Anki-style spaced review, cut down to one person.</p><ol><li>Features per card: how often it was right and how often it was missed</li><li>Half-life h = 2^(θ·x) days</li><li>Recall now p = 2^(−days since last review / h)</li><li>Order: weakest first; mastery per tag is the mean of p</li></ol><p>It learns from: Every <code>grade</code> moves θ one gradient step toward what really happened.</p>
 <h2>What does it check before delivering?</h2><ul><li>Every card&#x27;s word comes from a text the person supplied, and the card quotes the sentence it appeared in.</li><li>The meaning on the card is the one used in that sentence, confirmed against a dictionary or marked unconfirmed.</li><li>No word is added twice, and no word the person struck out is added.</li><li>Every card shown in the session was graded.</li></ul>
 <h2>What stays in Baicizhan?</h2><p>Baicizhan&#x27;s picture cards, its ready-made exam word books, the check-in calendar and study groups. This deck holds only words from your own reading.</p>
-<h2>What does the agent need?</h2><p>Required: <code>write</code>. Better with: <code>web</code>. When a preferred capability is missing, the step falls back as written above and the agent says so.</p>
+<h2>What does the agent need?</h2><p>Required: <code>write</code>. Better with: <code>web, image</code>. When a preferred capability is missing, the step falls back as written above and the agent says so.</p>
 <h2>How do I get it?</h2>
 <p>Install the skill, then tell your agent the sentence above. Or generate the skill yourself:</p>
 <pre><code>git clone https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents

@@ -1,12 +1,12 @@
 <img src="../icons/dedao.svg" alt="" width="56" height="56">
 
-# Turn Dedao into a skill your personal agent runs
+# Turn Dedao into a component of your personal agent
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Dedao. It rebuilds what the app is for:** Works through the books and big ideas you name: for each one it writes and voices a 20-minute digest and a one-page knowledge card, then picks the next from your list.
 
 [简体中文](dedao.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `feed` · Blueprint: `catalog/dedao.json`
 
-![Workflow for Dedao: Plan → Research → Write → Check → Voice → Deliver](../flows/dedao.svg)
+![Workflow for Dedao: Plan → Research → Write → Check → Card → Voice → Deliver → Next](../flows/dedao.svg)
 
 ## What job does it do for you?
 
@@ -26,9 +26,12 @@ Get the core of a serious book in the time of one commute, and keep something fr
 3. **Write** Write a script for the ear in your own words: the question, the claim, three arguments with one concrete case each, the objection, and what the person can do with it. Then write the knowledge card: the claim in one sentence, three key ideas, one action, sources.
 4. **Check** Compare the script with the notes. Remove any claim with no source, any passage that follows the book's wording closely, and any opinion of yours presented as the author's.
    - **Goes back to Research**: A quote is not in the book
-5. **Voice** (`tts`) `kit.py tts --in script.md --out digest.mp3`, then `kit.py page --in card.md --out card.html --audio digest.mp3` for the knowledge card with the player on top.
+5. **Card** Write the one-page knowledge card: the book's question, its answer in two sentences, three ideas with one example each, and one thing to try this week. `kit.py page --in card.md --out card.html`.
+6. **Voice** (`tts`) `kit.py tts --in script.md --out digest.mp3` records the digest.
    - Without `tts`: Deliver the script and the card as one page with `kit.py page`, and say no voice engine is installed on this machine.
-6. **Deliver** Send the audio and the card with one line on why this book now. `app.py log` it with `--tag field=...`, then ask for a 1-5 rating and whether to go deeper on this book or move on.
+7. **Deliver** Send the audio and the card with one line on why this book now. `app.py log` it with `--tag field=...`, then ask for a 1-5 rating and whether to go deeper on this book or move on.
+8. **Next** Name the next book: one that the person queued, or one this book argues with or builds on. Add it with `app.py queue add` and say in one line why it follows.
+   - **You confirm**: Read this one next?
 
 ## What does it ask you, once?
 

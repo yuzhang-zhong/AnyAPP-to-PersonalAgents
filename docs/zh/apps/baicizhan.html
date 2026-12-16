@@ -56,12 +56,12 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 </head>
 <body>
 <header>
-<a class="brand" href="../../">AnyApp to Personal Agents</a>
-<span class="nav"><a href="../../">全部 30 个 App</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/baicizhan.html">English</a></span>
+<a class="brand" href="../../zh/">AnyApp to Personal Agents</a>
+<span class="nav"><a href="../../zh/">全部 30 个 App</a><a href="../../zh/try.html">体验</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/baicizhan.html">English</a></span>
 </header>
 <main>
 <img class="app-icon" src="../../icons/baicizhan.svg" alt="" width="56" height="56">
-<h1>把百词斩 (Baicizhan)变成 personal agent 自己跑的 Skill</h1>
+<h1>把百词斩 (Baicizhan)变成你的 personal agent 的一个组件</h1>
 <p class="lead"><strong>用开源的 AnyApp to Personal Agents，agent 不去操作百词斩，而是把它的用处重建出来：</strong> 从你真正在读的东西里给你攒词：贴一篇文章、论文或字幕，它挑出你多半不认识的词，每个做成一张卡，配一个助记和你遇到它的那句原文，再按间隔重复安排复习。</p>
 <p><span class="tag">教练循环</span><span class="tag">中国</span><span class="tag">text</span></p>
 <img class="flow" src="../../flows/baicizhan.zh.svg" alt="百词斩 的工作流图" width="1000">
@@ -73,8 +73,9 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <ol class="steps">
 <li><strong>收材料</strong> 读用户给的文本，结合用户的水平和已有卡片，挑出用户多半不认识的词和短语。把词表给用户看，认识的请用户划掉。<br><small class="mark"><strong>你来确认</strong>：这些词是你要背的吗？</small></li>
 <li><strong>做卡片</strong> 剩下的每个词用 <code>app.py card add --front 单词 --back &quot;...&quot; --example &quot;原文里的那句话&quot; --tag 主题 --source &quot;文本标题&quot;</code> 存成卡片。背面写这个语境下的意思和一个助记：词根、谐音或者一个画面。每天新学几个由设置里的 <code>new_per_day</code> 决定，多的排到后面。</li>
+<li><strong>配图</strong> <small>(image)</small> 给每个词画一张能表现意思的图，图上不写这个词，用 <code>kit.py cards</code>。画不出来的词就用例句代替。<br><small>没有 <code>image</code>: 改成每张图用一行文字描述，并说明这台机器没有装绘图工具。</small></li>
 <li><strong>查证</strong> <small>(web)</small> 对照学习型词典核对每张新卡的词义、词性和发音；助记如果用了错误的词源，改掉。<br><small>没有 <code>web</code>: 有把握的词义保留，没把握的在卡片上标「未核实」；所有词根类助记都注明只是帮助记忆，不代表真实词源。</small><br><small class="mark"><strong>退回「做卡片」</strong>：例句用错了词</small></li>
-<li><strong>练一轮</strong> <code>app.py plan</code> 给出今天到期的卡片和可以新学的卡片。每个词放回原句里出题，等用户说出意思，再亮出背面，并用 <code>app.py grade 卡片号 again|hard|good|easy</code> 记录。</li>
+<li><strong>练一轮</strong> <code>app.py plan</code> 给出今天到期的卡片和可以新学的卡片。每个词放回原句里出题，等用户说出意思，再亮出背面，并用 <code>app.py grade 卡片号 again|hard|good|easy</code> 记录。<br><small class="mark"><strong>重复，最多 3 轮</strong>：直到每个答错的词都答对一次</small></li>
 <li><strong>收尾</strong> 说一下今天复习了多少词、错了哪些、明天有多少到期，然后用 <code>app.py log</code> 记录。用户需要时，先 <code>app.py export</code> 把卡片导出成文件，再用 <code>kit.py deck --in cards.json --out deck</code> 生成可以导入 Anki 的卡组。</li>
 </ol>
 <h2>它只问一次的问题</h2><ul><li>平时读哪些英文材料？为了什么：考试、专业论文、工作，还是追剧？</li><li>现在什么水平？说个考试分数，或者说三个上次阅读时查过的词。</li><li>每天新学几个词？什么时候复习？</li></ul>
@@ -82,7 +83,7 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <h2>循环背后是什么算法</h2><p><strong>掌握度追踪</strong>。和多邻国的半衰期回归（Settles 和 Meeder，2016），叠在 Anki 式间隔复习之上是同一种方法，只是缩小到一个人。</p><ol><li>每张卡的特征：答对几次、答错几次</li><li>半衰期 h = 2^(θ·x) 天</li><li>当前记得的概率 p = 2^(−距上次复习天数 / h)</li><li>排序：最容易忘的先练；每个标签的掌握度是 p 的平均</li></ol><p>学习来源：每次 <code>grade</code> 都让 θ 朝实际结果走一步梯度。</p>
 <h2>交付前它核对什么</h2><ul><li>每张卡的词都出自用户给的文本，卡片上引用了它出现的那句话。</li><li>卡片上的词义就是那句话里的意思，对照词典确认过，否则标明未核实。</li><li>没有重复添加的词，用户划掉的词也没有被加进去。</li><li>这次出过的每张卡都记了结果。</li></ul>
 <h2>哪些事还得用百词斩</h2><p>百词斩的图片卡、现成的考试词书、打卡日历和学习小组都留在百词斩。这里的卡组只收你自己阅读中遇到的词。</p>
-<h2>agent 需要什么能力</h2><p>必需： <code>write</code>. 有了更好： <code>web</code>. 缺少可选能力时，按上面写的替代办法做，并且会告诉你。</p>
+<h2>agent 需要什么能力</h2><p>必需： <code>write</code>. 有了更好： <code>web, image</code>. 缺少可选能力时，按上面写的替代办法做，并且会告诉你。</p>
 <h2>怎么用</h2>
 <p>装好这个 Skill 后，把上面那句话说给你的 agent。也可以自己生成：</p>
 <pre><code>git clone https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents

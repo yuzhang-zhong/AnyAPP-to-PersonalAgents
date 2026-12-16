@@ -4,7 +4,14 @@
   "app": {
     "name": "Xiaohongshu",
     "name_local": "小红书",
-    "aliases": ["RedNote", "RED", "Little Red Book", "xhs", "小红薯", "red note"],
+    "aliases": [
+      "RedNote",
+      "RED",
+      "Little Red Book",
+      "xhs",
+      "小红薯",
+      "red note"
+    ],
     "region": "CN",
     "category": "lifestyle guides and recommendations",
     "usage": {
@@ -20,6 +27,23 @@
   },
   "verdict": "rebuild",
   "loop": "guide",
+  "native": {
+    "name": {
+      "en": "Note search ranking",
+      "zh": "笔记搜索排序"
+    },
+    "does": {
+      "en": "Xiaohongshu ranks notes by relevance, saves and recency, so lived experience rises to the top.",
+      "zh": "小红书按相关度、收藏和时间给笔记排序，让真实体验排到前面。"
+    },
+    "here": {
+      "en": "Your criteria are weighted; each pick moves weight toward what the chosen option did better.",
+      "zh": "你的标准各有权重；每次选择，权重都会移向被选中的那个做得更好的地方。"
+    },
+    "settings": {
+      "learn_rate": 0.15
+    }
+  },
   "job": {
     "en": "Before a trip, a purchase or a first try at something, find out what people who have done it would pick and what they would skip.",
     "zh": "出门、买东西或者第一次尝试某件事之前，先弄清过来人会选什么、会避开什么。"
@@ -29,24 +53,56 @@
     "zh": "为你的一个决定写一份只给你看的攻略：一组可以滑着看的卡片，有选哪些、标明查询日期的价格、一张清单和避雷项，全按你的预算、日期和口味来"
   },
   "unit": {
-    "name": {"en": "guide", "zh": "一份攻略"},
+    "name": {
+      "en": "guide",
+      "zh": "一份攻略"
+    },
     "format": "cards",
-    "size": {"default": 8, "min": 5, "max": 12, "unit": "cards"}
+    "size": {
+      "default": 8,
+      "min": 5,
+      "max": 12,
+      "unit": "cards"
+    }
   },
   "ask_once": [
-    {"en": "Which city are you based in, and who usually comes along?", "zh": "你常住哪个城市？一般和谁一起？"},
-    {"en": "What is your usual budget level: careful, comfortable, or no limit for the right thing?", "zh": "平时的预算大概是哪一档：能省则省、舒服就好，还是值得的就不设上限？"},
-    {"en": "What do you always avoid? Crowds, queues, early starts, spicy food, anything.", "zh": "有什么是一定要避开的？人多、排队、早起、吃辣，什么都可以说。"}
+    {
+      "en": "Which city are you based in, and who usually comes along?",
+      "zh": "你常住哪个城市？一般和谁一起？"
+    },
+    {
+      "en": "What is your usual budget level: careful, comfortable, or no limit for the right thing?",
+      "zh": "平时的预算大概是哪一档：能省则省、舒服就好，还是值得的就不设上限？"
+    },
+    {
+      "en": "What do you always avoid? Crowds, queues, early starts, spicy food, anything.",
+      "zh": "有什么是一定要避开的？人多、排队、早起、吃辣，什么都可以说。"
+    }
   ],
   "sources": [
-    {"en": "Official pages found by web search: the venue, the transport operator, the brand, the booking page, for opening hours and prices.", "zh": "联网找到的官方页面：场馆、交通运营方、品牌、预订页，用来确认营业时间和价格。"},
-    {"en": "Independent reviews and local reporting, at least two per pick.", "zh": "独立的评价和本地报道，每个推荐至少两处。"},
-    {"en": "The person's own constraints for this decision, and guides made for them before.", "zh": "用户这次给的限制条件，以及之前为用户做过的攻略。"}
+    {
+      "en": "Official pages found by web search: the venue, the transport operator, the brand, the booking page, for opening hours and prices.",
+      "zh": "联网找到的官方页面：场馆、交通运营方、品牌、预订页，用来确认营业时间和价格。"
+    },
+    {
+      "en": "Independent reviews and local reporting, at least two per pick.",
+      "zh": "独立的评价和本地报道，每个推荐至少两处。"
+    },
+    {
+      "en": "The person's own constraints for this decision, and guides made for them before.",
+      "zh": "用户这次给的限制条件，以及之前为用户做过的攻略。"
+    }
   ],
   "stages": [
     {
       "id": "clarify",
-      "gate": {"kind": "taste", "ask": {"en": "Budget, dates and must-haves", "zh": "预算、日期和必须要有的"}},
+      "gate": {
+        "kind": "taste",
+        "ask": {
+          "en": "Budget, dates and must-haves",
+          "zh": "预算、日期和必须要有的"
+        }
+      },
       "do": {
         "en": "Restate the decision in one sentence with dates, people and budget. Ask only for a missing constraint that would change the picks. Then take the brief from `app.py plan --ask \"THE DECISION IN ONE LINE\"`.",
         "zh": "用一句话复述这个决定，带上日期、人数和预算。只有缺的条件会改变推荐时才追问。然后用 `app.py plan --ask \"这个决定，一句话\"` 取任务单。"
@@ -55,17 +111,34 @@
     },
     {
       "id": "research",
+      "repeat": {
+        "until": {
+          "en": "There are twice as many options as picks",
+          "zh": "选项数是最终推荐的两倍"
+        },
+        "max": 3
+      },
       "do": {
         "en": "Collect more options than the guide will use. For each, read the official page and two independent opinions, and note the price, the opening hours, the booking rule and the date you saw them.",
         "zh": "先找出比最终用得上的更多的选项。每个都看官方页面和两处独立评价，记下价格、营业时间、预约规则，以及是哪天查到的。"
       },
-      "needs": ["web"],
+      "needs": [
+        "web"
+      ],
       "fallback": {
         "web": {
           "en": "Build the guide from what the person supplies and what you know, mark every price and opening time as unchecked, and list what they should confirm before going.",
           "zh": "只用用户给的信息和已有知识来做，所有价格和营业时间都标成「未核实」，并列出出发前要自己确认的事项。"
         }
       }
+    },
+    {
+      "id": "rank",
+      "do": {
+        "en": "Put the options in a file and run `app.py rank options.json`: options that break a limit are left out with the reason, the rest are scored on the person's criteria.",
+        "zh": "把选项写进文件，运行 `app.py rank options.json`：超出限制的选项会被去掉并写明原因，其余的按用户的标准打分。"
+      },
+      "needs": []
     },
     {
       "id": "write",
@@ -77,12 +150,18 @@
     },
     {
       "id": "check",
-      "back": {"to": "research", "when": {"en": "A place is closed or a price is stale", "zh": "店关了或价格过时"}},
       "do": {
         "en": "Confirm every pick is open on the person's dates and within budget, the times between stops are realistic, and the cost card adds up: `kit.py costs` must return ok, with no unpriced item, no mixed currencies and nothing over budget, and every price in `undated` is looked up again or marked as undated on its card.",
         "zh": "确认每个推荐在用户的日期当天营业、价格在预算内，各站之间的时间排得开，费用卡的合计算得对：`kit.py costs` 要返回 ok，没有缺价格的项、没有混用币种、没有超预算；`undated` 里的价格要重新查，或者在卡片上注明没有查询日期。"
       },
-      "needs": []
+      "needs": [],
+      "back": {
+        "to": "research",
+        "when": {
+          "en": "A place is closed or a price is stale",
+          "zh": "店关了或价格过时"
+        }
+      }
     },
     {
       "id": "render",
@@ -90,7 +169,9 @@
         "en": "`kit.py cards --in guide.json --out guide --width 1080 --height 1440` draws the swipeable cards. Also make `kit.py page` with the checklist and source links.",
         "zh": "`kit.py cards --in guide.json --out guide --width 1080 --height 1440` 画出可以滑着看的卡片。另外用 `kit.py page` 出一页，放清单和来源链接。"
       },
-      "needs": ["image"],
+      "needs": [
+        "image"
+      ],
       "fallback": {
         "image": {
           "en": "Deliver the whole guide as one page with `kit.py page`, one section per card.",
@@ -107,29 +188,69 @@
       "needs": []
     }
   ],
-  "caps": {"required": ["write"], "preferred": ["web", "image"]},
+  "caps": {
+    "required": [
+      "write"
+    ],
+    "preferred": [
+      "web",
+      "image"
+    ]
+  },
   "state": {
     "profile": {},
-    "arms": ["kind"]
+    "arms": [
+      "kind"
+    ]
   },
-  "rhythm": {"trigger": "on-demand", "default": {"en": "when a decision comes up", "zh": "有事情要决定的时候"}},
+  "rhythm": {
+    "trigger": "on-demand",
+    "default": {
+      "en": "when a decision comes up",
+      "zh": "有事情要决定的时候"
+    }
+  },
   "feedback": {
     "signal": {
       "en": "A 1-5 rating when the guide arrives, and what actually worked once the person has used it.",
       "zh": "拿到攻略时打 1 到 5 分，真正用过以后再说哪些管用、哪些不行。"
     },
     "tunes": [
-      {"en": "budget level assumed", "zh": "默认按哪一档预算"},
-      {"en": "how packed a day is planned", "zh": "一天排得多满"},
-      {"en": "what goes on the skip list", "zh": "哪些直接列进避雷"},
-      {"en": "how many cards a guide has", "zh": "一份攻略出几张卡片"}
+      {
+        "en": "budget level assumed",
+        "zh": "默认按哪一档预算"
+      },
+      {
+        "en": "how packed a day is planned",
+        "zh": "一天排得多满"
+      },
+      {
+        "en": "what goes on the skip list",
+        "zh": "哪些直接列进避雷"
+      },
+      {
+        "en": "how many cards a guide has",
+        "zh": "一份攻略出几张卡片"
+      }
     ]
   },
   "checks": [
-    {"en": "Every price and opening time carries the date it was seen and a source, or is marked unchecked.", "zh": "每个价格和营业时间都带查询日期和来源，否则标明未核实。"},
-    {"en": "No pick breaks a constraint the person gave: dates, budget, people, things to avoid.", "zh": "没有哪个推荐违反用户给的条件：日期、预算、同行的人、要避开的东西。"},
-    {"en": "The guide says what to skip and gives the reason.", "zh": "攻略里写了哪些别去、别买，并给出理由。"},
-    {"en": "Nothing in the guide is a paid placement, and no pick rests on a single promotional post.", "zh": "攻略里没有广告位，也没有哪个推荐只靠一篇推广笔记。"}
+    {
+      "en": "Every price and opening time carries the date it was seen and a source, or is marked unchecked.",
+      "zh": "每个价格和营业时间都带查询日期和来源，否则标明未核实。"
+    },
+    {
+      "en": "No pick breaks a constraint the person gave: dates, budget, people, things to avoid.",
+      "zh": "没有哪个推荐违反用户给的条件：日期、预算、同行的人、要避开的东西。"
+    },
+    {
+      "en": "The guide says what to skip and gives the reason.",
+      "zh": "攻略里写了哪些别去、别买，并给出理由。"
+    },
+    {
+      "en": "Nothing in the guide is a paid placement, and no pick rests on a single promotional post.",
+      "zh": "攻略里没有广告位，也没有哪个推荐只靠一篇推广笔记。"
+    }
   ],
   "stays_in_app": {
     "en": "Browsing for inspiration, other people's photos and notes, comments, following creators and posting your own. The agent never signs in to, scrapes or posts on Xiaohongshu.",

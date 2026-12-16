@@ -26,6 +26,26 @@
   },
   "verdict": "rebuild",
   "loop": "feed",
+  "native": {
+    "name": {
+      "en": "Never-the-same rotation",
+      "zh": "不重样轮换"
+    },
+    "does": {
+      "en": "Calm rotates its sleep stories and narrators so a night rarely repeats the one before.",
+      "zh": "Calm 轮换睡前故事和讲述人，很少连续两晚一样。"
+    },
+    "here": {
+      "en": "Each night differs from the last few in setting and voice; what you rated calmest comes back more often.",
+      "zh": "每晚的场景和声音都和前几晚不同；你觉得最放松的会更常出现。"
+    },
+    "settings": {
+      "half_life_days": 14,
+      "diversity": 0.7,
+      "explore": 0.3,
+      "series_boost": 1.0
+    }
+  },
   "job": {
     "en": "Switch off at the end of the day and drift toward sleep with something calm in my ears.",
     "zh": "一天结束时能把脑子关掉，耳边有点安静的声音，慢慢睡过去。"
@@ -89,8 +109,29 @@
       "needs": []
     },
     {
+      "id": "care",
+      "when": {
+        "en": "Weeks of poor sleep, panic or low mood",
+        "zh": "连续几周睡不好、惊恐或情绪低落"
+      },
+      "do": {
+        "en": "Skip the story tonight. Say plainly that what they describe deserves more than an audio track, suggest talking to someone they trust or a doctor, and give a crisis line if they mention danger. Offer a short breathing track only if they ask.",
+        "zh": "今晚不做故事。直接说对方描述的情况值得比一段音频更多的帮助，建议和信任的人或医生聊聊；提到危险时给出危机热线。只有对方要求时才提供一段简短的呼吸练习。"
+      },
+      "needs": []
+    },
+    {
       "id": "plan",
-      "gate": {"kind": "taste", "ask": {"en": "Tonight's theme and length", "zh": "今晚的主题和时长"}},
+      "after": [
+        "listen"
+      ],
+      "gate": {
+        "kind": "taste",
+        "ask": {
+          "en": "Tonight's theme and length",
+          "zh": "今晚的主题和时长"
+        }
+      },
       "do": {
         "en": "Take the brief from `app.py plan`; a queued request for tonight comes first. Choose story or breathing, the setting, and one slow line of movement through it, such as a train crossing a valley as the lights go out.",
         "zh": "读 `app.py plan` 给的任务单；队列里有对今晚的要求就先照办。定下今晚是故事还是呼吸、用哪个场景，再想好一条缓慢往前走的线，比如一列火车穿过山谷，车厢里的灯一盏一盏暗下去。"
@@ -107,12 +148,18 @@
     },
     {
       "id": "check",
-      "back": {"to": "write", "when": {"en": "Too stimulating for bedtime", "zh": "不够助眠"}},
       "do": {
         "en": "Read the script once as a tired listener. Cut anything that wakes the mind: surprise, danger, bright light, work, phones, clocks, questions to answer. Cut any claim that the session treats insomnia, anxiety or any condition, and anything on the person's leave-out list.",
         "zh": "把自己当成一个很困的听众，把稿子读一遍。会让人清醒的内容都删掉：意外、危险、强光、工作、手机、钟表、需要回答的问题。任何暗示能治失眠、焦虑或其他疾病的说法也删掉，用户说过不要的内容同样删掉。"
       },
-      "needs": []
+      "needs": [],
+      "back": {
+        "to": "write",
+        "when": {
+          "en": "Too stimulating for bedtime",
+          "zh": "不够助眠"
+        }
+      }
     },
     {
       "id": "voice",

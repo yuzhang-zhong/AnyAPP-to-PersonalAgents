@@ -1,6 +1,6 @@
 <img src="../icons/goodreads.svg" alt="" width="56" height="56">
 
-# Turn Goodreads into a skill your personal agent runs
+# Turn Goodreads into a component of your personal agent
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Goodreads. It rebuilds what the app is for:** Keeps your reading log: books come in from your Goodreads library export or from a line you send when you finish one, and each month it writes a review of books and pages, what you rated high and why, and the next three books with a reason for each; once a year it makes a year-in-books page.
 
@@ -22,6 +22,7 @@ Know what you have read, what it gave you and what to read next.
 1. **Capture** (`files`) Read the header row of the CSV, then each row: title, author, the person's rating, number of pages, date read, shelf and review. Keep the books on the read shelf that have a date read, and set the to-read shelf aside for the `next` stage.
    - Without `files`: Ask the person to list the books they finished: title, author, date finished, stars from 1 to 5 and one line on why.
 2. **Record** For each finished book not yet in the ledger (`app.py export` lists the entries), add entries dated the day it was finished: `app.py add --kind book --value 1 --at DATE --note "Title | Author"`, `app.py add --kind pages --value 320 --unit pages --at DATE --note "Title"` and, if it was rated, `app.py add --kind rating --value 5 --at DATE --note "Title: why"`. A book with no date read goes on a list for the person to date; never guess one.
+   - **Only when**: A new export or a finished book arrived
 3. **Review** `app.py plan` says whether the monthly review is due. If it is, `app.py review --period month` returns books and pages for the calendar month (the whole previous month when run in its first week), the mean rating, the change from the month before and progress against the goal. `--period year` gives the year so far.
 4. **Write** Write the review from those numbers only: books and pages, each book rated 4 or 5 with the person's own reason, and what the high ratings have in common. For a year in books, total the year's entries from `app.py export` and add the longest book, the five highest rated and the month with the most pages.
    - **Goes back to Review**: A number does not match the log

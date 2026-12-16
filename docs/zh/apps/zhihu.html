@@ -56,12 +56,12 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 </head>
 <body>
 <header>
-<a class="brand" href="../../">AnyApp to Personal Agents</a>
-<span class="nav"><a href="../../">全部 30 个 App</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/zhihu.html">English</a></span>
+<a class="brand" href="../../zh/">AnyApp to Personal Agents</a>
+<span class="nav"><a href="../../zh/">全部 30 个 App</a><a href="../../zh/try.html">体验</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/zhihu.html">English</a></span>
 </header>
 <main>
 <img class="app-icon" src="../../icons/zhihu.svg" alt="" width="56" height="56">
-<h1>把知乎 (Zhihu)变成 personal agent 自己跑的 Skill</h1>
+<h1>把知乎 (Zhihu)变成你的 personal agent 的一个组件</h1>
 <p class="lead"><strong>用开源的 AnyApp to Personal Agents，agent 不去操作知乎，而是把它的用处重建出来：</strong> 就一个难问题开一场圆桌：摆出三四种有名有姓的立场，各自给出最硬的证据，画清分歧在哪、为什么分歧，再说明什么情况下答案会变。</p>
 <p><span class="tag">向导循环</span><span class="tag">中国</span><span class="tag">page</span></p>
 <img class="flow" src="../../flows/zhihu.zh.svg" alt="知乎 的工作流图" width="1000">
@@ -73,8 +73,9 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <ol class="steps">
 <li><strong>问清楚</strong> 用一句话复述问题，并指出它属于哪一类：事实问题、预测问题，还是价值取舍。只有某个细节会改变该请哪些立场上桌时才追问。然后用 <code>app.py plan --ask &quot;问题原话&quot;</code> 取任务单。<br><small class="mark"><strong>你来确认</strong>：你要问的是这个问题吗？</small></li>
 <li><strong>查资料</strong> <small>(web)</small> 找出懂行的人确实持有的三四种立场，包括你自己最不认同的那种。每种记下谁在主张、最硬的证据、最弱的一环，并注明来源。都写进 <code>roundtable.json</code>：<code>question</code>、<code>kind</code>（fact、forecast 或 values，也可写事实、预测、价值），每种立场写 <code>name</code>、<code>holders</code>、<code>claim</code>、<code>evidence</code>（每条有 <code>text</code> 和 <code>source</code>，<code>source</code> 里写 <code>title</code>、<code>url</code>，真正读过的加 <code>opened: true</code>）和 <code>weakest</code>。<br><small>没有 <code>web</code>: 凭已有知识摆出各方立场，用学派或阵营来称呼而不点具体的人，并在开头说明这份回答没有查证来源。</small></li>
+<li><strong>最强反方</strong> <small>(web)</small> 拿你觉得最站不住的那个立场，找它最有力的论证：持这个立场的人引用的最好来源，以及能让你改变看法的那个事实。<br><small>没有 <code>web</code>: 只用用户给的材料来做，并在交付时说明这次没有联网核对。</small></li>
 <li><strong>写稿</strong> 写出回答：先用三句话给短版本；再逐一陈述各方立场，要写得让持这个立场的人自己也认可；然后是分歧图，说明每处争议争的是事实、预测还是价值；最后写什么证据出现会改变答案。用户要建议时才加建议。短版本写进 <code>short</code>，每处分歧写进 <code>disputes</code>（<code>about</code>、<code>between</code> 里写两种以上立场的名字、<code>kind</code>），会改变答案的证据写进 <code>would_change</code>，建议写进 <code>recommendation</code>，你自己的看法写进 <code>own_view</code>。然后运行 <code>kit.py roundtable --in roundtable.json --out answer.md</code>，用户要建议时加 <code>--recommend</code>，没法联网查证时加 <code>--no-web</code>，任务单给了字数就加 <code>--min-words</code>、<code>--max-words</code>。</li>
-<li><strong>核对</strong> 逐个立场检验：持这个立场的人会接受这样的表述吗？没有真正打开过的来源删掉，靠断言了结价值分歧的句子也删掉。<code>kit.py roundtable</code> 会把这些列为问题：立场少于三种或多于四种，某种立场缺主张者、主张、证据、打开过的来源或最弱一环，来源标着没打开，分歧没标类型或写了不存在的立场，<code>would_change</code> 为空，短版本超过三句，用户没要却写了建议。<code>review</code> 里还会列出篇幅远少于最详细那种的立场，以及「显然」「毫无疑问」这类靠断言了结争论的字眼。逐条改好再跑一遍。<br><small class="mark"><strong>退回「查资料」</strong>：有立场没有出处</small></li>
+<li><strong>核对</strong> 逐个立场检验：持这个立场的人会接受这样的表述吗？没有真正打开过的来源删掉，靠断言了结价值分歧的句子也删掉。<code>kit.py roundtable</code> 会把这些列为问题：立场少于三种或多于四种，某种立场缺主张者、主张、证据、打开过的来源或最弱一环，来源标着没打开，分歧没标类型或写了不存在的立场，<code>would_change</code> 为空，短版本超过三句，用户没要却写了建议。<code>review</code> 里还会列出篇幅远少于最详细那种的立场，以及「显然」「毫无疑问」这类靠断言了结争论的字眼。逐条改好再跑一遍。<br><small class="mark"><strong>退回「查资料」</strong>：有立场没有来源</small><br><small class="mark"><strong>退回「问清楚」</strong>：其实是两个问题</small></li>
 <li><strong>交付</strong> <code>kit.py page --in answer.md --out answer.html</code> 出页面，发消息时把短版本直接写上。<code>app.py log</code> 记录时带上 <code>--tag domain=...</code>，请用户打 1 到 5 分，问一句想把哪种立场再往下追。</li>
 </ol>
 <h2>它只问一次的问题</h2><ul><li>你是做什么的？这样回答可以从合适的深度讲起。</li><li>一般希望最后给出建议，还是只把各方立场摆清楚？</li><li>你最信哪类来源：论文、一线从业者，还是官方数据？</li></ul>

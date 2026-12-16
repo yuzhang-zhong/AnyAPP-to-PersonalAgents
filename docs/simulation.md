@@ -1,80 +1,123 @@
-# Simulation: 30,000 rounds per rule
+# Simulation: 30,000 rounds per version
 
 [简体中文](simulation.zh-CN.md) · [Back to the README](../README.md)
 
-Version 2.24 changes two rules: when the agent stops asking you to confirm something, and when a send-back becomes a lesson. Both were set by running simulated people through all 30 workflows, 30,000 rounds per rule, with the real runtime of the generated skills. `tools/simulate.py` reproduces every number here in about a minute per rule.
+Version 2.25 is scored on one number with four parts: the workflow runs through, it keeps getting better for the same person, the app's own algorithm fits that person, and what arrives is something a person takes in and accepts. Simulated people use all 30 workflows through the real runtime of the generated skills, 30,000 rounds per version. `tools/simulate.py` reproduces every number here.
 
-![Bar chart: 2.24 sends 6.5% of units wrong against 22.4% for 2.23, takes 0.98 minutes of attention per unit against 1.67, and asks 0.73 questions per unit against 1.06 when always asking](simulation.svg)
+![Bar chart of the score and its four parts for 2.25, 2.25 without each app's own algorithm, 2.24 and always asking](simulation.svg)
 
-## What a round is
+## The score
 
-One round is one unit for one simulated person: an episode, a practice session, an album, a review, an answer. The agent side is not simulated. Each round calls the generated skill's own `app.py`: `plan` decides which confirmations to ask and which lessons to follow, `gate` records the answer, `back` records a send-back, `log` and `rate` close the round. Each person stays for up to 100 rounds, at the rhythm their blueprint sets (daily, three times a week, monthly, or about every five days for on-demand skills), and may leave earlier.
+Each part runs from 0 to 1, and the score is their average.
+
+- **Runs normally.** 1 when the unit arrived as it should. 0 when it arrived wrong because a confirmation was skipped, arrived flawed after more than three send-backs, or could not be made because a step needs something the machine lacks and has no fallback.
+- **Keeps improving.** How good the second half of each person's rounds was, counting 0 for every round after they stopped. It rewards learning and punishes driving people away.
+- **Engine fits.** How well the loop's engine served this person, against what the simulated person really wants. Feeds: the true value of the three items `rank` puts first, over the best three possible. Practice: the share of cards the person still recalls. Studios: the share of style choices that are right. Guides: the true value of the top option over the best. Ledgers: how well the anomaly alerts match real anomalies (F1).
+- **Fits how people think.** Whether a person takes the unit in. It drops when the unit is far from the size they like, when more items arrive at once than a person holds in mind, when a situation comes up that the workflow has no branch for, and a little when a step ran in its fallback form.
 
 ## The person model
 
-Every number below is an assumption. They are written down so they can be argued with, and the sensitivity check further down shows which conclusions depend on them.
+Every number is an assumption, written down so it can be argued with.
 
-- **Taste.** At each taste gate the agent's proposal is off with a chance that starts at 30 to 55% and falls as the agent reads back what you changed. It levels out at a floor: 2 to 12% for 70% of person-gate pairs (a taste the agent can learn), 15 to 40% for the rest (a choice that depends on the day, such as which question you mean). About once every 60 rounds your taste shifts and the chance goes back up.
-- **Attention.** A question takes 0.5 minutes, 1.5 more if you edit. A consent question takes 0.5.
-- **Question fatigue.** Being asked again about something you approved k times in a row costs 0.1 minutes more per approval, and you approve it unread with a chance of 5% per approval, up to 50%.
-- **Misses.** A skipped gate whose proposal was off delivers a wrong unit. If the agent said what it assumed, you catch it 60% of the time and fixing it takes 3 minutes; otherwise 6.
-- **Send-backs.** Each back edge fires 8 to 35% of runs, cut to 35% of that while a lesson for that edge is in the brief. After three in one run the agent delivers as is and the unit is flawed.
-- **Stars and leaving.** Stars start at 4.5, lose 1.8 for a miss, 1 for a flaw and 0.3 per minute past 2. Each round 0.3% of people leave anyway, plus 6% after a miss, 3% after a flaw and 1% per minute past 3.
-
-## What 2.23 got wrong
-
-1. **It trusted too fast.** Three approvals in a row is easy to get by luck on a choice that is right 70% of the time. After that the gate went quiet, and 22.4% of units arrived wrong.
-2. **A wrong unit taught it nothing.** There was no way to record "you didn't ask, and it was wrong", so a skipped gate stayed skipped.
-3. **Lessons were counted in days.** A weekly or on-demand skill rarely sends work back twice in 30 days, so it rarely learned, and a lesson that worked expired, after which the same send-back came back.
-
-Always asking avoids the first two, but it costs 48% more of your time, and in the model people start approving unread: every one of its 3.7% wrong units is a question that was waved through.
-
-## The 2.24 rules
-
-- **Ask while you still change it.** `plan` estimates the chance that you change the proposal at each taste gate from your recent answers (newer answers weigh more, by 0.85 per step, with a weak prior of 50%). It skips the question once at least 3 answers put that chance at 25% or below.
-- **Say what was assumed.** A skipped gate is still shown: the delivery says what the agent chose there.
-- **A correction counts double.** `app.py gate STAGE missed` records a correction made after the fact. It counts as two changes, so the next run asks again.
-- **Spot check.** Every tenth run the gate asks anyway.
-- **Lessons by runs.** A send-back that happens twice in the last 30 runs becomes a lesson, and it stays while the same edge sent anything back in the last 30 runs.
-- Consent gates (sending, sharing, cancelling, paying) still ask every time.
+- **Machine.** Each optional capability is present with a fixed chance: web 92%, scheduling 80%, messaging 70%, ffmpeg 65%, speech 60%, vision 60%, images 50%, OCR 50%, a browser 50%.
+- **Taste.** At each taste check the agent's proposal is off with a chance that starts at 30 to 55% and falls as the agent reads back what was changed, down to 2 to 12% for most checks and 15 to 40% for choices that depend on the day. About once every 60 rounds a person's taste shifts.
+- **Attention.** A question takes 0.5 minutes, 1.5 more with an edit. Being asked again after many approvals costs a little more each time, and people start approving unread.
+- **Misses.** A skipped check whose proposal was off delivers a wrong unit. If the agent said what it assumed, the person catches it 60% of the time.
+- **Send-backs.** Each back edge fires in 8 to 35% of runs, less while a lesson for it is in the brief.
+- **Situations.** The case each conditional step is for comes up in 8 to 30% of a person's runs. A workflow with no branch for it handles it badly.
+- **The app's own dynamics.** How fast items go stale, how much a series in progress matters, how much variety a person needs and how fast memory fades follow the app's `native` entry, with person-to-person spread of about a third. So "engine fits" checks that the engine uses those settings well and what a generic engine loses. It is not evidence that the description of the app is right.
+- **Size.** Each person likes units of a size spread around the blueprint's default, and half of them say so when asked. A person holds 3 to 7 items in mind at once.
+- **Stars and leaving.** Stars fall with misses, flaws, minutes spent and a poor fit. Each round 0.3% of people leave anyway, more after a miss, a flaw or a poor fit.
 
 ## Results
 
-30,000 rounds per rule, seed 2026. Full output in [simulation.json](simulation.json).
+30,000 rounds per version, seed 2026. Full output in [simulation.json](simulation.json).
 
-| Rule | Units wrong | Questions per unit | Minutes per unit | Send-backs per unit | Stars | Left before round 100 |
-|---|---|---|---|---|---|---|
-| 2.23: stop after 3 approvals in a row | 22.4% | 0.36 | 1.67 | 0.18 | 3.82 | 90% |
-| Always ask | 3.7% | 1.06 | 1.45 | 0.11 | 4.35 | 52% |
-| **2.24** | **6.5%** | **0.73** | **0.98** | **0.11** | **4.31** | **57%** |
+| Version | Score | Runs normally | Keeps improving | Engine fits | Fits how people think | Units wrong | Minutes per unit |
+|---|---|---|---|---|---|---|---|
+| **2.25** | **0.782** | **0.948** | **0.415** | **0.797** | **0.970** | **5.2%** | **1.11** |
+| 2.25 asking as 2.24 did (25% threshold) | 0.772 | 0.933 | 0.380 | 0.807 | 0.970 | 6.7% | 0.96 |
+| 2.24: straight-line workflows, generic engine | 0.736 | 0.935 | 0.326 | 0.727 | 0.957 | 6.4% | 0.93 |
+| 2.25 without each app's own algorithm | 0.765 | 0.948 | 0.399 | 0.745 | 0.969 | 5.2% | 1.11 |
+| 2.23 confirmation rule (3 approvals in a row) | 0.661 | 0.774 | 0.093 | 0.811 | 0.968 | 22.5% | 1.64 |
+| Always ask | 0.784 | 0.960 | 0.409 | 0.799 | 0.970 | 4.0% | 1.46 |
+| Show 1 item at a time | 0.776 | 0.948 | 0.410 | 0.778 | 0.970 | 5.2% | 1.11 |
+| Show 5 items at a time | 0.768 | 0.948 | 0.383 | 0.791 | 0.950 | 5.1% | 1.10 |
+| Never ask the size you like | 0.743 | 0.949 | 0.326 | 0.800 | 0.896 | 5.0% | 1.11 |
 
-Against 2.23, the new rules cut wrong units by 71%, send-backs by 40% and your time per unit by 42%. Against always asking, they take a third less of your time and ask 31% fewer questions, for 0.04 fewer stars.
+2.25 scores 0.782 against 0.736 for 2.24 (+6.2%). The gain has three sources:
 
-What each part is worth, taking one part out of 2.24 at a time:
+- **Each app's own algorithm** raises "engine fits" to 0.797, against 0.745 for the same version with generic engine settings and 0.727 for 2.24.
+- **Asking a little longer** (below) raises "runs normally" to 0.948 and "keeps improving" to 0.415, against 0.933 and 0.380 with the 2.24 threshold, for 0.16 more minutes per unit.
+- **Branches for special cases and asking the size you like** raise "fits how people think" to 0.970, against 0.957 for 2.24.
 
-| Without | Units wrong | Minutes per unit | Send-backs per unit |
-|---|---|---|---|
-| Nothing (2.24) | 6.5% | 0.98 | 0.11 |
-| The `missed` correction | 16.7% | 1.15 | 0.11 |
-| Saying what was assumed | 6.5% | 1.07 | 0.11 |
-| The spot check | 6.6% | 0.97 | 0.11 |
-| Lessons by runs (days instead) | 6.6% | 1.01 | 0.16 |
-| Lessons at all | 6.5% | 1.04 | 0.28 |
+Asking at every check scores 0.784 and takes 1.46 minutes per unit, +31.7% against 2.25.
 
-The correction matters most. The spot check made no measurable difference here, because the model always reports a correction; it stays as a cheap guard against people who quietly put up with a wrong unit.
+"Keeps improving" stays low for every version, about 0.41. In the model most people stop before round 100 (54.1% for 2.25), and every round after they stop counts as 0. That is an honest limit of the model rather than something a rule fixes; it moves with the leaving rates above.
 
-## How sure
+## When to stop asking
 
-The threshold was chosen from a sweep of 96 settings (decay, threshold, prior, minimum answers, spot-check interval) at 6,000 rounds each, then rerun with the cost of a wrong unit doubled and halved and the cost of a question doubled and halved. In all four, the 25% threshold beat both 2.23 and always asking. It was the best setting when a wrong unit costs twice as much or a question half as much. When a wrong unit costs half as much or a question twice as much, a 35% threshold would save another 12% of your time, at the price of more wrong units (8.5%).
+2.24 stopped asking at a taste check once the estimated chance that you change the proposal fell to 25%. Under the four-part score that was too early: a wrong unit costs a run, a few stars and sometimes the person. A sweep at 10,000 rounds per setting ([simulation-sweep.json](simulation-sweep.json)):
 
-The model does not cover: a problem that goes away (so a lesson could outstay its use), people who never report a wrong unit, or the quality of the work itself. Who leaves is noisy, about ±5 points between runs.
+| Skip a taste check once the chance of a change is at most | Score | Units wrong | Minutes per unit | Questions per unit |
+|---|---|---|---|---|
+| 25% (2.24) | 0.777 | 6.8% | 0.98 | 0.77 |
+| 20% | 0.790 | 6.0% | 1.04 | 0.83 |
+| **15% (2.25)** | 0.793 | 5.3% | 1.13 | 0.91 |
+| 15%, ask anyway every 5 runs | 0.796 | 5.3% | 1.15 | 0.92 |
+| 10% | 0.795 | 4.5% | 1.27 | 1.00 |
+| always ask | 0.791 | 4.2% | 1.49 | 1.11 |
+
+2.25 stops at 15%. In the 30,000-round run above it scores 0.782 against 0.784 for asking every time, a difference inside the noise, and takes 24% less of your time. The differences between 10% and 15% are within the noise of a 10,000-round run (about ±0.005); 15% asks fewer questions. After three plain approvals the estimate is 14%, so a check you keep approving still goes quiet after three answers; one edit keeps it asking longer than before.
+
+## What each lever does
+
+- Show 1 item at a time: score 0.776 (-0.7%), fits how people think 0.970 against 0.970.
+- Show 5 items at a time: score 0.768 (-1.8%), fits how people think 0.950 against 0.970.
+- Never ask the size you like: score 0.743 (-5.0%), fits how people think 0.896 against 0.970.
+
+## By app (2.25)
+
+| App | Loop | Score | Engine fits | Fits how people think | Units wrong |
+|---|---|---|---|---|---|
+| CamScanner | studio | 0.898 | 0.951 | 0.987 | 0.0% |
+| Grammarly | studio | 0.887 | 0.877 | 0.998 | 4.7% |
+| Xiachufang | feed | 0.872 | 0.956 | 0.997 | 4.8% |
+| Calm | feed | 0.868 | 0.967 | 0.953 | 5.3% |
+| Toutiao | feed | 0.851 | 0.959 | 0.970 | 5.0% |
+| Netflix | guide | 0.841 | 0.989 | 0.988 | 5.4% |
+| Ximalaya | feed | 0.835 | 0.955 | 0.924 | 6.0% |
+| Zhihu | guide | 0.830 | 0.990 | 0.971 | 6.0% |
+| Moji Weather | feed | 0.829 | 0.978 | 0.975 | 4.8% |
+| Google News | feed | 0.826 | 0.970 | 0.981 | 5.2% |
+| Google Translate | studio | 0.826 | 0.831 | 0.987 | 6.2% |
+| Nike Run Club | feed | 0.816 | 0.971 | 0.921 | 4.6% |
+| Goodreads | ledger | 0.813 | 0.724 | 0.996 | 6.1% |
+| Xiaohongshu | guide | 0.812 | 0.988 | 0.944 | 6.2% |
+| YouTube | studio | 0.807 | 0.835 | 1.000 | 5.4% |
+| Dedao | feed | 0.804 | 0.961 | 0.929 | 10.3% |
+| Fanqie Novel | feed | 0.797 | 0.976 | 0.957 | 6.4% |
+| Rocket Money | ledger | 0.781 | 0.653 | 0.990 | 0.0% |
+| Jianying | studio | 0.780 | 0.850 | 0.920 | 5.0% |
+| Google Photos | studio | 0.778 | 0.852 | 0.973 | 5.6% |
+| NYT Games | feed | 0.773 | 0.963 | 0.968 | 5.2% |
+| Bilibili | feed | 0.769 | 0.964 | 0.939 | 6.2% |
+| LinkedIn | studio | 0.758 | 0.806 | 1.000 | 6.3% |
+| Keep | ledger | 0.693 | 0.650 | 0.998 | 5.2% |
+| Jiakaobaodian | coach | 0.671 | 0.400 | 0.981 | 5.3% |
+| Anki | coach | 0.656 | 0.418 | 0.990 | 5.4% |
+| Kindle | coach | 0.656 | 0.343 | 0.990 | 5.4% |
+| Zuoyebang | coach | 0.653 | 0.363 | 0.947 | 5.2% |
+| Duolingo | coach | 0.646 | 0.404 | 0.953 | 5.3% |
+| Baicizhan | coach | 0.635 | 0.400 | 0.944 | 4.8% |
+
+The lowest "engine fits" are Kindle (coach, 0.343), Zuoyebang (coach, 0.363), Baicizhan (coach, 0.400). For practice loops (coach) the measure is the share of cards still recalled, which stays well below 1 under any review schedule.
 
 ## Run it
 
 ```bash
-python3 tools/simulate.py --rounds 30000 --jobs 4 --policies "current,streak3,always" --json out.json
-python3 tools/simulate.py --rounds 6000 --policies "adaptive:max_off=0.15,min_answers=5" --miss-cost 2
+python3 tools/simulate.py --rounds 30000 --jobs 4 --policies current,v224,no-native,always --json out.json
 python3 tools/simulate.py --chart out.json      # redraws docs/simulation.svg
 ```
 
-`--policies` takes the names in `POLICIES` or `adaptive:KEY=VALUE,...` for any setting of `GATE_POLICY` in the runtime.
+`--policies` takes the names in `POLICIES` in `tools/simulate.py`, or `adaptive:KEY=VALUE,...` for any setting of `GATE_POLICY`.

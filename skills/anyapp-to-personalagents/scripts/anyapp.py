@@ -37,6 +37,60 @@ TRIGGERS = ("schedule", "on-demand", "event")
 GATE_KINDS = ("taste", "consent")
 REGIONS = ("CN", "US", "GLOBAL")
 SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+# The settings through which a blueprint adapts its loop's engine to the app's own algorithm, with their bounds.
+NATIVE_SETTINGS = {
+    "feed": {"half_life_days": (0.05, 3650), "diversity": (0, 1), "explore": (0, 1), "series_boost": (1, 3)},
+    "coach": {"target_recall": (0.7, 0.97)},
+    "studio": {"explore": (0, 1)},
+    "ledger": {"z": (2, 6)},
+    "guide": {"learn_rate": (0.01, 0.5)},
+}
+
+
+def stage_after(stages, i):
+    """The stages that must finish before stage i starts: its `after` list, or else the stage before it."""
+    stage = stages[i]
+    if isinstance(stage, dict) and "after" in stage:
+        return list(stage["after"] or [])
+    return [stages[i - 1].get("id")] if i > 0 and isinstance(stages[i - 1], dict) else []
+
+
+def stage_backs(stage):
+    """A stage's send-backs as a list (a blueprint may write one as an object)."""
+    back = stage.get("back") if isinstance(stage, dict) else None
+    if back is None:
+        return []
+    return back if isinstance(back, list) else [back]
+
+
+def stage_shape(stages, i, lang):
+    """Plain lines on where a stage sits in the graph: what it waits for, what runs beside it, when it runs at all
+    and whether it repeats. Empty for a stage that simply follows the one before."""
+    zh = lang == "zh"
+    stage, ids = stages[i], [s["id"] for s in stages]
+    after, out = stage_after(stages, i), []
+    default = [ids[i - 1]] if i else []
+    if after != default:
+        if not after:
+            out.append("这一步不用等别的步骤，一开始就可以做" if zh else "Starts with the run; it waits for no other stage")
+        elif len(after) == 1:
+            out.append(f"等 `{after[0]}` 做完再开始" if zh else f"Starts once `{after[0]}` is done")
+        else:
+            names = "、".join(f"`{a}`" for a in after) if zh else ", ".join(f"`{a}`" for a in after)
+            out.append(f"等 {names} 都做完再开始" if zh else f"Starts once {names} are all done")
+    beside = [s["id"] for j, s in enumerate(stages) if j != i and stage_after(stages, j) == after
+              and s["id"] not in after]
+    if beside:
+        names = "、".join(f"`{b}`" for b in beside) if zh else ", ".join(f"`{b}`" for b in beside)
+        out.append(f"可以和 {names} 同时做" if zh else f"Can run at the same time as {names}")
+    if stage.get("when"):
+        out.append(f"只在这种情况下做：{t(stage['when'], lang)}；否则跳过，后面的步骤照常进行" if zh else
+                   f"Only when: {t(stage['when'], lang)}. Otherwise skip it; the stages after it go on as usual")
+    if stage.get("repeat"):
+        r = stage["repeat"]
+        out.append(f"重复做，直到{t(r['until'], lang)}，最多 {r['max']} 轮" if zh else
+                   f"Repeat until: {t(r['until'], lang)} (at most {r['max']} rounds)")
+    return out
 
 LOOP_INFO = {
     "feed": {
@@ -280,8 +334,8 @@ def validate(bp):
     need("write" in required, "caps.required: must include write")
     need(not set(required) & set(preferred), "caps: a capability is either required or preferred, not both")
     stages = bp.get("stages")
-    need(isinstance(stages, list) and 3 <= len(stages) <= 8, "stages: 3 to 8")
-    seen = set()
+    need(isinstance(stages, list) and 3 <= len(stages) <= 10, "stages: 3 to 10")
+    seen, ancestors = set(), {}
     for i, stage in enumerate(stages if isinstance(stages, list) else []):
         where = f"stages[{i}]"
         if not isinstance(stage, dict):
@@ -289,8 +343,24 @@ def validate(bp):
             continue
         sid = stage.get("id")
         need(isinstance(sid, str) and SLUG.match(sid or "") and sid not in seen, f"{where}.id: unique slug")
+        after = stage.get("after", None)
+        if after is not None:
+            need(isinstance(after, list) and all(a in seen for a in after) and len(set(after)) == len(after),
+                 f"{where}.after: a list of earlier stages ([] for a stage that starts the run)")
+        up = set()
+        for a in stage_after(stages, i) if (after is None or isinstance(after, list)) else []:
+            if a in ancestors:
+                up |= {a} | ancestors[a]
+        ancestors[sid] = up
         seen.add(sid)
         text(f"{where}.do", stage.get("do"))
+        if stage.get("when") is not None:
+            text(f"{where}.when", stage.get("when"))
+        repeat = stage.get("repeat")
+        if repeat is not None:
+            need(isinstance(repeat, dict) and isinstance(repeat.get("max"), int) and 2 <= repeat.get("max") <= 8,
+                 f"{where}.repeat.max: a whole number from 2 to 8")
+            text(f"{where}.repeat.until", (repeat or {}).get("until") if isinstance(repeat, dict) else None)
         fallback = stage.get("fallback") or {}
         if not isinstance(fallback, dict):
             errs.append(f"{where}.fallback: must map a capability to text")
@@ -313,15 +383,38 @@ def validate(bp):
             text(f"{where}.gate.ask", (gate or {}).get("ask") if isinstance(gate, dict) else None)
         back = stage.get("back")
         if back is not None:
-            earlier = [s.get("id") for s in stages[:i] if isinstance(s, dict)]
-            need(isinstance(back, dict) and back.get("to") in earlier,
-                 f"{where}.back.to: an earlier stage")
-            text(f"{where}.back.when", (back or {}).get("when") if isinstance(back, dict) else None)
+            items = back if isinstance(back, list) else [back]
+            need(bool(items) and len(items) <= 3, f"{where}.back: one send-back, or a list of up to three")
+            for j, b in enumerate(items):
+                at = f"{where}.back" + (f"[{j}]" if isinstance(back, list) else "")
+                need(isinstance(b, dict) and b.get("to") in ancestors.get(sid, set()),
+                     f"{at}.to: a stage that leads to this one")
+                text(f"{at}.when", (b or {}).get("when") if isinstance(b, dict) else None)
     if isinstance(stages, list):
         need(any(isinstance(s, dict) and s.get("gate") for s in stages),
              "stages: at least one gate where the person confirms")
         need(any(isinstance(s, dict) and s.get("back") for s in stages),
              "stages: at least one back edge, where a check sends work to an earlier stage")
+        need(any(isinstance(s, dict) and not s.get("when") for s in stages),
+             "stages: at least one stage that runs every time (not a `when` stage)")
+    native = bp.get("native")
+    if native is not None:
+        if not isinstance(native, dict):
+            errs.append("native: must be an object")
+        else:
+            for key in ("name", "does", "here"):
+                text(f"native.{key}", native.get(key))
+            settings = native.get("settings") or {}
+            allowed = NATIVE_SETTINGS.get(bp.get("loop"), {})
+            need(isinstance(settings, dict), "native.settings: an object")
+            for key, value in (settings.items() if isinstance(settings, dict) else []):
+                if key not in allowed:
+                    errs.append(f"native.settings.{key}: not a {bp.get('loop')} setting "
+                                f"({', '.join(allowed) or 'none'})")
+                    continue
+                lo, hi = allowed[key]
+                need(isinstance(value, (int, float)) and not isinstance(value, bool) and lo <= value <= hi,
+                     f"native.settings.{key}: a number from {lo} to {hi}")
     state = bp.get("state") or {}
     need(isinstance(state.get("profile", {}), dict), "state.profile: an object of defaults")
     for arm in state.get("arms") or []:
@@ -543,13 +636,14 @@ def render(bp, lang):
     for n, stage in enumerate(bp["stages"], 1):
         needs = ", ".join(stage.get("needs") or []) or ("无" if zh else "none")
         lines.append(f"{n}. **{stage['id']}** ({'需要' if zh else 'needs'}: {needs}) {t(stage['do'], lang)}")
+        for line in stage_shape(bp["stages"], n - 1, lang):
+            lines.append(f"   - {line}")
         for cap, text in (stage.get("fallback") or {}).items():
             lines.append(f"   - {'没有' if zh else 'without'} {cap}: {t(text, lang)}")
         if stage.get("gate"):
             g = stage["gate"]
             lines.append(f"   - {'你来确认' if zh else 'you confirm'} ({g['kind']}): {t(g['ask'], lang)}")
-        if stage.get("back"):
-            b = stage["back"]
+        for b in stage_backs(stage):
             lines.append(f"   - {'退回' if zh else 'back to'} {b['to']}: {t(b['when'], lang)}")
     lines += [
         "",
@@ -1040,13 +1134,23 @@ def skill_md(bp, lang, name):
                 f"Do not send setup notes separately.",
                 f"4. 在同一轮里交付第一份成品（{unit}）。设置本身不算结果。交付只发一条消息：先是下面最后一个步骤要求发的内容，"
                 f"再用一句话说明这台机器做不到的地方（某一步降级了、不能定时），最后说{'下一份什么时候来' if scheduled else '下次想要时怎么叫你'}。不要另发一条讲设置过程。"), "",
-            say("## Every run", "## 每次运行"), "", RECIPES[loop][lang], "", say("## Stages", "## 步骤"), ""]
+            say("## Every run", "## 每次运行"), "", RECIPES[loop][lang], ""]
+    native = bp.get("native")
+    if native:
+        out += [say(f"The engine is tuned after {t(native['name'], 'en')}: {t(native['does'], 'en')} "
+                    f"Here: {t(native['here'], 'en')} These settings are the defaults in the brief's `rank`; "
+                    f"the person's own `rank` settings in the profile win.",
+                    f"排序方式参照{t(native['name'], 'zh')}：{t(native['does'], 'zh')}这里的做法：{t(native['here'], 'zh')}"
+                    f"这些设置是任务单里 `rank` 的默认值；用户档案里自己的 `rank` 设置优先。"), ""]
+    out += [say("## Stages", "## 步骤"), ""]
     for n, stage in enumerate(bp["stages"], 1):
         needs = ", ".join(f"`{c}`" for c in stage.get("needs") or [])
         head = f"{n}. **{stage['id']}**"
         if needs:
             head += say(f" (needs {needs})", f"（需要 {needs}）")
         out.append(head + say(": ", "：") + t(stage["do"], lang))
+        for line in stage_shape(bp["stages"], n - 1, lang):
+            out.append("   - " + line + ("。" if lang == "zh" else "."))
         for cap, text in (stage.get("fallback") or {}).items():
             out.append(say(f"   - Without `{cap}`: ", f"   - 没有 `{cap}` 时：") + t(text, lang))
         if stage.get("gate"):
@@ -1066,8 +1170,7 @@ def skill_md(bp, lang, name):
                                f"`python3 scripts/app.py gate {stage['id']} ok|edit|no --note \"...\"`。"
                                f"任务单里 `gates` 写着 `ask: false` 时可以不停下来问，但交付时要说明这一步你是怎么选的；"
                                f"对方事后纠正，就运行 `python3 scripts/app.py gate {stage['id']} missed --note \"...\"`。"))
-        if stage.get("back"):
-            b = stage["back"]
+        for b in stage_backs(stage):
             out.append(say(f"   - **Go back to `{b['to']}`** when: {t(b['when'], lang)}. Redo from there and record it with "
                            f"`python3 scripts/app.py back {stage['id']} {b['to']} --reason \"...\"`.",
                            f"   - **退回 `{b['to']}`**：{t(b['when'], lang)}。从那一步重做，并记下来："

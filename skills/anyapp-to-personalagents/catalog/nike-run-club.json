@@ -27,6 +27,26 @@
   },
   "verdict": "rebuild",
   "loop": "feed",
+  "native": {
+    "name": {
+      "en": "Adaptive training plan",
+      "zh": "自适应训练计划"
+    },
+    "does": {
+      "en": "Nike Run Club plans adjust the next weeks to the runs you log, raising load step by step.",
+      "zh": "Nike Run Club 的训练计划按你记录的跑步调整后面几周，逐步加量。"
+    },
+    "here": {
+      "en": "Weekly load grows by at most a tenth, and two hard ratings in a row bring an easy day.",
+      "zh": "每周跑量最多加一成，连续两次说累就安排轻松跑。"
+    },
+    "settings": {
+      "half_life_days": 7,
+      "diversity": 0.3,
+      "explore": 0.2,
+      "series_boost": 1.3
+    }
+  },
   "job": {
     "en": "Get out the door and through the run with a voice that tells you what to do next.",
     "zh": "出门跑步时耳边有个声音告诉你下一步做什么，陪你把这一次跑完。"
@@ -83,7 +103,13 @@
   "stages": [
     {
       "id": "plan",
-      "gate": {"kind": "taste", "ask": {"en": "Today's run: distance and effort", "zh": "今天跑多远、多累"}},
+      "gate": {
+        "kind": "taste",
+        "ask": {
+          "en": "Today's run: distance and effort",
+          "zh": "今天跑多远、多累"
+        }
+      },
       "do": {
         "en": "Take the length and difficulty from the brief in `app.py plan`, and choose the kind of run from the weekly pattern in the profile: easy, intervals or long. Keep this week's total within 10 percent above last week's reported minutes, and hold or cut it if effort was above 8 or runs were missed. To check, write this week's runs so far and today's into `week.json` (title, start, minutes) and run `app.py progress week.json --last MIN --effort N --missed N --dry-run` with last week's minutes, mean effort and missed runs from the person's reports; if ok is false, make today's run shorter or easier.",
         "zh": "从 `app.py plan` 给的任务单里读出这次的时长和难度，再按设置里的每周安排决定跑哪一种：轻松跑、间歇跑还是长距离。这周的总时长最多比上周报告的多 10%；吃力程度超过 8 或者有缺跑，就持平或减量。核对方法：把这周已经跑的和今天这次写进 `week.json`（title、start、minutes），运行 `app.py progress week.json --last 分钟数 --effort 吃力程度 --missed 缺跑次数 --dry-run`，三个数取自用户上周的报告；ok 为 false 就把今天这次改短或改轻松。"
@@ -91,7 +117,22 @@
       "needs": []
     },
     {
+      "id": "easy",
+      "when": {
+        "en": "The last two runs were rated hard",
+        "zh": "最近两次跑都说太累"
+      },
+      "do": {
+        "en": "Swap today's session for an easy run of the same length or less: conversational pace, no intervals, and say why in one line.",
+        "zh": "把今天的课换成同样长度或更短的轻松跑：能说话的配速、不做间歇，用一句话说明原因。"
+      },
+      "needs": []
+    },
+    {
       "id": "guidance",
+      "after": [
+        "plan"
+      ],
       "do": {
         "en": "Check the session's structure and the week's progression against a published running reference, and name it in the cue sheet.",
         "zh": "对照公开的跑步参考资料核对这次课的结构和这周的进阶幅度，并在口令表里写明参考了什么。"
@@ -108,6 +149,10 @@
     },
     {
       "id": "script",
+      "after": [
+        "guidance",
+        "easy"
+      ],
       "do": {
         "en": "Write the cue sheet with a clock time on every line: warm-up, the start and end of each interval, the halfway mark, cool-down, and short encouragement in the person's tone in between. Open with one line saying this is not medical advice and that pain, dizziness or chest discomfort means stop.",
         "zh": "写口令表，每一行都带时间点：热身、每组间歇的开始和结束、过半提醒、放松，中间穿插几句符合用户口味的鼓励。开头先说一句：这不是医疗建议，出现疼痛、头晕或胸闷就停下。"
@@ -145,12 +190,18 @@
     },
     {
       "id": "adapt",
-      "back": {"to": "plan", "when": {"en": "Effort was too high", "zh": "太累了"}},
       "do": {
         "en": "When the person reports the run, ask for a 1-5 rating and record it with `app.py rate UNIT STARS --note \"28 min, effort 7, too hard\"`; words such as too long or too hard change the next session. If they report pain, injury, dizziness or chest discomfort, plan no hard running, say this is not medical advice and tell them to see a doctor before running again.",
         "zh": "用户报告跑步情况后，请用户打 1 到 5 分，用 `app.py rate 单元号 分数 --note \"28 分钟，吃力程度 7，太难\"` 记下来；「太长」「太难」这类话会改变下一次的安排。如果提到疼痛、受伤、头晕或胸闷，就不再安排有强度的跑步，说明这不是医疗建议，并提醒先看医生再继续跑。"
       },
-      "needs": []
+      "needs": [],
+      "back": {
+        "to": "plan",
+        "when": {
+          "en": "Effort was too high",
+          "zh": "强度太大"
+        }
+      }
     }
   ],
   "caps": {

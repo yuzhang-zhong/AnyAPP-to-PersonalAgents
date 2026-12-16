@@ -2,6 +2,19 @@
 
 What changed in each version of AnyApp to Personal Agents. [简体中文](CHANGELOG.zh-CN.md). How each fix was found and checked is in [docs/field-test.md](docs/field-test.md).
 
+## 2.25.0 · 16 December 2026
+
+- AnyApp to Personal Agents now describes itself as what it is: it turns any app into a component of your personal agent.
+- Workflows are real graphs instead of one straight line. A stage can list the stages it waits for (`after`, so two stages run side by side), run only in some situations (`when`), repeat until something holds (`repeat`), and send work back to more than one earlier stage. `plan` returns the stages in waves, and `graph` draws all of it. Blueprints have 3 to 10 stages.
+- Each blueprint names the app's own algorithm (`native`: what it is, what it does in the app, what it does here) and the settings that follow from it, such as how fast items go stale, how much a series in progress counts, how much variety to add and the recall target. The engines use these settings; a profile can still override them.
+- The simulation now scores one number with four parts: the workflow runs through, it keeps improving for the same person, the engine fits the person, and the result fits how people take things in. Over 30,000 rounds per version 2.25 scores 0.782 against 0.736 for 2.24, with the engine part at 0.797 against 0.727. Details: [docs/simulation.md](docs/simulation.md).
+- A taste check now asks until the chance that you change the proposal is 15% or less (2.24: 25%). Three plain approvals still make it go quiet, but after an edit it asks a little longer. Under the four-part score this does clearly better than 2.24's threshold and about as well as asking every time, with about a quarter less of your time.
+- Cards and flow diagrams are drawn from each workflow's own graph, so they no longer look alike: parallel stages stack, a hollow dot marks a stage that runs only sometimes, a curled arrow marks a repeat, and send-backs arc over the steps they skip. Cards name the app's own algorithm on top.
+- New try-it page ([try.html](https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/try.html)): play the person for any of the 30 apps, answer the agent's questions and watch when it stops asking, or run 30 simulated people under three rules. The home page shows the simulation result.
+- More app icons: Simple Icons first, then Arcticons (CC BY-SA 4.0) and Tabler (MIT) line icons, so every app has a drawn icon.
+- The README was rewritten in plainer words, in both languages.
+- Fixed: the Chinese pages' home link pointed to the English home page.
+
 ## 2.24.0 · 16 December 2026
 
 - When to ask is now set by simulation. `tools/simulate.py` runs simulated people through all 30 workflows with the real runtime, 30,000 rounds per rule, and the rules below come from it. Method, assumptions and results: [docs/simulation.md](docs/simulation.md).

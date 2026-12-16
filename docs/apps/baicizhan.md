@@ -1,12 +1,12 @@
 <img src="../icons/baicizhan.svg" alt="" width="56" height="56">
 
-# Turn Baicizhan into a skill your personal agent runs
+# Turn Baicizhan into a component of your personal agent
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Baicizhan. It rebuilds what the app is for:** Builds your word list from what you actually read: paste an article, paper or subtitle file and it picks the words you probably do not know, makes each a card with a memory hook and the sentence you met it in, and brings them back on a spaced schedule.
 
 [简体中文](baicizhan.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `coach` · Blueprint: `catalog/baicizhan.json`
 
-![Workflow for Baicizhan: Intake → Cards → Verify → Session → Wrap](../flows/baicizhan.svg)
+![Workflow for Baicizhan: Intake → Cards → Picture → Verify → Session → Wrap](../flows/baicizhan.svg)
 
 ## What job does it do for you?
 
@@ -22,11 +22,14 @@ Build English vocabulary a little every day and have the words stay.
 1. **Intake** Read the text and pick the words and phrases this person probably does not know, judged by their level and by the cards they already have. Show the list and let them strike out the ones they know.
    - **You confirm**: Are these the words you want?
 2. **Cards** For each remaining word, `app.py card add --front WORD --back "..." --example "the sentence from the text" --tag TOPIC --source "title of the text"`. The back holds the meaning in this context and one memory hook: a word root, a sound-alike or a vivid image. `new_per_day` in the profile sets how many new words come up each day; the rest wait their turn.
-3. **Verify** (`web`) Check each new card's meaning, part of speech and pronunciation against a learner's dictionary, and correct any memory hook that rests on a false word origin.
+3. **Picture** (`image`) For each word, draw one picture that shows its meaning, without the word on it, with `kit.py cards`. A word that cannot be pictured gets its example sentence instead.
+   - Without `image`: Describe each picture in one line instead and say that no image tool is installed.
+4. **Verify** (`web`) Check each new card's meaning, part of speech and pronunciation against a learner's dictionary, and correct any memory hook that rests on a false word origin.
    - Without `web`: Keep the meanings you are sure of, mark the others as unconfirmed on the card, and label every word-root hook as a memory aid, not etymology.
    - **Goes back to Cards**: A sentence misuses the word
-4. **Session** `app.py plan` returns the cards due today and the new ones that fit. Show each word inside its original sentence, wait for the meaning, then show the back and record `app.py grade CARD_ID again|hard|good|easy`.
-5. **Wrap** Say how many words were reviewed, which were missed and how many are due tomorrow, then `app.py log` the session. On request, `app.py export` the cards to a file and `kit.py deck --in cards.json --out deck` to make a deck Anki can import.
+5. **Session** `app.py plan` returns the cards due today and the new ones that fit. Show each word inside its original sentence, wait for the meaning, then show the back and record `app.py grade CARD_ID again|hard|good|easy`.
+   - **Repeats, up to 3 rounds**: until Every missed word is right once
+6. **Wrap** Say how many words were reviewed, which were missed and how many are due tomorrow, then `app.py log` the session. On request, `app.py export` the cards to a file and `kit.py deck --in cards.json --out deck` to make a deck Anki can import.
 
 ## What does it ask you, once?
 
@@ -64,7 +67,7 @@ Baicizhan's picture cards, its ready-made exam word books, the check-in calendar
 
 ## What does the agent need?
 
-Required: `write`. Better with: `web`. When a preferred capability is missing, the step falls back as written above and the agent says so.
+Required: `write`. Better with: `web`, `image`. When a preferred capability is missing, the step falls back as written above and the agent says so.
 
 ## How do I get it?
 

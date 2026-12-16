@@ -64,6 +64,10 @@ STAGE_ZH = {
     "tonight": "今晚看啥", "candidates": "找候选", "adapt": "适配", "build": "搭建",
     "recurring": "找固定支出", "cancel-notes": "退订指引", "select": "筛选", "fetch": "取数据",
     "map": "画地图", "hints": "给提示", "explain": "讲解",
+    "alert": "快讯", "captions": "上字幕", "card": "做卡片", "care": "求助指引", "day": "看行程",
+    "digest": "提炼", "draw": "出画面", "easy": "轻松跑", "heads-up": "提前提醒", "picture": "配图",
+    "prep": "准备面试", "quiz": "出小测", "rank": "排序", "shop": "购物清单", "sort": "分类",
+    "steelman": "最强反方", "trending": "看热榜", "watched": "记看过",
 }
 UI = {
     "say": {"en": "YOU SAY", "zh": "你说"}, "get": {"en": "YOU GET", "zh": "你得到"},
@@ -79,6 +83,8 @@ UI = {
     "legend_gate": {"en": "you confirm", "zh": "你来确认"},
     "legend_back": {"en": "goes back and redoes", "zh": "退回重做"},
     "legend_loop": {"en": "feedback to the engine", "zh": "反馈回到引擎"},
+    "legend_when": {"en": "only sometimes", "zh": "有时才做"},
+    "legend_repeat": {"en": "repeats until done", "zh": "重复到够为止"},
 }
 
 
@@ -235,7 +241,7 @@ def icon_mark(bp, lang):
 
 
 def icon_svg(bp, lang, x, y, size):
-    """The app's icon as a rounded tile: the Simple Icons mark where one exists, else a monogram in the brand colour."""
+    """The app's icon as a rounded tile: a Simple Icons or Arcticons mark where one exists, else a Tabler pictogram of its job."""
     spec = ICONS[bp["id"]]
     r = round(size * 0.23, 1)
     out = ['<rect x="{}" y="{}" width="{}" height="{}" rx="{}" fill="#{}"/>'.format(x, y, size, size, r, spec["hex"])]
@@ -245,6 +251,13 @@ def icon_svg(bp, lang, x, y, size):
         off = (size - inner) / 2
         out.append('<path transform="translate({:.2f} {:.2f}) scale({:.4f})" d="{}" fill="#ffffff"/>'.format(
             x + off, y + off, k, spec["path"]))
+    elif spec.get("body"):
+        # A line icon (Arcticons, CC BY-SA 4.0, or Tabler, MIT): white strokes about 3.5% of the tile wide.
+        inner = size * (0.66 if spec["source"] == "arcticons" else 0.56)
+        k = inner / spec["size"]
+        off = (size - inner) / 2
+        out.append('<g transform="translate({:.2f} {:.2f}) scale({:.4f})" stroke-width="{:.2f}">{}</g>'.format(
+            x + off, y + off, k, max(1.1, size * 0.036) / k, spec["body"]))
     else:
         mark = icon_mark(bp, lang)
         cjk = wide(mark)
@@ -352,12 +365,179 @@ def track(parts, x0, x1, y, labels, notes, label_size=14, note_size=12, note_lin
     return bottom
 
 
+def graph_shape(bp):
+    """Where each stage sits: its column (how many stages must finish first) and whether it hangs under the spine."""
+    stages = bp["stages"]
+    ids = [s["id"] for s in stages]
+    level = {}
+    for i, s in enumerate(stages):
+        level[s["id"]] = 1 + max((level.get(a, 0) for a in RUNTIME.stage_after(stages, i)), default=0)
+    cols = {}
+    for s in stages:
+        cols.setdefault(level[s["id"]], []).append(s["id"])
+    backed = {b["to"] for s in stages for b in RUNTIME.stage_backs(s)} | {s["id"] for s in stages if s.get("back")}
+    for col in cols.values():          # the spine takes stages that run every time and stages a back edge touches
+        col.sort(key=lambda sid: (bool(stages[ids.index(sid)].get("when")), sid not in backed, ids.index(sid)))
+    order = [cols[k] for k in sorted(cols)]
+    row = {sid: j for col in order for j, sid in enumerate(col)}
+    col_of = {sid: k for k, col in enumerate(order) for sid in col}
+    return order, col_of, row
+
+
+def graph_rows(bp):
+    order, _, _ = graph_shape(bp)
+    return max(len(c) for c in order)
+
+
+def dag(parts, bp, lang, x0, x1, y, label_size=14, notes=None, note_size=11.5, note_lines=3, floor=11,
+        back_size=11.5, anchors=None, row_gap=None):
+    """The stages as a graph. Columns run left to right; stages that can run at the same time stack in one column.
+    A ring is a stage where the person confirms, a hollow dashed dot runs only sometimes, a small turn arrow repeats,
+    and dashed arcs above go back and redo. Returns the lowest y used."""
+    stages = bp["stages"]
+    ids = [s["id"] for s in stages]
+    by = {s["id"]: s for s in stages}
+    order, col_of, row = graph_shape(bp)
+    labels = {s["id"]: stage_label(s, lang) for s in stages}
+    n = len(order)
+    cw = (x1 - x0) / max(n, 1)
+    size = min(fit_size(labels[sid], label_size, cw - 16, floor) for col in order for sid in col)
+    if n > 1:
+        last = max(text_width(labels[sid], size) for sid in order[-1])
+        if notes:
+            last = max([last] + [text_width(w, note_size) for sid in order[-1]
+                                 for w in wrap(notes.get(sid, ""), cw - 18, note_size, note_lines)])
+        cw = min((x1 - x0 - last) / (n - 1), (x1 - x0) / max(n - 1, 1))
+    colx = [round(x0 + k * cw, 1) for k in range(n)]
+
+    def label_rows(sid):
+        text = labels[sid]
+        if text_width(text, size) > cw - 16 and " " in text:
+            return text.split(" ", 1), size
+        if text_width(text, size) > cw - 9:
+            return [text], fit_size(text, size, cw - 9, 9.5)
+        return [text], size
+
+    def block(sid):
+        rows, own = label_rows(sid)
+        h = 13 + own + (len(rows) - 1) * own * 1.2
+        if notes and notes.get(sid):
+            h += 8 + block_height(wrap(notes[sid], cw - 18, note_size, note_lines), note_size, 1.4) + note_size * 0.2
+        return h
+
+    pos = {}
+    for k, col in enumerate(order):
+        yy = y
+        for j, sid in enumerate(col):
+            pos[sid] = (round(colx[k] + 3.2, 1), round(yy, 1))
+            yy += row_gap if row_gap else block(sid) + 20
+    sometimes = {sid for sid in ids if by[sid].get("when")}
+
+    def edge(a, b, dashed):
+        (xa, ya), (xb, yb) = pos[a], pos[b]
+        dash = ' stroke-dasharray="2.5 2.5"' if dashed else ""
+        between = [sid for sid, (px, py) in pos.items() if xa + 1 < px < xb - 1 and abs(py - ya) < 0.5]
+        if abs(ya - yb) < 0.5 and not between:
+            d = "M{} {} H{}".format(xa, ya, xb)
+        elif abs(ya - yb) < 0.5:
+            dip = round(ya + 9, 1)
+            d = "M{xa} {ya} C{xa} {d} {xa} {d} {c1} {d} H{c2} C{xb} {d} {xb} {d} {xb} {yb}".format(
+                xa=xa, ya=ya, d=dip, c1=round(xa + 8, 1), c2=round(xb - 8, 1), xb=xb, yb=yb)
+        else:
+            xm = round(xb - 11, 1)
+            r = min(7.0, abs(yb - ya) / 2)
+            sg = 1 if yb > ya else -1
+            d = "M{xa} {ya} H{h1} Q{xm} {ya} {xm} {v1} V{v2} Q{xm} {yb} {h2} {yb} H{xb}".format(
+                xa=xa, ya=ya, h1=round(xm - r, 1), xm=xm, v1=round(ya + sg * r, 1), v2=round(yb - sg * r, 1),
+                yb=yb, h2=round(xm + r, 1), xb=xb)
+        parts.append('<path d="{}" fill="none" stroke="{}" stroke-width="1"{}/>'.format(d, RULE, dash))
+
+    for i, s in enumerate(stages):
+        for a in RUNTIME.stage_after(stages, i):
+            edge(a, s["id"], s["id"] in sometimes or a in sometimes)
+    # a stage that runs only sometimes and sits on the spine gets a plain bypass underneath
+    for sid in sometimes:
+        if row[sid]:
+            continue
+        ins = RUNTIME.stage_after(stages, ids.index(sid))
+        outs = [t for t in ids if sid in RUNTIME.stage_after(stages, ids.index(t))]
+        if (len(ins) == 1 and len(outs) == 1 and row[ins[0]] == 0 and row[outs[0]] == 0
+                and ins[0] not in RUNTIME.stage_after(stages, ids.index(outs[0]))):
+            (xa, ya), (xb, yb) = pos[ins[0]], pos[outs[0]]
+            dip = round(ya + 9, 1)
+            parts.append('<path d="M{xa} {ya} C{xa} {d} {xa} {d} {c1} {d} H{c2} C{xb} {d} {xb} {d} {xb} {yb}" fill="none" '
+                         'stroke="{c}" stroke-width="1"/>'.format(xa=xa, ya=ya, d=dip, c1=round(xa + 8, 1),
+                                                                 c2=round(xb - 8, 1), xb=xb, yb=yb, c=RULE))
+    backs = [(sid, b["to"], clean(tx(b.get("when"), lang))) for sid in ids for b in RUNTIME.stage_backs(by[sid])]
+    backs.sort(key=lambda e: pos[e[0]][0] - pos[e[1]][0])
+    for k, (a, b, text) in enumerate(backs):
+        (xa, ya), (xb, yb) = pos[a], pos[b]
+        if abs(xa - xb) < 1:
+            xa += 6
+        top = min(ya, yb, y) - 22 - (back_size * 2 + 2 if back_size else 7) * k
+        r = min(8, (xa - xb) / 4)
+        parts.append('<path d="M{xa} {y0} V{t1} Q{xa} {t} {xa1} {t} H{xb1} Q{xb} {t} {xb} {t1} V{y1}" fill="none" stroke="{c}" '
+                     'stroke-width="1.15" stroke-dasharray="3 2.5"/>'.format(
+                         xa=xa, y0=round(ya - 7, 1), t1=round(top + r, 1), t=round(top, 1), xa1=round(xa - r, 1),
+                         xb1=round(xb + r, 1), xb=xb, y1=round(yb - 9.5, 1), c=INK2))
+        parts.append(arrow_head(xb, round(yb - 6.5, 1), "down", INK2, 3))
+        if text and back_size:
+            mid = (xa + xb) / 2
+            room = min(max(xa - xb + 120, 180), 2 * (mid - x0 + 6), 2 * (x1 - mid + 6))
+            line = (wrap(text, room, back_size, 1) or [text])[0]
+            w = text_width(line, back_size)
+            parts.append('<rect x="{:.1f}" y="{:.1f}" width="{:.1f}" height="{:.1f}" fill="{}"/>'.format(
+                mid - w / 2 - 4, top - 5 - back_size, w + 8, back_size + 3, PAPER))
+            parts.append('<text x="{:.1f}" y="{:.1f}" font-size="{}" font-style="italic" fill="{}" text-anchor="middle">{}</text>'.format(
+                mid, top - 5, back_size, INK2, esc(line)))
+    bottom = y
+    for sid in ids:
+        x, yy = pos[sid]
+        s = by[sid]
+        if s.get("repeat"):
+            cx, cy = round(x + 9, 1), round(yy - 9, 1)
+            parts.append('<path d="M{} {} A6 6 0 1 0 {} {}" fill="none" stroke="{}" stroke-width="1.2"/>'.format(
+                round(cx - 6, 1), cy, round(cx, 1), round(cy + 6, 1), INK2))
+            parts.append(arrow_head(round(cx - 6, 1), round(cy + 2.5, 1), "down", INK2, 2.6))
+        if s.get("gate"):
+            dash = ' stroke-dasharray="2 1.6"' if sid in sometimes else ""
+            parts.append('<circle cx="{x}" cy="{y}" r="6.2" fill="{p}" stroke="{c}" stroke-width="1.4"{d}/>'
+                         '<circle cx="{x}" cy="{y}" r="2.4" fill="{c}"/>'.format(x=x, y=yy, c=INK, p=PAPER, d=dash))
+        elif sid in sometimes:
+            parts.append('<circle cx="{}" cy="{}" r="4.2" fill="{}" stroke="{}" stroke-width="1.2" stroke-dasharray="2 1.6"/>'.format(
+                x, yy, PAPER, INK))
+        else:
+            parts.append('<circle cx="{}" cy="{}" r="3.2" fill="{}"/>'.format(x, yy, INK))
+        rows, own = label_rows(sid)
+        lx = round(x - 3.2, 1)
+        ly = round(yy + own + 13, 1)
+        parts.append(text_block(rows, lx, ly, own, INK if sid not in sometimes else INK2, "500", gap=1.2))
+        ly = round(ly + (len(rows) - 1) * own * 1.2, 1)
+        bottom = max(bottom, ly)
+        if notes and notes.get(sid):
+            lines = wrap(notes[sid], cw - 18, note_size, note_lines)
+            parts.append(text_block(lines, lx, round(ly + note_size + 8, 1), note_size, MUTE, gap=1.4))
+            bottom = max(bottom, ly + 8 + block_height(lines, note_size, 1.4) + note_size)
+    if anchors is not None:
+        anchors.update(pos)
+    return bottom
+
+
+def graph_ends(bp):
+    """Stages nothing waits on, split into the ones that make the unit and the ones that run only sometimes."""
+    stages = bp["stages"]
+    ids = [s["id"] for s in stages]
+    fed = {a for i in range(len(stages)) for a in RUNTIME.stage_after(stages, i)}
+    ends = [sid for sid in ids if sid not in fed]
+    return [e for e in ends if not stages[ids.index(e)].get("when")], [e for e in ends if stages[ids.index(e)].get("when")]
+
+
 def gate_back(bp, lang):
     """Indexes of the stages where the person confirms, and the back edges as (from, to, when)."""
     ids = [s["id"] for s in bp["stages"]]
     gates = {i for i, s in enumerate(bp["stages"]) if s.get("gate")}
-    backs = [(i, ids.index(s["back"]["to"]), clean(tx(s["back"]["when"], lang)))
-             for i, s in enumerate(bp["stages"]) if s.get("back")]
+    backs = [(i, ids.index(b["to"]), clean(tx(b["when"], lang)))
+             for i, s in enumerate(bp["stages"]) for b in RUNTIME.stage_backs(s)]
     return gates, backs
 
 
@@ -372,8 +552,12 @@ def step_marks(stage, bp, lang, html_mode):
         head = (("你来确认" if kind == "taste" else "每次先问你") if zh
                 else ("You confirm" if kind == "taste" else "Asks you first, every time"))
         bits.append((head, clean(tx(gate["ask"], lang))))
-    back = stage.get("back")
-    if back:
+    if stage.get("when"):
+        bits.append(("有时才做" if zh else "Only when", clean(tx(stage["when"], lang))))
+    if stage.get("repeat"):
+        head = ("重复，最多 {} 轮" if zh else "Repeats, up to {} rounds").format(stage["repeat"].get("max"))
+        bits.append((head, ("直到" if zh else "until ") + clean(tx(stage["repeat"]["until"], lang))))
+    for back in RUNTIME.stage_backs(stage):
         head = ("退回「{}」" if zh else "Goes back to {}").format(labels[back["to"]])
         bits.append((head, clean(tx(back["when"], lang))))
     if not bits:
@@ -499,13 +683,35 @@ def loop_diagram(parts, bp, lang, x0, x1, y):
     sx0, sx1 = x0 + ew + 30, ux - 36
     parts.append('<path d="M{} {} H{}" stroke="{}" stroke-width="1"/>'.format(x0 + ew, y, sx0 - 9, RULE))
     parts.append(arrow_head(sx0 - 8, y, "right", DECO, 3.5))
-    gates, backs = gate_back(bp, lang)
-    notes = [clean(tx(s["gate"]["ask"], lang)) if s.get("gate") else "" for s in stages]
-    bottom = track(parts, sx0, sx1, y, [stage_label(s, lang) for s in stages], notes, label_size=14, note_size=11.5,
-                   note_lines=3, numbers=False, floor=12.5, gates=gates, backs=backs, back_size=11.5)
+    notes = {s["id"]: clean(tx(s["gate"]["ask"], lang)) for s in stages if s.get("gate")}
+    for s in stages:
+        if s.get("repeat"):
+            add = ("最多 {} 轮" if zh else "up to {} rounds").format(s["repeat"].get("max"))
+            notes[s["id"]] = (notes[s["id"]] + ("；" if zh else "; ") + add) if s["id"] in notes else add
+        if s.get("when"):
+            add = "有时才做" if zh else "only sometimes"
+            notes[s["id"]] = (notes[s["id"]] + ("；" if zh else "; ") + add) if s["id"] in notes else add
+    anchors = {}
+    bottom = dag(parts, bp, lang, sx0, sx1, y, label_size=14, notes=notes, note_size=11.5, note_lines=3, floor=12.5,
+                 back_size=11.5, anchors=anchors)
+    makers, _ = graph_ends(bp)
+    for i, s in enumerate(stages):
+        if not RUNTIME.stage_after(stages, i) and abs(anchors[s["id"]][1] - y) > 0.5:
+            rx, ry = anchors[s["id"]]
+            xm = sx0 - 22
+            parts.append('<path d="M{} {} Q{} {} {} {} V{} Q{} {} {} {} H{}" fill="none" stroke="{}" stroke-width="1"{}/>'.format(
+                xm - 7, y, xm, y, xm, y + 7, ry - 7, xm, ry, xm + 7, ry, rx, RULE,
+                ' stroke-dasharray="2.5 2.5"' if s.get("when") else ""))
     gw, gh = 68, 42
     gx = ux
-    parts.append('<path d="M{} {} H{}" stroke="{}" stroke-width="1"/>'.format(round(sx1 + 2, 1), y, gx - 8, RULE))
+    for sid in makers:
+        ex_, ey_ = anchors[sid]
+        if abs(ey_ - y) < 0.5:
+            parts.append('<path d="M{} {} H{}" stroke="{}" stroke-width="1"/>'.format(ex_, y, gx - 8, RULE))
+        else:
+            xm = gx - 22
+            parts.append('<path d="M{} {} H{} Q{} {} {} {} V{} Q{} {} {} {} H{}" fill="none" stroke="{}" stroke-width="1"/>'.format(
+                ex_, ey_, xm - 7, xm, ey_, xm, ey_ - 7, y + 7, xm, y, xm + 7, y, gx - 8, RULE))
     parts.append(arrow_head(gx - 6, y, "right", DECO, 3.5))
     parts.append(glyph(bp["unit"]["format"], bp["id"], gx, round(y - gh / 2, 1), gw, gh))
     unit = tx(bp["unit"]["name"], lang)
@@ -547,7 +753,20 @@ def loop_diagram(parts, bp, lang, x0, x1, y):
     parts.append('<text x="{}" y="{}" font-size="11.5" fill="{}">{}</text>'.format(lx2 + 30, ly, MUTE, esc(t2)))
     lx3 = lx2 + 30 + text_width(t2, 11.5) + 26
     parts.append('<path d="M{} {} h22" stroke="{}" stroke-width="1.3"/>'.format(lx3, ly - 4, INK))
-    parts.append('<text x="{}" y="{}" font-size="11.5" fill="{}">{}</text>'.format(lx3 + 30, ly, MUTE, esc(UI["legend_loop"][lang])))
+    t3 = UI["legend_loop"][lang]
+    parts.append('<text x="{}" y="{}" font-size="11.5" fill="{}">{}</text>'.format(lx3 + 30, ly, MUTE, esc(t3)))
+    lx4 = lx3 + 30 + text_width(t3, 11.5) + 26
+    if any(st.get("when") for st in stages):
+        parts.append('<circle cx="{}" cy="{}" r="4.2" fill="{}" stroke="{}" stroke-width="1.2" stroke-dasharray="2 1.6"/>'.format(
+            lx4 + 5, ly - 4, PAPER, INK))
+        t4 = UI["legend_when"][lang]
+        parts.append('<text x="{}" y="{}" font-size="11.5" fill="{}">{}</text>'.format(lx4 + 17, ly, MUTE, esc(t4)))
+        lx4 += 17 + text_width(t4, 11.5) + 26
+    if any(st.get("repeat") for st in stages):
+        cx, cy = lx4 + 6, ly - 4
+        parts.append('<path d="M{} {} A6 6 0 1 0 {} {}" fill="none" stroke="{}" stroke-width="1.2"/>'.format(cx - 6, cy, cx, cy + 6, INK2))
+        parts.append(arrow_head(cx - 6, cy + 2.5, "down", INK2, 2.6))
+        parts.append('<text x="{}" y="{}" font-size="11.5" fill="{}">{}</text>'.format(lx4 + 18, ly, MUTE, esc(UI["legend_repeat"][lang])))
     return ly + 6
 
 
@@ -586,13 +805,28 @@ def engine_strip(parts, bp, lang, x0, x1, y):
     return yy + tallest + 20 + block_height(learns, 12.5, 1.45)
 
 
+def native_title(bp, lang):
+    if not bp.get("native"):
+        return ENGINE_SHORT[bp["loop"]][lang]
+    return "{}{}{}".format(tx(bp["native"]["name"], lang), " · " if lang != "zh" else "　·　", ENGINE_SHORT[bp["loop"]][lang])
+
+
+def native_lines(bp, lang, width):
+    if not bp.get("native"):
+        return []
+    return wrap(clean(tx(bp["native"]["does"], lang)), width, 12.5, 4) + [""] + wrap(clean(tx(bp["native"]["here"], lang)), width, 12.5, 4)
+
+
 def flow_svg(bp, lang):
     """One app as a workflow graph: header with icon, the graph, then what you say, what you get and the engine."""
     zh = lang == "zh"
     W, pad = 1000, 48
     parts = []
     main, second = names(bp, lang)
-    parts.append(caps(pad, 56, "  ·  ".join([LOOPS[bp["loop"]][lang] + ("" if zh else " loop"), ENGINE_SHORT[bp["loop"]][lang]]), INK2))
+    head = [LOOPS[bp["loop"]][lang] + ("" if zh else " loop"), ENGINE_SHORT[bp["loop"]][lang]]
+    if bp.get("native"):
+        head = [LOOPS[bp["loop"]][lang] + ("" if zh else " loop"), tx(bp["native"]["name"], lang)]
+    parts.append(caps(pad, 56, "  ·  ".join(head), INK2))
     tail = [REGION[bp["app"]["region"]][lang]]
     if zh and second:
         tail.insert(0, second)
@@ -619,8 +853,8 @@ def flow_svg(bp, lang):
     cols = [
         (UI["say"][lang], wrap(ask, cw, 16 if not zh else 15, 6), 16 if not zh else 15, INK, None, True),
         (UI["get"][lang], wrap(clean(tx(bp["example"]["result"], lang)), cw, 14, 7), 14, INK2, None, False),
-        (UI["engine"][lang], wrap(ENGINE_SHORT[bp["loop"]][lang], cw, 15, 1), 15, INK,
-         wrap(steps, cw, 12.5, 2) + [""] + wrap("{}{}{}".format(UI["from"][lang], "：" if zh else " ", eng["from"]), cw, 12, 4), False),
+        (UI["engine"][lang], wrap(native_title(bp, lang), cw, 15, 2), 15, INK,
+         native_lines(bp, lang, cw) + [""] + wrap(steps, cw, 12.5, 2), False),
     ]
     tallest = 0
     for i, (head, body, size, fill, extra, serif) in enumerate(cols):
@@ -644,16 +878,19 @@ def flow_svg(bp, lang):
 
 
 def card_svg(bp, lang):
-    """A small card for the README gallery: icon, app, loop and engine, the steps with gates and back edges."""
+    """A small card for the README gallery: icon, app, the app's own ranking idea, and the workflow in its real shape."""
     zh = lang == "zh"
-    W, H, pad = 480, 252, 28
+    W, H, pad = 480, 300, 28
     parts = []
     main, second = names(bp, lang)
-    parts.append(caps(pad, 40, LOOPS[bp["loop"]][lang] + "  ·  " + ENGINE_SHORT[bp["loop"]][lang], INK2, size=10.5))
+    native = tx(bp["native"]["name"], lang) if bp.get("native") else ENGINE_SHORT[bp["loop"]][lang]
     tail = [REGION[bp["app"]["region"]][lang]]
     if zh and second:
         tail.insert(0, second)
-    parts.append(caps(W - pad, 40, "  ·  ".join(tail), FAINT, anchor="end", weight="500", size=10.5))
+    right = "  ·  ".join(tail)
+    room = W - 2 * pad - text_width(right, 10.5) - 24
+    parts.append(caps(pad, 40, (wrap(native, room, 10.5, 1) or [native])[0], INK2, size=10.5))
+    parts.append(caps(W - pad, 40, right, FAINT, anchor="end", weight="500", size=10.5))
     parts.append(icon_svg(bp, lang, pad, 58, 46))
     tx0 = pad + 60
     parts.append(title_text(tx0, 88, main, fit_size(main, 30, W - tx0 - pad, 20), zh))
@@ -661,17 +898,16 @@ def card_svg(bp, lang):
     rhythm = tx(bp["rhythm"]["default"], lang)
     sub = "{}{}{}".format(unit[:1].upper() + unit[1:] if not zh else unit, "　·　" if zh else "  ·  ", rhythm)
     parts.append(text_block(wrap(sub, W - tx0 - pad, 13, 1), tx0, 108, 13, MUTE))
-    gates, backs = gate_back(bp, lang)
-    labels = [stage_label(s, lang) for s in bp["stages"]]
-    track(parts, pad, W - pad, 172, labels, None, label_size=12.5, numbers=False, floor=12, gates=gates,
-          backs=backs, back_size=10.5)
+    two = graph_rows(bp) > 1
+    nback = sum(len(RUNTIME.stage_backs(st)) for st in bp["stages"])
+    dag(parts, bp, lang, pad, W - pad, (172 if two else 186) + (12 if nback > 1 else 0), label_size=12.5, floor=11, back_size=10.5, row_gap=40)
     ask = gate_line(bp, lang)
     if ask:
-        parts.append('<circle cx="{}" cy="224" r="4.6" fill="{}" stroke="{}" stroke-width="1.2"/><circle cx="{}" cy="224" r="1.8" fill="{}"/>'.format(
+        parts.append('<circle cx="{}" cy="270" r="4.6" fill="{}" stroke="{}" stroke-width="1.2"/><circle cx="{}" cy="270" r="1.8" fill="{}"/>'.format(
             pad + 5, PAPER, INK, pad + 5, INK))
         line = (wrap(ask, W - 2 * pad - 18, 12, 1) or [ask])[0]
-        parts.append('<text x="{}" y="228" font-size="12" fill="{}">{}</text>'.format(pad + 17, INK2, esc(line)))
-    title = ("{}: the workflow a personal agent runs" if not zh else "{}：personal agent 跑的工作流").format(main)
+        parts.append('<text x="{}" y="274" font-size="12" fill="{}">{}</text>'.format(pad + 17, INK2, esc(line)))
+    title = ("{}: one component of a personal agent" if not zh else "{}：personal agent 的一个组件").format(main)
     desc = " → ".join(stage_label(s, lang) for s in bp["stages"])
     return frame(W, H, title, desc, "".join(parts))
 
@@ -683,10 +919,10 @@ def overview_svg(bps, lang):
     parts = []
     parts.append(caps(pad, 64, ("Agent Skill  ·  Open source  ·  MIT" if not zh else "Agent Skill  ·  开源  ·  MIT"), INK2))
     parts.append(caps(W - pad, 64, ("30 apps  ·  5 loops" if not zh else "30 个 App  ·  5 种循环"), FAINT, anchor="end", weight="500"))
-    head = ("Name an app. Your agent runs your own version of it." if not zh
-            else "说出一个 App，agent 就为你跑一个属于你的版本。")
-    sub = ("It does not tap through the app. It rebuilds what the app is for, for one person." if not zh
-           else "它不去点 App，而是为你一个人，把这个 App 的用处重建出来。")
+    head = ("Turn any app into a component of your personal agent." if not zh
+            else "把任何 App 变成你的 personal agent 的一个组件。")
+    sub = ("Name an app and your agent makes its own version for you, from public sources and your own files." if not zh
+           else "说出一个 App，你的 agent 用公开资料和你自己的文件，为你做一个自己的版本。")
     parts.append(title_text(pad, 122, head, fit_size(head, 40, W - 2 * pad, 26) if zh else fit_size(head, 42, (W - 2 * pad) / 0.94, 28), zh))
     parts.append('<text x="{x}" y="158" font-size="16.5" fill="{m}">{t}</text>'.format(x=pad, m=MUTE, t=esc(sub)))
     steps = (["Name an app", "Blueprint", "Your own skill", "You confirm", "It learns"] if not zh
@@ -743,10 +979,11 @@ def readme_block(bps, lang):
     """The README gallery: one small card per app, three to a row, grouped by loop."""
     zh = lang == "zh"
     suffix = ".zh" if zh else ""
-    out = [("每张卡片是一个 App 变成的工作流。圆环是你来确认的地方，虚线是 agent 退回重做的地方。点卡片看完整的图。"
+    out = [("每张卡片是一个 App 变成的工作流。叠在同一列的步骤同时进行；圆环是你来确认的地方，空心虚点是有时才做的步骤，回转箭头是会重复的步骤，虚线是退回重做。点卡片看完整的图。"
             if zh else
-            "Each card is one app as an agent workflow. A ring marks where you confirm; a dashed arc marks where "
-            "the agent goes back and redoes. Click a card for the full graph.")]
+            "Each card is one app drawn as the workflow your agent runs. Steps stacked in one column run at the same "
+            "time. A ring is where you confirm, a hollow dot runs only sometimes, a curled arrow repeats, and a dashed "
+            "arc sends work back. Click a card for the full graph.")]
     for key in ORDER:
         loop = LOOPS[key]
         group = [bp for bp in bps if bp["loop"] == key]
@@ -828,13 +1065,133 @@ q.addEventListener('input',apply);
 """
 
 
+TRY_TEXT = {
+    "en": {"run": "Run", "ok": "Looks right", "edit": "Change it", "no": "Don't do it", "making": "making the unit",
+           "consent": "This one sends, shares or cancels, so it asks every time.",
+           "alwaysWhy": "This rule asks every time.",
+           "streakSkip": "You approved it 3 times in a row, so it stops asking.",
+           "streakAsk": "{n} approvals in a row so far; it stops at 3.",
+           "spot": "It trusts this choice now, but every tenth run it checks anyway.",
+           "trusted": "You change this about {p}% of the time, so it goes ahead and tells you what it assumed.",
+           "learning": "It has {n} of the {m} answers it needs before it can stop asking.",
+           "changes": "You still change this about {p}% of the time, so it keeps asking.",
+           "lessonsNow": "Lessons in this run's brief:", "lesson": "{t}: avoid what made {f} send it back ({n} times lately)",
+           "backAsk": "Did a later step find a problem? Send the work back (optional):", "back": "{f} sends it back to {t}",
+           "deliver": "Deliver", "delivered": "Delivered: {u}.",
+           "assumedHead": "It went ahead without asking here and says so:", "assumedTail": "(it used your usual answer)",
+           "wrong": "That was wrong", "wrongLog": "you said the assumption was wrong", "noAssumed": "It asked at every gate this time.",
+           "next": "Next run", "gate": "Where it stops", "answers": "Answers", "chance": "Chance you change it",
+           "nextRun": "Next run", "willAsk": "asks", "willSkip": "goes ahead", "tasteKind": "your taste",
+           "consentKind": "sends or cancels", "noLessons": "No lessons yet. Send the same thing back twice in 30 runs to make one.",
+           "running": "Running 30 people × 100 runs…", "rule": "Rule", "qPer": "Questions per run", "mPer": "Runs that went wrong",
+           "ruleAdaptive": "2.25: asks while you still change it", "ruleStreak": "2.23: stops after 3 approvals",
+           "ruleAlways": "Always asks",
+           "autoNote": "Each simulated person has a real chance of changing each choice, and their taste shifts now and then. "
+                       "Same people for every rule."},
+    "zh": {"run": "第", "ok": "可以", "edit": "要改", "no": "别做", "making": "正在做这一份",
+           "consent": "这一步会发送、分享或退订，所以每次都问。", "alwaysWhy": "这条规则每次都问。",
+           "streakSkip": "你连续通过了 3 次，它就不再问。", "streakAsk": "已经连续通过 {n} 次，到 3 次就不问。",
+           "spot": "它已经信任这个选择，但每 10 次会抽查一次。",
+           "trusted": "你改动这里的概率约 {p}%，它就直接做，并告诉你它按什么做的。",
+           "learning": "它要先攒够 {m} 次回答才能不问，现在有 {n} 次。",
+           "changes": "你改动这里的概率还有约 {p}%，所以继续问。",
+           "lessonsNow": "这次任务单里的经验：", "lesson": "{t}：避开让「{f}」退回的问题（最近 {n} 次）",
+           "backAsk": "后面的步骤发现问题了吗？可以退回重做（可选）：", "back": "「{f}」退回「{t}」",
+           "deliver": "交付", "delivered": "已交付：{u}。",
+           "assumedHead": "这些地方它没问就做了，交付时会说明：", "assumedTail": "（按你平时的选择）",
+           "wrong": "这里做错了", "wrongLog": "你说这次的假设不对", "noAssumed": "这次每个确认点都问了你。",
+           "next": "下一次", "gate": "停下来的地方", "answers": "回答次数", "chance": "你会改的概率",
+           "nextRun": "下一次", "willAsk": "会问", "willSkip": "直接做", "tasteKind": "看你口味",
+           "consentKind": "发送或退订", "noLessons": "还没有经验。30 次里退回同一处两次，就会形成一条。",
+           "running": "正在模拟 30 个人，每人 100 次……", "rule": "规则", "qPer": "每次要回答的问题", "mPer": "做错的比例",
+           "ruleAdaptive": "2.25：你还会改就问", "ruleStreak": "2.23：连续通过 3 次就不问", "ruleAlways": "每次都问",
+           "autoNote": "每个模拟的人对每个选择都有真实的改动概率，口味偶尔会变。三条规则用的是同一批人。"},
+}
+
+TRY_CSS = """
+.try{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;margin-top:26px}
+@media(max-width:820px){.try{grid-template-columns:1fr}}
+.panel{background:var(--paper);border-radius:16px;padding:22px 24px}
+.pick{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0 0}.pick select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+.tk{font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);font-weight:600;margin:0 0 10px}
+.tq{font-family:%s;font-size:1.45rem;line-height:1.3;margin:0 0 8px}.tw{color:var(--mute);font-size:.92rem}
+.tb{font:inherit;font-size:.92rem;margin:8px 8px 0 0;padding:9px 16px;border-radius:999px;border:1px solid var(--ink);background:transparent;cursor:pointer;color:var(--ink)}
+.tb.dark{background:var(--ink);color:var(--bg)}.tb.wide{display:block;text-align:left;border-radius:12px;border-color:var(--line)}.tb.on{border-color:var(--ink)}
+.tb:disabled{opacity:.45;cursor:default}.tas{margin:6px 0;font-size:.92rem}.tas .tb{margin-left:10px;padding:4px 12px;font-size:.84rem}
+.tlog{font-size:.82rem;color:var(--faint)}#know table td,#auto table td{padding:8px 6px}tr.me td{font-weight:600}
+""" % SERIF
+
+
+def try_page(bps, lang):
+    """A page where the reader plays the person and watches the agent learn when to ask."""
+    zh = lang == "zh"
+    L = (lambda en, cn: cn if zh else en)
+    apps = {}
+    for bp in bps:
+        main, _ = names(bp, lang)
+        stages = []
+        for st in bp["stages"]:
+            row = {"id": st["id"], "label": stage_label(st, lang)}
+            if st.get("gate"):
+                row["gate"] = {"kind": st["gate"]["kind"], "ask": clean(tx(st["gate"]["ask"], lang))}
+            backs = [{"to": b["to"], "when": clean(tx(b["when"], lang))} for b in RUNTIME.stage_backs(st)]
+            if backs:
+                row["backs"] = backs
+            stages.append(row)
+        apps[bp["id"]] = {"name": main, "unit": tx(bp["unit"]["name"], lang), "stages": stages}
+    data = {"t": TRY_TEXT[lang], "apps": apps,
+            "policy": {k: RUNTIME.GATE_POLICY[k] for k in ("decay", "prior", "max_off", "min_answers", "spot_every")},
+            "lesson": {"runs": RUNTIME.LESSON_POLICY["runs"], "min": RUNTIME.LESSON_POLICY["min"]}}
+    options = "".join('<option value="{}"{}>{}</option>'.format(bp["id"], " selected" if bp["id"] == "ximalaya" else "",
+                                                                esc(names(bp, lang)[0])) for bp in bps)
+    rules = "".join('<option value="{}">{}</option>'.format(k, esc(TRY_TEXT[lang][n]))
+                    for k, n in (("adaptive", "ruleAdaptive"), ("streak3", "ruleStreak"), ("always", "ruleAlways")))
+    b = ['<p class="eyebrow">{}</p>'.format(L("Try it", "体验")),
+         "<h1>{}</h1>".format(esc(L("You play the person. Watch the agent learn when to ask.",
+                                    "你来当用户，看 agent 学会什么时候该问。"))),
+         '<p class="lead">{}</p>'.format(esc(L(
+             "Pick an app. Each run, the agent stops where your taste matters. Answer a few times and it stops asking "
+             "about the things you never change, tells you what it assumed instead, and starts asking again the moment "
+             "you say it got one wrong. Send the same thing back twice and it becomes a lesson.",
+             "选一个 App。每一次，agent 会在需要你判断的地方停下来。你回答几次之后，它对你从来不改的地方就不再问，"
+             "改成告诉你它按什么做的；你一说做错了，它马上重新开始问。同一处退回两次，就变成一条经验。"))),
+         '<div class="pick"><label>{} <select id="app">{}</select></label><label>{} <select id="rule">{}</select></label></div>'.format(
+             L("App", "App"), options, L("Rule", "规则"), rules),
+         '<div class="try"><section class="panel" id="stage" aria-live="polite"></section>'
+         '<section class="panel"><p class="tk">{}</p><div id="know"></div></section></div>'.format(L("What it knows about you", "它对你的了解")),
+         "<h2>{}</h2>".format(esc(L("Now let 30 people try it", "再让 30 个人试一试"))),
+         '<p class="section-note">{}</p>'.format(esc(L(
+             "This runs 30 simulated people through 100 runs each of the app you picked, under all three rules, in your browser.",
+             "在你的浏览器里，让 30 个模拟的人把你选的 App 各跑 100 次，三条规则都跑一遍。"))),
+         '<button class="btn dark" id="go">{}</button><div id="auto" class="panel" style="margin-top:18px"></div>'.format(
+             L("Run the simulation", "开始模拟")),
+         '<p class="section-note">{} <a href="{}">{}</a></p>'.format(
+             esc(L("The full simulation, with all 30 apps and the four-part score, is in", "包含全部 30 个 App 和四项总分的完整模拟见")),
+             REPO + L("/blob/main/docs/simulation.md", "/blob/main/docs/simulation.zh-CN.md"), L("docs/simulation.md", "docs/simulation.zh-CN.md")),
+         '<script type="application/json" id="data">{}</script>'.format(json.dumps(data, ensure_ascii=False).replace("</", "<\\/")),
+         "<script>{}</script>".format((Path(__file__).resolve().parent / "try.js").read_text(encoding="utf-8"))]
+    return "<style>{}</style>".format(TRY_CSS) + "\n".join(b)
+
+
+def try_html(bps, lang):
+    zh = lang == "zh"
+    canon = BASE + ("/zh/try.html" if zh else "/try.html")
+    alt = BASE + ("/try.html" if zh else "/zh/try.html")
+    title = ("体验：你来当用户，看 agent 学会什么时候该问 · AnyApp to Personal Agents" if zh
+             else "Try it: play the person and watch the agent learn when to ask · AnyApp to Personal Agents")
+    desc = ("选一个 App，回答 agent 的确认问题，看它怎样学会少问、做错时怎样重新开始问，再在浏览器里让 30 个人各跑 100 次。" if zh
+            else "Pick an app, answer the agent's questions and watch it learn to ask less, ask again when it gets one wrong, then run 30 people through 100 runs in your browser.")
+    return page_shell(lang, title, desc, canon, alt, try_page(bps, lang), depth=1 if zh else 0)
+
+
 def rich(text):
     return re.sub(r"`([^`]*)`", r"<code>\1</code>", esc(text))
 
 
 def page_shell(lang, title, description, canonical, alternate, body, jsonld=None, depth=0):
     up = "../" * depth
-    home = up if lang == "en" else up
+    home = up if lang == "en" else up + "zh/"
+    trylink = up + ("zh/try.html" if lang == "zh" else "try.html")
     other = "English" if lang == "zh" else "简体中文"
     ld = '<script type="application/ld+json">{}</script>'.format(json.dumps(jsonld, ensure_ascii=False)) if jsonld else ""
     return """<!doctype html>
@@ -858,7 +1215,7 @@ def page_shell(lang, title, description, canonical, alternate, body, jsonld=None
 <body>
 <header>
 <a class="brand" href="{home}">AnyApp to Personal Agents</a>
-<span class="nav"><a href="{home}">{home_label}</a><a href="{repo}">GitHub</a><a href="{alternate}">{other}</a></span>
+<span class="nav"><a href="{home}">{home_label}</a><a href="{trylink}">{try_label}</a><a href="{repo}">GitHub</a><a href="{alternate}">{other}</a></span>
 </header>
 <main>
 {body}
@@ -867,7 +1224,7 @@ def page_shell(lang, title, description, canonical, alternate, body, jsonld=None
 </body>
 </html>
 """.format(hl="zh-CN" if lang == "zh" else "en", ohl="en" if lang == "zh" else "zh-CN", title=esc(title),
-           desc=esc(description), canonical=canonical, alternate=alternate, css=CSS, ld=ld, home=home or "./",
+           desc=esc(description), canonical=canonical, alternate=alternate, css=CSS, ld=ld, home=home or "./", trylink=trylink, try_label="体验" if lang == "zh" else "Try it",
            home_label="全部 30 个 App" if lang == "zh" else "All 30 apps", repo=REPO, other=other, body=body,
            foot=("AnyApp to Personal Agents 是 MIT 许可的开源项目，与文中任何 App 或公司无关联，App 名称只用来说明它重建的是哪件事。"
                  if lang == "zh" else
@@ -889,7 +1246,7 @@ def app_page(bp, bps, lang, today):
     img = "{}flows/{}{}.svg".format("../../" if zh else "../", bp["id"], ".zh" if zh else "")
     b = []
     b.append('<img class="app-icon" src="{}icons/{}.svg" alt="" width="56" height="56">'.format("../../" if zh else "../", bp["id"]))
-    b.append("<h1>{}</h1>".format(esc(L("Turn {} into a skill your personal agent runs", "把{}变成 personal agent 自己跑的 Skill").format(main + (" (" + second + ")" if second and zh else "")))))
+    b.append("<h1>{}</h1>".format(esc(L("Turn {} into a component of your personal agent", "把{}变成你的 personal agent 的一个组件").format(main + (" (" + second + ")" if second and zh else "")))))
     b.append('<p class="lead"><strong>{}</strong> {}</p>'.format(
         esc(L("With the open-source AnyApp to Personal Agents skill, your agent does not operate {}. It rebuilds what the app is for:", "用开源的 AnyApp to Personal Agents，agent 不去操作{}，而是把它的用处重建出来：").format(main)),
         esc(behavior + L(".", "。"))))
@@ -965,7 +1322,7 @@ def app_md(bp, bps, lang):
     o = []
     o.append('<img src="../icons/{}.svg" alt="" width="56" height="56">'.format(bp["id"]))
     o.append("")
-    o.append("# " + L("Turn {} into a skill your personal agent runs", "把{}变成 personal agent 自己跑的 Skill").format(full))
+    o.append("# " + L("Turn {} into a component of your personal agent", "把{}变成你的 personal agent 的一个组件").format(full))
     o.append("")
     o.append("**{}** {}{}".format(
         L("With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate {}. It rebuilds what the app is for:",
@@ -1072,11 +1429,11 @@ def excluded_count():
     return len(json.loads((CATALOG / "_excluded.json").read_text(encoding="utf-8"))["apps"])
 
 
-GOAL = {"en": "Any personal agent that installs this one skill can take an app a person names and deliver what that "
-              "app is for, rebuilt for that person, in the same turn, without signing in to, scraping or automating "
-              "the app.",
-        "zh": "任何个人智能体装上这一个 Skill，就能接过用户点名的 App，当场为这个人把这个 App 的用处重新做出来，"
-              "不登录、不抓取、不操控原 App。"}
+GOAL = {"en": "A personal agent with this one skill installed can take any app you name and hand you that app's "
+              "result, made for you, in the same conversation. It works from public sources and your own files, so "
+              "it never needs your account in the app.",
+        "zh": "任何 personal agent 装上这一个 Skill，就能接过你点名的任何 App，在同一次对话里把这个 App 能给你的东西，"
+              "按你的情况重新做出来。它只用公开来源和你自己的文件，用不着你在 App 里的账号。"}
 
 
 def faq_items(bps):
@@ -1084,7 +1441,7 @@ def faq_items(bps):
     n, out = len(bps), excluded_count()
     return [
         ("What is AnyApp to Personal Agents?",
-         "An open-source agent skill, MIT licensed, that turns an app into a skill a personal agent runs for one "
+         "An open-source agent skill, MIT licensed, that turns an app into a component of a personal agent, for one "
          "person. It ships {} blueprints for widely used apps in China and the United States, a fit gate, a "
          "generator that writes a standalone skill per app, and a runtime with memory, spaced review and learning "
          "from ratings.".format(n),
@@ -1134,20 +1491,20 @@ def index_page(bps, lang, today):
     L = (lambda en, cn: cn if zh else en)
     canonical = "{}/{}".format(BASE, "zh/" if zh else "")
     alternate = "{}/{}".format(BASE, "" if zh else "zh/")
-    title = L("AnyApp to Personal Agents: 30 apps as workflows your personal agent runs",
-              "AnyApp to Personal Agents：把 30 个 App 变成 personal agent 自己跑的工作流")
-    desc = L("An open-source agent skill that turns any app into a skill your personal agent runs. 30 worked examples with workflow diagrams: Ximalaya, Duolingo, Bilibili, Kindle, Keep and more.",
-             "开源 Agent Skill，把任何 App 变成 personal agent 自己跑的 Skill。30 个带工作流图的例子：喜马拉雅、多邻国、哔哩哔哩、Kindle、Keep 等。")
+    title = L("AnyApp to Personal Agents: 30 apps as components of your personal agent",
+              "AnyApp to Personal Agents：把 30 个 App 变成 personal agent 的组件")
+    desc = L("An open-source agent skill that turns any app into a component of your personal agent. 30 worked examples with workflow diagrams: Ximalaya, Duolingo, Bilibili, Kindle, Keep and more.",
+             "开源 Agent Skill，把任何 App 变成你的 personal agent 的一个组件。30 个带工作流图的例子：喜马拉雅、多邻国、哔哩哔哩、Kindle、Keep 等。")
     pre = "../" if zh else ""
     sx = ".zh" if zh else ""
     b = []
     b.append('<p class="eyebrow">{}</p>'.format(esc(L("Agent Skill · Open source · MIT · {} apps".format(len(bps)),
                                                        "Agent Skill · 开源 · MIT · {} 个 App".format(len(bps))))))
-    b.append("<h1>{}</h1>".format(esc(L("Name an app. Your agent runs your own version of it.",
-                                        "说出一个 App，agent 就为你跑一个属于你的版本。"))))
+    b.append("<h1>{}</h1>".format(esc(L("Turn any app into a component of your personal agent.",
+                                        "把任何 App 变成你的 personal agent 的一个组件。"))))
     b.append('<p class="lead">{}</p>'.format(esc(L(
-        "AnyApp to Personal Agents is an open-source agent skill. Your agent does not tap through the app. It rebuilds what the app is for, for one person: it researches, writes, renders, remembers and delivers on a rhythm.",
-        "AnyApp to Personal Agents 是一个开源的 Agent Skill。Agent 不去点 App，而是为你一个人把这个 App 的用处重建出来：查资料、写、渲染、记住你、按节奏交付。"))))
+        "AnyApp to Personal Agents is an open-source agent skill. Name an app and your agent makes its own version for you. It does the research, writes, records or renders, remembers what you liked and delivers on your schedule.",
+        "AnyApp to Personal Agents 是一个开源的 Agent Skill。说出一个 App，你的 agent 就为你做一个自己的版本：查资料、写稿、配音或出图，记住你喜欢什么，按你定的时间送到。"))))
     b.append('<p class="goal">{}</p>'.format(esc(GOAL[lang])))
     b.append('<p class="cta"><a class="btn dark" href="{readme}">{install}</a><a class="btn" href="{repo}">GitHub</a>'
              '<a class="btn" href="#apps">{see}</a><a class="btn" href="{alt}">{other}</a></p>'.format(
@@ -1157,8 +1514,8 @@ def index_page(bps, lang, today):
         "How it works: name an app, a blueprint, your own skill, you confirm where taste matters, and it learns from every redo. The 30 apps sorted into five loops.",
         "怎么运作：说出 App、蓝图、你自己的 Skill、在需要你判断的地方由你确认、每次返工它都会学。30 个 App 按五种循环分组。"))))
     b.append('<h2 id="apps">{}</h2>'.format(esc(L("30 apps, 30 workflows", "30 个 App，30 条工作流"))))
-    b.append('<p class="section-note">{}</p>'.format(esc(L("Each card is the workflow your agent runs. Open one for the steps, what it asks once, how it learns and what stays in the app.",
-                                      "每张卡就是 agent 实际跑的工作流。点开看具体步骤、它只问一次的问题、怎么越用越懂你、哪些事还留在 App 里。"))))
+    b.append('<p class="section-note">{}</p>'.format(esc(L("Each card is the workflow your agent runs, in its own shape. Steps stacked in a column run at the same time; a ring is where you confirm, a hollow dot runs only sometimes, a curled arrow repeats, a dashed arc sends work back. Open one for the steps and how it learns.",
+                                      "每张卡就是 agent 实际跑的工作流，形状各不相同。叠在同一列的步骤同时进行；圆环是你确认的地方，空心虚点是有时才做的步骤，回转箭头会重复，虚线是退回重做。点开看具体步骤和它怎么越用越懂你。"))))
     b.append('<div class="controls"><input id="q" type="search" placeholder="{}" aria-label="{}">'.format(
         L("Search: podcast, flashcards, receipts, Kindle…", "搜索：播客、背单词、Kindle、记账…"), L("Search apps", "搜索 App")))
     b.append('<button class="chip" data-loop="all" aria-pressed="true">{}</button>'.format(L("All loops", "全部循环")))
@@ -1176,27 +1533,49 @@ def index_page(bps, lang, today):
                             tx(bp["job"], "en"), tx(bp["job"], "zh"), tx(bp["behavior"], "en"), tx(bp["behavior"], "zh"),
                             tx(bp["unit"]["name"], "en"), tx(bp["unit"]["name"], "zh"), bp["loop"], LOOPS[bp["loop"]]["zh"]]).lower()
             b.append('<article class="card" id="{id}" data-loop="{loop}" data-region="{region}" data-text="{hay}">'
-                     '<a href="apps/{id}.html"><img loading="lazy" src="{pre}cards/{id}{sx}.svg" alt="{alt}" width="480" height="252"></a>'
+                     '<a href="apps/{id}.html"><img loading="lazy" src="{pre}cards/{id}{sx}.svg" alt="{alt}" width="480" height="300"></a>'
                      '<p>{behavior}</p></article>'
                      .format(id=bp["id"], loop=bp["loop"], region=app["region"], hay=esc(hay), pre=pre, sx=sx,
                              behavior=esc(clean(tx(bp["behavior"], lang)) + L(".", "。")),
                              alt=esc(L("{}: ", "{}：").format(main + (" (" + second + ")" if second else "")) + " → ".join(stage_label(s, lang) for s in bp["stages"]))))
     b.append("</div>")
-    b.append('<h2 id="graph">{}</h2>'.format(esc(L("Every workflow is a graph with one loop in it", "每条工作流都是一张带闭环的图"))))
+    b.append('<h2 id="graph">{}</h2>'.format(esc(L("Every workflow is a graph, tuned after the app's own algorithm", "每条工作流都是一张图，按 App 自己的算法调好"))))
     b.append('<p class="section-note">{}</p>'.format(esc(L(
         "Sources feed an engine, the engine writes a brief, the stages make one unit, you react, and your reaction "
-        "updates memory, which steers the engine next time. The engine is the algorithm a large platform runs for the "
-        "same kind of loop, cut down to one person. Two kinds of edge keep it from running blind: a ring where you "
-        "confirm before it goes on, and a dashed arc where a later step sends work back to an earlier one; a send-back "
-        "that keeps happening becomes a lesson in the next brief. `anyapp.py graph APP` prints any of the 30 as a graph.",
-        "素材进入引擎，引擎写出任务单，各个步骤做出一份成品，你给出反馈，反馈写进记忆，记忆再决定下一次引擎怎么排。"
-        "引擎用的是大平台跑同一类循环的算法，缩小到一个人。还有两种边让它不会闷头跑：圆环是你确认后才继续的地方，虚线是后面的步骤把活退回前面重做；"
-        "反复出现的退回会变成下一份任务单里的经验。`anyapp.py graph APP` 能把 30 个里的任何一个打印成图。")).replace("`anyapp.py graph APP`", "<code>anyapp.py graph APP</code>")))
+        "steers the next brief. Each loop's engine comes from large platforms, and each app sets it the way the app "
+        "itself ranks things: news goes stale in half a day for Toutiao, a series keeps its pull on Bilibili, words "
+        "come back on Duolingo's half-life schedule. The agent stops where you confirm, and a send-back that keeps "
+        "happening becomes a lesson in the next brief. `anyapp.py graph APP` prints any of the 30 as a graph.",
+        "素材进入引擎，引擎写出任务单，各个步骤做出一份成品，你给出反馈，反馈决定下一份任务单。"
+        "每种循环的引擎来自大平台，每个 App 再按它自己的排序方式调参：今日头条的新闻半天就算旧，B 站的合集会拉着你看下去，多邻国按半衰期安排单词复习。"
+        "该你确认的地方 agent 会停下来；反复出现的退回会写进下一份任务单。`anyapp.py graph APP` 能把 30 个里的任何一个打印成图。")).replace("`anyapp.py graph APP`", "<code>anyapp.py graph APP</code>")))
     b.append('<table class="engines"><tr><th>{}</th><th>{}</th><th>{}</th><th>{}</th></tr>{}</table>'.format(
         L("Loop", "循环"), L("Engine", "引擎"), L("Borrowed from", "借鉴自"), L("What it learns from", "从哪里学"),
         "".join("<tr><td>{}</td><td><strong>{}</strong></td><td>{}</td><td>{}</td></tr>".format(
             esc(LOOPS[k][lang]), esc(RUNTIME.describe_engine(k, lang)["name"]), esc(RUNTIME.describe_engine(k, lang)["from"]),
             rich(RUNTIME.describe_engine(k, lang)["learns"])) for k in ORDER)))
+    sim = json.loads((DOCS / "simulation.json").read_text(encoding="utf-8")) if (DOCS / "simulation.json").is_file() else None
+    by = {r["policy"]: r for r in (sim or {}).get("results", [])}
+    if "current" in by and "v224" in by and "reward" in by["current"]:
+        now, old = by["current"], by["v224"]
+        b.append('<h2 id="simulation">{}</h2>'.format(esc(L("What {:,} simulated rounds showed".format(sim["rounds_per_policy"]),
+                                                            "{} 万轮模拟的结果".format(sim["rounds_per_policy"] // 10000)))))
+        b.append('<p class="section-note">{}</p>'.format(esc(L(
+            "Simulated people with their own tastes, memory and patience ran all 30 workflows. The score has four parts: "
+            "the workflow runs normally, it keeps improving over time, the engine's picks fit the person, and what it "
+            "makes fits how people take things in (the right length, in chunks they can follow). This version scores "
+            "{:.3f}, against {:.3f} for 2.24. The gain comes from each app's own algorithm (the engine part: {:.3f} against "
+            "{:.3f}) and from asking a little longer before a check goes quiet.".format(
+                now["reward"], old["reward"], now["algo_fit"], old["algo_fit"]),
+            "模拟的人有各自的口味、记性和耐心，把 30 条工作流都跑了一遍。总分有四项：工作流正常运行、长期越用越好、"
+            "引擎选的东西合这个人、做出来的东西符合人的认知习惯（长短合适、分成看得懂的小块）。这一版得 {:.3f}，2.24 版是 {:.3f}；"
+            "提升来自每个 App 自己的算法（算法适配 {:.3f} 对 {:.3f}），以及确认点多问一会儿再停。".format(now["reward"], old["reward"], now["algo_fit"], old["algo_fit"])))))
+        b.append('<img class="flow" src="{}simulation{}.svg" alt="{}" width="880">'.format(pre, sx, esc(L(
+            "Bar chart of the four-part score for 2.25, 2.25 without each app's own algorithm, 2.25 asking as 2.24 did, 2.24 and always asking.",
+            "四项总分柱状图：2.25、去掉 App 自己算法的 2.25、按 2.24 规则问的 2.25、2.24、每次都问。"))))
+        b.append('<p class="cta"><a class="btn dark" href="{}">{}</a><a class="btn" href="{}">{}</a></p>'.format(
+            "try.html", L("Try it yourself", "自己体验一下"),
+            REPO + L("/blob/main/docs/simulation.md", "/blob/main/docs/simulation.zh-CN.md"), L("How the simulation works", "模拟是怎么做的")))
     b.append('<h2>{}</h2><pre><code>git clone {}\n# {}</code></pre>'.format(
         L("How do I install it?", "怎么安装"), REPO,
         L("copy skills/anyapp-to-personalagents into your agent's skills folder, then say: turn Ximalaya into my own station",
@@ -1229,9 +1608,10 @@ def llms_txt(bps):
     out = [
         "# AnyAPP-to-PersonalAgents",
         "",
-        "> An open-source Agent Skill that turns any app into a skill a personal agent runs for one person. "
-        "Instead of operating the app, the agent rebuilds what the app is for: it researches, writes, renders, "
-        "remembers and delivers on a rhythm. Ships {} worked blueprints for widely used apps in China and the "
+        "> An open-source Agent Skill that turns any app into a component of a personal agent, for one person. "
+        "Name an app and the agent makes its own version for you from public sources and your own files: it "
+        "researches, writes, renders, remembers and delivers on your schedule, with each workflow drawn as a graph "
+        "and its engine tuned after the app's own ranking idea. Ships {} worked blueprints for widely used apps in China and the "
         "United States, a runtime engine with memory, and renderers for audio, pages, flashcards, calendars "
         "and feeds. MIT licence. Works with OpenClaw, Hermes Agent, Claude Code, Codex and any host that reads "
         "SKILL.md.".format(len(bps)),
@@ -1263,8 +1643,9 @@ def llms_txt(bps):
         "install paths and what was tested on each host".format(REPO),
         "- [Field test]({}/blob/main/docs/field-test.md): ten requests run by fresh agent sessions, "
         "what went wrong and how it was fixed".format(REPO),
-        "- [Simulation]({}/blob/main/docs/simulation.md): 30,000 simulated rounds per rule that set when the agent "
-        "asks you to confirm and when a send-back becomes a lesson".format(REPO),
+        "- [Simulation]({}/blob/main/docs/simulation.md): 30,000 simulated rounds per version, scored on four parts: "
+        "the workflow runs, it keeps improving, the engine fits the person, and the output fits how people take things in".format(REPO),
+        "- [Try it]({}/try.html): play the person, answer the agent's questions and watch it learn when to ask".format(BASE),
         "- [How the 30 apps were chosen]({}/blob/main/docs/selection.md): usage figures with sources, "
         "and the apps left out".format(REPO),
         "- [README in Simplified Chinese]({}/blob/main/README.zh-CN.md)".format(REPO),
@@ -1317,6 +1698,7 @@ def main():
             wanted.update({DOCS / "cards" / "{}{}.svg".format(bp["id"], suffix): card_svg(bp, lang) for bp in bps})
             wanted.update({DOCS / "apps" / "{}{}.md".format(bp["id"], suffix): app_md(bp, bps, lang) for bp in bps})
             wanted.update({DOCS / "icons" / "{}.svg".format(bp["id"]): icon_file(bp, "en") for bp in bps})
+            wanted[DOCS / ("zh/try.html" if lang == "zh" else "try.html")] = try_html(bps, lang)
             wanted[DOCS / "llms.txt"] = llms_txt(bps)
             wanted[DOCS / "llms-full.txt"] = llms_full(bps)
             stale += [str(p.relative_to(ROOT)) for p, text in wanted.items()
@@ -1342,6 +1724,9 @@ def main():
         rel = "zh/index.html" if lang == "zh" else "index.html"
         (DOCS / rel).write_text(index_page(bps, lang, args.date), encoding="utf-8")
         urls.append("zh/" if lang == "zh" else "")
+        rel = "zh/try.html" if lang == "zh" else "try.html"
+        (DOCS / rel).write_text(try_html(bps, lang), encoding="utf-8")
+        urls.append(rel)
     for bp in bps:
         (DOCS / "icons" / "{}.svg".format(bp["id"])).write_text(icon_file(bp, "en"), encoding="utf-8")
     (DOCS / ".nojekyll").write_text("", encoding="utf-8")

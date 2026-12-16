@@ -57,11 +57,11 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <body>
 <header>
 <a class="brand" href="../">AnyApp to Personal Agents</a>
-<span class="nav"><a href="../">All 30 apps</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/kindle.html">简体中文</a></span>
+<span class="nav"><a href="../">All 30 apps</a><a href="../try.html">Try it</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/kindle.html">简体中文</a></span>
 </header>
 <main>
 <img class="app-icon" src="../icons/kindle.svg" alt="" width="56" height="56">
-<h1>Turn Kindle into a skill your personal agent runs</h1>
+<h1>Turn Kindle into a component of your personal agent</h1>
 <p class="lead"><strong>With the open-source AnyApp to Personal Agents skill, your agent does not operate Kindle. It rebuilds what the app is for:</strong> Turns your Kindle highlights into book notes and a review habit: it sorts each book&#x27;s highlights into themes, writes the notes, makes a card for every idea worth keeping and brings each card back at spaced intervals.</p>
 <p><span class="tag">Coach loop</span><span class="tag">United States</span><span class="tag">cards</span></p>
 <img class="flow" src="../flows/kindle.svg" alt="Workflow diagram for Kindle" width="1000">
@@ -73,6 +73,7 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <ol class="steps">
 <li><strong>Intake</strong> <small>(files)</small> Read <code>My Clippings.txt</code> or the saved export and split it into entries: book, author, location, date, text, and whether it is a highlight or the person&#x27;s own note. Drop exact duplicates and the shorter of two overlapping highlights, and say how many entries each book has.</li>
 <li><strong>Notes</strong> For the chosen book, group the highlights into three to six themes and write the notes: each theme in one sentence of your own, then the highlights that carry it with their locations and any note the person wrote. <code>kit.py page --in notes.md --out notes.html</code> renders them.<br><small class="mark"><strong>You confirm</strong>: Which highlights become cards?</small></li>
+<li><strong>Digest</strong> <code>kit.py page --in notes.md --out book.html</code> turns the themes into a one-page book note the person can keep, with each highlight&#x27;s location.</li>
 <li><strong>Cards</strong> Pick the ideas worth keeping, at most <code>cards_per_book</code> from the profile, and write each as a question on the front and a two-sentence answer in your own words on the back, ending with the location and tagged with the book. Save them as <code>cards.tsv</code> (front, back, tag), run <code>app.py card import cards.tsv --max-words 40</code>, and fix any card it lists as a repeat, missing a side or too long, and <code>kit.py deck --in cards.tsv --out deck</code> if the person wants them in Anki.</li>
 <li><strong>Plan</strong> <code>app.py plan</code> returns the cards due today and the new ones that fit. Put due cards first and mix the books, so two cards from the same book do not follow each other.</li>
 <li><strong>Session</strong> Ask one card at a time and wait for the answer in the person&#x27;s own words. Show the back, say in one line what was missing, then <code>app.py grade CARD again|hard|good|easy</code>.<br><small class="mark"><strong>Goes back to Cards</strong>: A card is ambiguous</small></li>

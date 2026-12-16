@@ -56,12 +56,12 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 </head>
 <body>
 <header>
-<a class="brand" href="../../">AnyApp to Personal Agents</a>
-<span class="nav"><a href="../../">全部 30 个 App</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/camscanner.html">English</a></span>
+<a class="brand" href="../../zh/">AnyApp to Personal Agents</a>
+<span class="nav"><a href="../../zh/">全部 30 个 App</a><a href="../../zh/try.html">体验</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/camscanner.html">English</a></span>
 </header>
 <main>
 <img class="app-icon" src="../../icons/camscanner.svg" alt="" width="56" height="56">
-<h1>把扫描全能王 (CamScanner)变成 personal agent 自己跑的 Skill</h1>
+<h1>把扫描全能王 (CamScanner)变成你的 personal agent 的一个组件</h1>
 <p class="lead"><strong>用开源的 AnyApp to Personal Agents，agent 不去操作扫描全能王，而是把它的用处重建出来：</strong> 把一文件夹的扫描件和拍下来的纸质材料，整理成有名字、有日期、搜得到的文件，再给一张表说明每份里有什么：谁发的、金额多少、哪个日期要紧。</p>
 <p><span class="tag">工作室循环</span><span class="tag">中国</span><span class="tag">file</span></p>
 <img class="flow" src="../../flows/camscanner.zh.svg" alt="扫描全能王 的工作流图" width="1000">
@@ -72,10 +72,11 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <h2>具体分哪几步</h2>
 <ol class="steps">
 <li><strong>收材料</strong> <small>(files)</small> <code>app.py job new --input 文件...</code> 开一单，并给每个文件记下校验值。原件绝不修改、绝不删除。</li>
-<li><strong>读原文</strong> <small>(vision)</small> 逐页读：自己看图，或者跑 OCR。记下文件类型、发件方、日期、金额和编号，并注明出自第几页。<br><small>没有 <code>vision</code>: 如果 <code>kit.py caps</code> 显示有本地 OCR（tesseract）就用它。两样都没有时，只按文件名和日期整理，并列出还需要人看一眼的文件。</small></li>
+<li><strong>读原文</strong> <small>(vision)</small> 逐页读：自己看图，或者跑 OCR。记下文件类型、发件方、日期、金额和编号，并注明出自第几页。<br><small>没有 <code>vision</code>: 如果 <code>kit.py caps</code> 显示有本地 OCR（tesseract）就用它。两样都没有时，只按文件名和日期整理，并列出还需要人看一眼的文件。</small><br><small class="mark"><strong>重复，最多 2 轮</strong>：直到每页都有类型和日期</small></li>
+<li><strong>分类</strong> 把文件按年份和类型分组，给每份拟一个名字，格式是「年-月-日 发件方 类型」。这就是文件夹方案。</li>
 <li><strong>归档</strong> 按约定的名字把每份文件复制到输出文件夹，按年份和类别分组。拍成好几页的文件合成一个 PDF：<code>kit.py pdf --images 第1页 第2页 ... --out 文件名.pdf</code>，按阅读顺序给页。<br><small class="mark"><strong>每次先问你</strong>：改名或移动之前，确认归档方案</small></li>
 <li><strong>建索引</strong> 写一份 <code>index.csv</code>，每份文件一行：新文件名、类型、发件方、日期、金额、编号、原文件。再用 <code>kit.py page</code> 出一页，列出哪些需要处理、什么时候到期。</li>
-<li><strong>核对</strong> <code>app.py job done 单号 --output ... --index index.csv</code> 会核对每个输入文件在索引的「原文件」一列里恰好出现一次、新文件名没有重复；把它列出的问题改掉后再跑一遍。随机抽三份重读，把每个字段和原页对一遍。<br><small class="mark"><strong>退回「读原文」</strong>：合计对不上</small></li>
+<li><strong>核对</strong> <code>app.py job done 单号 --output ... --index index.csv</code> 会核对每个输入文件在索引的「原文件」一列里恰好出现一次、新文件名没有重复；把它列出的问题改掉后再跑一遍。随机抽三份重读，把每个字段和原页对一遍。<br><small class="mark"><strong>退回「读原文」</strong>：金额对不上</small><br><small class="mark"><strong>退回「分类」</strong>：有文件放错了文件夹</small></li>
 <li><strong>交付</strong> 汇报归档了多少份、哪些没读出来、最先要处理的是什么。再 <code>app.py log</code>。</li>
 </ol>
 <h2>它只问一次的问题</h2><ul><li>扫描件在哪个文件夹？整理好的放到哪里？</li><li>文件怎么命名？默认是「日期 发件方 文件类型」。</li><li>你最常要查的是什么：金额、截止日期、保单号，还是姓名？</li></ul>

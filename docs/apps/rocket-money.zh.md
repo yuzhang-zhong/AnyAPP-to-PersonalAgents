@@ -1,6 +1,6 @@
 <img src="../icons/rocket-money.svg" alt="" width="56" height="56">
 
-# 把Rocket Money变成 personal agent 自己跑的 Skill
+# 把Rocket Money变成你的 personal agent 的一个组件
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作Rocket Money，而是把它的用处重建出来：** 读你自己导出的银行或信用卡 CSV，找出所有周期性扣款，列出每项订阅的下次扣款日和一年要花多少，每月再写一份对照目标的支出回顾。
 
@@ -27,6 +27,7 @@
 5. **退订指引** (`web`) 用户想停掉的订阅，逐个查清商家接受哪种取消方式，起草取消信或列出步骤。什么都不要发出去。
    - 没有 `web`： 起草一封写明扣款日期和金额的普通取消信，并说明没能核实该商家的具体取消步骤。
    - **每次先问你**：退订由你来做，我只写步骤
+   - **有时才做**：用户标了要退订的订阅
 6. **交付** 发出回顾和草稿，说明哪些行没能归类，再 `app.py log`，然后请用户打 1 到 5 分。
 
 ## 它只问一次的问题

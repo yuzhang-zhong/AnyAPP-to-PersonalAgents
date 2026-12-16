@@ -7,7 +7,7 @@
     {
       "name": "anyapp-to-personalagents",
       "source": "./",
-      "description": "Turn any app into a skill your personal agent runs for you: it rebuilds what the app is for, for one person, instead of operating the app.",
+      "description": "Turn any app into a component of your personal agent: it rebuilds what the app is for, for one person, instead of operating the app.",
       "homepage": "https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents",
       "repository": "https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents",
       "license": "MIT",

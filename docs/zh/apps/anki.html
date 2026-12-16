@@ -56,12 +56,12 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 </head>
 <body>
 <header>
-<a class="brand" href="../../">AnyApp to Personal Agents</a>
-<span class="nav"><a href="../../">全部 30 个 App</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/anki.html">English</a></span>
+<a class="brand" href="../../zh/">AnyApp to Personal Agents</a>
+<span class="nav"><a href="../../zh/">全部 30 个 App</a><a href="../../zh/try.html">体验</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/anki.html">English</a></span>
 </header>
 <main>
 <img class="app-icon" src="../../icons/anki.svg" alt="" width="56" height="56">
-<h1>把Anki变成 personal agent 自己跑的 Skill</h1>
+<h1>把Anki变成你的 personal agent 的一个组件</h1>
 <p class="lead"><strong>用开源的 AnyApp to Personal Agents，agent 不去操作Anki，而是把它的用处重建出来：</strong> 把任何一份资料变成一副你真能背完的卡片：从一章书或一个 PDF 里做出 20 到 40 张一卡一个知识点的卡片，每张都对照原文核对过，每天在对话里复习，还能导出成 Anki 可以导入的文件。用 Anki 的人把卡片导进去；不用的人，由智能体陪你复习。</p>
 <p><span class="tag">教练循环</span><span class="tag">全球</span><span class="tag">text</span></p>
 <img class="flow" src="../../flows/anki.zh.svg" alt="Anki 的工作流图" width="1000">
@@ -74,8 +74,8 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <li><strong>列提纲</strong> <small>(files)</small> 读完资料，按用户的目的列出 20 到 40 个值得记住的事实、定义、步骤和容易混淆的区别，每条注明页码或小节。把清单给用户看，请用户划掉已经会的。<br><small>没有 <code>files</code>: 请用户把正文一节一节贴进对话，出处用小节标题代替页码。</small><br><small class="mark"><strong>你来确认</strong>：这副卡片的范围对吗？</small></li>
 <li><strong>做卡片</strong> 每条写成一张卡：正面的问题只有一个答案，背面不超过 40 个汉字或 25 个英文词，超过三项的列表拆成几张。存成 <code>new-cards.json</code>，里面是一个列表，每项有 front、back、tag（这副卡片的名称）和 source（书名、小节和页码），用 <code>app.py card import new-cards.json --max-words 25</code> 导入，它会列出重复的卡、缺正面或背面的行，以及背面太长的卡；开始复习前把这些缩短或拆开；之后要补单张卡片，用 <code>app.py card add --front &quot;...&quot; --back &quot;...&quot; --tag 名称 --source &quot;书名 第12页&quot;</code>。</li>
 <li><strong>查证</strong> 把每张卡放回它出自的那段原文旁边再读一遍。答案在原文里找不到的、问题有两种答法的、和别的卡重复的，改掉或删掉。<br><small class="mark"><strong>退回「做卡片」</strong>：卡片和原文对不上</small></li>
-<li><strong>练一轮</strong> <code>app.py plan</code> 给出今天到期的卡和可以新学的卡。一次只出一张的正面，等用户回答，再给背面，用 <code>app.py grade 卡片号 again|hard|good|easy</code> 记录；同一张卡错了两次，就先改写或拆开，再让它回来。</li>
-<li><strong>导出</strong> 用 Anki 的人：从状态文件夹的 <code>cards.json</code> 里把这副卡片（带它的标签的那些）抄到 <code>名称.json</code>，运行 <code>kit.py deck --in 名称.json --out 名称</code>，得到可以在 Anki 里用「文件 &gt; 导入」导入的 <code>名称.tsv</code> 和一份可打印的 <code>名称.html</code>。导入之后问清楚以后在 Anki 里复习还是继续在对话里复习，免得同一张卡两边都背。</li>
+<li><strong>练一轮</strong> <code>app.py plan</code> 给出今天到期的卡和可以新学的卡。一次只出一张的正面，等用户回答，再给背面，用 <code>app.py grade 卡片号 again|hard|good|easy</code> 记录；同一张卡错了两次，就先改写或拆开，再让它回来。<br><small class="mark"><strong>重复，最多 4 轮</strong>：直到没有到期的卡片或者时间到了</small></li>
+<li><strong>导出</strong> 用 Anki 的人：从状态文件夹的 <code>cards.json</code> 里把这副卡片（带它的标签的那些）抄到 <code>名称.json</code>，运行 <code>kit.py deck --in 名称.json --out 名称</code>，得到可以在 Anki 里用「文件 &gt; 导入」导入的 <code>名称.tsv</code> 和一份可打印的 <code>名称.html</code>。导入之后问清楚以后在 Anki 里复习还是继续在对话里复习，免得同一张卡两边都背。<br><small class="mark"><strong>有时才做</strong>：用户在用 Anki</small></li>
 <li><strong>收尾</strong> 说清楚今天复习了几张、错了哪几张、明天有几张到期、这副卡片还有几张没学过。用 <code>app.py log</code> 记录这次复习，带上 <code>--tag deck=名称</code>。</li>
 </ol>
 <h2>它只问一次的问题</h2><ul><li>要背哪份资料或哪一章？是为了考试、工作，还是单纯感兴趣？</li><li>有没有一个必须记住的截止日期？</li><li>你平时用 Anki 吗？用的话我导出卡片给你导入，不用的话就在这里陪你复习。</li><li>每天能拿出几分钟，什么时间复习？</li></ul>

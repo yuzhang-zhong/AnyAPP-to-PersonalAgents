@@ -1,12 +1,12 @@
 <img src="../icons/zhihu.svg" alt="" width="56" height="56">
 
-# Turn Zhihu into a skill your personal agent runs
+# Turn Zhihu into a component of your personal agent
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Zhihu. It rebuilds what the app is for:** Convenes a roundtable on one hard question: three or four named positions, each with its best evidence, a map of where they disagree and why, and what would change the answer.
 
 [简体中文](zhihu.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `guide` · Blueprint: `catalog/zhihu.json`
 
-![Workflow for Zhihu: Clarify → Research → Write → Check → Deliver](../flows/zhihu.svg)
+![Workflow for Zhihu: Clarify → Research → Steelman → Write → Check → Deliver](../flows/zhihu.svg)
 
 ## What job does it do for you?
 
@@ -23,10 +23,13 @@ Understand a hard question by reading how informed people answer it and where th
    - **You confirm**: Is this the question you mean?
 2. **Research** (`web`) Find three or four positions that informed people actually hold, including the one you find least convincing. For each, note who holds it, its best evidence and its weakest point, with sources. Keep them in `roundtable.json`: `question`, `kind` (fact, forecast or values), and for each position `name`, `holders`, `claim`, `evidence` (each with `text` and a `source` with `title`, `url` and `opened: true` once you have read it) and `weakest`.
    - Without `web`: Lay out the positions from what you know, name them by school of thought instead of by person, and open by saying no sources were checked for this answer.
-3. **Write** Write the answer: the short version in three sentences, then each position stated as its holders would state it, then the disagreement map that says whether each dispute is about facts, forecasts or values, then what evidence would change the answer. Add a recommendation only if the person asked for one. Put the short version in `short`, each dispute in `disputes` (`about`, `between` with two or more position names, `kind`), the evidence that would change the answer in `would_change`, any recommendation in `recommendation` and your own view, if any, in `own_view`. Then run `kit.py roundtable --in roundtable.json --out answer.md`, adding `--recommend` when they asked for one, `--no-web` when nothing could be checked, and `--min-words`/`--max-words` from the brief.
-4. **Check** Test each position: would someone who holds it accept this wording? Remove any source you did not open, and any sentence that settles a value dispute by assertion. `kit.py roundtable` lists as problems fewer than three or more than four positions, a position with no holder, claim, evidence, opened source or weakest point, a source marked unopened, a dispute with no kind or naming an unknown position, an empty `would_change`, a short version over three sentences, and a recommendation nobody asked for. Under `review` it lists positions much thinner than the fullest one and words such as obviously that settle a point by assertion; fix each and run it again.
+3. **Steelman** (`web`) Take the position you find least convincing and find its strongest case: the best source its holders cite and the fact that would change your mind.
+   - Without `web`: Work from what the person gave you and say in the delivery that nothing was checked online.
+4. **Write** Write the answer: the short version in three sentences, then each position stated as its holders would state it, then the disagreement map that says whether each dispute is about facts, forecasts or values, then what evidence would change the answer. Add a recommendation only if the person asked for one. Put the short version in `short`, each dispute in `disputes` (`about`, `between` with two or more position names, `kind`), the evidence that would change the answer in `would_change`, any recommendation in `recommendation` and your own view, if any, in `own_view`. Then run `kit.py roundtable --in roundtable.json --out answer.md`, adding `--recommend` when they asked for one, `--no-web` when nothing could be checked, and `--min-words`/`--max-words` from the brief.
+5. **Check** Test each position: would someone who holds it accept this wording? Remove any source you did not open, and any sentence that settles a value dispute by assertion. `kit.py roundtable` lists as problems fewer than three or more than four positions, a position with no holder, claim, evidence, opened source or weakest point, a source marked unopened, a dispute with no kind or naming an unknown position, an empty `would_change`, a short version over three sentences, and a recommendation nobody asked for. Under `review` it lists positions much thinner than the fullest one and words such as obviously that settle a point by assertion; fix each and run it again.
    - **Goes back to Research**: A position has no source
-5. **Deliver** `kit.py page --in answer.md --out answer.html`, send it with the short version in the message. `app.py log` with `--tag domain=...` and ask for a 1-5 rating and which position they want pushed further.
+   - **Goes back to Clarify**: It is really two questions
+6. **Deliver** `kit.py page --in answer.md --out answer.html`, send it with the short version in the message. `app.py log` with `--tag domain=...` and ask for a 1-5 rating and which position they want pushed further.
 
 ## What does it ask you, once?
 

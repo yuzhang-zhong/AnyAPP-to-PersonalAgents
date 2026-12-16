@@ -1,14 +1,14 @@
 # AnyAPP-to-PersonalAgents
 
-> An open-source Agent Skill that turns any app into a skill a personal agent runs for one person. Instead of operating the app, the agent rebuilds what the app is for: it researches, writes, renders, remembers and delivers on a rhythm. Ships 30 worked blueprints for widely used apps in China and the United States, a runtime engine with memory, and renderers for audio, pages, flashcards, calendars and feeds. MIT licence. Works with OpenClaw, Hermes Agent, Claude Code, Codex and any host that reads SKILL.md.
+> An open-source Agent Skill that turns any app into a component of a personal agent, for one person. Name an app and the agent makes its own version for you from public sources and your own files: it researches, writes, renders, remembers and delivers on your schedule, with each workflow drawn as a graph and its engine tuned after the app's own ranking idea. Ships 30 worked blueprints for widely used apps in China and the United States, a runtime engine with memory, and renderers for audio, pages, flashcards, calendars and feeds. MIT licence. Works with OpenClaw, Hermes Agent, Claude Code, Codex and any host that reads SKILL.md.
 
 An app is treated as a loop, not a screen. Five loops cover the catalog: feed, coach, studio, ledger and guide. A fit gate decides first whether an app should be rebuilt, kept as a companion, reached through its own connector, or left alone because its value is other people.
 
-Core goal: Any personal agent that installs this one skill can take an app a person names and deliver what that app is for, rebuilt for that person, in the same turn, without signing in to, scraping or automating the app.
+Core goal: A personal agent with this one skill installed can take any app you name and hand you that app's result, made for you, in the same conversation. It works from public sources and your own files, so it never needs your account in the app.
 
 ## Key facts
 
-- Version 2.24.0, MIT licence, Python 3.9 or later with the standard library only
+- Version 2.25.0, MIT licence, Python 3.9 or later with the standard library only
 - 30 blueprints: 15 from China, 15 from the United States and the rest of the world
 - 39 apps left out with a reason and a source: network-bound ones such as WeChat, and apps with an official MCP server or connector
 - Loaded on OpenClaw 2026.12.12 and Hermes Agent 0.19.0; follows the Claude Code and Codex skill layouts
@@ -21,7 +21,8 @@ Core goal: Any personal agent that installs this one skill can take an app a per
 - [Blueprint reference](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/main/skills/anyapp-to-personalagents/references/blueprint.md): the schema, capabilities and renderers
 - [Hosts](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/main/skills/anyapp-to-personalagents/references/hosts.md): install paths and what was tested on each host
 - [Field test](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/main/docs/field-test.md): ten requests run by fresh agent sessions, what went wrong and how it was fixed
-- [Simulation](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/main/docs/simulation.md): 30,000 simulated rounds per rule that set when the agent asks you to confirm and when a send-back becomes a lesson
+- [Simulation](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/main/docs/simulation.md): 30,000 simulated rounds per version, scored on four parts: the workflow runs, it keeps improving, the engine fits the person, and the output fits how people take things in
+- [Try it](https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/try.html): play the person, answer the agent's questions and watch it learn when to ask
 - [How the 30 apps were chosen](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/main/docs/selection.md): usage figures with sources, and the apps left out
 - [README in Simplified Chinese](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/main/README.zh-CN.md)
 - [Changelog](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/main/CHANGELOG.md): what changed in each version
@@ -75,11 +76,11 @@ Core goal: Any personal agent that installs this one skill can take an app a per
 
 ### What is AnyApp to Personal Agents?
 
-An open-source agent skill, MIT licensed, that turns an app into a skill a personal agent runs for one person. It ships 30 blueprints for widely used apps in China and the United States, a fit gate, a generator that writes a standalone skill per app, and a runtime with memory, spaced review and learning from ratings.
+An open-source agent skill, MIT licensed, that turns an app into a component of a personal agent, for one person. It ships 30 blueprints for widely used apps in China and the United States, a fit gate, a generator that writes a standalone skill per app, and a runtime with memory, spaced review and learning from ratings.
 
 ### What is the core goal?
 
-Any personal agent that installs this one skill can take an app a person names and deliver what that app is for, rebuilt for that person, in the same turn, without signing in to, scraping or automating the app.
+A personal agent with this one skill installed can take any app you name and hand you that app's result, made for you, in the same conversation. It works from public sources and your own files, so it never needs your account in the app.
 
 ### Which apps are a good fit?
 

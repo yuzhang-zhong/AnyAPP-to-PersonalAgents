@@ -4,7 +4,14 @@
   "app": {
     "name": "Jianying",
     "name_local": "剪映",
-    "aliases": ["Jianying Pro", "jian ying", "CapCut China edition", "剪映专业版", "剪映App", "CapCut 国内版"],
+    "aliases": [
+      "Jianying Pro",
+      "jian ying",
+      "CapCut China edition",
+      "剪映专业版",
+      "剪映App",
+      "CapCut 国内版"
+    ],
     "region": "CN",
     "category": "video editing",
     "usage": {
@@ -20,6 +27,23 @@
   },
   "verdict": "companion",
   "loop": "studio",
+  "native": {
+    "name": {
+      "en": "Template pacing",
+      "zh": "模板节奏"
+    },
+    "does": {
+      "en": "Jianying templates set the cut rhythm, caption style and length that keep viewers watching.",
+      "zh": "剪映模板决定剪辑节奏、字幕样式和让人看完的时长。"
+    },
+    "here": {
+      "en": "Each cut's pace and caption style is a choice; the ones you rate well become the default.",
+      "zh": "每次剪辑的节奏和字幕样式都是一次选择；你打分高的会变成默认。"
+    },
+    "settings": {
+      "explore": 0.5
+    }
+  },
   "job": {
     "en": "Turn a pile of raw clips into a video worth posting without spending the evening on the timeline.",
     "zh": "把一堆拍好的素材剪成一条拿得出手的视频，不用一晚上都耗在时间线上。"
@@ -29,20 +53,49 @@
     "zh": "用你自己的素材出一版粗剪：交来视频片段，附上台词稿或一段说明，它给出剪辑表、字幕文件和标题卡；机器上有 ffmpeg 的话，再拼出一条草稿视频，剩下的精修你回剪映做"
   },
   "unit": {
-    "name": {"en": "rough cut", "zh": "一版粗剪"},
+    "name": {
+      "en": "rough cut",
+      "zh": "一版粗剪"
+    },
     "format": "video",
-    "size": {"default": 60, "min": 15, "max": 600, "unit": "seconds"}
+    "size": {
+      "default": 60,
+      "min": 15,
+      "max": 600,
+      "unit": "seconds"
+    }
   },
   "ask_once": [
-    {"en": "Where are the clips, and is there a transcript, or can you describe in a few lines what happens in each?", "zh": "素材在哪个文件夹？有没有台词稿？没有的话，用几句话说说每段拍了什么。"},
-    {"en": "What is the video for, who watches it, and how long should it run?", "zh": "这条视频是做什么用的、给谁看、想剪多长？"},
-    {"en": "Vertical or horizontal, and in which language should the captions be?", "zh": "竖屏还是横屏？字幕用什么语言？"},
-    {"en": "Is there a moment that must be in, or one that must stay out?", "zh": "有没有一定要留的镜头，或者一定不能出现的？"}
+    {
+      "en": "Where are the clips, and is there a transcript, or can you describe in a few lines what happens in each?",
+      "zh": "素材在哪个文件夹？有没有台词稿？没有的话，用几句话说说每段拍了什么。"
+    },
+    {
+      "en": "What is the video for, who watches it, and how long should it run?",
+      "zh": "这条视频是做什么用的、给谁看、想剪多长？"
+    },
+    {
+      "en": "Vertical or horizontal, and in which language should the captions be?",
+      "zh": "竖屏还是横屏？字幕用什么语言？"
+    },
+    {
+      "en": "Is there a moment that must be in, or one that must stay out?",
+      "zh": "有没有一定要留的镜头，或者一定不能出现的？"
+    }
   ],
   "sources": [
-    {"en": "The person's own clips: MP4 or MOV files they shot or have the right to use.", "zh": "用户自己的素材：自己拍的，或者有权使用的 MP4、MOV 文件。"},
-    {"en": "A transcript with times, or the person's description of each clip.", "zh": "带时间的台词稿，或者用户对每段素材的说明。"},
-    {"en": "Earlier jobs and their ratings, so pace and caption style stay the way the person likes them.", "zh": "之前做过的单子和评分，让节奏和字幕风格保持用户喜欢的样子。"}
+    {
+      "en": "The person's own clips: MP4 or MOV files they shot or have the right to use.",
+      "zh": "用户自己的素材：自己拍的，或者有权使用的 MP4、MOV 文件。"
+    },
+    {
+      "en": "A transcript with times, or the person's description of each clip.",
+      "zh": "带时间的台词稿，或者用户对每段素材的说明。"
+    },
+    {
+      "en": "Earlier jobs and their ratings, so pace and caption style stay the way the person likes them.",
+      "zh": "之前做过的单子和评分，让节奏和字幕风格保持用户喜欢的样子。"
+    }
   ],
   "stages": [
     {
@@ -51,7 +104,9 @@
         "en": "`app.py job new --input CLIPS...` opens the job and records a checksum of every clip. Read the transcript or description and note the target length and orientation. Never edit, move or delete the originals.",
         "zh": "`app.py job new --input 素材...` 开一单，并给每段素材记下校验值。读一遍台词稿或说明，记下目标时长和横竖屏。原素材绝不修改、挪动或删除。"
       },
-      "needs": ["files"]
+      "needs": [
+        "files"
+      ]
     },
     {
       "id": "log",
@@ -59,7 +114,9 @@
         "en": "Look at frames from each clip and write a shot log: file, start and end time of each usable stretch, what happens, what is said, and any flaw such as shake, blur or bad sound.",
         "zh": "每段素材抽几帧看一遍，写一份场记：文件名、每个可用片段的起止时间、画面里发生了什么、说了什么，以及抖动、虚焦、收音差这类毛病。"
       },
-      "needs": ["vision"],
+      "needs": [
+        "vision"
+      ],
       "fallback": {
         "vision": {
           "en": "Build the shot log from the transcript or the person's description alone, mark every entry as not seen, and ask the person to confirm the start and end of the three moments that matter most.",
@@ -68,12 +125,28 @@
       }
     },
     {
+      "id": "captions",
+      "after": [
+        "intake"
+      ],
+      "do": {
+        "en": "Write `captions.srt` from the transcript, one line of at most 16 Chinese characters or 42 letters, timed to the speech.",
+        "zh": "根据逐字稿写 `captions.srt`，每行最多 16 个汉字或 42 个字母，时间和说话对齐。"
+      },
+      "needs": []
+    },
+    {
       "id": "cards",
+      "after": [
+        "log"
+      ],
       "do": {
         "en": "Write the title card and any section cards as `titles.json`, a few words each, and draw them with `kit.py cards --in titles.json --out cards --center`, which writes `cards/card-01.png` and so on. Pass `--width` and `--height` to match the orientation.",
         "zh": "把片头标题和需要的分段标题写进 `titles.json`，每张几个字，用 `kit.py cards --in titles.json --out cards --center` 画成图片，文件名是 `cards/card-01.png` 这样往下排。用 `--width` 和 `--height` 调成和视频一样的横竖屏比例。"
       },
-      "needs": ["image"],
+      "needs": [
+        "image"
+      ],
       "fallback": {
         "image": {
           "en": "Skip the images. Put each title's text in the `note` column of the shot it belongs to in `cutlist.csv`, so the person can type it into a text template in the app.",
@@ -83,7 +156,16 @@
     },
     {
       "id": "cut",
-      "gate": {"kind": "taste", "ask": {"en": "Approve the cut list before rendering", "zh": "渲染前确认剪辑表"}},
+      "after": [
+        "log"
+      ],
+      "gate": {
+        "kind": "taste",
+        "ask": {
+          "en": "Approve the cut list before rendering",
+          "zh": "渲染前确认剪辑表"
+        }
+      },
       "do": {
         "en": "Write `cutlist.csv` with the header `file,in,out,seconds,note`, one row per shot in order: the clip, the in and out time inside that clip, and in `note` why the shot is there. A title card is a row too: its image as `file` and how long it stays as `seconds`. Put the strongest moment in the first three seconds. `kit.py cut --in cutlist.csv --check --target SECONDS` checks every row against its clip and prints `timeline`, each shot's start and end in the cut; fix what `problems` lists. Then write `captions.srt` from the transcript, timed against that timeline, at most two short lines per caption, and run the check again with `--captions captions.srt`.",
         "zh": "写出 `cutlist.csv`，表头是 `file,in,out,seconds,note`，按顺序每个镜头一行：素材文件、在这段素材里的入点和出点，`note` 里写为什么用它。标题卡也占一行：`file` 写图片，`seconds` 写停留几秒。最抓人的画面放在前三秒。`kit.py cut --in cutlist.csv --check --target 目标秒数` 会对照素材检查每一行，并在 `timeline` 里给出每个镜头在成片里的起止时间；`problems` 里列出的问题都要改掉。再根据台词稿写 `captions.srt`，时间照这份 `timeline` 来算，每条字幕最多两行短句，然后加上 `--captions captions.srt` 再检查一遍。"
@@ -92,16 +174,29 @@
     },
     {
       "id": "assemble",
-      "back": {"to": "cut", "when": {"en": "A clip runs over", "zh": "片段超时"}},
+      "after": [
+        "cut",
+        "cards",
+        "captions"
+      ],
       "do": {
         "en": "`kit.py cut --in cutlist.csv --out draft.mp4 --width W --height H` cuts every row out of its clip into a new file, holds the title cards as stills and joins everything in order at one size and frame rate. A shot of another shape gets black bars; add `--fill` to crop it to the frame. Check that `seconds` in the result matches `planned_seconds`. Keep `captions.srt` beside the video as a separate file.",
         "zh": "`kit.py cut --in cutlist.csv --out draft.mp4 --width 宽 --height 高` 会按剪辑表把每个镜头从素材里截成新文件，标题卡作为静帧停留，再按顺序拼起来，分辨率和帧率统一。横竖屏不一样的镜头会留黑边，加 `--fill` 就裁切成满屏。看一下结果里的 `seconds` 和 `planned_seconds` 是否一致。`captions.srt` 作为单独的文件放在视频旁边。"
       },
-      "needs": ["ffmpeg"],
+      "needs": [
+        "ffmpeg"
+      ],
       "fallback": {
         "ffmpeg": {
           "en": "Do not assemble a video. Deliver the cut list, the captions file and the title cards, say that ffmpeg is not installed on this machine, and explain that the cut list can be followed row by row in the app. `kit.py cut --check` still prints the timeline.",
           "zh": "不拼视频。交付剪辑表、字幕文件和标题卡，说明这台机器没有装 ffmpeg，用户可以照着剪辑表在剪映里一行一行地剪。`kit.py cut --check` 仍然会给出时间线。"
+        }
+      },
+      "back": {
+        "to": "cut",
+        "when": {
+          "en": "A clip runs over",
+          "zh": "片段超时"
         }
       }
     },
@@ -114,29 +209,76 @@
       "needs": []
     }
   ],
-  "caps": {"required": ["write", "files"], "preferred": ["ffmpeg", "vision", "image"]},
-  "state": {
-    "profile": {"orientation": "vertical", "caption_language": "zh", "hook_seconds": 3},
-    "arms": ["kind", "pace"]
+  "caps": {
+    "required": [
+      "write",
+      "files"
+    ],
+    "preferred": [
+      "ffmpeg",
+      "vision",
+      "image"
+    ]
   },
-  "rhythm": {"trigger": "on-demand", "default": {"en": "whenever there is new footage", "zh": "有新素材的时候"}},
+  "state": {
+    "profile": {
+      "orientation": "vertical",
+      "caption_language": "zh",
+      "hook_seconds": 3
+    },
+    "arms": [
+      "kind",
+      "pace"
+    ]
+  },
+  "rhythm": {
+    "trigger": "on-demand",
+    "default": {
+      "en": "whenever there is new footage",
+      "zh": "有新素材的时候"
+    }
+  },
   "feedback": {
     "signal": {
       "en": "The person moves, trims or drops a shot, rewrites a caption, or rates the cut from 1 to 5.",
       "zh": "用户调了镜头顺序、改了长短、删了某个镜头、改了某句字幕，或者给这版粗剪打了 1 到 5 分。"
     },
     "tunes": [
-      {"en": "how fast the cuts come", "zh": "镜头切得多快"},
-      {"en": "how the video opens", "zh": "开头怎么起"},
-      {"en": "caption length and line breaks", "zh": "字幕的长短和断句"},
-      {"en": "how many title cards and what they say", "zh": "标题卡用几张、写什么"}
+      {
+        "en": "how fast the cuts come",
+        "zh": "镜头切得多快"
+      },
+      {
+        "en": "how the video opens",
+        "zh": "开头怎么起"
+      },
+      {
+        "en": "caption length and line breaks",
+        "zh": "字幕的长短和断句"
+      },
+      {
+        "en": "how many title cards and what they say",
+        "zh": "标题卡用几张、写什么"
+      }
     ]
   },
   "checks": [
-    {"en": "No original clip was changed or moved: `app.py job done` reports originals_intact true.", "zh": "原素材没有被改动或挪走：`app.py job done` 的结果里 originals_intact 为 true。"},
-    {"en": "`kit.py cut --check --target SECONDS --captions captions.srt` reports no `problems`: every row names a real file with in and out times inside that clip, the total is within 10 percent of the target, and captions are in order, do not overlap and each stays at least one second.", "zh": "`kit.py cut --check --target 目标秒数 --captions captions.srt` 的结果里没有 `problems`：每一行写的都是真实存在的文件，入点和出点都在那段素材之内；总时长和目标相差不超过 10%；字幕按时间先后排列、互不重叠，每条至少停留一秒。"},
-    {"en": "The draft video, if one was made, runs as long as the cut list adds up to: `seconds` matches `planned_seconds` to within half a second.", "zh": "拼了草稿视频的话，视频时长和剪辑表的总数一致：`seconds` 和 `planned_seconds` 相差不超过半秒。"},
-    {"en": "Every caption line is taken from the transcript; nothing is put in a speaker's mouth, and with no transcript the captions file holds only titles marked as written by the agent.", "zh": "每句字幕都出自台词稿，没有替任何人编话；没有台词稿时，字幕文件里只有标明由智能体所写的标题。"}
+    {
+      "en": "No original clip was changed or moved: `app.py job done` reports originals_intact true.",
+      "zh": "原素材没有被改动或挪走：`app.py job done` 的结果里 originals_intact 为 true。"
+    },
+    {
+      "en": "`kit.py cut --check --target SECONDS --captions captions.srt` reports no `problems`: every row names a real file with in and out times inside that clip, the total is within 10 percent of the target, and captions are in order, do not overlap and each stays at least one second.",
+      "zh": "`kit.py cut --check --target 目标秒数 --captions captions.srt` 的结果里没有 `problems`：每一行写的都是真实存在的文件，入点和出点都在那段素材之内；总时长和目标相差不超过 10%；字幕按时间先后排列、互不重叠，每条至少停留一秒。"
+    },
+    {
+      "en": "The draft video, if one was made, runs as long as the cut list adds up to: `seconds` matches `planned_seconds` to within half a second.",
+      "zh": "拼了草稿视频的话，视频时长和剪辑表的总数一致：`seconds` 和 `planned_seconds` 相差不超过半秒。"
+    },
+    {
+      "en": "Every caption line is taken from the transcript; nothing is put in a speaker's mouth, and with no transcript the captions file holds only titles marked as written by the agent.",
+      "zh": "每句字幕都出自台词稿，没有替任何人编话；没有台词稿时，字幕文件里只有标明由智能体所写的标题。"
+    }
   ],
   "stays_in_app": {
     "en": "Templates, effects, transitions, the music library, automatic captions from speech, frame-level trimming, export and posting. The agent hands over a rough cut and its files; it never opens Jianying, never touches a draft folder and never posts anything.",

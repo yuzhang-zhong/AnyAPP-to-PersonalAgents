@@ -57,11 +57,11 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <body>
 <header>
 <a class="brand" href="../">AnyApp to Personal Agents</a>
-<span class="nav"><a href="../">All 30 apps</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/dedao.html">简体中文</a></span>
+<span class="nav"><a href="../">All 30 apps</a><a href="../try.html">Try it</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/dedao.html">简体中文</a></span>
 </header>
 <main>
 <img class="app-icon" src="../icons/dedao.svg" alt="" width="56" height="56">
-<h1>Turn Dedao into a skill your personal agent runs</h1>
+<h1>Turn Dedao into a component of your personal agent</h1>
 <p class="lead"><strong>With the open-source AnyApp to Personal Agents skill, your agent does not operate Dedao. It rebuilds what the app is for:</strong> Works through the books and big ideas you name: for each one it writes and voices a 20-minute digest and a one-page knowledge card, then picks the next from your list.</p>
 <p><span class="tag">Feed loop</span><span class="tag">China</span><span class="tag">audio</span></p>
 <img class="flow" src="../flows/dedao.svg" alt="Workflow diagram for Dedao" width="1000">
@@ -75,8 +75,10 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <li><strong>Research</strong> <small>(web)</small> Read the supplied text, or gather at least three independent public sources on the book. Note the author&#x27;s main claim, the three strongest arguments and the best objection, each with its source.<br><small>Without <code>web</code>: Work only from the text or notes the person supplied. If there are none, say this digest rests on recall alone, keep to what the book is well known for, and ask for the text.</small></li>
 <li><strong>Write</strong> Write a script for the ear in your own words: the question, the claim, three arguments with one concrete case each, the objection, and what the person can do with it. Then write the knowledge card: the claim in one sentence, three key ideas, one action, sources.</li>
 <li><strong>Check</strong> Compare the script with the notes. Remove any claim with no source, any passage that follows the book&#x27;s wording closely, and any opinion of yours presented as the author&#x27;s.<br><small class="mark"><strong>Goes back to Research</strong>: A quote is not in the book</small></li>
-<li><strong>Voice</strong> <small>(tts)</small> <code>kit.py tts --in script.md --out digest.mp3</code>, then <code>kit.py page --in card.md --out card.html --audio digest.mp3</code> for the knowledge card with the player on top.<br><small>Without <code>tts</code>: Deliver the script and the card as one page with <code>kit.py page</code>, and say no voice engine is installed on this machine.</small></li>
+<li><strong>Card</strong> Write the one-page knowledge card: the book&#x27;s question, its answer in two sentences, three ideas with one example each, and one thing to try this week. <code>kit.py page --in card.md --out card.html</code>.</li>
+<li><strong>Voice</strong> <small>(tts)</small> <code>kit.py tts --in script.md --out digest.mp3</code> records the digest.<br><small>Without <code>tts</code>: Deliver the script and the card as one page with <code>kit.py page</code>, and say no voice engine is installed on this machine.</small></li>
 <li><strong>Deliver</strong> Send the audio and the card with one line on why this book now. <code>app.py log</code> it with <code>--tag field=...</code>, then ask for a 1-5 rating and whether to go deeper on this book or move on.</li>
+<li><strong>Next</strong> Name the next book: one that the person queued, or one this book argues with or builds on. Add it with <code>app.py queue add</code> and say in one line why it follows.<br><small class="mark"><strong>You confirm</strong>: Read this one next?</small></li>
 </ol>
 <h2>What does it ask you, once?</h2><ul><li>Which books or big ideas are on your list? Three is enough to start, and you can add more any time.</li><li>Why are you reading them: for work, for a decision you face, or out of curiosity?</li><li>When do you listen, and how often should a new digest arrive?</li><li>Do you own the book or have notes on it? If so, share the file or your highlights.</li></ul>
 <h2>How does it learn what you like?</h2><p>A 1-5 rating per digest, plus words such as too shallow, too long, or one more on this book.</p><p>It tunes: which fields the next books come from, digest length, depth, whether a book gets a second digest.</p>

@@ -1,12 +1,12 @@
 <img src="../icons/xiachufang.svg" alt="" width="56" height="56">
 
-# 把下厨房 (Xiachufang)变成 personal agent 自己跑的 Skill
+# 把下厨房 (Xiachufang)变成你的 personal agent 的一个组件
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作下厨房，而是把它的用处重建出来：** 给你家排一周的晚饭：按你们爱吃的和当季的菜出菜单，把要买的合成一张按货架分区的购物清单，每道菜再配一页分步做法，时间都写在步骤里。
 
 [English](xiachufang.md) · [全部 30 条工作流](../../README.zh-CN.md#每个-app-变成的工作流长什么样) · 循环： `feed` · 蓝图： `catalog/xiachufang.json`
 
-![下厨房 的工作流：规划 → 查资料 → 写稿 → 核对 → 渲染 → 交付](../flows/xiachufang.zh.svg)
+![下厨房 的工作流：规划 → 查资料 → 写稿 → 核对 → 购物清单 → 渲染 → 交付](../flows/xiachufang.zh.svg)
 
 ## 它替你做的是哪件事
 
@@ -23,11 +23,14 @@
    - **你来确认**：确认这周的菜单
 2. **查资料** (`web`) 每道菜对比两个以上的成熟做法，按这家的人数定用量，定下烹饪时间，肉、禽、鱼还要查清安全的中心温度。
    - 没有 `web`： 只排自己有把握的家常菜，用常规做法，并说明用量和时间没有对照公开菜谱核对。
+   - **重复，最多 3 轮**：直到每道菜都有两个说法一致的菜谱
 3. **写稿** 每道菜写一页做法 `菜名.md`：一个 `## 用料` 列表（一行一样食材，写上用量），再加编号的步骤，每步写明时间，以及等的时候可以顺手做什么。然后 `kit.py shopping --recipes 菜名.md ... --home pantry.txt --avoid avoid.txt --out list.md` 把各道菜的用料合成一张清单，同一样食材的用量加在一起；再换算成超市卖的单位、按货架分区。最后写按天排的菜单。
 4. **核对** `kit.py shopping` 带上 `--avoid` 会在每道菜里搜 `avoid.txt` 里的每个过敏原和忌口食材（一行一个），结果必须一个都没有，`unparsed` 也必须是空的。然后再把每道菜读一遍，找字面搜索漏掉的，比如用这些东西做的酱料和高汤；并确认每道菜都符合给定的时间和厨具。
    - **退回「查资料」**：混进了过敏原
-5. **渲染** `kit.py page --in menu.md --out menu.html` 出菜单和可勾选的购物清单，每道菜再各用一次 `kit.py page` 出做法页。
-6. **交付** 在买菜那天发出菜单和清单，说明大概要买多少样。`app.py log` 记录这一周，带上 `--tag cuisine=...`；每顿吃完请用户打 1 到 5 分：`app.py rate last 4 --note "..."`。
+   - **退回「规划」**：两顿晚饭主料重复
+5. **购物清单** `kit.py shopping --in DISH.md ... --out list.md` 把所有食材合成一张清单，按超市区域排，用量加总，家里常备的放到最后。
+6. **渲染** 每道菜用 `kit.py page --in DISH.md --out DISH.html` 做一页，步骤编号并写上时间。
+7. **交付** 在买菜那天发出菜单和清单，说明大概要买多少样。`app.py log` 记录这一周，带上 `--tag cuisine=...`；每顿吃完请用户打 1 到 5 分：`app.py rate last 4 --note "..."`。
 
 ## 它只问一次的问题
 

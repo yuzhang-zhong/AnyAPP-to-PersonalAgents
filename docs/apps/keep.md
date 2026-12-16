@@ -1,6 +1,6 @@
 <img src="../icons/keep.svg" alt="" width="56" height="56">
 
-# Turn Keep into a skill your personal agent runs
+# Turn Keep into a component of your personal agent
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Keep. It rebuilds what the app is for:** Keeps your training log and plans the next week from it: you report each session in a sentence, and every Sunday it reviews the week and sets next week's sessions as cards and calendar events, with the load adjusted to how the last one felt.
 
@@ -20,6 +20,7 @@ Keep exercising week after week without having to work out what to do next.
 ## What are the steps?
 
 1. **Capture** When the person reports a session, record it as one entry with everything they measured: `app.py add --kind run --value 35 --unit min --also km=5.2 --note "..."`, with the kind they did. Then `app.py add --kind effort --value 6` for how hard it felt. If they mention pain, record it in the note and follow the pain rule in the checks.
+   - **Repeats, up to 7 rounds**: until Every session this week is logged
 2. **Review** `app.py plan` says whether the weekly review is due and which week it covers: the seven days ending on the review day, so a review run late still covers Monday to Sunday. Run `app.py review` then, or whenever the person asks for a review. It returns minutes and distance per kind, the change from the week before, mean effort and progress against goals.
    - **Goes back to Capture**: Sessions are missing
 3. **Write** Write the review from those numbers only: what was done, what changed, one thing that went well. Then plan next week: raise total minutes by at most 10 percent, hold or cut if mean effort was above 8 or sessions were missed, and write each session as a card with warm-up, main set and cool-down. Put the sessions in `sessions.json` (title, start, minutes) and run `app.py progress sessions.json`: it reads last week's minutes, mean effort and missed sessions from the ledger and says whether the plan stays within the limit. If ok is false, shorten or drop sessions and run it again before anything is sent.

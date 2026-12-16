@@ -1,12 +1,12 @@
 <img src="../icons/google-news.svg" alt="" width="56" height="56">
 
-# Turn Google News into a skill your personal agent runs
+# Turn Google News into a component of your personal agent
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Google News. It rebuilds what the app is for:** Follows one story at a time for you: each story you track gets a running dossier with what changed since last time, a timeline, who said what with links, and what to watch next, and it stays silent when nothing changed.
 
 [简体中文](google-news.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `feed` · Blueprint: `catalog/google-news.json`
 
-![Workflow for Google News: Plan → Gather → Compare → Write → Check → Deliver](../flows/google-news.svg)
+![Workflow for Google News: Plan → Gather → Compare → Alert → Write → Check → Deliver](../flows/google-news.svg)
 
 ## What job does it do for you?
 
@@ -23,11 +23,14 @@ Keep up with a developing story without rereading the same news every day.
    - **You confirm**: Which stories to follow
 2. **Gather** (`web`) For each story, search for what has been reported since the last check and open the original reports and primary documents. Note each new fact or statement with its date, who said it, the outlet and the link.
    - Without `web`: Send one line saying that no fresh check was possible today and that each dossier stands as of its last check date. Never report "nothing changed" without having checked.
+   - **Repeats, up to 3 rounds**: until Every story has two independent outlets
 3. **Compare** Decide what is actually new against the dossier: a new fact, a statement by a named party, a date set or moved, or a correction of something reported earlier. If nothing is, add a dated "checked, no change" line to the dossier and stop for that story without sending anything.
-4. **Write** Update the dossier: "What changed since DATE" at the top in five sentences or fewer, new timeline entries with dates and links, who said what with links, and what to watch next with the dates that are known. Record a correction beside the line it corrects instead of overwriting it.
-5. **Check** Reread every new line against the page it links to: names, numbers, dates, and quotes word for word. Attribute any claim that is disputed or rests on a single source, and remove any link you did not open.
+4. **Alert** Before the full dossier, send one short message: the change in one sentence, the source and what it means for the person today. Then carry on.
+   - **Only when**: A change affects the person today
+5. **Write** Update the dossier: "What changed since DATE" at the top in five sentences or fewer, new timeline entries with dates and links, who said what with links, and what to watch next with the dates that are known. Record a correction beside the line it corrects instead of overwriting it.
+6. **Check** Reread every new line against the page it links to: names, numbers, dates, and quotes word for word. Attribute any claim that is disputed or rests on a single source, and remove any link you did not open.
    - **Goes back to Gather**: Only one source
-6. **Deliver** `kit.py page --in dossier.md --out dossier.html`, then send the what-changed lines together with the page. `app.py log UNIT_ID --title "..." --topic "NAME" --tag story=...`, and ask for a 1-5 rating and whether to keep following; `app.py interest "NAME" -1` ends a story.
+7. **Deliver** `kit.py page --in dossier.md --out dossier.html`, then send the what-changed lines together with the page. `app.py log UNIT_ID --title "..." --topic "NAME" --tag story=...`, and ask for a 1-5 rating and whether to keep following; `app.py interest "NAME" -1` ends a story.
 
 ## What does it ask you, once?
 

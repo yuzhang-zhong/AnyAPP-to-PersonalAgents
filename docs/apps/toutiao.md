@@ -1,12 +1,12 @@
 <img src="../icons/toutiao.svg" alt="" width="56" height="56">
 
-# Turn Toutiao into a skill your personal agent runs
+# Turn Toutiao into a component of your personal agent
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Toutiao. It rebuilds what the app is for:** Edits a morning paper for one reader: six to eight stories on your beats, each with what happened, why it matters to you and where it came from, and a plain note on what could not be confirmed.
 
 [简体中文](toutiao.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `feed` · Blueprint: `catalog/toutiao.json`
 
-![Workflow for Toutiao: Plan → Gather → Select → Write → Check → Deliver](../flows/toutiao.svg)
+![Workflow for Toutiao: Plan → Gather → Trending → Select → Write → Check → Deliver](../flows/toutiao.svg)
 
 ## What job does it do for you?
 
@@ -22,12 +22,15 @@ Know what happened today in the things I follow, in a few minutes.
 1. **Plan** Take the brief from `app.py plan`: today's beats, the number of stories, and titles from recent editions to avoid repeating.
 2. **Gather** (`web`) Search each beat for what changed in the last 24 hours. For each candidate story, open the original report and note the time, the outlet and any second source that confirms it.
    - Without `web`: Say plainly that no fresh news is possible without web access, and deliver a background explainer on one followed beat instead, marked as not news.
-3. **Select** Keep the stories that change something for this reader. Drop duplicates, reposts without a source and anything older than a day unless it is a real update to a running story.
+3. **Trending** (`web`) Search what is widely reported today outside the beats: the three to five biggest stories of the day in the person's country and field. Keep one only if it changes something for this reader.
+   - Without `web`: Work from what the person gave you and say in the delivery that nothing was checked online.
+4. **Select** Keep the stories that change something for this reader. Drop duplicates, reposts without a source and anything older than a day unless it is a real update to a running story.
    - **You confirm**: Approve today's lineup
-4. **Write** For each story write a headline that states the fact, two or three sentences on what happened, one sentence on why it matters to this person, and the sources with times. End the paper with a short list of what could not be confirmed. Put the stories in `stories.json` (`headline`, `what`, `why`, `sources` with `outlet`, `time` and `url`, `update` for a running story, and an `unconfirmed` list), save the recent titles from the brief one a line in `recent.txt`, and run `kit.py paper --in stories.json --now NOW --max N --recent recent.txt --need-unconfirmed --out paper.md`. It marks single-source stories, writes `paper.md`, and lists as problems a story with no source or no report time, a report older than 24 hours that is not an update, the same report used twice, a repeat of a recent title and too many stories; fix each one and run it again.
-5. **Check** Reread every number, name and date against the source page. Reword any headline that promises more than the story says, starting with the ones `kit.py paper` lists under `review_headlines`.
+5. **Write** For each story write a headline that states the fact, two or three sentences on what happened, one sentence on why it matters to this person, and the sources with times. End the paper with a short list of what could not be confirmed. Put the stories in `stories.json` (`headline`, `what`, `why`, `sources` with `outlet`, `time` and `url`, `update` for a running story, and an `unconfirmed` list), save the recent titles from the brief one a line in `recent.txt`, and run `kit.py paper --in stories.json --now NOW --max N --recent recent.txt --need-unconfirmed --out paper.md`. It marks single-source stories, writes `paper.md`, and lists as problems a story with no source or no report time, a report older than 24 hours that is not an update, the same report used twice, a repeat of a recent title and too many stories; fix each one and run it again.
+6. **Check** Reread every number, name and date against the source page. Reword any headline that promises more than the story says, starting with the ones `kit.py paper` lists under `review_headlines`.
    - **Goes back to Gather**: A story is older than a day
-6. **Deliver** `kit.py page --in paper.md --out paper.html`, send it with the top story in one line, and `app.py log` with `--tag beat=...` for the lead story. Ask which story was most useful and for a 1-5 rating.
+   - **Goes back to Select**: Two stories are the same event
+7. **Deliver** `kit.py page --in paper.md --out paper.html`, send it with the top story in one line, and `app.py log` with `--tag beat=...` for the lead story. Ask which story was most useful and for a 1-5 rating.
 
 ## What does it ask you, once?
 

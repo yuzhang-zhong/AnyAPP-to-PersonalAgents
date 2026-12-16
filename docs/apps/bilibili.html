@@ -57,11 +57,11 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <body>
 <header>
 <a class="brand" href="../">AnyApp to Personal Agents</a>
-<span class="nav"><a href="../">All 30 apps</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/bilibili.html">简体中文</a></span>
+<span class="nav"><a href="../">All 30 apps</a><a href="../try.html">Try it</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/bilibili.html">简体中文</a></span>
 </header>
 <main>
 <img class="app-icon" src="../icons/bilibili.svg" alt="" width="56" height="56">
-<h1>Turn Bilibili into a skill your personal agent runs</h1>
+<h1>Turn Bilibili into a component of your personal agent</h1>
 <p class="lead"><strong>With the open-source AnyApp to Personal Agents skill, your agent does not operate Bilibili. It rebuilds what the app is for:</strong> Makes explainer video lessons for you alone: it scripts each lesson, draws the cards, records the voice and cuts them into a short video, as a series that starts from what you already know.</p>
 <p><span class="tag">Feed loop</span><span class="tag">China</span><span class="tag">video</span></p>
 <img class="flow" src="../flows/bilibili.svg" alt="Workflow diagram for Bilibili" width="1000">
@@ -75,7 +75,9 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <li><strong>Research</strong> <small>(web)</small> Find two or more reliable sources for the lesson and note the facts, the standard example and the common mistake, each with its source.<br><small>Without <code>web</code>: Teach only settled material you are sure of or that the person supplied, and say in the lesson notes that nothing was checked online.</small></li>
 <li><strong>Script</strong> Write the lesson as 6 to 12 cards. Each card has a title of a few words, at most three short lines on screen, and the narration spoken over it, about 20 seconds per card. Open with a question, end with a recap and one exercise.</li>
 <li><strong>Check</strong> Read the cards and narration against the notes. Fix any fact without a source, any card that cannot be read in five seconds, and any step that skips something the series has not taught.<br><small class="mark"><strong>Goes back to Research</strong>: A claim has no source</small></li>
-<li><strong>Render</strong> <small>(image, tts, ffmpeg)</small> <code>kit.py cards --in cards.json --out frames</code> draws the cards, <code>kit.py tts --in narration.md --out voice.mp3</code> records the voice, and <code>kit.py video --images frames/*.png --audio voice.mp3 --out lesson.mp4</code> cuts the lesson.<br><small>Without <code>image</code>: Skip the video. Deliver the lesson as a page with <code>kit.py page</code>, one section per card, with the audio attached if a voice engine exists. Without <code>tts</code>: Make a silent video with the narration written on each card as a caption line, or a page if there is no ffmpeg either. Without <code>ffmpeg</code>: Deliver the card images and the audio as a page with <code>kit.py page --audio</code>, and say that ffmpeg is needed to make a video file.</small></li>
+<li><strong>Draw</strong> <small>(image)</small> <code>kit.py cards --in cards.json --out frames</code> draws the cards.<br><small>Without <code>image</code>: Skip the video. Deliver the lesson as a page with <code>kit.py page</code>, one section per card, with the audio attached if a voice engine exists.</small></li>
+<li><strong>Voice</strong> <small>(tts)</small> <code>kit.py tts --in narration.md --out voice.mp3</code> records the narration, one card&#x27;s lines at a time.<br><small>Without <code>tts</code>: Make a silent video with the narration written on each card as a caption line.</small></li>
+<li><strong>Cut</strong> <small>(ffmpeg)</small> <code>kit.py video --images frames/*.png --audio voice.mp3 --out lesson.mp4</code> cuts the cards to the voice, each card on screen while its lines are read.<br><small>Without <code>ffmpeg</code>: Send the cards and the audio separately, with the order, and say that ffmpeg is not installed.</small><br><small class="mark"><strong>Goes back to Script</strong>: A card is too short to read</small></li>
 <li><strong>Deliver</strong> Send the video with the lesson title, its place in the series and the exercise. <code>app.py log</code> it with <code>--tag series=...</code>, then ask for a 1-5 rating and whether the pace was right.</li>
 </ol>
 <h2>What does it ask you, once?</h2><ul><li>What do you want to learn, and what should you be able to do at the end?</li><li>What do you already know about it? One or two sentences is enough.</li><li>How many lessons a week, and how long should each be?</li><li>Vertical for the phone or horizontal for a larger screen?</li></ul>

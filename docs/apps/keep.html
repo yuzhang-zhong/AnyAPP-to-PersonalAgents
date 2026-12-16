@@ -57,11 +57,11 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <body>
 <header>
 <a class="brand" href="../">AnyApp to Personal Agents</a>
-<span class="nav"><a href="../">All 30 apps</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/keep.html">简体中文</a></span>
+<span class="nav"><a href="../">All 30 apps</a><a href="../try.html">Try it</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/keep.html">简体中文</a></span>
 </header>
 <main>
 <img class="app-icon" src="../icons/keep.svg" alt="" width="56" height="56">
-<h1>Turn Keep into a skill your personal agent runs</h1>
+<h1>Turn Keep into a component of your personal agent</h1>
 <p class="lead"><strong>With the open-source AnyApp to Personal Agents skill, your agent does not operate Keep. It rebuilds what the app is for:</strong> Keeps your training log and plans the next week from it: you report each session in a sentence, and every Sunday it reviews the week and sets next week&#x27;s sessions as cards and calendar events, with the load adjusted to how the last one felt.</p>
 <p><span class="tag">Ledger loop</span><span class="tag">China</span><span class="tag">page</span></p>
 <img class="flow" src="../flows/keep.svg" alt="Workflow diagram for Keep" width="1000">
@@ -71,7 +71,7 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <p><strong>You say:</strong> Be my Keep plan. I want to run 5 km without stopping by March, I can train Tuesday, Thursday and Saturday for 40 minutes, and I have dumbbells at home.</p><p><strong>You get:</strong> After each session you send one line such as &quot;ran 30 minutes, effort 6&quot;. Every Sunday at 20:00 you get a review (this week 95 minutes, up 8 percent, average effort 6.3) and next week&#x27;s three session cards, already on your calendar.</p>
 <h2>What are the steps?</h2>
 <ol class="steps">
-<li><strong>Capture</strong> When the person reports a session, record it as one entry with everything they measured: <code>app.py add --kind run --value 35 --unit min --also km=5.2 --note &quot;...&quot;</code>, with the kind they did. Then <code>app.py add --kind effort --value 6</code> for how hard it felt. If they mention pain, record it in the note and follow the pain rule in the checks.</li>
+<li><strong>Capture</strong> When the person reports a session, record it as one entry with everything they measured: <code>app.py add --kind run --value 35 --unit min --also km=5.2 --note &quot;...&quot;</code>, with the kind they did. Then <code>app.py add --kind effort --value 6</code> for how hard it felt. If they mention pain, record it in the note and follow the pain rule in the checks.<br><small class="mark"><strong>Repeats, up to 7 rounds</strong>: until Every session this week is logged</small></li>
 <li><strong>Review</strong> <code>app.py plan</code> says whether the weekly review is due and which week it covers: the seven days ending on the review day, so a review run late still covers Monday to Sunday. Run <code>app.py review</code> then, or whenever the person asks for a review. It returns minutes and distance per kind, the change from the week before, mean effort and progress against goals.<br><small class="mark"><strong>Goes back to Capture</strong>: Sessions are missing</small></li>
 <li><strong>Write</strong> Write the review from those numbers only: what was done, what changed, one thing that went well. Then plan next week: raise total minutes by at most 10 percent, hold or cut if mean effort was above 8 or sessions were missed, and write each session as a card with warm-up, main set and cool-down. Put the sessions in <code>sessions.json</code> (title, start, minutes) and run <code>app.py progress sessions.json</code>: it reads last week&#x27;s minutes, mean effort and missed sessions from the ledger and says whether the plan stays within the limit. If ok is false, shorten or drop sessions and run it again before anything is sent.</li>
 <li><strong>Guidance</strong> <small>(web)</small> Check the progression and any unfamiliar exercise against a published training reference, and name it in the plan.<br><small>Without <code>web</code>: Keep to common exercises and the 10 percent rule, and say the plan was not checked against a reference this week.</small><br><small class="mark"><strong>You confirm</strong>: Approve next week&#x27;s plan</small></li>

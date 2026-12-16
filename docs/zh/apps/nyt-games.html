@@ -56,12 +56,12 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 </head>
 <body>
 <header>
-<a class="brand" href="../../">AnyApp to Personal Agents</a>
-<span class="nav"><a href="../../">全部 30 个 App</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/nyt-games.html">English</a></span>
+<a class="brand" href="../../zh/">AnyApp to Personal Agents</a>
+<span class="nav"><a href="../../zh/">全部 30 个 App</a><a href="../../zh/try.html">体验</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/nyt-games.html">English</a></span>
 </header>
 <main>
 <img class="app-icon" src="../../icons/nyt-games.svg" alt="" width="56" height="56">
-<h1>把NYT Games变成 personal agent 自己跑的 Skill</h1>
+<h1>把NYT Games变成你的 personal agent 的一个组件</h1>
 <p class="lead"><strong>用开源的 AnyApp to Personal Agents，agent 不去操作NYT Games，而是把它的用处重建出来：</strong> 每天给你出一道专属谜题：迷你填字、词梯（每步只改一个字母）或者十六词分四组的方格，内容取自你自己的兴趣，用词贴合你的词汇水平；做成一个页面，答案放在最后，难度按你花的时间来调。</p>
 <p><span class="tag">信息流循环</span><span class="tag">美国</span><span class="tag">page</span></p>
 <img class="flow" src="../../flows/nyt-games.zh.svg" alt="NYT Games 的工作流图" width="1000">
@@ -73,7 +73,7 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <ol class="steps">
 <li><strong>规划</strong> 读 <code>app.py plan</code> 给的任务单：从哪个兴趣取材、目标用时多少、难度如何。再定题型，迷你填字、词梯、四组分类轮着来；评分明显偏向某一种时就多出那一种。<br><small class="mark"><strong>你来确认</strong>：难度和主题</small></li>
 <li><strong>搭建</strong> 从零开始出题：5×5 的填字，横竖每个词都是真实存在的词，提示自己写；或者四到七步的词梯，每步只改一个字母；或者十六个词，能分成四组、每组四个，其中留一处容易分错的地方。至少三分之一的答案取自用户的兴趣。</li>
-<li><strong>查证</strong> <small>(web)</small> 用词典核对每个答案的拼写和词义，用参考资料核对提示里用到的每个事实。<br><small>没有 <code>web</code>: 只用有把握的常见词和事实；提示里有没法确认的事实，就换一条。</small></li>
+<li><strong>查证</strong> <small>(web)</small> 用词典核对每个答案的拼写和词义，用参考资料核对提示里用到的每个事实。<br><small>没有 <code>web</code>: 只用有把握的常见词和事实；提示里有没法确认的事实，就换一条。</small><br><small class="mark"><strong>退回「搭建」</strong>：有答案不是真正的词</small></li>
 <li><strong>解题</strong> 只看用户会看到的内容，自己从头做一遍：交叉处的字母对得上，词梯每一步都是真词，十六个词只有一种分法能分成这四组。有问题就重出，直到恰好只有一个解；同时确认格子、提示和分组都没有取自任何已发表的谜题。<br><small class="mark"><strong>退回「搭建」</strong>：不止一个解</small></li>
 <li><strong>渲染</strong> 写 <code>puzzle.json</code>：格子用一行行文字表示，提示做成列表，答案做成最后的一张翻面卡片；然后运行 <code>kit.py page --in puzzle.json --out puzzle.html</code>。</li>
 <li><strong>交付</strong> 发出页面，用一句话点出今天的主题，用 <code>app.py log</code> 记录并带上 <code>--tag type=crossword</code> 这样的题型标签。问用户用了多久、打几分，再 <code>app.py rate last 分数 --note &quot;6 分钟，太简单&quot;</code>。</li>

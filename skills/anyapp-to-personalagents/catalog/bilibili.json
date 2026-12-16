@@ -4,7 +4,14 @@
   "app": {
     "name": "Bilibili",
     "name_local": "哔哩哔哩",
-    "aliases": ["B站", "b站", "bili", "bilibili", "哔哩哔哩动画", "小破站"],
+    "aliases": [
+      "B站",
+      "b站",
+      "bili",
+      "bilibili",
+      "哔哩哔哩动画",
+      "小破站"
+    ],
     "region": "CN",
     "category": "video and learning",
     "usage": {
@@ -20,6 +27,26 @@
   },
   "verdict": "rebuild",
   "loop": "feed",
+  "native": {
+    "name": {
+      "en": "Series and watch-time feed",
+      "zh": "合集与观看时长推荐"
+    },
+    "does": {
+      "en": "Bilibili recommends by watch time and keeps a collection (合集) in order, episode after episode.",
+      "zh": "B 站按观看时长推荐，并让合集一集接一集按顺序播。"
+    },
+    "here": {
+      "en": "The next lesson of a running series comes first; topics stay fresh for months.",
+      "zh": "正在进行的系列的下一课排第一，题材几个月都不过时。"
+    },
+    "settings": {
+      "half_life_days": 60,
+      "diversity": 0.2,
+      "explore": 0.4,
+      "series_boost": 1.6
+    }
+  },
   "job": {
     "en": "Learn a subject by watching short, clear explainer videos, one after another.",
     "zh": "靠一条接一条讲得清楚的短视频，把一门东西学下来。"
@@ -29,25 +56,60 @@
     "zh": "只为你一个人做讲解视频课：每节课写稿、画卡片、配音、合成一条短视频，从你已经会的地方讲起，连成一个系列"
   },
   "unit": {
-    "name": {"en": "video lesson", "zh": "一节视频课"},
+    "name": {
+      "en": "video lesson",
+      "zh": "一节视频课"
+    },
     "format": "video",
-    "size": {"default": 4, "min": 2, "max": 10, "unit": "minutes"}
+    "size": {
+      "default": 4,
+      "min": 2,
+      "max": 10,
+      "unit": "minutes"
+    }
   },
   "ask_once": [
-    {"en": "What do you want to learn, and what should you be able to do at the end?", "zh": "想学什么？学完要能做到什么？"},
-    {"en": "What do you already know about it? One or two sentences is enough.", "zh": "现在已经懂多少？一两句话说说就行。"},
-    {"en": "How many lessons a week, and how long should each be?", "zh": "一周几节？每节多长？"},
-    {"en": "Vertical for the phone or horizontal for a larger screen?", "zh": "竖屏给手机看，还是横屏给大屏幕看？"}
+    {
+      "en": "What do you want to learn, and what should you be able to do at the end?",
+      "zh": "想学什么？学完要能做到什么？"
+    },
+    {
+      "en": "What do you already know about it? One or two sentences is enough.",
+      "zh": "现在已经懂多少？一两句话说说就行。"
+    },
+    {
+      "en": "How many lessons a week, and how long should each be?",
+      "zh": "一周几节？每节多长？"
+    },
+    {
+      "en": "Vertical for the phone or horizontal for a larger screen?",
+      "zh": "竖屏给手机看，还是横屏给大屏幕看？"
+    }
   ],
   "sources": [
-    {"en": "Textbooks, official documentation, papers and course notes found by web search.", "zh": "联网找到的教材、官方文档、论文和课程讲义。"},
-    {"en": "Files the person supplies: slides, a syllabus, a chapter they are stuck on.", "zh": "用户给的文件：课件、教学大纲、卡住的那一章。"},
-    {"en": "The series so far, so each lesson builds on the one before.", "zh": "这个系列已经讲过的内容，每节课接着上一节往下讲。"}
+    {
+      "en": "Textbooks, official documentation, papers and course notes found by web search.",
+      "zh": "联网找到的教材、官方文档、论文和课程讲义。"
+    },
+    {
+      "en": "Files the person supplies: slides, a syllabus, a chapter they are stuck on.",
+      "zh": "用户给的文件：课件、教学大纲、卡住的那一章。"
+    },
+    {
+      "en": "The series so far, so each lesson builds on the one before.",
+      "zh": "这个系列已经讲过的内容，每节课接着上一节往下讲。"
+    }
   ],
   "stages": [
     {
       "id": "plan",
-      "gate": {"kind": "taste", "ask": {"en": "Approve the lesson outline", "zh": "确认这一课的提纲"}},
+      "gate": {
+        "kind": "taste",
+        "ask": {
+          "en": "Approve the lesson outline",
+          "zh": "确认这一课的提纲"
+        }
+      },
       "do": {
         "en": "Take the brief from `app.py plan`. Lessons on a topic form a series. When the brief has no `series`, or `series.finished` is true, first write an outline of four to eight lessons that starts from what the person already knows and store it: `app.py series set \"TOPIC\" --title \"SERIES TITLE\" --episode \"...\" --episode \"...\"`; `app.py plan --show` then shows the brief with its place. Teach the lesson named in `series.this`, building on `so_far`, and write its one learning goal: after watching, the person can do one specific thing.",
         "zh": "读 `app.py plan` 给的任务单。同一个主题的课组成一个系列。任务单里没有 `series`，或者 `series.finished` 为 true 时，先从用户已经会的地方起步，写一份四到八节课的提纲，存起来：`app.py series set \"主题\" --title \"系列名\" --episode \"...\" --episode \"...\"`；再运行 `app.py plan --show`，任务单里就有这节课在系列里的位置。讲 `series.this` 写的那一节，接着 `so_far` 往下讲，写下唯一的学习目标：看完以后用户能做到某一件具体的事。"
@@ -60,7 +122,9 @@
         "en": "Find two or more reliable sources for the lesson and note the facts, the standard example and the common mistake, each with its source.",
         "zh": "为这节课找两个以上靠得住的来源，记下事实、常用例子和常见错误，每条注明出处。"
       },
-      "needs": ["web"],
+      "needs": [
+        "web"
+      ],
       "fallback": {
         "web": {
           "en": "Teach only settled material you are sure of or that the person supplied, and say in the lesson notes that nothing was checked online.",
@@ -78,32 +142,78 @@
     },
     {
       "id": "check",
-      "back": {"to": "research", "when": {"en": "A claim has no source", "zh": "有说法没有出处"}},
       "do": {
         "en": "Read the cards and narration against the notes. Fix any fact without a source, any card that cannot be read in five seconds, and any step that skips something the series has not taught.",
         "zh": "把卡片和旁白对着资料笔记读一遍。没有出处的事实、五秒内读不完的卡片、跳过了系列里还没讲的前置内容的地方，都改掉。"
       },
-      "needs": []
+      "needs": [],
+      "back": {
+        "to": "research",
+        "when": {
+          "en": "A claim has no source",
+          "zh": "有说法没有出处"
+        }
+      }
     },
     {
-      "id": "render",
+      "id": "draw",
       "do": {
-        "en": "`kit.py cards --in cards.json --out frames` draws the cards, `kit.py tts --in narration.md --out voice.mp3` records the voice, and `kit.py video --images frames/*.png --audio voice.mp3 --out lesson.mp4` cuts the lesson.",
-        "zh": "`kit.py cards --in cards.json --out frames` 画卡片，`kit.py tts --in narration.md --out voice.mp3` 配音，`kit.py video --images frames/*.png --audio voice.mp3 --out lesson.mp4` 合成视频。"
+        "en": "`kit.py cards --in cards.json --out frames` draws the cards.",
+        "zh": "`kit.py cards --in cards.json --out frames` 画卡片。"
       },
-      "needs": ["image", "tts", "ffmpeg"],
+      "needs": [
+        "image"
+      ],
       "fallback": {
         "image": {
           "en": "Skip the video. Deliver the lesson as a page with `kit.py page`, one section per card, with the audio attached if a voice engine exists.",
           "zh": "不做视频。用 `kit.py page` 把这节课做成一页，每张卡片一节；有语音引擎的话把音频附上。"
-        },
+        }
+      }
+    },
+    {
+      "id": "voice",
+      "after": [
+        "check"
+      ],
+      "do": {
+        "en": "`kit.py tts --in narration.md --out voice.mp3` records the narration, one card's lines at a time.",
+        "zh": "`kit.py tts --in narration.md --out voice.mp3` 录旁白，一张卡片的台词一段。"
+      },
+      "needs": [
+        "tts"
+      ],
+      "fallback": {
         "tts": {
-          "en": "Make a silent video with the narration written on each card as a caption line, or a page if there is no ffmpeg either.",
-          "zh": "做成无声视频，把旁白作为字幕写在每张卡片上；连 ffmpeg 也没有就出页面。"
-        },
+          "en": "Make a silent video with the narration written on each card as a caption line.",
+          "zh": "做成无声视频，把旁白作为字幕写在每张卡片上。"
+        }
+      }
+    },
+    {
+      "id": "cut",
+      "after": [
+        "draw",
+        "voice"
+      ],
+      "do": {
+        "en": "`kit.py video --images frames/*.png --audio voice.mp3 --out lesson.mp4` cuts the cards to the voice, each card on screen while its lines are read.",
+        "zh": "`kit.py video --images frames/*.png --audio voice.mp3 --out lesson.mp4` 把卡片和配音剪在一起，每张卡片在读到它的时候出现。"
+      },
+      "needs": [
+        "ffmpeg"
+      ],
+      "fallback": {
         "ffmpeg": {
-          "en": "Deliver the card images and the audio as a page with `kit.py page --audio`, and say that ffmpeg is needed to make a video file.",
-          "zh": "用 `kit.py page --audio` 把卡片图片和音频放在一页里交付，并说明要有 ffmpeg 才能合成视频文件。"
+          "en": "Send the cards and the audio separately, with the order, and say that ffmpeg is not installed.",
+          "zh": "把卡片和音频分开发，并写明顺序，说明这台机器没有装 ffmpeg。"
+        }
+      },
+      "back": {
+        "to": "script",
+        "when": {
+          "en": "A card is too short to read",
+          "zh": "有张卡片停留太短，来不及看"
         }
       }
     },
@@ -116,29 +226,76 @@
       "needs": []
     }
   ],
-  "caps": {"required": ["write"], "preferred": ["web", "image", "tts", "ffmpeg"]},
-  "state": {
-    "profile": {"per_day": 1, "rhythm": "weekly mon wed fri 20:00", "orientation": "vertical"},
-    "arms": ["series", "style"]
+  "caps": {
+    "required": [
+      "write"
+    ],
+    "preferred": [
+      "web",
+      "image",
+      "tts",
+      "ffmpeg"
+    ]
   },
-  "rhythm": {"trigger": "schedule", "default": {"en": "weekly mon wed fri 20:00", "zh": "每周一、周三、周五 20:00"}},
+  "state": {
+    "profile": {
+      "per_day": 1,
+      "rhythm": "weekly mon wed fri 20:00",
+      "orientation": "vertical"
+    },
+    "arms": [
+      "series",
+      "style"
+    ]
+  },
+  "rhythm": {
+    "trigger": "schedule",
+    "default": {
+      "en": "weekly mon wed fri 20:00",
+      "zh": "每周一、周三、周五 20:00"
+    }
+  },
   "feedback": {
     "signal": {
       "en": "A 1-5 rating per lesson, whether the exercise was solved, and words such as too fast or too easy.",
       "zh": "每节 1 到 5 分，练习做没做出来，以及「太快」「太简单」这样的一句话。"
     },
     "tunes": [
-      {"en": "lesson length", "zh": "每节多长"},
-      {"en": "how big a step each lesson takes", "zh": "每节往前迈多大一步"},
-      {"en": "which series continue", "zh": "哪些系列继续做"},
-      {"en": "how much text goes on a card", "zh": "一张卡片上放多少字"}
+      {
+        "en": "lesson length",
+        "zh": "每节多长"
+      },
+      {
+        "en": "how big a step each lesson takes",
+        "zh": "每节往前迈多大一步"
+      },
+      {
+        "en": "which series continue",
+        "zh": "哪些系列继续做"
+      },
+      {
+        "en": "how much text goes on a card",
+        "zh": "一张卡片上放多少字"
+      }
     ]
   },
   "checks": [
-    {"en": "The lesson has exactly one learning goal, and the closing exercise tests it.", "zh": "这节课只有一个学习目标，结尾的练习考的就是它。"},
-    {"en": "Every fact traces to a noted source, listed in the lesson notes.", "zh": "每个事实都能对上记下的出处，课程笔记里列出来源。"},
-    {"en": "No card carries more than three lines, and the video length is within 15 percent of the brief.", "zh": "没有哪张卡片超过三行，视频时长和任务单要求相差不超过 15%。"},
-    {"en": "The video file plays from start to end and the voice matches the cards in order.", "zh": "视频能从头播到尾，旁白和卡片的顺序对得上。"}
+    {
+      "en": "The lesson has exactly one learning goal, and the closing exercise tests it.",
+      "zh": "这节课只有一个学习目标，结尾的练习考的就是它。"
+    },
+    {
+      "en": "Every fact traces to a noted source, listed in the lesson notes.",
+      "zh": "每个事实都能对上记下的出处，课程笔记里列出来源。"
+    },
+    {
+      "en": "No card carries more than three lines, and the video length is within 15 percent of the brief.",
+      "zh": "没有哪张卡片超过三行，视频时长和任务单要求相差不超过 15%。"
+    },
+    {
+      "en": "The video file plays from start to end and the voice matches the cards in order.",
+      "zh": "视频能从头播到尾，旁白和卡片的顺序对得上。"
+    }
   ],
   "stays_in_app": {
     "en": "Creators and their videos, anime and shows, bullet comments, live streams and the community. The agent makes new lessons from sources; it never downloads, cuts or re-voices anyone's video.",

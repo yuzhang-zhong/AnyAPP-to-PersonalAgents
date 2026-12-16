@@ -69,12 +69,22 @@ Each stage is an object:
 
 A fallback says what to do without the tool and what to tell the person. It must still produce a unit.
 
+A blueprint has 3 to 10 stages. They form a graph, not a list:
+
+- `after`: optional list of earlier stage ids that must finish before this one starts. Leave it out to follow
+  the stage before. Two stages with the same `after` can run at the same time (`plan` returns `waves` when any
+  wave holds more than one stage). `[]` makes a stage a starting point.
+- `when`: optional text. The stage runs only when this holds; otherwise it is skipped and the stages after it go
+  on. At least one stage must run every time.
+- `repeat`: optional `{"until": text, "max": 2..8}`. The stage runs again until the condition holds, at most
+  `max` rounds, such as research that keeps going until every claim has a source.
+
 Every blueprint has at least one gate and at least one back edge:
 
 - `gate`: where the person confirms before the work goes on. `{"kind": "taste" | "consent", "ask": text}`.
   A `taste` gate is for a matter of judgement (the series outline, which photos to keep, which roles to apply
   for). It asks until the person rarely changes the proposal: `plan` estimates that chance from their recent
-  answers (newer answers count more) and skips the question once at least 3 answers put it at 25% or below.
+  answers (newer answers count more) and skips the question once at least 3 answers put it at 15% or below.
   A skipped gate is still shown: the agent says in the delivery what it chose, and when the person corrects it
   afterwards it records `app.py gate STAGE missed`, which counts double and brings the question back. Every
   tenth run it asks anyway. A `consent` gate is for anything that reaches other people or cannot be undone
@@ -82,12 +92,28 @@ Every blueprint has at least one gate and at least one back edge:
   `app.py gate STAGE ok|edit|no|missed --note TEXT`; `plan` puts each gate in the brief with `ask: true|false`,
   `change_chance`, the reason it is skipped, and the person's recent edits. These numbers come from
   30,000 simulated rounds; see [docs/simulation.md](../../../docs/simulation.md).
-- `back`: where a later stage sends work back to an earlier one. `{"to": EARLIER_STAGE_ID, "when": text}`.
-  `to` must name a stage that comes before this one. The agent records a send-back with
+- `back`: where a later stage sends work back to an earlier one. `{"to": EARLIER_STAGE_ID, "when": text}`, or a
+  list of up to 3 of them when one check can send work to different places. `to` must name a stage that leads to
+  this one. The agent records a send-back with
   `app.py back FROM TO --reason TEXT`. When the same send-back happens twice within the last 30 runs, `plan`
   returns it under `lessons`, so the earlier stage can avoid it on the first pass. Runs, not days, so a weekly
   skill learns as fast as a daily one. A lesson stays while the same edge sent anything back in the last 30 runs
   (and counts the last 60), because a lesson that works makes its send-backs rare.
+
+## The app's own algorithm
+
+`native` names how the original app ranks or schedules things and sets the engine to match:
+
+- `name`: text, the idea in a few words, such as "Interest-tag feed" or "Half-life regression".
+- `does`: text, how the app does it.
+- `here`: text, what that means for this one person.
+- `settings`: engine defaults for this app. Allowed keys by loop: `feed` takes `half_life_days` (0.05 to 3650),
+  `diversity` (0 to 1), `explore` (0 to 1) and `series_boost` (1 to 3); `coach` takes `target_recall`
+  (0.7 to 0.97); `studio` takes `explore` (0 to 1); `ledger` takes `z` (2 to 6); `guide` takes `learn_rate`
+  (0.01 to 0.5).
+
+The person's own `rank` settings in the profile win over these. `app.py rank` and `app.py engine` report the
+settings in use under `tuned_after`.
 
 ## The five loops
 

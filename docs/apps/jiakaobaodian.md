@@ -1,12 +1,12 @@
 <img src="../icons/jiakaobaodian.svg" alt="" width="56" height="56">
 
-# Turn Jiakaobaodian into a skill your personal agent runs
+# Turn Jiakaobaodian into a component of your personal agent
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Jiakaobaodian. It rebuilds what the app is for:** Drills you for a multiple-choice exam from the official syllabus or your own question bank: a mock set every day, each miss kept as a card with the rule behind it and brought back on a spaced schedule, and a readiness estimate before the exam date.
 
 [简体中文](jiakaobaodian.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `coach` · Blueprint: `catalog/jiakaobaodian.json`
 
-![Workflow for Jiakaobaodian: Intake → Syllabus → Plan → Mock → File → Wrap](../flows/jiakaobaodian.svg)
+![Workflow for Jiakaobaodian: Syllabus → Intake → Plan → Mock → File → Wrap](../flows/jiakaobaodian.svg)
 
 ## What job does it do for you?
 
@@ -19,15 +19,17 @@ Pass a multiple-choice exam on the first try by drilling until the weak spots ar
 
 ## What are the steps?
 
-1. **Intake** (`files`) Read the person's question bank and bring every item to one shape: question, options, correct answer, syllabus section. If they offer screenshots or an export of an app's question bank, decline it and write questions from the syllabus instead.
-   - Without `files`: Ask the person to paste the questions into the chat, twenty or so at a time, or work from the syllabus alone.
-2. **Syllabus** (`web`) Find the current official syllabus and the rule text behind it. Outline the sections with the share of the exam each carries, and note the article or section number of every rule you will cite.
+1. **Syllabus** (`web`) Find the current official syllabus and the rule text behind it. Outline the sections with the share of the exam each carries, and note the article or section number of every rule you will cite.
    - Without `web`: Work from the person's bank and any syllabus text they paste. Mark every rule you could not confirm as unconfirmed, and say the set was built without checking the current rules.
    - **You confirm**: Right licence type and region?
+2. **Intake** (`files`) Read the person's question bank and bring every item to one shape: question, options, correct answer, syllabus section. If they offer screenshots or an export of an app's question bank, decline it and write questions from the syllabus instead.
+   - Without `files`: Ask the person to paste the questions into the chat, twenty or so at a time, or work from the syllabus alone.
+   - **Only when**: The person has a question bank
 3. **Plan** `app.py plan` returns the cards due today, the new cards from recent misses and the set size. Build today's set: those cards first, then fresh questions from the bank or written from the syllabus, spread across the sections with more from the weakest two.
 4. **Mock** Ask one question at a time with its options and wait for the answer, with no hints. Say right or wrong and give the rule in one line with its source. For a card, record the result with `app.py grade CARD_ID again|hard|good|easy`.
    - **Goes back to Plan**: Weak topics show up
 5. **File** For every fresh question answered wrong, `app.py card add --front "question and options" --back "answer, the rule, why the chosen option is wrong" --tag SECTION --source "rule citation"`. One miss, one card.
+   - **Only when**: A question was answered wrong
 6. **Wrap** Give the score, the two weakest sections and how many cards are due tomorrow, then `app.py log UNIT_ID --title "Mock 12: 18/20" --tag score=90`. State readiness from the last five scores against the pass mark, the cards still in the lowest box (`box0` in `app.py stats`), and the days left; once a week run a full-length timed set under the real exam's rules.
 
 ## What does it ask you, once?

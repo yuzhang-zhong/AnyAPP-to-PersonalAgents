@@ -4,7 +4,13 @@
   "app": {
     "name": "Anki",
     "name_local": null,
-    "aliases": ["AnkiDroid", "AnkiMobile", "AnkiWeb", "Anki 记忆卡", "暗记"],
+    "aliases": [
+      "AnkiDroid",
+      "AnkiMobile",
+      "AnkiWeb",
+      "Anki 记忆卡",
+      "暗记"
+    ],
     "region": "GLOBAL",
     "category": "flashcards and spaced repetition",
     "usage": {
@@ -20,6 +26,23 @@
   },
   "verdict": "rebuild",
   "loop": "coach",
+  "native": {
+    "name": {
+      "en": "Spaced repetition (FSRS)",
+      "zh": "间隔重复（FSRS）"
+    },
+    "does": {
+      "en": "Anki schedules each card for the day you are about to forget it, from your past answers.",
+      "zh": "Anki 根据你过去的回答，把每张卡安排在你快要忘记的那天。"
+    },
+    "here": {
+      "en": "Cards come back when the chance you still remember them drops below 90%.",
+      "zh": "记得的概率降到 90% 以下，卡片就回来。"
+    },
+    "settings": {
+      "target_recall": 0.9
+    }
+  },
   "job": {
     "en": "Remember what you studied for months, not days.",
     "zh": "学过的东西能记上几个月，而不是过几天就忘。"
@@ -29,30 +52,67 @@
     "zh": "把任何一份资料变成一副你真能背完的卡片：从一章书或一个 PDF 里做出 20 到 40 张一卡一个知识点的卡片，每张都对照原文核对过，每天在对话里复习，还能导出成 Anki 可以导入的文件。用 Anki 的人把卡片导进去；不用的人，由智能体陪你复习"
   },
   "unit": {
-    "name": {"en": "review session", "zh": "一次复习"},
+    "name": {
+      "en": "review session",
+      "zh": "一次复习"
+    },
     "format": "text",
-    "size": {"default": 10, "min": 5, "max": 20, "unit": "minutes"}
+    "size": {
+      "default": 10,
+      "min": 5,
+      "max": 20,
+      "unit": "minutes"
+    }
   },
   "ask_once": [
-    {"en": "Which document or chapter, and what do you need it for: an exam, your job, or plain interest?", "zh": "要背哪份资料或哪一章？是为了考试、工作，还是单纯感兴趣？"},
-    {"en": "Is there a date by which you need to know it?", "zh": "有没有一个必须记住的截止日期？"},
-    {"en": "Do you already use Anki? If you do I will export the deck for you to import; if not I will run the reviews here.", "zh": "你平时用 Anki 吗？用的话我导出卡片给你导入，不用的话就在这里陪你复习。"},
-    {"en": "How many minutes a day can you give, and at what time?", "zh": "每天能拿出几分钟，什么时间复习？"}
+    {
+      "en": "Which document or chapter, and what do you need it for: an exam, your job, or plain interest?",
+      "zh": "要背哪份资料或哪一章？是为了考试、工作，还是单纯感兴趣？"
+    },
+    {
+      "en": "Is there a date by which you need to know it?",
+      "zh": "有没有一个必须记住的截止日期？"
+    },
+    {
+      "en": "Do you already use Anki? If you do I will export the deck for you to import; if not I will run the reviews here.",
+      "zh": "你平时用 Anki 吗？用的话我导出卡片给你导入，不用的话就在这里陪你复习。"
+    },
+    {
+      "en": "How many minutes a day can you give, and at what time?",
+      "zh": "每天能拿出几分钟，什么时间复习？"
+    }
   ],
   "sources": [
-    {"en": "The document the person hands over: a textbook chapter, a PDF, lecture notes or an article.", "zh": "用户交过来的资料：课本的一章、一个 PDF、课堂笔记或一篇文章。"},
-    {"en": "Nothing from outside the document: a card states only what its source states.", "zh": "不用资料以外的内容：卡片上只写原文里有的东西。"},
-    {"en": "The person's answers in review, which show the cards that are badly worded, too hard or not worth keeping.", "zh": "用户复习时的作答情况，从中能看出哪些卡片问得不清楚、太难，或者不值得留。"}
+    {
+      "en": "The document the person hands over: a textbook chapter, a PDF, lecture notes or an article.",
+      "zh": "用户交过来的资料：课本的一章、一个 PDF、课堂笔记或一篇文章。"
+    },
+    {
+      "en": "Nothing from outside the document: a card states only what its source states.",
+      "zh": "不用资料以外的内容：卡片上只写原文里有的东西。"
+    },
+    {
+      "en": "The person's answers in review, which show the cards that are badly worded, too hard or not worth keeping.",
+      "zh": "用户复习时的作答情况，从中能看出哪些卡片问得不清楚、太难，或者不值得留。"
+    }
   ],
   "stages": [
     {
       "id": "outline",
-      "gate": {"kind": "taste", "ask": {"en": "Is this the right scope for the deck?", "zh": "这副卡片的范围对吗？"}},
+      "gate": {
+        "kind": "taste",
+        "ask": {
+          "en": "Is this the right scope for the deck?",
+          "zh": "这副卡片的范围对吗？"
+        }
+      },
       "do": {
         "en": "Read the document and list the 20 to 40 facts, definitions, steps and distinctions worth remembering for the person's purpose, each with its page or section. Show the list and let them strike out what they already know.",
         "zh": "读完资料，按用户的目的列出 20 到 40 个值得记住的事实、定义、步骤和容易混淆的区别，每条注明页码或小节。把清单给用户看，请用户划掉已经会的。"
       },
-      "needs": ["files"],
+      "needs": [
+        "files"
+      ],
       "fallback": {
         "files": {
           "en": "Ask the person to paste the text one section at a time, and record section headings in place of page numbers.",
@@ -70,15 +130,28 @@
     },
     {
       "id": "verify",
-      "back": {"to": "cards", "when": {"en": "A card does not match the source", "zh": "卡片和原文对不上"}},
       "do": {
         "en": "Reread every card beside the passage it came from. Fix or delete any card whose answer the source does not state, whose question could be answered two ways, or which repeats another card.",
         "zh": "把每张卡放回它出自的那段原文旁边再读一遍。答案在原文里找不到的、问题有两种答法的、和别的卡重复的，改掉或删掉。"
       },
-      "needs": []
+      "needs": [],
+      "back": {
+        "to": "cards",
+        "when": {
+          "en": "A card does not match the source",
+          "zh": "卡片和原文对不上"
+        }
+      }
     },
     {
       "id": "session",
+      "repeat": {
+        "until": {
+          "en": "No card is due or the time is up",
+          "zh": "没有到期的卡片或者时间到了"
+        },
+        "max": 4
+      },
       "do": {
         "en": "`app.py plan` returns the cards due today and the new ones that fit. Show one front at a time, wait for the answer, show the back and record `app.py grade CARD_ID again|hard|good|easy`; a card missed twice is reworded or split before it comes back.",
         "zh": "`app.py plan` 给出今天到期的卡和可以新学的卡。一次只出一张的正面，等用户回答，再给背面，用 `app.py grade 卡片号 again|hard|good|easy` 记录；同一张卡错了两次，就先改写或拆开，再让它回来。"
@@ -87,6 +160,13 @@
     },
     {
       "id": "export",
+      "after": [
+        "verify"
+      ],
+      "when": {
+        "en": "The person uses Anki",
+        "zh": "用户在用 Anki"
+      },
       "do": {
         "en": "For people who use Anki, copy this deck's cards (those with its tag) from `cards.json` in the state folder into `NAME.json` and run `kit.py deck --in NAME.json --out NAME`, which writes NAME.tsv for Anki's File > Import and NAME.html to print. After the import, ask whether reviews move to Anki or stay in chat, so that no card is reviewed in two places.",
         "zh": "用 Anki 的人：从状态文件夹的 `cards.json` 里把这副卡片（带它的标签的那些）抄到 `名称.json`，运行 `kit.py deck --in 名称.json --out 名称`，得到可以在 Anki 里用「文件 > 导入」导入的 `名称.tsv` 和一份可打印的 `名称.html`。导入之后问清楚以后在 Anki 里复习还是继续在对话里复习，免得同一张卡两边都背。"
@@ -95,6 +175,10 @@
     },
     {
       "id": "wrap",
+      "after": [
+        "session",
+        "export"
+      ],
       "do": {
         "en": "Say how many cards were reviewed, which were missed, how many are due tomorrow and how many of the deck have not been introduced yet. `app.py log` the session with `--tag deck=NAME`.",
         "zh": "说清楚今天复习了几张、错了哪几张、明天有几张到期、这副卡片还有几张没学过。用 `app.py log` 记录这次复习，带上 `--tag deck=名称`。"
@@ -102,30 +186,77 @@
       "needs": []
     }
   ],
-  "caps": {"required": ["write"], "preferred": ["files"]},
-  "state": {
-    "profile": {"new_per_day": 8, "rhythm": "daily 20:00", "deck_min": 20, "deck_max": 40},
-    "arms": ["deck"]
+  "caps": {
+    "required": [
+      "write"
+    ],
+    "preferred": [
+      "files"
+    ]
   },
-  "rhythm": {"trigger": "schedule", "default": {"en": "daily 20:00", "zh": "每天 20:00"}},
+  "state": {
+    "profile": {
+      "new_per_day": 8,
+      "rhythm": "daily 20:00",
+      "deck_min": 20,
+      "deck_max": 40
+    },
+    "arms": [
+      "deck"
+    ]
+  },
+  "rhythm": {
+    "trigger": "schedule",
+    "default": {
+      "en": "daily 20:00",
+      "zh": "每天 20:00"
+    }
+  },
   "feedback": {
     "signal": {
       "en": "Each card is graded again, hard, good or easy, and the person can also say a card is confusing, too easy or not worth keeping.",
       "zh": "每张卡记为 again、hard、good 或 easy；用户也可以直接说某张卡「看不懂」「太简单」或者「不用留」。"
     },
     "tunes": [
-      {"en": "when each card returns", "zh": "每张卡什么时候再出现"},
-      {"en": "how many new cards a day", "zh": "每天学几张新卡"},
-      {"en": "which cards are reworded, split or retired", "zh": "哪些卡要改写、拆开或者拿掉"},
-      {"en": "session length", "zh": "每次复习多久"}
+      {
+        "en": "when each card returns",
+        "zh": "每张卡什么时候再出现"
+      },
+      {
+        "en": "how many new cards a day",
+        "zh": "每天学几张新卡"
+      },
+      {
+        "en": "which cards are reworded, split or retired",
+        "zh": "哪些卡要改写、拆开或者拿掉"
+      },
+      {
+        "en": "session length",
+        "zh": "每次复习多久"
+      }
     ]
   },
   "checks": [
-    {"en": "A deck made from one chapter has between 20 and 40 cards, unless the person asked for a different number.", "zh": "一章做出来的卡片在 20 到 40 张之间，除非用户另有要求。"},
-    {"en": "Every card records the page or section it came from, and its answer is stated in that passage.", "zh": "每张卡都记了出自哪一页或哪一节，答案能在那段原文里找到。"},
-    {"en": "Each card tests one fact: the front has one correct answer and the back is 25 words or fewer (about 40 Chinese characters).", "zh": "每张卡只考一个知识点：正面只有一个正确答案，背面不超过 40 个汉字或 25 个英文词。"},
-    {"en": "Every card shown in a session was graded with `app.py grade`.", "zh": "复习里出过的每张卡都用 `app.py grade` 记了结果。"},
-    {"en": "The exported .tsv has as many rows as the deck has cards.", "zh": "导出的 .tsv 行数和这副卡片的张数一致。"}
+    {
+      "en": "A deck made from one chapter has between 20 and 40 cards, unless the person asked for a different number.",
+      "zh": "一章做出来的卡片在 20 到 40 张之间，除非用户另有要求。"
+    },
+    {
+      "en": "Every card records the page or section it came from, and its answer is stated in that passage.",
+      "zh": "每张卡都记了出自哪一页或哪一节，答案能在那段原文里找到。"
+    },
+    {
+      "en": "Each card tests one fact: the front has one correct answer and the back is 25 words or fewer (about 40 Chinese characters).",
+      "zh": "每张卡只考一个知识点：正面只有一个正确答案，背面不超过 40 个汉字或 25 个英文词。"
+    },
+    {
+      "en": "Every card shown in a session was graded with `app.py grade`.",
+      "zh": "复习里出过的每张卡都用 `app.py grade` 记了结果。"
+    },
+    {
+      "en": "The exported .tsv has as many rows as the deck has cards.",
+      "zh": "导出的 .tsv 行数和这副卡片的张数一致。"
+    }
   ],
   "stays_in_app": {
     "en": "Anki's own scheduler, sync between devices, add-ons, image and audio cards, and shared decks. The agent writes and checks the cards and can run plain text reviews; it never opens your Anki collection or your AnkiWeb account.",

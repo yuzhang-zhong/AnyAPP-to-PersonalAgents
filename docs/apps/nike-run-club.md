@@ -1,12 +1,12 @@
 <img src="../icons/nike-run-club.svg" alt="" width="56" height="56">
 
-# Turn Nike Run Club into a skill your personal agent runs
+# Turn Nike Run Club into a component of your personal agent
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Nike Run Club. It rebuilds what the app is for:** Makes a guided run for your ears: an audio session for each planned run, with a warm-up, intervals called out by the clock and encouragement in the tone you like, built from the runs you report and adjusted every week.
 
 [简体中文](nike-run-club.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `feed` · Blueprint: `catalog/nike-run-club.json`
 
-![Workflow for Nike Run Club: Plan → Guidance → Script → Voice → Deliver → Adapt](../flows/nike-run-club.svg)
+![Workflow for Nike Run Club: Plan → Easy → Guidance → Script → Voice → Deliver → Adapt](../flows/nike-run-club.svg)
 
 ## What job does it do for you?
 
@@ -21,14 +21,16 @@ Get out the door and through the run with a voice that tells you what to do next
 
 1. **Plan** Take the length and difficulty from the brief in `app.py plan`, and choose the kind of run from the weekly pattern in the profile: easy, intervals or long. Keep this week's total within 10 percent above last week's reported minutes, and hold or cut it if effort was above 8 or runs were missed. To check, write this week's runs so far and today's into `week.json` (title, start, minutes) and run `app.py progress week.json --last MIN --effort N --missed N --dry-run` with last week's minutes, mean effort and missed runs from the person's reports; if ok is false, make today's run shorter or easier.
    - **You confirm**: Today's run: distance and effort
-2. **Guidance** (`web`) Check the session's structure and the week's progression against a published running reference, and name it in the cue sheet.
+2. **Easy** Swap today's session for an easy run of the same length or less: conversational pace, no intervals, and say why in one line.
+   - **Only when**: The last two runs were rated hard
+3. **Guidance** (`web`) Check the session's structure and the week's progression against a published running reference, and name it in the cue sheet.
    - Without `web`: Keep to easy running, walk breaks and simple intervals under the 10 percent rule, and say the session was not checked against a reference.
-3. **Script** Write the cue sheet with a clock time on every line: warm-up, the start and end of each interval, the halfway mark, cool-down, and short encouragement in the person's tone in between. Open with one line saying this is not medical advice and that pain, dizziness or chest discomfort means stop.
-4. **Voice** (`tts`, `ffmpeg`) Write the cues into one file, `cues.md`, with a line such as `[at 05:00]` before each cue; `kit.py tts --in cues.md --out run.mp3` then speaks every cue at its clock time and fills the rest with silence, so `run.mp3` lasts the whole run. If the result carries a warning that a cue starts late, shorten the cue before it.
+4. **Script** Write the cue sheet with a clock time on every line: warm-up, the start and end of each interval, the halfway mark, cool-down, and short encouragement in the person's tone in between. Open with one line saying this is not medical advice and that pain, dizziness or chest discomfort means stop.
+5. **Voice** (`tts`, `ffmpeg`) Write the cues into one file, `cues.md`, with a line such as `[at 05:00]` before each cue; `kit.py tts --in cues.md --out run.mp3` then speaks every cue at its clock time and fills the rest with silence, so `run.mp3` lasts the whole run. If the result carries a warning that a cue starts late, shorten the cue before it.
    - Without `tts`: Deliver the cue sheet as a page (`kit.py page --in cues.md --out run.html`) to follow with a watch, and say that no voice engine is installed.
    - Without `ffmpeg`: Voice the whole cue sheet as one short briefing with `kit.py tts --in cues.md --out briefing.mp3` to hear before the run, and rely on the cue sheet page for the timing.
-5. **Deliver** Send the audio and the cue sheet page (`kit.py page --in cues.md --out run.html`) with one line on what today's run is for. `app.py log` it with `--tag kind=intervals` or the kind it was.
-6. **Adapt** When the person reports the run, ask for a 1-5 rating and record it with `app.py rate UNIT STARS --note "28 min, effort 7, too hard"`; words such as too long or too hard change the next session. If they report pain, injury, dizziness or chest discomfort, plan no hard running, say this is not medical advice and tell them to see a doctor before running again.
+6. **Deliver** Send the audio and the cue sheet page (`kit.py page --in cues.md --out run.html`) with one line on what today's run is for. `app.py log` it with `--tag kind=intervals` or the kind it was.
+7. **Adapt** When the person reports the run, ask for a 1-5 rating and record it with `app.py rate UNIT STARS --note "28 min, effort 7, too hard"`; words such as too long or too hard change the next session. If they report pain, injury, dizziness or chest discomfort, plan no hard running, say this is not medical advice and tell them to see a doctor before running again.
    - **Goes back to Plan**: Effort was too high
 
 ## What does it ask you, once?

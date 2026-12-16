@@ -24,6 +24,26 @@
   },
   "verdict": "rebuild",
   "loop": "feed",
+  "native": {
+    "name": {
+      "en": "Listen-through feed",
+      "zh": "完播推荐"
+    },
+    "does": {
+      "en": "Ximalaya ranks albums by how far people listen and pushes the next episode of a series they started.",
+      "zh": "喜马拉雅按完播率给专辑排序，并优先推你听过一半的系列的下一集。"
+    },
+    "here": {
+      "en": "Series in progress get a strong boost, topics age slowly, and a new subject still gets a turn now and then.",
+      "zh": "正在讲的系列优先级很高，题材过时得慢，新领域也会不时轮到一次。"
+    },
+    "settings": {
+      "half_life_days": 30,
+      "diversity": 0.3,
+      "explore": 0.6,
+      "series_boost": 1.4
+    }
+  },
   "job": {
     "en": "Fill commutes and chores with audio that teaches something, without choosing what to play.",
     "zh": "通勤和做家务时有东西听、能学到点什么，而且不用自己挑。"
@@ -80,7 +100,13 @@
   "stages": [
     {
       "id": "plan",
-      "gate": {"kind": "taste", "ask": {"en": "Approve the series outline", "zh": "确认系列提纲"}},
+      "gate": {
+        "kind": "taste",
+        "ask": {
+          "en": "Approve the series outline",
+          "zh": "确认系列提纲"
+        }
+      },
       "do": {
         "en": "Take the brief from `app.py plan`. Every topic runs as a series. When a brief has no `series`, or `series.finished` is true, first write an outline of four to eight episodes that build on each other (episode 1 lays the map, each later one goes a layer deeper) and store it: `app.py series set \"TOPIC\" --title \"SERIES TITLE\" --episode \"...\" --episode \"...\"`; `app.py plan --show` then shows the brief with its place. Make the episode named in `series.this`; `so_far` lists what earlier episodes covered and `series.next` what to leave for the next one. Write a one-line promise for the episode.",
         "zh": "读 `app.py plan` 给的任务单。每个主题都按系列来讲。任务单里没有 `series`，或者 `series.finished` 为 true 时，先写一份四到八集的提纲，一集接一集往下讲（第 1 集画全景，后面每集往下挖一层），存起来：`app.py series set \"主题\" --title \"系列名\" --episode \"...\" --episode \"...\"`；再运行 `app.py plan --show`，任务单里就有这一集在系列里的位置。做 `series.this` 写的那一集；`so_far` 是前几集讲过的内容，`series.next` 是要留给下一集的。给这一集写一句话的承诺。"
@@ -113,15 +139,41 @@
     },
     {
       "id": "check",
-      "back": {"to": "research", "when": {"en": "A claim has no source", "zh": "有说法没有出处"}},
       "do": {
         "en": "Read the script against the notes. Cut any claim without a source, any sentence that needs a screen to follow, and anything already said in an earlier episode.",
         "zh": "对着资料笔记读一遍稿子。没有出处的说法、离了屏幕就听不懂的句子、前几集已经讲过的内容，都删掉。"
+      },
+      "needs": [],
+      "back": [
+        {
+          "to": "research",
+          "when": {
+            "en": "A claim has no source",
+            "zh": "有说法没有出处"
+          }
+        },
+        {
+          "to": "write",
+          "when": {
+            "en": "A line only works on a screen",
+            "zh": "有一句离了屏幕听不懂"
+          }
+        }
+      ]
+    },
+    {
+      "id": "notes",
+      "do": {
+        "en": "`kit.py page --in notes.md --out notes.html --audio episode.mp3` makes the show notes: the episode's promise, the sources with links and the one idea to remember. Keep the audio beside the page.",
+        "zh": "`kit.py page --in notes.md --out notes.html --audio episode.mp3` 做节目笔记：这一集的承诺、带链接的来源、最该记住的一个观点。音频和页面放在同一个文件夹。"
       },
       "needs": []
     },
     {
       "id": "voice",
+      "after": [
+        "check"
+      ],
       "do": {
         "en": "`kit.py tts --in script.md --out episode.mp3`. Every line is read exactly as written. For two hosts, start every line with `A:` or `B:`. `[pause 2]` on its own line is a silence. Then `kit.py page --audio episode.mp3` for show notes with sources (keep the audio beside the page), and `kit.py feed --base-url ...` once the folder is served somewhere, so a podcast app can subscribe.",
         "zh": "`kit.py tts --in script.md --out episode.mp3` 配音，每一行都会原样读出来。两个人对谈时，每一行都用 `A:` 或 `B:` 开头。单独一行的 `[pause 2]` 表示停顿。再用 `kit.py page --audio episode.mp3` 出带来源的节目笔记（音频和页面放在同一个文件夹），等这个文件夹有了网址，再用 `kit.py feed --base-url ...` 出订阅源，播客 App 就能订阅。"
@@ -138,6 +190,10 @@
     },
     {
       "id": "deliver",
+      "after": [
+        "voice",
+        "notes"
+      ],
       "do": {
         "en": "Send the audio, the title, one line on why this episode today, and the show notes. `app.py log` it. Ask for a 1-5 rating and one word on length or depth.",
         "zh": "发出音频、标题、一句话说明今天为什么是这一集，附上节目笔记。用 `app.py log` 记录，然后请用户打 1 到 5 分，顺便说一句长短或深浅合不合适。"
