@@ -2,6 +2,14 @@
 
 What changed in each version of AnyApp to Personal Agents. [简体中文](CHANGELOG.zh-CN.md). How each fix was found and checked is in [docs/field-test.md](docs/field-test.md).
 
+## 2.21.0 · 16 December 2026
+
+- The README is about a third of its old length. It opens with badges and links, shows one example, then all 30 apps as a gallery of small workflow cards grouped by loop; install, how it works and the FAQ follow, with the FAQ folded.
+- New diagram style for the overview, the 30 workflow diagrams and the new cards in `docs/cards/`: editorial type, hairlines, numbered steps and one quiet colour per loop, instead of coloured boxes and gradients.
+- The project page has a proper first screen (headline, core goal, Install and GitHub buttons, the overview), a searchable card grid and a folded FAQ.
+- `docs/llms-full.txt` holds the site map and all 30 app pages in English and Chinese, so a model can read the whole catalog in one fetch.
+- Releases are tagged on GitHub from this version on.
+
 ## 2.20.0 · 16 December 2026
 
 - The README and the site open with the project's core goal, and the test history moved here from the README's FAQ.
