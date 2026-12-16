@@ -38,6 +38,16 @@ The person corrects a term, rewrites a sentence, or says a passage reads like a 
 
 It tunes: the glossary, how freely sentences are restructured, the register for each kind of reader, which choices are worth listing.
 
+## Which algorithm runs the loop?
+
+**Creative bandit**. The same method as the template and creative testing of CapCut and ad platforms, where each style choice is an arm, cut down to one person.
+
+1. Arms: every value of every style dimension the blueprint tracks
+2. Sample: Thompson sampling on stars for that value
+3. Recommend: the best value per dimension, or the best of the presets passed in
+
+It learns from: Stars on units logged with those tags, and every `pick`.
+
 ## What does it check before delivering?
 
 - Every section of the source has a counterpart in the translation, and every number, date, name and unit matches the source.

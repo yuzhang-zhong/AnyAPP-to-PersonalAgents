@@ -834,6 +834,145 @@ class StudioLoop(Base):
                                            "--index", fixed, "--column", "source")["error"])
 
 
+class Engine(Base):
+    """Each loop's engine: the ranking it borrows from a large platform, and how it learns."""
+
+    def write(self, name, data):
+        path = self.tmp / name
+        path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+        return path
+
+    def use(self, loop, **extra):
+        self.blueprint = variant(loop, **extra)
+        self.bp.write_text(json.dumps(self.blueprint, ensure_ascii=False), encoding="utf-8")
+        self.state = self.home / self.blueprint["id"]
+
+    def test_feed_rank_scores_explains_and_spreads_topics(self):
+        self.app("init", "--interest", "history=1", "--interest", "physics=0.6", "--interest", "gossip=-1")
+        cands = self.write("c.json", [
+            {"id": "a", "title": "Rome, part one", "topic": "history", "published": "2026-03-01"},
+            {"id": "b", "title": "Rome, part two", "topic": "history", "published": "2026-03-02"},
+            {"id": "c", "title": "Quarks", "topic": "physics", "published": "2026-03-02"},
+            {"id": "d", "title": "Old quarks", "topic": "physics", "published": "2026-01-01"},
+            {"id": "g", "title": "Gossip", "topic": "gossip"}])
+        out = self.app("rank", cands, "--n", "2")
+        self.assertEqual(out["engine"], "Recommender")
+        self.assertEqual([x["id"] for x in out["left_out"]], ["g"])
+        top = out["ranked"]
+        self.assertEqual(len(top), 2)
+        self.assertEqual(len({x["topic"] for x in top}), 2, "re-ranking spreads the top two over two topics")
+        for item in top:
+            self.assertEqual(set(item["parts"]) >= {"affinity", "freshness", "fit", "boost", "diversity_penalty"}, True)
+        full = {x["id"]: x for x in self.app("rank", cands, "--dry-run")["ranked"]}
+        self.assertLess(full["d"]["parts"]["freshness"], 0.01, "a story from January is stale by March")
+
+    def test_feed_pick_counts_as_a_soft_success(self):
+        self.app("init", "--interest", "history=0.5")
+        cands = self.write("c.json", [{"id": "x", "title": "Inflation", "topic": "economics"}])
+        self.app("rank", cands)
+        before = self.app("engine")["learned"]["arms"].get("economics")
+        self.assertIsNone(before)
+        self.assertEqual(self.app("pick", "x")["topic"], "economics")
+        self.assertGreater(self.app("engine")["learned"]["arms"]["economics"], 0.5)
+
+    def test_pick_needs_a_ranking_and_a_known_item(self):
+        self.app("init")
+        self.assertIn("rank", self.fails(APP, "pick", "x")["error"])
+        self.app("rank", self.write("c.json", [{"id": "x", "title": "T", "topic": "t"}]))
+        self.assertIn("not in", self.fails(APP, "pick", "nope")["error"])
+
+    def test_coach_learns_half_lives_from_grades(self):
+        self.use("coach")
+        self.app("init")
+        for i in range(3):
+            self.app("card", "add", "--front", f"w{i}", "--back", f"b{i}", "--tag", "verbs" if i else "nouns")
+        ids = [c["id"] for c in json.loads((self.state / "cards.json").read_text())["cards"]]
+        self.app("grade", ids[0], "good", date="2026-03-01")
+        self.app("grade", ids[1], "again", date="2026-03-01")
+        self.app("grade", ids[2], "easy", date="2026-03-01")
+        first = self.app("engine")["learned"]["theta"]
+        out = self.app("grade", ids[0], "good", date="2026-03-05")
+        self.assertTrue(out["recall_model"]["recalled"])
+        self.assertNotEqual(out["recall_model"]["theta"], first)
+        ranked = self.app("rank", date="2026-03-06")
+        self.assertEqual(ranked["ranked"][0]["id"], ids[1], "the missed card is the weakest")
+        ps = [r["p_recall"] for r in ranked["ranked"]]
+        self.assertEqual(ps, sorted(ps))
+        self.assertEqual(set(ranked["mastery"]), {"nouns", "verbs"})
+        self.assertEqual(self.app("engine")["learned"]["updates"], 1)
+
+    def test_ledger_flags_outliers_and_price_changes(self):
+        self.use("ledger")
+        self.app("init")
+        for month in ("2025-11", "2025-12", "2026-01", "2026-02"):
+            self.app("add", "--kind", "bills", "--value", "15.99", "--note", "Netflix", "--at", month + "-03")
+        self.app("add", "--kind", "bills", "--value", "17.99", "--note", "Netflix", "--at", "2026-03-01")
+        for day in range(1, 9):
+            self.app("add", "--kind", "food", "--value", str(20 + day % 3), "--note", "lunch", "--at", f"2026-02-{day:02d}")
+        self.app("add", "--kind", "food", "--value", "240", "--note", "party", "--at", "2026-03-02")
+        alerts = {a["note"]: a for a in self.app("rank")["alerts"]}
+        self.assertIn("Netflix", alerts)
+        self.assertEqual(alerts["Netflix"]["usual"], 15.99)
+        self.assertGreater(alerts["party"]["z"], 3.5)
+        self.assertNotIn("lunch", alerts)
+
+    def test_guide_ranks_filters_and_learns_weights(self):
+        self.use("guide")
+        self.app("init")
+        opts = self.write("o.json", {
+            "criteria": {"price": {"weight": 0.6, "better": "lower", "max": 300}, "rating": {"weight": 0.4}},
+            "options": [{"id": "cheap", "features": {"price": 100, "rating": 3.5}},
+                        {"id": "good", "features": {"price": 250, "rating": 4.9}},
+                        {"id": "dear", "features": {"price": 400, "rating": 5.0}}]})
+        out = self.app("rank", opts)
+        self.assertEqual([x["id"] for x in out["ranked"]], ["cheap", "good"])
+        self.assertEqual(out["left_out"][0]["id"], "dear")
+        self.assertAlmostEqual(out["ranked"][0]["score"], sum(out["ranked"][0]["parts"].values()), places=3)
+        moved = self.app("pick", "good")["weights"]
+        self.assertGreater(moved["after"]["rating"], moved["before"]["rating"])
+        self.app("rank", opts)
+        self.app("pick", "good")
+        self.assertEqual(self.app("rank", opts)["ranked"][0]["id"], "good", "after two picks the weights follow")
+        self.assertIn("criteria", self.fails(APP, "rank", self.write("n.json", [{"id": "a"}]))["error"])
+
+    def test_studio_recommends_the_styles_that_earned_stars(self):
+        self.use("studio", state={"arms": ["pace"]})
+        self.app("init")
+        for n, (pace, stars) in enumerate([("fast", 5), ("fast", 5), ("slow", 1), ("slow", 2)]):
+            self.app("log", f"u{n}", "--title", "t", "--tag", f"pace={pace}")
+            self.app("rate", f"u{n}", str(stars))
+        post = self.app("rank")["posteriors"]["pace"]
+        self.assertGreater(post["fast"]["mean"], post["slow"]["mean"])
+        presets = self.write("p.json", [{"id": "s", "tags": {"pace": "slow"}}, {"id": "f", "tags": {"pace": "fast"}}])
+        wins = sum(self.app("rank", presets, seed=s)["ranked"][0]["id"] == "f" for s in range(8))
+        self.assertGreaterEqual(wins, 6)
+
+    def test_graph_closes_one_feedback_cycle(self):
+        graph = self.app("graph")
+        ids = {n["id"] for n in graph["nodes"]}
+        self.assertTrue({"engine", "unit", "person", "signal", "memory"} <= ids)
+        edges = {(e["from"], e["to"]) for e in graph["edges"]}
+        cycle = graph["cycle"]
+        self.assertEqual(cycle[0], cycle[-1])
+        for a, b in zip(cycle, cycle[1:]):
+            self.assertIn((a, b), edges)
+        self.assertEqual(graph["analysis"]["unguarded"], [], "every preferred capability here has a fallback")
+        self.assertEqual(graph["analysis"]["stages_by_capability"]["web"], ["research"])
+        mermaid = self.raw(APP, "graph", "--format", "mermaid").stdout
+        self.assertTrue(mermaid.startswith("flowchart LR"))
+        self.assertIn("memory -.->|steers| engine", mermaid)
+        dot = self.raw(APP, "graph", "--format", "dot").stdout
+        self.assertIn("digraph", dot)
+
+    def test_every_loop_has_an_engine_in_both_languages(self):
+        for loop in ("feed", "coach", "studio", "ledger", "guide"):
+            self.use(loop)
+            en, zh = self.app("engine"), self.app("engine", "--lang", "zh")
+            self.assertTrue(en["name"] and zh["name"] and en["name"] != zh["name"])
+            self.assertGreaterEqual(len(en["steps"]), 3)
+            self.assertIn("learned", en)
+
+
 class Kit(Base):
     def test_caps_shape(self):
         caps = self.kit("caps", "--have", "web,message", env={"ANYAPP_TTS_BACKENDS": "none"})

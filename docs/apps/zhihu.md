@@ -36,6 +36,16 @@ A 1-5 rating per answer, plus words such as too long, too basic, or just tell me
 
 It tunes: answer length, starting level, whether a recommendation is included, which kinds of sources lead.
 
+## Which algorithm runs the loop?
+
+**Learning to rank**. The same method as the pairwise learning to rank behind Airbnb and Booking search results, cut down to one person.
+
+1. Filter: an option that breaks a hard limit is left out, with the reason
+2. Normalise: each criterion to 0–1, in the direction that is better
+3. Score: weighted sum, with what each criterion contributed
+
+It learns from: Every `pick` moves weight toward the criteria on which the chosen option beat the ones ranked above it.
+
 ## What does it check before delivering?
 
 - At least three positions are presented, each with a named holder or school and at least one source that was opened.

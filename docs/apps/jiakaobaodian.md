@@ -39,6 +39,17 @@ Each answer, right or wrong; each card graded again, hard, good or easy; and the
 
 It tunes: when each missed question returns, which sections get more questions, how many questions a day, the readiness estimate.
 
+## Which algorithm runs the loop?
+
+**Knowledge tracing**. The same method as Duolingo's half-life regression (Settles and Meeder, 2016) on top of Anki-style spaced review, cut down to one person.
+
+1. Features per card: how often it was right and how often it was missed
+2. Half-life h = 2^(θ·x) days
+3. Recall now p = 2^(−days since last review / h)
+4. Order: weakest first; mastery per tag is the mean of p
+
+It learns from: Every `grade` moves θ one gradient step toward what really happened.
+
 ## What does it check before delivering?
 
 - No question comes from Jiakaobaodian's or any other app's question bank: each one is from the person's own file or was written from a cited rule.

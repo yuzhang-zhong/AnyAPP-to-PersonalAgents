@@ -39,6 +39,16 @@ The person swaps photos in or out, rewrites a caption, or rates the album from 1
 
 It tunes: what counts as a keeper: people, scenery or food, how many photos an album holds, caption length and tone.
 
+## Which algorithm runs the loop?
+
+**Creative bandit**. The same method as the template and creative testing of CapCut and ad platforms, where each style choice is an arm, cut down to one person.
+
+1. Arms: every value of every style dimension the blueprint tracks
+2. Sample: Thompson sampling on stars for that value
+3. Recommend: the best value per dimension, or the best of the presets passed in
+
+It learns from: Stars on units logged with those tags, and every `pick`.
+
 ## What does it check before delivering?
 
 - No original was changed or moved: `app.py job done` reports originals_intact true.

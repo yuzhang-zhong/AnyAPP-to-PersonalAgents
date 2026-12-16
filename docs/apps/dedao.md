@@ -39,6 +39,17 @@ A 1-5 rating per digest, plus words such as too shallow, too long, or one more o
 
 It tunes: which fields the next books come from, digest length, depth, whether a book gets a second digest.
 
+## Which algorithm runs the loop?
+
+**Recommender**. The same method as the recall, ranking and re-ranking pipeline behind the YouTube, TikTok and Toutiao feeds, cut down to one person.
+
+1. Recall: queued requests, series in progress, interests and any candidates passed in
+2. Score: affinity × freshness × length fit × series boost
+3. Explore: Thompson sampling on each topic's Beta posterior, so untried topics still get turns
+4. Re-rank: maximal marginal relevance, so one topic does not fill the whole day
+
+It learns from: Stars per unit, notes such as "too long", and every `pick`.
+
 ## What does it check before delivering?
 
 - Every claim attributed to the author traces to a noted source, and the card lists the sources.

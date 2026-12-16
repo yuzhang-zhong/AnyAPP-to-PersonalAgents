@@ -38,6 +38,17 @@ A 1-5 rating per update, plus words such as not worth a message, too long, or st
 
 It tunes: how large a change must be to earn a message, update length, which stories stay on the list, which outlets are consulted first.
 
+## Which algorithm runs the loop?
+
+**Recommender**. The same method as the recall, ranking and re-ranking pipeline behind the YouTube, TikTok and Toutiao feeds, cut down to one person.
+
+1. Recall: queued requests, series in progress, interests and any candidates passed in
+2. Score: affinity × freshness × length fit × series boost
+3. Explore: Thompson sampling on each topic's Beta posterior, so untried topics still get turns
+4. Re-rank: maximal marginal relevance, so one topic does not fill the whole day
+
+It learns from: Stars per unit, notes such as "too long", and every `pick`.
+
 ## What does it check before delivering?
 
 - Every line under "what changed" is new since the last check date written in the dossier.

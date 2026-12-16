@@ -26,7 +26,9 @@ class SiteTests(unittest.TestCase):
             text = (DOCS / "flows" / (app + ".svg")).read_text(encoding="utf-8")
             xml.dom.minidom.parseString(text.encode("utf-8"))
             xml.dom.minidom.parse(str(DOCS / "flows" / (app + ".zh.svg")))
-            self.assertEqual(text.count("<circle"), len(stages), app)
+            # one dot per stage, plus the person who closes the feedback loop
+            self.assertEqual(text.count("<circle"), len(stages) + 1, app)
+            self.assertIn(">ENGINE<", text, app)
             for card in (app + ".svg", app + ".zh.svg"):
                 ctext = (DOCS / "cards" / card).read_text(encoding="utf-8")
                 xml.dom.minidom.parseString(ctext.encode("utf-8"))

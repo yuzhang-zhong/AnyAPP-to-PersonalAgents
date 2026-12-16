@@ -38,6 +38,17 @@ A 1-5 rating per edition, which story the person found most useful, and words su
 
 It tunes: which beats get more stories, how many stories per edition, how much background each story carries, which outlets are preferred.
 
+## Which algorithm runs the loop?
+
+**Recommender**. The same method as the recall, ranking and re-ranking pipeline behind the YouTube, TikTok and Toutiao feeds, cut down to one person.
+
+1. Recall: queued requests, series in progress, interests and any candidates passed in
+2. Score: affinity × freshness × length fit × series boost
+3. Explore: Thompson sampling on each topic's Beta posterior, so untried topics still get turns
+4. Re-rank: maximal marginal relevance, so one topic does not fill the whole day
+
+It learns from: Stars per unit, notes such as "too long", and every `pick`.
+
 ## What does it check before delivering?
 
 - Every story names its source and the time of the report, and the report is from the last 24 hours or is marked as an update.

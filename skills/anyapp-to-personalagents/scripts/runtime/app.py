@@ -25,6 +25,13 @@ Every loop
   rate UNIT_ID|last STARS [--note TEXT]  1-5 stars; "too long" and the like tune size and depth,
                                          every other note is shown in the next briefs
   stats | today | streak | export | reset --yes
+Engine (every loop has one; see `engine`)
+  rank [FILE.json] [--n N] [--since DATE]   feed: recommender; coach: recall by half-life regression;
+                                         studio: style bandit; ledger: anomalies and trends;
+                                         guide: options on weighted criteria
+  pick ITEM_ID                           the person chose this from the last rank; the engine learns
+  engine                                 the algorithm, its lineage and what it has learned
+  graph [--format json|mermaid|dot]      the loop as a graph with its feedback cycle
 Coach loops (spaced review, Leitner boxes 1/2/4/7/15/30 days)
   card add --front F --back B [--example E] [--tag T] [--source S] [--unverified] | card import FILE [--max-words N]
   due [--n N] | grade CARD_ID again|hard|good|easy
@@ -54,10 +61,12 @@ import argparse
 import copy
 import hashlib
 import json
+import math
 import os
 import random
 import re
 import shutil
+import statistics
 import sys
 import tempfile
 from collections import Counter
@@ -98,6 +107,14 @@ KEYS = (
     ("new_per_day", ("coach",), "New cards introduced per day; the rest wait.", "每天新学几张卡，多的排到后面。",
      "new_per_day=8"),
     ("review_period", ("ledger",), "week, month or year.", "week、month 或 year。", "review_period=month"),
+    ("rank", LOOPS, "Engine settings: half_life_days (feed: how fast a candidate goes stale, default 3), "
+     "diversity (feed: 0..1, how hard re-ranking spreads topics, default 0.3), z (ledger: alert threshold, default 3.5).",
+     "引擎设置：half_life_days（feed：候选多快变旧，默认 3）、diversity（feed：0..1，重排时多分散主题，默认 0.3）、"
+     "z（ledger：异常提醒的阈值，默认 3.5）。", "rank.half_life_days=7"),
+    ("criteria", ("guide",), "Criterion -> {weight, better: higher|lower, min, max}; min and max are hard limits. "
+     "`rank OPTIONS.json` scores options on them and `pick` learns the weights.",
+     "标准 -> {weight, better: higher|lower, min, max}；min、max 是硬性限制。`rank OPTIONS.json` 按它们给选项打分，"
+     "`pick` 会学习权重。", "criteria.price={\"weight\": 0.4, \"better\": \"lower\", \"max\": 300}"),
     ("goals", ("ledger",), "Kind -> number (daily target) or {target, per: day|week|total|entry, direction}.",
      "类别 -> 数字（每日目标）或 {target, per: day|week|total|entry, direction}。",
      "goals.run={\"target\": 20, \"per\": \"week\"}"),
@@ -420,6 +437,11 @@ def arms(ctx):
         else:
             arm["alpha"] += 0.5
             arm["beta"] += 0.5
+    for topic, count in (read_json(ctx.path("engine.json"), {}).get("clicks") or {}).items():
+        # A pick from `rank` is a softer signal than a rating: half a success each.
+        arm = table.setdefault(topic, {"weight": 0.0, "alpha": 1.0, "beta": 1.0, "n": 0,
+                                       "stars": 0, "learned": True})
+        arm["alpha"] += 0.5 * count
     for arm in table.values():
         arm["mean"] = round(arm["alpha"] / (arm["alpha"] + arm["beta"]), 3)
     return table
@@ -1410,6 +1432,7 @@ def cmd_grade(ctx, args):
     if card is None:
         raise Fail(ctx.say(f"no card {args.card_id}", f"没有卡片 {args.card_id}"))
     first = not card.get("seen")
+    learned = None if first else hlr_update(ctx, card["id"], args.grade != "again")
     box = card["box"]
     # again: back to box 1 (tomorrow). hard: same box. good: one box up. easy: two boxes up.
     # A new card answered well the first time therefore comes back in 2 days, not tomorrow.
@@ -1427,8 +1450,11 @@ def cmd_grade(ctx, args):
     append_jsonl(ctx.path("reviews.jsonl"), {"card": card["id"], "grade": args.grade,
                                              "box": box, "date": ctx.today.isoformat()})
     due, new = due_cards(ctx)
-    return {"ok": True, "card": card, "interval_days": BOXES[box],
-            "remaining": {"due": len(due), "new": len(new)}, "streak": streak_info(ctx)}
+    out = {"ok": True, "card": card, "interval_days": BOXES[box],
+           "remaining": {"due": len(due), "new": len(new)}, "streak": streak_info(ctx)}
+    if learned:
+        out["recall_model"] = learned
+    return out
 
 
 # ---------------------------------------------------------------- commands: ledger
@@ -2048,6 +2074,688 @@ def cmd_job_list(ctx, args):
     return {"jobs": jobs, "open": sum(j["status"] == "open" for j in jobs)}
 
 
+# ---------------------------------------------------------------- engine: each loop's ranking and how it adapts
+#
+# Every loop is a graph with one cycle: the engine writes a brief, the stages make a unit, the person
+# reacts, the reaction updates memory, memory steers the engine. The engine is an algorithm borrowed from
+# the large platforms that run the same kind of loop for millions of people, cut down to one person.
+
+def _pair(en, zh):
+    return {"en": en, "zh": zh}
+
+
+ENGINES = {
+    "feed": {
+        "name": _pair("Recommender", "推荐系统"),
+        "from": _pair("the recall, ranking and re-ranking pipeline behind the YouTube, TikTok and Toutiao feeds",
+                      "YouTube、抖音、今日头条信息流背后的「召回 → 排序 → 重排」流水线"),
+        "steps": [
+            ("recall", _pair("Recall: queued requests, series in progress, interests and any candidates passed in",
+                             "召回：点名的要求、在讲的系列、兴趣，以及传进来的候选")),
+            ("score", _pair("Score: affinity × freshness × length fit × series boost",
+                            "排序：兴趣匹配 × 新鲜度 × 长度匹配 × 系列加成")),
+            ("explore", _pair("Explore: Thompson sampling on each topic's Beta posterior, so untried topics still get turns",
+                              "探索：对每个主题的 Beta 后验做汤普森采样，没试过的主题也有机会")),
+            ("rerank", _pair("Re-rank: maximal marginal relevance, so one topic does not fill the whole day",
+                             "重排：最大边际相关（MMR），不让一个主题占满一天")),
+        ],
+        "learns": _pair("Stars per unit, notes such as \"too long\", and every `pick`.",
+                        "每份的星级、「太长」这类评价，以及每次 `pick`。"),
+    },
+    "coach": {
+        "name": _pair("Knowledge tracing", "掌握度追踪"),
+        "from": _pair("Duolingo's half-life regression (Settles and Meeder, 2016) on top of Anki-style spaced review",
+                      "多邻国的半衰期回归（Settles 和 Meeder，2016），叠在 Anki 式间隔复习之上"),
+        "steps": [
+            ("features", _pair("Features per card: how often it was right and how often it was missed",
+                               "每张卡的特征：答对几次、答错几次")),
+            ("half-life", _pair("Half-life h = 2^(θ·x) days", "半衰期 h = 2^(θ·x) 天")),
+            ("recall", _pair("Recall now p = 2^(−days since last review / h)", "当前记得的概率 p = 2^(−距上次复习天数 / h)")),
+            ("order", _pair("Order: weakest first; mastery per tag is the mean of p", "排序：最容易忘的先练；每个标签的掌握度是 p 的平均")),
+        ],
+        "learns": _pair("Every `grade` moves θ one gradient step toward what really happened.",
+                        "每次 `grade` 都让 θ 朝实际结果走一步梯度。"),
+    },
+    "studio": {
+        "name": _pair("Creative bandit", "创意多臂老虎机"),
+        "from": _pair("the template and creative testing of CapCut and ad platforms, where each style choice is an arm",
+                      "剪映模板和广告平台的创意测试：每种风格选择都是一只「臂」"),
+        "steps": [
+            ("arms", _pair("Arms: every value of every style dimension the blueprint tracks",
+                           "臂：蓝图记录的每个风格维度上的每个取值")),
+            ("sample", _pair("Sample: Thompson sampling on stars for that value", "采样：按这个取值得到的星级做汤普森采样")),
+            ("recommend", _pair("Recommend: the best value per dimension, or the best of the presets passed in",
+                                "推荐：每个维度取最好的值，或在传进来的预设里排出最好的")),
+        ],
+        "learns": _pair("Stars on units logged with those tags, and every `pick`.",
+                        "带这些标签记录的成品得到的星级，以及每次 `pick`。"),
+    },
+    "ledger": {
+        "name": _pair("Anomaly and trend detection", "异常和趋势检测"),
+        "from": _pair("the unusual-charge alerts and spending insights of banking and budgeting apps",
+                      "银行和记账 App 的异常扣款提醒与消费洞察"),
+        "steps": [
+            ("baseline", _pair("Baseline: median and MAD per kind and per merchant", "基线：每个类别、每个商户的中位数和 MAD")),
+            ("score", _pair("Score: robust z = 0.6745 (x − median) / MAD; a fixed amount that changes is a price change",
+                            "打分：稳健 z = 0.6745 (x − 中位数) / MAD；固定金额变了算价格变动")),
+            ("flag", _pair("Flag: |z| ≥ 3.5 (Iglewicz and Hoaglin)", "标记：|z| ≥ 3.5（Iglewicz 和 Hoaglin 的阈值）")),
+            ("trend", _pair("Trend: this week against the exponentially weighted weeks before",
+                            "趋势：本周和此前各周的指数加权平均相比")),
+        ],
+        "learns": _pair("Every entry moves the baseline.", "每记一笔，基线都会跟着变。"),
+    },
+    "guide": {
+        "name": _pair("Learning to rank", "排序学习"),
+        "from": _pair("the pairwise learning to rank behind Airbnb and Booking search results",
+                      "Airbnb、Booking 搜索结果背后的成对排序学习"),
+        "steps": [
+            ("filter", _pair("Filter: an option that breaks a hard limit is left out, with the reason",
+                             "过滤：超出硬性限制的选项去掉，并写明原因")),
+            ("normalise", _pair("Normalise: each criterion to 0–1, in the direction that is better",
+                                "归一：每个标准换算到 0–1，按「越高越好」或「越低越好」")),
+            ("score", _pair("Score: weighted sum, with what each criterion contributed",
+                            "打分：加权求和，并列出每个标准各贡献多少")),
+        ],
+        "learns": _pair("Every `pick` moves weight toward the criteria on which the chosen option beat the ones ranked above it.",
+                        "每次 `pick`，权重会移向「被选中的那个胜过排在它前面的」那些标准。"),
+    },
+}
+
+RANK_DEFAULTS = {"half_life_days": 3.0, "diversity": 0.3, "z": 3.5}
+HLR_THETA = [0.0, 2.0, -1.5]   # bias, sqrt(1 + right), sqrt(1 + wrong): a new card has a half-life of about 1.4 days
+HLR_RATE = 0.05
+
+
+def text_in(value, lang):
+    if isinstance(value, dict) and ("en" in value or "zh" in value):
+        return value.get(lang) or value.get("en") or ""
+    return value
+
+
+def describe_engine(loop, lang="en"):
+    spec = ENGINES[loop]
+    return {"loop": loop, "name": text_in(spec["name"], lang), "from": text_in(spec["from"], lang),
+            "steps": [{"id": sid, "text": text_in(text, lang)} for sid, text in spec["steps"]],
+            "learns": text_in(spec["learns"], lang)}
+
+
+def _short(text, limit=60):
+    text = re.split(r"[:：;；。]|, |，", str(text or ""), maxsplit=1)[0].strip()
+    if len(text) <= limit:
+        return text
+    cut = text[:limit - 1]
+    return (cut.rsplit(" ", 1)[0] if " " in cut else cut).rstrip() + "…"
+
+
+def loop_graph(bp, lang="en"):
+    """The blueprint as a graph: inputs, engine, stages, unit, person, signal, memory, with one feedback cycle."""
+    lang = lang if lang in ("en", "zh") else "en"
+    zh = lang == "zh"
+    loop = bp["loop"]
+    stages = bp.get("stages") or []
+    rhythm = bp.get("rhythm") or {}
+    caps = bp.get("caps") or {}
+    preferred = set(caps.get("preferred") or [])
+    engine = describe_engine(loop, lang)
+    nodes = [{"id": "rhythm", "kind": "trigger",
+              "label": text_in(rhythm.get("default"), lang) or ("随叫随到" if zh else "on demand")}]
+    edges = []
+    for i, source in enumerate(bp.get("sources") or [], 1):
+        nodes.append({"id": f"source-{i}", "kind": "source", "label": _short(text_in(source, lang)),
+                      "detail": text_in(source, lang)})
+        edges.append({"from": f"source-{i}", "to": "engine", "kind": "input"})
+    nodes.append({"id": "engine", "kind": "algorithm", "label": engine["name"], "detail": engine})
+    edges.append({"from": "rhythm", "to": "engine", "kind": "trigger"})
+    previous = "engine"
+    for stage in stages:
+        sid = "stage:" + stage["id"]
+        needs = list(stage.get("needs") or [])
+        nodes.append({"id": sid, "kind": "stage", "label": stage["id"], "needs": needs,
+                      "fallback": sorted((stage.get("fallback") or {}).keys()),
+                      "detail": text_in(stage.get("do"), lang)})
+        edges.append({"from": previous, "to": sid, "kind": "brief" if previous == "engine" else "flow"})
+        previous = sid
+    unit = bp.get("unit") or {}
+    feedback = bp.get("feedback") or {}
+    state = bp.get("state") or {}
+    tunes = [text_in(x, lang) for x in feedback.get("tunes") or []]
+    nodes += [
+        {"id": "unit", "kind": "output", "label": text_in(unit.get("name"), lang), "format": unit.get("format")},
+        {"id": "person", "kind": "person", "label": "你" if zh else "you"},
+        {"id": "signal", "kind": "signal", "label": "评价" if zh else "rating",
+         "detail": text_in(feedback.get("signal"), lang)},
+        {"id": "memory", "kind": "state", "label": "记忆" if zh else "memory",
+         "arms": list(state.get("arms") or []), "keys": sorted((state.get("profile") or {}).keys())},
+    ]
+    edges += [{"from": previous, "to": "unit", "kind": "makes"},
+              {"from": "unit", "to": "person", "kind": "delivers"},
+              {"from": "person", "to": "signal", "kind": "reacts"},
+              {"from": "signal", "to": "memory", "kind": "updates", "tunes": tunes},
+              {"from": "memory", "to": "engine", "kind": "steers"}]
+    cycle = ["engine"] + ["stage:" + s["id"] for s in stages] + ["unit", "person", "signal", "memory", "engine"]
+    blast = {}
+    for stage in stages:
+        for cap in stage.get("needs") or []:
+            blast.setdefault(cap, []).append(stage["id"])
+    unguarded = [{"stage": s["id"], "cap": c} for s in stages for c in s.get("needs") or []
+                 if c in preferred and c not in (s.get("fallback") or {})]
+    return {"id": bp.get("id"), "loop": loop, "nodes": nodes, "edges": edges,
+            "cycle": cycle, "analysis": {
+                "steps_to_feedback": len(stages) + 2,
+                "stages_by_capability": blast,
+                "unguarded": unguarded,
+                "tunes": tunes,
+                "engine": engine["name"]}}
+
+
+def graph_mermaid(graph):
+    def q(text):
+        return '"' + str(text).replace('"', "'") + '"'
+    out = ["flowchart LR"]
+    for node in graph["nodes"]:
+        key = node["id"].replace(":", "_").replace("-", "_")
+        label = node["label"]
+        shape = {"algorithm": "{{%s}}", "state": "[(%s)]", "person": "((%s))", "output": "[/%s/]",
+                 "source": "[%s]", "trigger": "([%s])", "signal": ">%s]"}.get(node["kind"], "[%s]")
+        out.append("  " + key + shape % q(label))
+    for edge in graph["edges"]:
+        a, b = (edge[k].replace(":", "_").replace("-", "_") for k in ("from", "to"))
+        arrow = "-.->" if edge["kind"] in ("reacts", "updates", "steers") else "-->"
+        out.append(f"  {a} {arrow}|{edge['kind']}| {b}")
+    return "\n".join(out) + "\n"
+
+
+def graph_dot(graph):
+    def q(text):
+        return '"' + str(text).replace("\\", "/").replace('"', "'") + '"'
+    shapes = {"algorithm": "hexagon", "state": "cylinder", "person": "circle", "output": "note",
+              "source": "box", "trigger": "oval", "signal": "cds", "stage": "box"}
+    out = ["digraph " + q(graph.get("id") or "loop") + " {", "  rankdir=LR;", '  node [fontname="Helvetica"];']
+    for node in graph["nodes"]:
+        out.append(f"  {q(node['id'])} [label={q(node['label'])}, shape={shapes.get(node['kind'], 'box')}];")
+    for edge in graph["edges"]:
+        style = ", style=dashed" if edge["kind"] in ("reacts", "updates", "steers") else ""
+        out.append(f"  {q(edge['from'])} -> {q(edge['to'])} [label={q(edge['kind'])}{style}];")
+    out.append("}")
+    return "\n".join(out) + "\n"
+
+
+def engine_state(ctx):
+    return read_json(ctx.path("engine.json"), {})
+
+
+def save_engine(ctx, state):
+    write_json(ctx.path("engine.json"), state)
+
+
+def rank_settings(ctx):
+    out = dict(RANK_DEFAULTS)
+    own = ctx.profile().get("rank")
+    if isinstance(own, dict):
+        for key, value in own.items():
+            if key in out and isinstance(value, (int, float)) and not isinstance(value, bool):
+                out[key] = float(value)
+    out["diversity"] = min(1.0, max(0.0, out["diversity"]))
+    out["half_life_days"] = max(0.1, out["half_life_days"])
+    return out
+
+
+def read_items(ctx, path, key):
+    if not path:
+        return None, {}
+    data = read_json(Path(path).expanduser())
+    if data is None:
+        raise Fail(ctx.say(f"cannot read {path}", f"读不到 {path}"))
+    extra = {}
+    if isinstance(data, dict):
+        extra = {k: v for k, v in data.items() if k != key}
+        data = data.get(key)
+    if not isinstance(data, list) or not all(isinstance(i, dict) for i in data):
+        raise Fail(ctx.say(f"{path} must be a list of objects, or {{\"{key}\": [...]}}",
+                           f"{path} 要是对象列表，或 {{\"{key}\": [...]}}"))
+    for n, item in enumerate(data, 1):
+        item.setdefault("id", str(n))
+        item["id"] = str(item["id"])
+    return data, extra
+
+
+def words_of(text):
+    text = str(text or "").lower()
+    return set(re.findall(r"[a-z0-9]+", text)) | set(re.findall(r"[一-鿿]", text))
+
+
+def similarity(a, b):
+    if a.get("topic") and a.get("topic") == b.get("topic"):
+        return 1.0
+    wa, wb = words_of(a.get("title")), words_of(b.get("title"))
+    return 0.8 * len(wa & wb) / len(wa | wb) if wa and wb else 0.0
+
+
+def mmr(scored, diversity, n):
+    """Greedy maximal marginal relevance: relevance minus the closest match already chosen."""
+    chosen, rest = [], list(scored)
+    top = max((s["score"] for s in rest), default=0) or 1.0
+    while rest and len(chosen) < n:
+        best, best_value = None, None
+        for item in rest:
+            near = max((similarity(item, c) for c in chosen), default=0.0)
+            value = (1 - diversity) * item["score"] / top - diversity * near
+            if best_value is None or value > best_value:
+                best, best_value = item, value
+        best["parts"]["diversity_penalty"] = round(
+            diversity * max((similarity(best, c) for c in chosen), default=0.0), 3)
+        best["final"] = round(best_value, 4)
+        chosen.append(best)
+        rest.remove(best)
+    return chosen
+
+
+def age_days(ctx, stamp):
+    day = parse_date(str(stamp)[:10]) if stamp else None
+    return None if day is None else max(0, (ctx.today - day).days)
+
+
+def rank_feed(ctx, items, n):
+    table = arms(ctx)
+    params = rank_settings(ctx)
+    rows = {r["topic"]: r for r in series_rows(ctx)}
+    size = ctx.profile().get("size")
+    if items is None:
+        items = [{"id": i["id"], "title": i["text"], "topic": i.get("tag"), "request": True}
+                 for i in ctx.queue()["items"] if i.get("status", "queued") == "queued"]
+        items += [{"id": name, "title": name, "topic": name} for name, arm in sorted(table.items())
+                  if arm["weight"] > -1 and not arm.get("learned")]
+    scored, left_out = [], []
+    for item in items:
+        topic = item.get("topic")
+        arm = table.get(topic) if topic else None
+        if arm and arm["weight"] <= -1:
+            left_out.append({"id": item["id"], "reason": ctx.say(f"{topic} is set to never", f"「{topic}」设成了永不出现")})
+            continue
+        # A topic the person never named starts below their interests, as a new creator does on a platform:
+        # it can still win a turn through sampling, and every rating or pick moves it from there.
+        alpha, beta = (arm["alpha"], arm["beta"]) if arm else (1.0, 2.0)
+        sample = ctx.rng.betavariate(alpha, beta)
+        age = age_days(ctx, item.get("published"))
+        fresh = 0.5 ** (age / params["half_life_days"]) if age is not None else 1.0
+        fit = 1.0
+        if isinstance(item.get("size"), (int, float)) and isinstance(size, (int, float)) and size > 0:
+            fit = math.exp(-((item["size"] - size) / size) ** 2)
+        row = rows.get(topic)
+        boost = 1.15 if row and row["delivered"] < row["of"] else 1.0
+        if item.get("request"):
+            boost *= 2.0
+        parts = {"affinity": round(sample, 3), "affinity_mean": round(alpha / (alpha + beta), 3),
+                 "freshness": round(fresh, 3), "fit": round(fit, 3), "boost": round(boost, 2)}
+        scored.append(dict(item, score=round(sample * fresh * fit * boost, 4), parts=parts))
+    ranked = mmr(scored, params["diversity"], n or len(scored))
+    return {"ranked": ranked, "left_out": left_out, "settings": params}
+
+
+def review_counts(ctx):
+    counts = {}
+    for row in read_jsonl(ctx.path("reviews.jsonl")):
+        cell = counts.setdefault(row["card"], {"right": 0.0, "wrong": 0.0, "last": None})
+        if row["grade"] == "again":
+            cell["wrong"] += 1
+        else:
+            cell["right"] += 0.5 if row["grade"] == "hard" else 1.0
+        cell["last"] = row["date"]
+    return counts
+
+
+def hlr_theta(ctx):
+    theta = (engine_state(ctx).get("hlr") or {}).get("theta")
+    return list(theta) if isinstance(theta, list) and len(theta) == 3 else list(HLR_THETA)
+
+
+def hlr_x(cell):
+    return [1.0, math.sqrt(1 + cell["right"]), math.sqrt(1 + cell["wrong"])]
+
+
+def hlr_half_life(theta, x):
+    return 2 ** max(-4.0, min(9.0, sum(a * b for a, b in zip(theta, x))))
+
+
+def hlr_recall(theta, x, days):
+    return 2 ** (-max(0.0, days) / hlr_half_life(theta, x))
+
+
+def hlr_update(ctx, card_id, recalled):
+    """One gradient step of the log loss on this review, before the review is stored."""
+    cell = review_counts(ctx).get(card_id)
+    if not cell or not cell["last"]:
+        return None
+    days = (ctx.today - parse_date(cell["last"])).days
+    if days < 1:
+        return None
+    state = engine_state(ctx)
+    theta, x = hlr_theta(ctx), hlr_x(cell)
+    h = hlr_half_life(theta, x)
+    p = min(0.99, max(0.01, 2 ** (-days / h)))
+    y = 1.0 if recalled else 0.0
+    scale = (p - y) / (1 - p) * math.log(2) ** 2 * days / h
+    scale = max(-2.0, min(2.0, scale))
+    theta = [round(t - HLR_RATE * scale * xi, 5) for t, xi in zip(theta, x)]
+    hlr = state.setdefault("hlr", {})
+    hlr.update(theta=theta, updates=int(hlr.get("updates", 0)) + 1,
+               log_loss=round(-(y * math.log(p) + (1 - y) * math.log(1 - p)), 4))
+    save_engine(ctx, state)
+    return {"predicted": round(p, 3), "recalled": recalled, "theta": theta}
+
+
+def rank_coach(ctx, n):
+    theta, counts = hlr_theta(ctx), review_counts(ctx)
+    rows, tags = [], {}
+    for card in ctx.cards()["cards"]:
+        if not card.get("seen"):
+            continue
+        cell = counts.get(card["id"]) or {"right": 0.0, "wrong": 0.0, "last": card.get("last")}
+        last = parse_date(cell.get("last") or card.get("last") or ctx.today.isoformat())
+        days = max(0, (ctx.today - last).days)
+        x = hlr_x(cell)
+        p = hlr_recall(theta, x, days)
+        rows.append({"id": card["id"], "front": card["front"], "tag": card.get("tag"),
+                     "p_recall": round(p, 3), "half_life_days": round(hlr_half_life(theta, x), 2),
+                     "days_since": days, "due": card.get("due")})
+        tags.setdefault(card.get("tag") or "-", []).append(p)
+    rows.sort(key=lambda r: (r["p_recall"], r["id"]))
+    mastery = {k: {"cards": len(v), "mastery": round(sum(v) / len(v), 3)} for k, v in sorted(tags.items())}
+    return {"ranked": rows[:n] if n else rows, "mastery": mastery,
+            "expected_recall": round(sum(r["p_recall"] for r in rows) / len(rows), 3) if rows else None,
+            "at_risk": sum(r["p_recall"] < 0.7 for r in rows), "theta": theta,
+            "new_waiting": sum(1 for c in ctx.cards()["cards"] if not c.get("seen"))}
+
+
+def tag_posteriors(ctx):
+    dims = (ctx.bp.get("state") or {}).get("arms") or []
+    table = {d: {} for d in dims}
+    for row in ctx.ratings():
+        for dim in dims:
+            value = (row.get("tags") or {}).get(dim)
+            if value is None:
+                continue
+            cell = table[dim].setdefault(str(value), {"alpha": 1.0, "beta": 1.0, "n": 0})
+            cell["n"] += 1
+            if row["stars"] >= 4:
+                cell["alpha"] += 1
+            elif row["stars"] <= 2:
+                cell["beta"] += 1
+            else:
+                cell["alpha"] += 0.5
+                cell["beta"] += 0.5
+    for dim, values in (engine_state(ctx).get("tag_clicks") or {}).items():
+        for value, count in values.items():
+            if dim in table:
+                table[dim].setdefault(value, {"alpha": 1.0, "beta": 1.0, "n": 0})["alpha"] += 0.5 * count
+    for values in table.values():
+        for cell in values.values():
+            cell["mean"] = round(cell["alpha"] / (cell["alpha"] + cell["beta"]), 3)
+    return table
+
+
+def rank_studio(ctx, items, n):
+    table = tag_posteriors(ctx)
+    if items is None:
+        best = {}
+        for dim, values in table.items():
+            draws = {v: ctx.rng.betavariate(c["alpha"], c["beta"]) for v, c in sorted(values.items())}
+            best[dim] = max(draws, key=draws.get) if draws else None
+        return {"recommend": best, "posteriors": table,
+                "hint": ctx.say("Log units with --tag DIMENSION=VALUE and rate them; the best values rise.",
+                                "记录成品时加 --tag 维度=取值，再打分；好的取值会排到前面。")}
+    scored = []
+    for item in items:
+        tags = item.get("tags") or {}
+        parts = {}
+        for dim in table:
+            if dim in tags:
+                cell = table[dim].get(str(tags[dim])) or {"alpha": 1.0, "beta": 1.0}
+                parts[dim] = round(ctx.rng.betavariate(cell["alpha"], cell["beta"]), 3)
+        score = sum(parts.values()) / len(parts) if parts else ctx.rng.betavariate(1, 1)
+        scored.append(dict(item, score=round(score, 4), parts=parts))
+    scored.sort(key=lambda s: -s["score"])
+    return {"ranked": scored[:n] if n else scored, "posteriors": table}
+
+
+def robust_z(value, others):
+    med = statistics.median(others)
+    mad = statistics.median([abs(o - med) for o in others])
+    if mad == 0:
+        return med, None if value == med else float("inf")
+    return med, 0.6745 * (value - med) / mad
+
+
+def rank_ledger(ctx, args):
+    params = rank_settings(ctx)
+    limit = params["z"]
+    entries = ctx.entries()
+    since = parse_date(args.since) if getattr(args, "since", None) else ctx.today - timedelta(days=30)
+    groups = {}
+    for e in entries:
+        groups.setdefault(("kind", e["kind"]), []).append(e)
+        merchant = merchant_key(e.get("note"))
+        if merchant:
+            groups.setdefault(("merchant", e["kind"], merchant), []).append(e)
+    alerts = []
+    for key, rows in groups.items():
+        if len(rows) < 5 and key[0] == "kind":
+            continue
+        if len(rows) < 3:
+            continue
+        for e in rows:
+            day = parse_date(str(e["at"])[:10])
+            if day is None or day < since or day > ctx.today:
+                continue
+            others = [o["value"] for o in rows if o is not e]
+            med, z = robust_z(e["value"], others)
+            if z is None:
+                continue
+            constant = len(set(others)) == 1
+            if constant and key[0] == "merchant":
+                reason = ctx.say("price change: the amount was always {:g}".format(med),
+                                 "价格变动：以前一直是 {:g}".format(med))
+            elif abs(z) >= limit:
+                reason = ctx.say("far from the usual amount", "和平时的金额差得很远")
+            else:
+                continue
+            alerts.append({"entry": e["id"], "at": e["at"], "kind": e["kind"], "note": e.get("note"),
+                           "value": e["value"], "usual": med,
+                           "z": None if z == float("inf") else round(z, 2),
+                           "scope": key[0], "reason": reason})
+    seen, unique = set(), []
+    for alert in sorted(alerts, key=lambda a: (a["scope"] != "merchant", -(abs(a["z"]) if a["z"] is not None else 99))):
+        if alert["entry"] not in seen:
+            seen.add(alert["entry"])
+            unique.append(alert)
+    trends = []
+    week_end = ctx.today
+    for kind in sorted({e["kind"] for e in entries}):
+        weeks = []
+        for k in range(9):
+            end = week_end - timedelta(days=7 * k)
+            start = end - timedelta(days=6)
+            total = 0.0
+            for e in entries:
+                day = parse_date(str(e["at"])[:10])
+                if e["kind"] == kind and day is not None and start <= day <= end:
+                    total += e["value"]
+            weeks.append(total)
+        this, before = weeks[0], list(reversed(weeks[1:]))
+        if sum(1 for w in before if w) < 4:
+            continue                    # not a weekly habit: a monthly bill would swing from 0 to all
+        typical = before[0]
+        for value in before[1:]:
+            typical = 0.5 * value + 0.5 * typical
+        change = (this - typical) / abs(typical) if typical else None
+        trends.append({"kind": kind, "this_week": round(this, 2), "typical_week": round(typical, 2),
+                       "change": None if change is None else round(change, 3)})
+    trends.sort(key=lambda t: -abs(t["change"] or 0))
+    return {"alerts": unique, "trends": trends, "since": since.isoformat(), "settings": {"z": limit}}
+
+
+def guide_criteria(ctx, extra):
+    criteria = {}
+    for source in (ctx.profile().get("criteria"), extra.get("criteria")):
+        if isinstance(source, dict):
+            for name, spec in source.items():
+                spec = spec if isinstance(spec, dict) else {"weight": spec}
+                criteria.setdefault(name, {}).update(spec)
+    learned = engine_state(ctx).get("weights") or {}
+    for name, spec in criteria.items():
+        spec["better"] = "lower" if str(spec.get("better", "higher")).lower() in ("lower", "less", "低", "越低越好") else "higher"
+        weight = learned.get(name, spec.get("weight", 1.0))
+        spec["weight"] = max(0.0, float(weight)) if isinstance(weight, (int, float)) else 1.0
+    total = sum(s["weight"] for s in criteria.values()) or 1.0
+    for spec in criteria.values():
+        spec["weight"] = round(spec["weight"] / total, 4)
+    return criteria
+
+
+def feature(item, name):
+    value = (item.get("features") or {}).get(name, item.get(name))
+    return float(value) if isinstance(value, (int, float)) and not isinstance(value, bool) else None
+
+
+def rank_guide(ctx, items, extra, n):
+    if items is None:
+        raise Fail(ctx.say("guide: pass the options, e.g. `rank OPTIONS.json`", "guide：要传入选项，比如 `rank OPTIONS.json`"))
+    criteria = guide_criteria(ctx, extra)
+    if not criteria:
+        raise Fail(ctx.say(
+            "no criteria: set them with `profile --set criteria.price='{\"weight\": 0.5, \"better\": \"lower\"}'` "
+            "or put \"criteria\" in the file",
+            "没有标准：用 `profile --set criteria.price='{\"weight\": 0.5, \"better\": \"lower\"}'` 设置，或在文件里写 \"criteria\""))
+    kept, left_out = [], []
+    for item in items:
+        broken = []
+        for name, spec in criteria.items():
+            value = feature(item, name)
+            if value is None:
+                continue
+            if isinstance(spec.get("max"), (int, float)) and value > spec["max"]:
+                broken.append(f"{name} {value:g} > {spec['max']:g}")
+            if isinstance(spec.get("min"), (int, float)) and value < spec["min"]:
+                broken.append(f"{name} {value:g} < {spec['min']:g}")
+        if broken:
+            left_out.append({"id": item["id"], "title": item.get("title"), "reason": "; ".join(broken)})
+        else:
+            kept.append(item)
+    bounds = {}
+    for name in criteria:
+        values = [v for v in (feature(i, name) for i in kept) if v is not None]
+        bounds[name] = (min(values), max(values)) if values else (0.0, 0.0)
+    scored = []
+    for item in kept:
+        x, parts, missing = {}, {}, []
+        for name, spec in criteria.items():
+            value, (lo, hi) = feature(item, name), bounds[name]
+            if value is None:
+                missing.append(name)
+                x[name] = 0.0
+            else:
+                x[name] = 1.0 if hi == lo else ((value - lo) if spec["better"] == "higher" else (hi - value)) / (hi - lo)
+            parts[name] = round(spec["weight"] * x[name], 4)
+        scored.append(dict(item, score=round(sum(parts.values()), 4), parts=parts, missing=missing,
+                           x={k: round(v, 4) for k, v in x.items()}))
+    scored.sort(key=lambda s: (-s["score"], s["id"]))
+    return {"ranked": scored[:n] if n else scored, "left_out": left_out,
+            "criteria": criteria}
+
+
+def cmd_rank(ctx, args):
+    key = "options" if ctx.loop == "guide" else "candidates"
+    items, extra = read_items(ctx, getattr(args, "file", None), key)
+    n = args.n
+    if ctx.loop == "feed":
+        out = rank_feed(ctx, items, n)
+    elif ctx.loop == "coach":
+        out = rank_coach(ctx, n)
+    elif ctx.loop == "studio":
+        out = rank_studio(ctx, items, n)
+    elif ctx.loop == "ledger":
+        out = rank_ledger(ctx, args)
+    else:
+        out = rank_guide(ctx, items, extra, n)
+    out = dict({"id": ctx.bp["id"], "loop": ctx.loop, "date": ctx.today.isoformat(),
+                "engine": describe_engine(ctx.loop, ctx.lang)["name"]}, **out)
+    if out.get("ranked") and ctx.loop in ("feed", "studio", "guide") and not getattr(args, "dry_run", False):
+        keep = [{k: r.get(k) for k in ("id", "title", "topic", "tags", "x")} for r in out["ranked"]]
+        last = {"date": ctx.today.isoformat(), "loop": ctx.loop, "ranked": keep}
+        if out.get("criteria"):
+            last["criteria"] = out["criteria"]
+        write_json(ctx.path("rank_last.json"), last)
+    return out
+
+
+def cmd_pick(ctx, args):
+    if ctx.loop not in ("feed", "studio", "guide"):
+        raise Fail(ctx.say("pick is for feed, studio and guide skills", "pick 只用于 feed、studio 和 guide 类的技能"))
+    last = read_json(ctx.path("rank_last.json"))
+    if not last or not last.get("ranked"):
+        raise Fail(ctx.say("nothing ranked yet: run `rank` first", "还没有排序结果：先运行 `rank`"))
+    ranked = last["ranked"]
+    index = next((i for i, r in enumerate(ranked) if r["id"] == args.option_id), None)
+    if index is None:
+        raise Fail(ctx.say(f"{args.option_id} is not in the last ranking", f"上一次排序里没有 {args.option_id}"))
+    chosen = ranked[index]
+    state = engine_state(ctx)
+    out = {"ok": True, "picked": chosen["id"], "was_rank": index + 1}
+    if ctx.loop == "feed" and chosen.get("topic"):
+        clicks = state.setdefault("clicks", {})
+        clicks[chosen["topic"]] = clicks.get(chosen["topic"], 0) + 1
+        out["topic"] = chosen["topic"]
+    elif ctx.loop == "studio":
+        bucket = state.setdefault("tag_clicks", {})
+        for dim, value in (chosen.get("tags") or {}).items():
+            cell = bucket.setdefault(dim, {})
+            cell[str(value)] = cell.get(str(value), 0) + 1
+    elif ctx.loop == "guide":
+        criteria = guide_criteria(ctx, {"criteria": last.get("criteria") or {}})
+        weights = {k: v["weight"] for k, v in criteria.items()}
+        before = dict(weights)
+        for other in ranked[:index]:
+            for name in weights:
+                diff = (chosen.get("x") or {}).get(name, 0.0) - (other.get("x") or {}).get(name, 0.0)
+                weights[name] = max(0.01, weights[name] + 0.1 * diff)
+        total = sum(weights.values()) or 1.0
+        weights = {k: round(v / total, 4) for k, v in weights.items()}
+        state["weights"] = weights
+        out["weights"] = {"before": before, "after": weights}
+    state.setdefault("picks", 0)
+    state["picks"] += 1
+    save_engine(ctx, state)
+    append_jsonl(ctx.path("picks.jsonl"), {"id": chosen["id"], "rank": index + 1, "date": ctx.today.isoformat()})
+    return out
+
+
+def cmd_engine(ctx, args):
+    out = describe_engine(ctx.loop, ctx.lang)
+    state = engine_state(ctx)
+    if ctx.loop == "feed":
+        out["learned"] = {"arms": {k: v["mean"] for k, v in sorted(arms(ctx).items())},
+                          "clicks": state.get("clicks") or {}, "settings": rank_settings(ctx)}
+    elif ctx.loop == "coach":
+        out["learned"] = {"theta": hlr_theta(ctx), "updates": (state.get("hlr") or {}).get("updates", 0),
+                          "half_life_new_card_days": round(hlr_half_life(hlr_theta(ctx), [1.0, 1.0, 1.0]), 2)}
+    elif ctx.loop == "studio":
+        out["learned"] = {"posteriors": tag_posteriors(ctx)}
+    elif ctx.loop == "ledger":
+        out["learned"] = {"entries": len(ctx.entries()), "settings": {"z": rank_settings(ctx)["z"]}}
+    else:
+        out["learned"] = {"criteria": guide_criteria(ctx, {}), "picks": state.get("picks", 0)}
+    return out
+
+
+def cmd_graph(ctx, args):
+    graph = loop_graph(ctx.bp, ctx.lang)
+    if args.format == "mermaid":
+        return graph_mermaid(graph)
+    if args.format == "dot":
+        return graph_dot(graph)
+    return graph
+
+
 # ---------------------------------------------------------------- CLI
 
 class JsonParser(argparse.ArgumentParser):
@@ -2132,6 +2840,21 @@ def build_parser():
     sp.add_argument("unit_id", help="a unit id, or `last`")
     sp.add_argument("stars", type=int)
     sp.add_argument("--note")
+    sp = add(sub, "rank", cmd_rank,
+             "the loop's engine: feed recommends (recall, score, explore, re-rank), coach ranks cards by recall "
+             "(half-life regression), studio picks styles (bandit), ledger flags anomalies and trends, guide ranks "
+             "options on weighted criteria. Every item comes with the parts of its score")
+    sp.add_argument("file", nargs="?", metavar="FILE.json",
+                    help="feed/studio: candidates [{id, title, topic, published, size, tags}]; "
+                    "guide: options [{id, title, features}] or {\"criteria\": ..., \"options\": [...]}")
+    sp.add_argument("--n", type=int, help="keep the top N")
+    sp.add_argument("--since", metavar="YYYY-MM-DD", help="ledger: look for anomalies from this day (default 30 days back)")
+    sp.add_argument("--dry-run", action="store_true", help="do not remember this ranking for `pick`")
+    add(sub, "pick", cmd_pick, "feed, studio, guide: the person chose this item from the last `rank`; "
+        "the engine learns from it").add_argument("option_id")
+    add(sub, "engine", cmd_engine, "which algorithm this loop runs, where it comes from, and what it has learned")
+    add(sub, "graph", cmd_graph, "this loop as a graph: inputs, engine, stages, unit, you, signal, memory"
+        ).add_argument("--format", choices=("json", "mermaid", "dot"), default="json")
     add(sub, "stats", cmd_stats, "what has been learned so far")
     add(sub, "today", cmd_today, "what is due now, for a scheduler")
     add(sub, "streak", cmd_streak, "days in a row with activity")
@@ -2238,6 +2961,9 @@ def main(argv=None):
     except Fail as exc:
         sys.stderr.write(json.dumps({"error": str(exc)}, ensure_ascii=False) + "\n")
         return 2
+    if isinstance(result, str):
+        sys.stdout.write(result)
+        return 0
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0
 

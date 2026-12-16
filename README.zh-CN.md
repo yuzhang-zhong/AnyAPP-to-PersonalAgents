@@ -6,7 +6,7 @@
 说出一个 App，agent 就只为你一个人把它的用处重建出来：查资料、写稿、配音、记住你、按节奏交付。附 30 个中美高使用量 App 的完整例子，从喜马拉雅到多邻国。
 
 [![Agent Skill](https://img.shields.io/badge/Agent_Skill-SKILL.md-1c1917?style=flat-square)](skills/anyapp-to-personalagents/SKILL.md)
-[![Version 2.21.0](https://img.shields.io/badge/version-2.21.0-3451b2?style=flat-square)](CHANGELOG.zh-CN.md)
+[![Version 2.22.0](https://img.shields.io/badge/version-2.22.0-3451b2?style=flat-square)](CHANGELOG.zh-CN.md)
 [![Tests](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/actions/workflows/test.yml/badge.svg)](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/actions/workflows/test.yml)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B,_no_dependencies-2f6f4f?style=flat-square)](#不用-agent-也能用)
 [![MIT license](https://img.shields.io/badge/License-MIT-78716c?style=flat-square)](LICENSE)
@@ -108,7 +108,18 @@ Agent 找到喜马拉雅的蓝图，只问一次四个问题（讲哪些领域�
 
 1. **适配判断**。只问一个问题：这个 App 没了，你会少什么？少的是内容、练习或一个决定，就是 `rebuild`（重建）；是对你自己文件或记录的处理，就是 `companion`（陪跑）；是别人、库存或支付，就是 `network-bound`，Skill 会直说做不了。
 2. **行为蓝图**。每个 App 一个 JSON 文件，回答七个问题：要做的事、一份产出是什么、素材来源、步骤、记忆、节奏、反馈。它还写明哪些东西留在 App 里。每个可选工具都有写好的降级做法，没有语音引擎就交付可朗读的页面，不会直接失败。
-3. **你自己的 Skill**。`anyapp.py scaffold` 写出一个独立的 Skill，带两个脚本。`app.py` 管记忆：你的偏好、按你的评分用汤普森采样挑选题、系列提纲、按 1、2、4、7、15、30 天间隔复习、周期回顾。`kit.py` 是工作台：语音、页面、卡片、视频、Anki 卡组、日历、播客订阅和 PDF，交付前还会做检查（事实对照来源、数字要对得上、你的文件按顺序处理）。
+3. **一张带闭环的图**。素材进入引擎，引擎写出任务单，各个步骤做出一份成品，你给出反馈，反馈写进记忆，记忆再决定下一次引擎怎么排。`anyapp.py graph ximalaya --format mermaid` 能把它画出来。
+4. **从大平台搬来的引擎**。每种循环都跑大平台在同类循环上用的算法，只是缩小到一个人：
+
+   | 循环 | 引擎 | 借鉴自 |
+   |---|---|---|
+   | 信息流 | 召回、排序、探索、重排（汤普森采样、新鲜度衰减、MMR） | YouTube、抖音、今日头条 |
+   | 教练 | 每张卡的半衰期回归，每次打分都会训练它 | 多邻国、Anki |
+   | 工作室 | 风格选择上的多臂老虎机，用你的星级训练 | 剪映模板、广告创意测试 |
+   | 账本 | 按商户算稳健 z 分数，提醒价格变动和趋势 | 银行和记账 App |
+   | 向导 | 带硬性限制的加权标准，权重从你的选择里学 | Airbnb、Booking 搜索 |
+
+5. **你自己的 Skill**。`anyapp.py scaffold` 写出一个独立的 Skill，带两个脚本。`app.py` 管记忆和引擎：你的偏好、系列提纲、间隔复习、周期回顾，以及 `rank`、`pick`、`engine`、`graph`。`kit.py` 是工作台：语音、页面、卡片、视频、Anki 卡组、日历、播客订阅和 PDF，交付前还会做检查（事实对照来源、数字要对得上、你的文件按顺序处理）。
 
 数据都在你电脑的 `~/.anyapp/<id>/` 里。`app.py export` 能看到全部，`app.py reset --yes` 全部删除。
 
@@ -127,6 +138,7 @@ cd skills/anyapp-to-personalagents
 python3 scripts/anyapp.py list                              # 30 个蓝图
 python3 scripts/anyapp.py find "微信"                        # 不收，附原因
 python3 scripts/anyapp.py check ximalaya --have web         # 这台机器上哪些步骤会降级
+python3 scripts/anyapp.py graph ximalaya --format mermaid   # 把循环画成一张图
 python3 scripts/anyapp.py scaffold ximalaya --out ~/skills --lang zh  # 写出独立 Skill
 ```
 
@@ -187,6 +199,6 @@ tools/build_site.py                从目录生成图和页面
 
 ## 引用和许可
 
-用 [`CITATION.cff`](CITATION.cff) 引用，或：Zhong, Y. (2026). *AnyApp to Personal Agents* (version 2.21.0). https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
+用 [`CITATION.cff`](CITATION.cff) 引用，或：Zhong, Y. (2026). *AnyApp to Personal Agents* (version 2.22.0). https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
 
 MIT 许可。App 名称是各自所有者的商标，这里只用来说明每个蓝图重建的是哪件事。本项目与它们都没有关联。

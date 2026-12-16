@@ -37,6 +37,17 @@ How many hints the student needed, and each variant graded again, hard, good or 
 
 It tunes: when each variant returns, how much each hint gives away, which ideas get extra practice, how long a review lasts.
 
+## Which algorithm runs the loop?
+
+**Knowledge tracing**. The same method as Duolingo's half-life regression (Settles and Meeder, 2016) on top of Anki-style spaced review, cut down to one person.
+
+1. Features per card: how often it was right and how often it was missed
+2. Half-life h = 2^(θ·x) days
+3. Recall now p = 2^(−days since last review / h)
+4. Order: weakest first; mastery per tag is the mean of p
+
+It learns from: Every `grade` moves θ one gradient step toward what really happened.
+
 ## What does it check before delivering?
 
 - The full solution was never shown before the student answered or explicitly asked for it.

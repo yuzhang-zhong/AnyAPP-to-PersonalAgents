@@ -38,6 +38,16 @@ The person edits the CV or the note, says a line overstates or undersells, and l
 
 It tunes: which achievements lead the CV, the tone and length of the cover note, words the person never uses, which kinds of questions to prepare.
 
+## Which algorithm runs the loop?
+
+**Creative bandit**. The same method as the template and creative testing of CapCut and ad platforms, where each style choice is an arm, cut down to one person.
+
+1. Arms: every value of every style dimension the blueprint tracks
+2. Sample: Thompson sampling on stars for that value
+3. Recommend: the best value per dimension, or the best of the presets passed in
+
+It learns from: Stars on units logged with those tags, and every `pick`.
+
 ## What does it check before delivering?
 
 - Every employer, title, date, degree and number in the tailored CV is identical to the source file.

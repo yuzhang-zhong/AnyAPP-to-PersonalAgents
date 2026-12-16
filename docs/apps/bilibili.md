@@ -41,6 +41,17 @@ A 1-5 rating per lesson, whether the exercise was solved, and words such as too 
 
 It tunes: lesson length, how big a step each lesson takes, which series continue, how much text goes on a card.
 
+## Which algorithm runs the loop?
+
+**Recommender**. The same method as the recall, ranking and re-ranking pipeline behind the YouTube, TikTok and Toutiao feeds, cut down to one person.
+
+1. Recall: queued requests, series in progress, interests and any candidates passed in
+2. Score: affinity × freshness × length fit × series boost
+3. Explore: Thompson sampling on each topic's Beta posterior, so untried topics still get turns
+4. Re-rank: maximal marginal relevance, so one topic does not fill the whole day
+
+It learns from: Stars per unit, notes such as "too long", and every `pick`.
+
 ## What does it check before delivering?
 
 - The lesson has exactly one learning goal, and the closing exercise tests it.

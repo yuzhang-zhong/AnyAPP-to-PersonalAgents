@@ -37,6 +37,17 @@ The person corrects a category, marks a subscription as keep or cancel, or rates
 
 It tunes: which category each merchant belongs to, the monthly limits, which subscriptions are flagged, how long the review is.
 
+## Which algorithm runs the loop?
+
+**Anomaly and trend detection**. The same method as the unusual-charge alerts and spending insights of banking and budgeting apps, cut down to one person.
+
+1. Baseline: median and MAD per kind and per merchant
+2. Score: robust z = 0.6745 (x − median) / MAD; a fixed amount that changes is a price change
+3. Flag: |z| ≥ 3.5 (Iglewicz and Hoaglin)
+4. Trend: this week against the exponentially weighted weeks before
+
+It learns from: Every entry moves the baseline.
+
 ## What does it check before delivering?
 
 - The sum of the entries added equals the sum of the CSV rows read, minus the rows skipped and listed.
