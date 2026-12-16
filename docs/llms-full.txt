@@ -1,14 +1,14 @@
 # AnyAPP-to-PersonalAgents
 
-> An open-source Agent Skill that turns any app into a skill a personal agent runs for one person. Instead of operating the app, the agent rebuilds what the app is for: it researches, writes, renders, remembers and delivers on a rhythm. Ships 30 worked blueprints for widely used apps in China and the United States, a runtime engine with memory, and renderers for audio, pages, flashcards, calendars and feeds. MIT licence. Works with OpenClaw, Hermes Agent, Claude Code, Codex and any host that reads SKILL.md.
+> An open-source Agent Skill that turns any app into a component of a personal agent, for one person. Name an app and the agent makes its own version for you from public sources and your own files: it researches, writes, renders, remembers and delivers on your schedule, with each workflow drawn as a graph and its engine tuned after the app's own ranking idea. Ships 30 worked blueprints for widely used apps in China and the United States, a runtime engine with memory, and renderers for audio, pages, flashcards, calendars and feeds. MIT licence. Works with OpenClaw, Hermes Agent, Claude Code, Codex and any host that reads SKILL.md.
 
 An app is treated as a loop, not a screen. Five loops cover the catalog: feed, coach, studio, ledger and guide. A fit gate decides first whether an app should be rebuilt, kept as a companion, reached through its own connector, or left alone because its value is other people.
 
-Core goal: Any personal agent that installs this one skill can take an app a person names and deliver what that app is for, rebuilt for that person, in the same turn, without signing in to, scraping or automating the app.
+Core goal: A personal agent with this one skill installed can take any app you name and hand you that app's result, made for you, in the same conversation. It works from public sources and your own files, so it never needs your account in the app.
 
 ## Key facts
 
-- Version 2.24.0, MIT licence, Python 3.9 or later with the standard library only
+- Version 2.25.0, MIT licence, Python 3.9 or later with the standard library only
 - 30 blueprints: 15 from China, 15 from the United States and the rest of the world
 - 39 apps left out with a reason and a source: network-bound ones such as WeChat, and apps with an official MCP server or connector
 - Loaded on OpenClaw 2026.12.12 and Hermes Agent 0.19.0; follows the Claude Code and Codex skill layouts
@@ -21,7 +21,8 @@ Core goal: Any personal agent that installs this one skill can take an app a per
 - [Blueprint reference](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/main/skills/anyapp-to-personalagents/references/blueprint.md): the schema, capabilities and renderers
 - [Hosts](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/main/skills/anyapp-to-personalagents/references/hosts.md): install paths and what was tested on each host
 - [Field test](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/main/docs/field-test.md): ten requests run by fresh agent sessions, what went wrong and how it was fixed
-- [Simulation](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/main/docs/simulation.md): 30,000 simulated rounds per rule that set when the agent asks you to confirm and when a send-back becomes a lesson
+- [Simulation](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/main/docs/simulation.md): 30,000 simulated rounds per version, scored on four parts: the workflow runs, it keeps improving, the engine fits the person, and the output fits how people take things in
+- [Try it](https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/try.html): play the person, answer the agent's questions and watch it learn when to ask
 - [How the 30 apps were chosen](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/main/docs/selection.md): usage figures with sources, and the apps left out
 - [README in Simplified Chinese](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/main/README.zh-CN.md)
 - [Changelog](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/main/CHANGELOG.md): what changed in each version
@@ -75,11 +76,11 @@ Core goal: Any personal agent that installs this one skill can take an app a per
 
 ### What is AnyApp to Personal Agents?
 
-An open-source agent skill, MIT licensed, that turns an app into a skill a personal agent runs for one person. It ships 30 blueprints for widely used apps in China and the United States, a fit gate, a generator that writes a standalone skill per app, and a runtime with memory, spaced review and learning from ratings.
+An open-source agent skill, MIT licensed, that turns an app into a component of a personal agent, for one person. It ships 30 blueprints for widely used apps in China and the United States, a fit gate, a generator that writes a standalone skill per app, and a runtime with memory, spaced review and learning from ratings.
 
 ### What is the core goal?
 
-Any personal agent that installs this one skill can take an app a person names and deliver what that app is for, rebuilt for that person, in the same turn, without signing in to, scraping or automating the app.
+A personal agent with this one skill installed can take any app you name and hand you that app's result, made for you, in the same conversation. It works from public sources and your own files, so it never needs your account in the app.
 
 ### Which apps are a good fit?
 
@@ -112,13 +113,13 @@ Automated tests run on Python 3.9 and 3.13 on every change, the skill and the sk
 
 <img src="../icons/bilibili.svg" alt="" width="56" height="56">
 
-# Turn Bilibili into a skill your personal agent runs
+# Turn Bilibili into a component of your personal agent
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Bilibili. It rebuilds what the app is for:** Makes explainer video lessons for you alone: it scripts each lesson, draws the cards, records the voice and cuts them into a short video, as a series that starts from what you already know.
 
 [简体中文](bilibili.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `feed` · Blueprint: `catalog/bilibili.json`
 
-![Workflow for Bilibili: Plan → Research → Script → Check → Render → Deliver](../flows/bilibili.svg)
+![Workflow for Bilibili: Plan → Research → Script → Check → Draw → Voice → Cut → Deliver](../flows/bilibili.svg)
 
 ## What job does it do for you?
 
@@ -138,11 +139,14 @@ Learn a subject by watching short, clear explainer videos, one after another.
 3. **Script** Write the lesson as 6 to 12 cards. Each card has a title of a few words, at most three short lines on screen, and the narration spoken over it, about 20 seconds per card. Open with a question, end with a recap and one exercise.
 4. **Check** Read the cards and narration against the notes. Fix any fact without a source, any card that cannot be read in five seconds, and any step that skips something the series has not taught.
    - **Goes back to Research**: A claim has no source
-5. **Render** (`image`, `tts`, `ffmpeg`) `kit.py cards --in cards.json --out frames` draws the cards, `kit.py tts --in narration.md --out voice.mp3` records the voice, and `kit.py video --images frames/*.png --audio voice.mp3 --out lesson.mp4` cuts the lesson.
+5. **Draw** (`image`) `kit.py cards --in cards.json --out frames` draws the cards.
    - Without `image`: Skip the video. Deliver the lesson as a page with `kit.py page`, one section per card, with the audio attached if a voice engine exists.
-   - Without `tts`: Make a silent video with the narration written on each card as a caption line, or a page if there is no ffmpeg either.
-   - Without `ffmpeg`: Deliver the card images and the audio as a page with `kit.py page --audio`, and say that ffmpeg is needed to make a video file.
-6. **Deliver** Send the video with the lesson title, its place in the series and the exercise. `app.py log` it with `--tag series=...`, then ask for a 1-5 rating and whether the pace was right.
+6. **Voice** (`tts`) `kit.py tts --in narration.md --out voice.mp3` records the narration, one card's lines at a time.
+   - Without `tts`: Make a silent video with the narration written on each card as a caption line.
+7. **Cut** (`ffmpeg`) `kit.py video --images frames/*.png --audio voice.mp3 --out lesson.mp4` cuts the cards to the voice, each card on screen while its lines are read.
+   - Without `ffmpeg`: Send the cards and the audio separately, with the order, and say that ffmpeg is not installed.
+   - **Goes back to Script**: A card is too short to read
+8. **Deliver** Send the video with the lesson title, its place in the series and the exercise. `app.py log` it with `--tag series=...`, then ask for a 1-5 rating and whether the pace was right.
 
 ## What does it ask you, once?
 
@@ -206,13 +210,13 @@ Full blueprint: [`catalog/bilibili.json`](../../skills/anyapp-to-personalagents/
 
 <img src="../icons/bilibili.svg" alt="" width="56" height="56">
 
-# 把哔哩哔哩 (Bilibili)变成 personal agent 自己跑的 Skill
+# 把哔哩哔哩 (Bilibili)变成你的 personal agent 的一个组件
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作哔哩哔哩，而是把它的用处重建出来：** 只为你一个人做讲解视频课：每节课写稿、画卡片、配音、合成一条短视频，从你已经会的地方讲起，连成一个系列。
 
 [English](bilibili.md) · [全部 30 条工作流](../../README.zh-CN.md#每个-app-变成的工作流长什么样) · 循环： `feed` · 蓝图： `catalog/bilibili.json`
 
-![哔哩哔哩 的工作流：规划 → 查资料 → 写脚本 → 核对 → 渲染 → 交付](../flows/bilibili.zh.svg)
+![哔哩哔哩 的工作流：规划 → 查资料 → 写脚本 → 核对 → 出画面 → 配音 → 剪辑 → 交付](../flows/bilibili.zh.svg)
 
 ## 它替你做的是哪件事
 
@@ -232,11 +236,14 @@ Full blueprint: [`catalog/bilibili.json`](../../skills/anyapp-to-personalagents/
 3. **写脚本** 把这节课写成 6 到 12 张卡片。每张有几个字的标题、屏幕上最多三行短句，以及对应的旁白，每张约 20 秒。用一个问题开头，结尾回顾并留一道练习。
 4. **核对** 把卡片和旁白对着资料笔记读一遍。没有出处的事实、五秒内读不完的卡片、跳过了系列里还没讲的前置内容的地方，都改掉。
    - **退回「查资料」**：有说法没有出处
-5. **渲染** (`image`, `tts`, `ffmpeg`) `kit.py cards --in cards.json --out frames` 画卡片，`kit.py tts --in narration.md --out voice.mp3` 配音，`kit.py video --images frames/*.png --audio voice.mp3 --out lesson.mp4` 合成视频。
+5. **出画面** (`image`) `kit.py cards --in cards.json --out frames` 画卡片。
    - 没有 `image`： 不做视频。用 `kit.py page` 把这节课做成一页，每张卡片一节；有语音引擎的话把音频附上。
-   - 没有 `tts`： 做成无声视频，把旁白作为字幕写在每张卡片上；连 ffmpeg 也没有就出页面。
-   - 没有 `ffmpeg`： 用 `kit.py page --audio` 把卡片图片和音频放在一页里交付，并说明要有 ffmpeg 才能合成视频文件。
-6. **交付** 发出视频，带上标题、这是系列的第几节和那道练习。`app.py log` 记录时带上 `--tag series=...`，再请用户打 1 到 5 分，问一句节奏合不合适。
+6. **配音** (`tts`) `kit.py tts --in narration.md --out voice.mp3` 录旁白，一张卡片的台词一段。
+   - 没有 `tts`： 做成无声视频，把旁白作为字幕写在每张卡片上。
+7. **剪辑** (`ffmpeg`) `kit.py video --images frames/*.png --audio voice.mp3 --out lesson.mp4` 把卡片和配音剪在一起，每张卡片在读到它的时候出现。
+   - 没有 `ffmpeg`： 把卡片和音频分开发，并写明顺序，说明这台机器没有装 ffmpeg。
+   - **退回「写脚本」**：有张卡片停留太短，来不及看
+8. **交付** 发出视频，带上标题、这是系列的第几节和那道练习。`app.py log` 记录时带上 `--tag series=...`，再请用户打 1 到 5 分，问一句节奏合不合适。
 
 ## 它只问一次的问题
 
@@ -300,13 +307,13 @@ python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold bilibili --ou
 
 <img src="../icons/dedao.svg" alt="" width="56" height="56">
 
-# Turn Dedao into a skill your personal agent runs
+# Turn Dedao into a component of your personal agent
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Dedao. It rebuilds what the app is for:** Works through the books and big ideas you name: for each one it writes and voices a 20-minute digest and a one-page knowledge card, then picks the next from your list.
 
 [简体中文](dedao.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `feed` · Blueprint: `catalog/dedao.json`
 
-![Workflow for Dedao: Plan → Research → Write → Check → Voice → Deliver](../flows/dedao.svg)
+![Workflow for Dedao: Plan → Research → Write → Check → Card → Voice → Deliver → Next](../flows/dedao.svg)
 
 ## What job does it do for you?
 
@@ -326,9 +333,12 @@ Get the core of a serious book in the time of one commute, and keep something fr
 3. **Write** Write a script for the ear in your own words: the question, the claim, three arguments with one concrete case each, the objection, and what the person can do with it. Then write the knowledge card: the claim in one sentence, three key ideas, one action, sources.
 4. **Check** Compare the script with the notes. Remove any claim with no source, any passage that follows the book's wording closely, and any opinion of yours presented as the author's.
    - **Goes back to Research**: A quote is not in the book
-5. **Voice** (`tts`) `kit.py tts --in script.md --out digest.mp3`, then `kit.py page --in card.md --out card.html --audio digest.mp3` for the knowledge card with the player on top.
+5. **Card** Write the one-page knowledge card: the book's question, its answer in two sentences, three ideas with one example each, and one thing to try this week. `kit.py page --in card.md --out card.html`.
+6. **Voice** (`tts`) `kit.py tts --in script.md --out digest.mp3` records the digest.
    - Without `tts`: Deliver the script and the card as one page with `kit.py page`, and say no voice engine is installed on this machine.
-6. **Deliver** Send the audio and the card with one line on why this book now. `app.py log` it with `--tag field=...`, then ask for a 1-5 rating and whether to go deeper on this book or move on.
+7. **Deliver** Send the audio and the card with one line on why this book now. `app.py log` it with `--tag field=...`, then ask for a 1-5 rating and whether to go deeper on this book or move on.
+8. **Next** Name the next book: one that the person queued, or one this book argues with or builds on. Add it with `app.py queue add` and say in one line why it follows.
+   - **You confirm**: Read this one next?
 
 ## What does it ask you, once?
 
@@ -392,13 +402,13 @@ Full blueprint: [`catalog/dedao.json`](../../skills/anyapp-to-personalagents/cat
 
 <img src="../icons/dedao.svg" alt="" width="56" height="56">
 
-# 把得到 (Dedao)变成 personal agent 自己跑的 Skill
+# 把得到 (Dedao)变成你的 personal agent 的一个组件
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作得到，而是把它的用处重建出来：** 照着你点的书和大问题一本一本往下做：每本写稿、配音，出一期 20 分钟的解读和一页知识卡，再从你的书单里挑下一本。
 
 [English](dedao.md) · [全部 30 条工作流](../../README.zh-CN.md#每个-app-变成的工作流长什么样) · 循环： `feed` · 蓝图： `catalog/dedao.json`
 
-![得到 的工作流：规划 → 查资料 → 写稿 → 核对 → 配音 → 交付](../flows/dedao.zh.svg)
+![得到 的工作流：规划 → 查资料 → 写稿 → 核对 → 做卡片 → 配音 → 交付 → 下一步](../flows/dedao.zh.svg)
 
 ## 它替你做的是哪件事
 
@@ -418,9 +428,12 @@ Full blueprint: [`catalog/dedao.json`](../../skills/anyapp-to-personalagents/cat
 3. **写稿** 用自己的话写一份给耳朵听的稿子：问题、主张、三个论证各配一个具体案例、反对意见、这本书对用户有什么用。再写知识卡：一句话主张、三个要点、一个可以去做的动作、来源。
 4. **核对** 把稿子和资料笔记对一遍。没有出处的说法、贴着原书行文走的段落、把自己的看法说成作者观点的地方，都删掉或改掉。
    - **退回「查资料」**：引文书里找不到
-5. **配音** (`tts`) `kit.py tts --in script.md --out digest.mp3` 配音，再用 `kit.py page --in card.md --out card.html --audio digest.mp3` 出知识卡，播放器放在最上面。
+5. **做卡片** 写一页知识卡片：这本书的问题、两句话的答案、三个观点各配一个例子、本周可以试的一件事。用 `kit.py page --in card.md --out card.html`。
+6. **配音** (`tts`) `kit.py tts --in script.md --out digest.mp3` 给解读配音。
    - 没有 `tts`： 用 `kit.py page` 把稿子和知识卡做成一页交付，并说明这台机器没有装语音引擎。
-6. **交付** 发出音频和知识卡，用一句话说明为什么现在听这一本。`app.py log` 记录时带上 `--tag field=...`，再请用户打 1 到 5 分，问一句这本要不要再深挖一期。
+7. **交付** 发出音频和知识卡，用一句话说明为什么现在听这一本。`app.py log` 记录时带上 `--tag field=...`，再请用户打 1 到 5 分，问一句这本要不要再深挖一期。
+8. **下一步** 定下一本书：用户排过的，或者和这本书观点相反、或在它基础上往前走的。用 `app.py queue add` 加进去，一句话说明为什么接着读它。
+   - **你来确认**：下一本读这个？
 
 ## 它只问一次的问题
 
@@ -484,7 +497,7 @@ python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold dedao --out S
 
 <img src="../icons/fanqie.svg" alt="" width="56" height="56">
 
-# Turn Fanqie Novel into a skill your personal agent runs
+# Turn Fanqie Novel into a component of your personal agent
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Fanqie Novel. It rebuilds what the app is for:** Writes a serial novel for one reader: a new chapter each night in the genre and tone you pick, held together by a canon file of characters, world rules and open threads, and steered by one line from you.
 
@@ -508,9 +521,11 @@ Have a next chapter waiting every night, without hunting for a book worth follow
 2. **Write** Write the chapter in the chosen genre and tone at the length in the brief, about 230 English words or 400 Chinese characters per minute of reading. Open inside a scene, keep each character's way of speaking as the canon describes it, and give the chapter a number and a title.
 3. **Check** Read the chapter against `canon.md`: names, ages, relationships, world rules, the timeline and who knows what. Fix every contradiction, and cut anything on the reader's never list and anything that echoes a published novel.
    - **Goes back to Write**: Breaks the canon
+   - **Goes back to Plan**: The chapter ends without a hook
 4. **Canon** Update `canon.md`: add each new character, place and rule with the chapter that set it, mark threads opened or closed, and add a one-line summary of this chapter. Never rewrite an earlier fact; if the story has to change one, write down the reason inside the story.
 5. **Voice** (`tts`) If the reader asked for audio, `kit.py tts --in chapter-040.md --out chapter-040.mp3` reads the chapter in one steady narrator voice. Add `--lang zh` or `--lang en` when the language guess is wrong.
    - Without `tts`: Deliver the chapter as a read-aloud page with `kit.py page` and say that no voice engine is installed. `pip install edge-tts` adds one.
+   - **Only when**: The reader asked for audio
 6. **Deliver** Send the chapter with its number and title, plus the audio if there is one. Record it with `app.py log UNIT_ID --title "..." --file chapter-040.md`, ask for a 1-5 rating and one line on what should happen next, and store that line with `app.py queue add`.
 
 ## What does it ask you, once?
@@ -576,7 +591,7 @@ Full blueprint: [`catalog/fanqie.json`](../../skills/anyapp-to-personalagents/ca
 
 <img src="../icons/fanqie.svg" alt="" width="56" height="56">
 
-# 把番茄小说 (Fanqie Novel)变成 personal agent 自己跑的 Skill
+# 把番茄小说 (Fanqie Novel)变成你的 personal agent 的一个组件
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作番茄小说，而是把它的用处重建出来：** 只为你一个人连载一本小说：每晚一章，题材和调子你来定，人物、世界规则和没收的线都记在一份设定档里，前后对得上；想让剧情往哪走，说一句就行。
 
@@ -600,9 +615,11 @@ Full blueprint: [`catalog/fanqie.json`](../../skills/anyapp-to-personalagents/ca
 2. **写稿** 按定好的题材和调子写这一章，长度照任务单，每分钟阅读量约 400 个汉字或 230 个英文词。开头直接进场景，每个人物说话的口气和设定档里写的一致，标上第几章和章节名。
 3. **核对** 对着 `canon.md` 把这一章读一遍：姓名、年龄、人物关系、世界规则、时间线、谁知道什么。有矛盾的地方都改掉；读者说过不要的内容，以及和已发表小说雷同的地方，一律删掉。
    - **退回「写稿」**：和设定冲突
+   - **退回「规划」**：章末没有钩子
 4. **设定集** 更新 `canon.md`：新出现的人物、地点和规则都注明出自第几章，开了哪条线、收了哪条线也记上，再加一句本章概要。已经写定的设定不回头改；剧情确实要变，就写明故事里的原因。
 5. **配音** (`tts`) 读者要音频的话，用 `kit.py tts --in chapter-040.md --out chapter-040.mp3` 把这一章读出来，全程一个平稳的旁白声音。语言猜错了就加上 `--lang zh` 或 `--lang en`。
    - 没有 `tts`： 用 `kit.py page` 把这一章做成可朗读的页面交付，并说明这台机器没有装语音引擎；`pip install edge-tts` 可以装一个。
+   - **有时才做**：读者要了音频
 6. **交付** 发出这一章，带上第几章和章节名，有音频就一起发。用 `app.py log 单元号 --title "..." --file chapter-040.md` 记录，请读者打 1 到 5 分，再问一句接下来想看什么，把这句话用 `app.py queue add` 存进队列。
 
 ## 它只问一次的问题
@@ -668,13 +685,13 @@ python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold fanqie --out 
 
 <img src="../icons/moji-weather.svg" alt="" width="56" height="56">
 
-# Turn Moji Weather into a skill your personal agent runs
+# Turn Moji Weather into a component of your personal agent
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Moji Weather. It rebuilds what the app is for:** Writes a "today for me" brief: it reads a public forecast and turns it into decisions for your own day, such as what to wear for the 8:10 bike commute and whether Saturday's hike still holds, each with the number behind it.
 
 [简体中文](moji-weather.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `feed` · Blueprint: `catalog/moji-weather.json`
 
-![Workflow for Moji Weather: Plan → Forecast → Decide → Write → Check → Deliver](../flows/moji-weather.svg)
+![Workflow for Moji Weather: Plan → Day → Forecast → Decide → Write → Check → Heads up → Deliver](../flows/moji-weather.svg)
 
 ## What job does it do for you?
 
@@ -688,14 +705,17 @@ Know what today's weather means for what I am about to do.
 ## What are the steps?
 
 1. **Plan** Take the brief from `app.py plan`. Its topic is the decision to lead with and a queued request, such as Saturday's hike, comes first. List today's decision points from the profile with the place and the hour of each.
-2. **Forecast** (`web`) Fetch the public forecast for each place and hour on the list: temperature, feels-like, chance and amount of rain, wind, air quality and any official warning. Note the source and the time it was issued. Save the notes as `forecast.json`: `source`, `issued` with its time zone, `places` holding each place's hours (`time`, `temp`, `feels`, `rain_pct`, `rain_mm`, `wind`, `aqi`) and `warnings` (`place`, `kind`, `level`, `issuer`, `from`, `until`).
+2. **Day** Read the day's fixed points from the profile and any message: commute hours, outdoor plans, who needs dressing. Each becomes a place and an hour to check.
+3. **Forecast** (`web`) Fetch the public forecast for each place and hour on the list: temperature, feels-like, chance and amount of rain, wind, air quality and any official warning. Note the source and the time it was issued. Save the notes as `forecast.json`: `source`, `issued` with its time zone, `places` holding each place's hours (`time`, `temp`, `feels`, `rain_pct`, `rain_mm`, `wind`, `aqi`) and `warnings` (`place`, `kind`, `level`, `issuer`, `from`, `until`).
    - Without `web`: Ask the person to paste today's forecast for their places and work from that. If they cannot, send one line saying the forecast could not be checked today, and give no advice from memory.
-3. **Decide** Turn each decision point into one decision using the forecast for that hour and the person's own thresholds in the profile: layers and rain gear for the commute, go, move or cancel for each plan. For a plan more than two days out, say it holds for now and name when it will be checked again. Put the decision points and the profile thresholds in `points.json` and run `kit.py weather --forecast forecast.json --points points.json --out brief.txt`: it takes each point's hours, picks clothes and rain gear by those thresholds, marks plans to reconsider when rain, wind or air passes them, puts warnings first and draws a first brief to edit. Any problem it lists, such as a stale forecast or a point with no forecast hour, is fixed before writing.
+4. **Decide** Turn each decision point into one decision using the forecast for that hour and the person's own thresholds in the profile: layers and rain gear for the commute, go, move or cancel for each plan. For a plan more than two days out, say it holds for now and name when it will be checked again. Put the decision points and the profile thresholds in `points.json` and run `kit.py weather --forecast forecast.json --points points.json --out brief.txt`: it takes each point's hours, picks clothes and rain gear by those thresholds, marks plans to reconsider when rain, wind or air passes them, puts warnings first and draws a first brief to edit. Any problem it lists, such as a stale forecast or a point with no forecast hour, is fixed before writing.
    - **You confirm**: Do these calls match your day?
-4. **Write** Write the brief: one line per decision, the decision first and then the hour and the numbers behind it. Lead with any official warning, add the one thing that could change today, and end with the source and issue time. Keep it under 150 English words or 250 Chinese characters.
-5. **Check** Compare every number in the brief with the forecast notes, and every hour with the person's schedule. Remove any line that rests on a forecast older than twelve hours or on no forecast at all.
+5. **Write** Write the brief: one line per decision, the decision first and then the hour and the numbers behind it. Lead with any official warning, add the one thing that could change today, and end with the source and issue time. Keep it under 150 English words or 250 Chinese characters.
+6. **Check** Compare every number in the brief with the forecast notes, and every hour with the person's schedule. Remove any line that rests on a forecast older than twelve hours or on no forecast at all.
    - **Goes back to Forecast**: Forecast older than 12 hours
-6. **Deliver** Send the brief as plain text. `app.py log UNIT_ID --title "..." --summary "..."`, and in the evening ask for a 1-5 rating and whether the clothing advice was too warm or too cold, then store it with `app.py rate last STARS --note "..."`.
+7. **Heads up** Send one line now: when the rain starts, for how long, and what to take. The full brief follows.
+   - **Only when**: Rain falls in a commute window
+8. **Deliver** Send the brief as plain text. `app.py log UNIT_ID --title "..." --summary "..."`, and in the evening ask for a 1-5 rating and whether the clothing advice was too warm or too cold, then store it with `app.py rate last STARS --note "..."`.
 
 ## What does it ask you, once?
 
@@ -760,13 +780,13 @@ Full blueprint: [`catalog/moji-weather.json`](../../skills/anyapp-to-personalage
 
 <img src="../icons/moji-weather.svg" alt="" width="56" height="56">
 
-# 把墨迹天气 (Moji Weather)变成 personal agent 自己跑的 Skill
+# 把墨迹天气 (Moji Weather)变成你的 personal agent 的一个组件
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作墨迹天气，而是把它的用处重建出来：** 每天给你一份「今天怎么过」的简报：读公开的天气预报，把它变成针对你这一天的决定，比如 8:10 骑车上班穿什么、周六的爬山还去不去，每个决定后面都带着依据的数字。
 
 [English](moji-weather.md) · [全部 30 条工作流](../../README.zh-CN.md#每个-app-变成的工作流长什么样) · 循环： `feed` · 蓝图： `catalog/moji-weather.json`
 
-![墨迹天气 的工作流：规划 → 看预报 → 给建议 → 写稿 → 核对 → 交付](../flows/moji-weather.zh.svg)
+![墨迹天气 的工作流：规划 → 看行程 → 看预报 → 给建议 → 写稿 → 核对 → 提前提醒 → 交付](../flows/moji-weather.zh.svg)
 
 ## 它替你做的是哪件事
 
@@ -780,14 +800,17 @@ Full blueprint: [`catalog/moji-weather.json`](../../skills/anyapp-to-personalage
 ## 具体分哪几步
 
 1. **规划** 读 `app.py plan` 给的任务单。任务单里的主题就是今天放在最前面的那个决定；队列里有要求（比如周六爬山）就先回答它。再根据用户资料列出今天要做决定的几个时间点，各自写上地点和钟点。
-2. **看预报** (`web`) 查出清单上每个地点、每个钟点的公开预报：气温、体感温度、降水概率和雨量、风力、空气质量，以及正在生效的官方预警。记下来源和发布时间。把记录存成 `forecast.json`：`source`、带时区的 `issued`、`places`（每个地点的逐小时数据：`time`、`temp`、`feels`、`rain_pct`、`rain_mm`、`wind`、`aqi`）和 `warnings`（`place`、`kind`、`level`、`issuer`、`from`、`until`）。
+2. **看行程** 从档案和消息里读出今天的固定安排：通勤时间、户外计划、要给谁穿衣服。每一项变成一个要查的地点和时间。
+3. **看预报** (`web`) 查出清单上每个地点、每个钟点的公开预报：气温、体感温度、降水概率和雨量、风力、空气质量，以及正在生效的官方预警。记下来源和发布时间。把记录存成 `forecast.json`：`source`、带时区的 `issued`、`places`（每个地点的逐小时数据：`time`、`temp`、`feels`、`rain_pct`、`rain_mm`、`wind`、`aqi`）和 `warnings`（`place`、`kind`、`level`、`issuer`、`from`、`until`）。
    - 没有 `web`： 请用户把今天这几个地点的预报贴过来，照着它来写。用户贴不了，就只发一句「今天的预报没能查到」，不凭印象给任何建议。
-3. **给建议** 根据对应钟点的预报和用户资料里自己定的标准，把每个时间点变成一个决定：通勤穿几层、带不带雨具；每个计划是照常、改时间还是取消。两天以后的计划只说「目前可以」，并写明哪天再确认。把这些时间点和资料里的标准写进 `points.json`，运行 `kit.py weather --forecast forecast.json --points points.json --out brief.txt`：它按每个时间点取对应钟点的预报，按这些标准定穿衣和雨具，雨、风或空气质量超过标准的计划标成「再想想」，预警放在最前面，并写出一份简报初稿供修改。它列出的问题，比如预报过期、某个时间点没有预报，都要先解决再写简报。
+4. **给建议** 根据对应钟点的预报和用户资料里自己定的标准，把每个时间点变成一个决定：通勤穿几层、带不带雨具；每个计划是照常、改时间还是取消。两天以后的计划只说「目前可以」，并写明哪天再确认。把这些时间点和资料里的标准写进 `points.json`，运行 `kit.py weather --forecast forecast.json --points points.json --out brief.txt`：它按每个时间点取对应钟点的预报，按这些标准定穿衣和雨具，雨、风或空气质量超过标准的计划标成「再想想」，预警放在最前面，并写出一份简报初稿供修改。它列出的问题，比如预报过期、某个时间点没有预报，都要先解决再写简报。
    - **你来确认**：这些安排符合你的一天吗？
-4. **写稿** 写简报：每个决定一行，先说决定，再写钟点和依据的数字。有官方预警就放在最前面，再提一句今天最可能变的是什么，末尾写上来源和发布时间。全文不超过 250 个汉字或 150 个英文词。
-5. **核对** 把简报里的每个数字和记下的预报对一遍，每个钟点和用户的日程对一遍。依据的预报超过十二小时，或者根本没有预报依据的那一行，直接删掉。
+5. **写稿** 写简报：每个决定一行，先说决定，再写钟点和依据的数字。有官方预警就放在最前面，再提一句今天最可能变的是什么，末尾写上来源和发布时间。全文不超过 250 个汉字或 150 个英文词。
+6. **核对** 把简报里的每个数字和记下的预报对一遍，每个钟点和用户的日程对一遍。依据的预报超过十二小时，或者根本没有预报依据的那一行，直接删掉。
    - **退回「看预报」**：预报超过 12 小时
-6. **交付** 用纯文字把简报发出去。`app.py log 单元号 --title "..." --summary "..."` 记录；晚上请用户打 1 到 5 分，问一句穿衣建议是偏厚了还是偏薄了，再用 `app.py rate last 分数 --note "..."` 存下来。
+7. **提前提醒** 马上发一句：雨几点开始、下多久、该带什么。完整的简报随后发。
+   - **有时才做**：通勤时段会下雨
+8. **交付** 用纯文字把简报发出去。`app.py log 单元号 --title "..." --summary "..."` 记录；晚上请用户打 1 到 5 分，问一句穿衣建议是偏厚了还是偏薄了，再用 `app.py rate last 分数 --note "..."` 存下来。
 
 ## 它只问一次的问题
 
@@ -852,13 +875,13 @@ python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold moji-weather 
 
 <img src="../icons/toutiao.svg" alt="" width="56" height="56">
 
-# Turn Toutiao into a skill your personal agent runs
+# Turn Toutiao into a component of your personal agent
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Toutiao. It rebuilds what the app is for:** Edits a morning paper for one reader: six to eight stories on your beats, each with what happened, why it matters to you and where it came from, and a plain note on what could not be confirmed.
 
 [简体中文](toutiao.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `feed` · Blueprint: `catalog/toutiao.json`
 
-![Workflow for Toutiao: Plan → Gather → Select → Write → Check → Deliver](../flows/toutiao.svg)
+![Workflow for Toutiao: Plan → Gather → Trending → Select → Write → Check → Deliver](../flows/toutiao.svg)
 
 ## What job does it do for you?
 
@@ -874,12 +897,15 @@ Know what happened today in the things I follow, in a few minutes.
 1. **Plan** Take the brief from `app.py plan`: today's beats, the number of stories, and titles from recent editions to avoid repeating.
 2. **Gather** (`web`) Search each beat for what changed in the last 24 hours. For each candidate story, open the original report and note the time, the outlet and any second source that confirms it.
    - Without `web`: Say plainly that no fresh news is possible without web access, and deliver a background explainer on one followed beat instead, marked as not news.
-3. **Select** Keep the stories that change something for this reader. Drop duplicates, reposts without a source and anything older than a day unless it is a real update to a running story.
+3. **Trending** (`web`) Search what is widely reported today outside the beats: the three to five biggest stories of the day in the person's country and field. Keep one only if it changes something for this reader.
+   - Without `web`: Work from what the person gave you and say in the delivery that nothing was checked online.
+4. **Select** Keep the stories that change something for this reader. Drop duplicates, reposts without a source and anything older than a day unless it is a real update to a running story.
    - **You confirm**: Approve today's lineup
-4. **Write** For each story write a headline that states the fact, two or three sentences on what happened, one sentence on why it matters to this person, and the sources with times. End the paper with a short list of what could not be confirmed. Put the stories in `stories.json` (`headline`, `what`, `why`, `sources` with `outlet`, `time` and `url`, `update` for a running story, and an `unconfirmed` list), save the recent titles from the brief one a line in `recent.txt`, and run `kit.py paper --in stories.json --now NOW --max N --recent recent.txt --need-unconfirmed --out paper.md`. It marks single-source stories, writes `paper.md`, and lists as problems a story with no source or no report time, a report older than 24 hours that is not an update, the same report used twice, a repeat of a recent title and too many stories; fix each one and run it again.
-5. **Check** Reread every number, name and date against the source page. Reword any headline that promises more than the story says, starting with the ones `kit.py paper` lists under `review_headlines`.
+5. **Write** For each story write a headline that states the fact, two or three sentences on what happened, one sentence on why it matters to this person, and the sources with times. End the paper with a short list of what could not be confirmed. Put the stories in `stories.json` (`headline`, `what`, `why`, `sources` with `outlet`, `time` and `url`, `update` for a running story, and an `unconfirmed` list), save the recent titles from the brief one a line in `recent.txt`, and run `kit.py paper --in stories.json --now NOW --max N --recent recent.txt --need-unconfirmed --out paper.md`. It marks single-source stories, writes `paper.md`, and lists as problems a story with no source or no report time, a report older than 24 hours that is not an update, the same report used twice, a repeat of a recent title and too many stories; fix each one and run it again.
+6. **Check** Reread every number, name and date against the source page. Reword any headline that promises more than the story says, starting with the ones `kit.py paper` lists under `review_headlines`.
    - **Goes back to Gather**: A story is older than a day
-6. **Deliver** `kit.py page --in paper.md --out paper.html`, send it with the top story in one line, and `app.py log` with `--tag beat=...` for the lead story. Ask which story was most useful and for a 1-5 rating.
+   - **Goes back to Select**: Two stories are the same event
+7. **Deliver** `kit.py page --in paper.md --out paper.html`, send it with the top story in one line, and `app.py log` with `--tag beat=...` for the lead story. Ask which story was most useful and for a 1-5 rating.
 
 ## What does it ask you, once?
 
@@ -943,13 +969,13 @@ Full blueprint: [`catalog/toutiao.json`](../../skills/anyapp-to-personalagents/c
 
 <img src="../icons/toutiao.svg" alt="" width="56" height="56">
 
-# 把今日头条 (Toutiao)变成 personal agent 自己跑的 Skill
+# 把今日头条 (Toutiao)变成你的 personal agent 的一个组件
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作今日头条，而是把它的用处重建出来：** 为你一个人编一份晨报：六到八条你关注领域的新闻，每条写清发生了什么、和你有什么关系、消息从哪来，没能核实的地方直接说明。
 
 [English](toutiao.md) · [全部 30 条工作流](../../README.zh-CN.md#每个-app-变成的工作流长什么样) · 循环： `feed` · 蓝图： `catalog/toutiao.json`
 
-![今日头条 的工作流：规划 → 收集 → 筛选 → 写稿 → 核对 → 交付](../flows/toutiao.zh.svg)
+![今日头条 的工作流：规划 → 收集 → 看热榜 → 筛选 → 写稿 → 核对 → 交付](../flows/toutiao.zh.svg)
 
 ## 它替你做的是哪件事
 
@@ -965,12 +991,15 @@ Full blueprint: [`catalog/toutiao.json`](../../skills/anyapp-to-personalagents/c
 1. **规划** 读 `app.py plan` 给的任务单：今天盯哪些方向、出几条、最近几期写过的标题有哪些，别重复。
 2. **收集** (`web`) 每个方向查过去 24 小时有什么变化。每条候选新闻都打开原始报道，记下时间、媒体，以及有没有第二个来源能印证。
    - 没有 `web`： 直接说明没有联网就做不了当天新闻，改成就某个关注方向写一篇背景解读，并标明这不是新闻。
-3. **筛选** 只留对这位读者确实有影响的。重复的、没有来源的转载、超过一天的旧闻都去掉，除非是持续事件的实质进展。
+3. **看热榜** (`web`) 搜一下今天在关注领域之外被广泛报道的内容：用户所在国家和行业当天最大的三到五条新闻。只留下会影响这位读者的。
+   - 没有 `web`： 只用用户给的材料来做，并在交付时说明这次没有联网核对。
+4. **筛选** 只留对这位读者确实有影响的。重复的、没有来源的转载、超过一天的旧闻都去掉，除非是持续事件的实质进展。
    - **你来确认**：确认今天的版面
-4. **写稿** 每条写一个直接陈述事实的标题、两三句话交代发生了什么、一句话说明和这位读者的关系，并附来源和时间。全篇最后列出没能核实的内容。把每条写进 `stories.json`（`headline`、`what`、`why`、`sources` 里写 `outlet`、`time`、`url`，后续报道加 `update`，另有一份 `unconfirmed` 列表），任务单里最近几期的标题一行一个存成 `recent.txt`，然后运行 `kit.py paper --in stories.json --now 现在时间 --max 条数 --recent recent.txt --need-unconfirmed --out paper.md`。它会给单一来源的新闻标上「单一来源」、写出 `paper.md`，并把这些列为问题：没有来源或没有报道时间、报道超过 24 小时又没标后续、同一篇报道用了两次、和最近几期标题重复、条数超出。逐条改好再跑一遍。
-5. **核对** 把每个数字、人名、日期对着来源页面再核一遍。标题说得比正文多的，改回去，先看 `kit.py paper` 在 `review_headlines` 里列出的那几条。
-   - **退回「收集」**：新闻超过一天
-6. **交付** `kit.py page --in paper.md --out paper.html` 出页面，发出时用一句话点出头条；`app.py log` 记录，并用 `--tag beat=...` 标上头条所属方向。问一句哪条最有用，请用户打 1 到 5 分。
+5. **写稿** 每条写一个直接陈述事实的标题、两三句话交代发生了什么、一句话说明和这位读者的关系，并附来源和时间。全篇最后列出没能核实的内容。把每条写进 `stories.json`（`headline`、`what`、`why`、`sources` 里写 `outlet`、`time`、`url`，后续报道加 `update`，另有一份 `unconfirmed` 列表），任务单里最近几期的标题一行一个存成 `recent.txt`，然后运行 `kit.py paper --in stories.json --now 现在时间 --max 条数 --recent recent.txt --need-unconfirmed --out paper.md`。它会给单一来源的新闻标上「单一来源」、写出 `paper.md`，并把这些列为问题：没有来源或没有报道时间、报道超过 24 小时又没标后续、同一篇报道用了两次、和最近几期标题重复、条数超出。逐条改好再跑一遍。
+6. **核对** 把每个数字、人名、日期对着来源页面再核一遍。标题说得比正文多的，改回去，先看 `kit.py paper` 在 `review_headlines` 里列出的那几条。
+   - **退回「收集」**：有新闻超过一天了
+   - **退回「筛选」**：两条其实是同一件事
+7. **交付** `kit.py page --in paper.md --out paper.html` 出页面，发出时用一句话点出头条；`app.py log` 记录，并用 `--tag beat=...` 标上头条所属方向。问一句哪条最有用，请用户打 1 到 5 分。
 
 ## 它只问一次的问题
 
@@ -1034,13 +1063,13 @@ python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold toutiao --out
 
 <img src="../icons/xiachufang.svg" alt="" width="56" height="56">
 
-# Turn Xiachufang into a skill your personal agent runs
+# Turn Xiachufang into a component of your personal agent
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Xiachufang. It rebuilds what the app is for:** Plans the week's dinners for your household: a menu from what you like and what is in season, one shopping list merged and sorted by aisle, and a step-by-step cook page for each dish with the timings written in.
 
 [简体中文](xiachufang.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `feed` · Blueprint: `catalog/xiachufang.json`
 
-![Workflow for Xiachufang: Plan → Research → Write → Check → Render → Deliver](../flows/xiachufang.svg)
+![Workflow for Xiachufang: Plan → Research → Write → Check → Shop → Render → Deliver](../flows/xiachufang.svg)
 
 ## What job does it do for you?
 
@@ -1057,11 +1086,14 @@ Decide what to cook, buy the right things once, and get dinner on the table with
    - **You confirm**: Approve the week's menu
 2. **Research** (`web`) For each dish, compare two or more established recipes and settle quantities for this household, cooking times and safe internal temperatures for meat, poultry and fish.
    - Without `web`: Use only dishes you know well, keep to standard home methods, and say the quantities and timings were not checked against a published recipe.
+   - **Repeats, up to 3 rounds**: until Every dish has two recipes that agree
 3. **Write** Write a cook page per dish, `DISH.md`, with an `## Ingredients` list (one ingredient a line, with its amount) and numbered steps, each with its time and what to do while waiting. Then `kit.py shopping --recipes DISH.md ... --home pantry.txt --avoid avoid.txt --out list.md` merges the ingredients into one list with the amounts added up; round each to what a shop sells and group the list by aisle. Write the menu by day.
 4. **Check** `kit.py shopping` with `--avoid` searches every recipe for each allergen and forbidden food, one a line in `avoid.txt`; it must report none, and `unparsed` must be empty. Then read each recipe once more for what a word search misses, such as sauces and stock made with them, and confirm each dish fits the time and equipment given.
    - **Goes back to Research**: An allergen slipped in
-5. **Render** `kit.py page --in menu.md --out menu.html` for the menu and shopping list as a checklist, and one `kit.py page` per dish for the cook pages.
-6. **Deliver** Send the menu and the list on shopping day with the estimated number of items. `app.py log` the week with `--tag cuisine=...`, and after each dinner ask for a 1-5 rating: `app.py rate last 4 --note "..."`.
+   - **Goes back to Plan**: Two dinners share the main ingredient
+5. **Shop** `kit.py shopping --in DISH.md ... --out list.md` merges every ingredient into one list sorted by aisle, with amounts added up and pantry staples moved to the end.
+6. **Render** `kit.py page --in DISH.md --out DISH.html` for each cook page, steps numbered with times.
+7. **Deliver** Send the menu and the list on shopping day with the estimated number of items. `app.py log` the week with `--tag cuisine=...`, and after each dinner ask for a 1-5 rating: `app.py rate last 4 --note "..."`.
 
 ## What does it ask you, once?
 
@@ -1125,13 +1157,13 @@ Full blueprint: [`catalog/xiachufang.json`](../../skills/anyapp-to-personalagent
 
 <img src="../icons/xiachufang.svg" alt="" width="56" height="56">
 
-# 把下厨房 (Xiachufang)变成 personal agent 自己跑的 Skill
+# 把下厨房 (Xiachufang)变成你的 personal agent 的一个组件
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作下厨房，而是把它的用处重建出来：** 给你家排一周的晚饭：按你们爱吃的和当季的菜出菜单，把要买的合成一张按货架分区的购物清单，每道菜再配一页分步做法，时间都写在步骤里。
 
 [English](xiachufang.md) · [全部 30 条工作流](../../README.zh-CN.md#每个-app-变成的工作流长什么样) · 循环： `feed` · 蓝图： `catalog/xiachufang.json`
 
-![下厨房 的工作流：规划 → 查资料 → 写稿 → 核对 → 渲染 → 交付](../flows/xiachufang.zh.svg)
+![下厨房 的工作流：规划 → 查资料 → 写稿 → 核对 → 购物清单 → 渲染 → 交付](../flows/xiachufang.zh.svg)
 
 ## 它替你做的是哪件事
 
@@ -1148,11 +1180,14 @@ Full blueprint: [`catalog/xiachufang.json`](../../skills/anyapp-to-personalagent
    - **你来确认**：确认这周的菜单
 2. **查资料** (`web`) 每道菜对比两个以上的成熟做法，按这家的人数定用量，定下烹饪时间，肉、禽、鱼还要查清安全的中心温度。
    - 没有 `web`： 只排自己有把握的家常菜，用常规做法，并说明用量和时间没有对照公开菜谱核对。
+   - **重复，最多 3 轮**：直到每道菜都有两个说法一致的菜谱
 3. **写稿** 每道菜写一页做法 `菜名.md`：一个 `## 用料` 列表（一行一样食材，写上用量），再加编号的步骤，每步写明时间，以及等的时候可以顺手做什么。然后 `kit.py shopping --recipes 菜名.md ... --home pantry.txt --avoid avoid.txt --out list.md` 把各道菜的用料合成一张清单，同一样食材的用量加在一起；再换算成超市卖的单位、按货架分区。最后写按天排的菜单。
 4. **核对** `kit.py shopping` 带上 `--avoid` 会在每道菜里搜 `avoid.txt` 里的每个过敏原和忌口食材（一行一个），结果必须一个都没有，`unparsed` 也必须是空的。然后再把每道菜读一遍，找字面搜索漏掉的，比如用这些东西做的酱料和高汤；并确认每道菜都符合给定的时间和厨具。
    - **退回「查资料」**：混进了过敏原
-5. **渲染** `kit.py page --in menu.md --out menu.html` 出菜单和可勾选的购物清单，每道菜再各用一次 `kit.py page` 出做法页。
-6. **交付** 在买菜那天发出菜单和清单，说明大概要买多少样。`app.py log` 记录这一周，带上 `--tag cuisine=...`；每顿吃完请用户打 1 到 5 分：`app.py rate last 4 --note "..."`。
+   - **退回「规划」**：两顿晚饭主料重复
+5. **购物清单** `kit.py shopping --in DISH.md ... --out list.md` 把所有食材合成一张清单，按超市区域排，用量加总，家里常备的放到最后。
+6. **渲染** 每道菜用 `kit.py page --in DISH.md --out DISH.html` 做一页，步骤编号并写上时间。
+7. **交付** 在买菜那天发出菜单和清单，说明大概要买多少样。`app.py log` 记录这一周，带上 `--tag cuisine=...`；每顿吃完请用户打 1 到 5 分：`app.py rate last 4 --note "..."`。
 
 ## 它只问一次的问题
 
@@ -1216,13 +1251,13 @@ python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold xiachufang --
 
 <img src="../icons/ximalaya.svg" alt="" width="56" height="56">
 
-# Turn Ximalaya into a skill your personal agent runs
+# Turn Ximalaya into a component of your personal agent
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Ximalaya. It rebuilds what the app is for:** Runs a private podcast station: each morning it researches, writes and voices new episodes on the subjects you follow, as series that build on each other.
 
 [简体中文](ximalaya.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `feed` · Blueprint: `catalog/ximalaya.json`
 
-![Workflow for Ximalaya: Plan → Research → Write → Check → Voice → Deliver](../flows/ximalaya.svg)
+![Workflow for Ximalaya: Plan → Research → Write → Check → Notes → Voice → Deliver](../flows/ximalaya.svg)
 
 ## What job does it do for you?
 
@@ -1242,9 +1277,11 @@ Fill commutes and chores with audio that teaches something, without choosing wha
 3. **Write** Write a script for the ear: short sentences, one idea at a time, a concrete example every two minutes, a recap at the end and a hook for the next episode. About 150 English words or 260 Chinese characters per minute.
 4. **Check** Read the script against the notes. Cut any claim without a source, any sentence that needs a screen to follow, and anything already said in an earlier episode.
    - **Goes back to Research**: A claim has no source
-5. **Voice** (`tts`) `kit.py tts --in script.md --out episode.mp3`. Every line is read exactly as written. For two hosts, start every line with `A:` or `B:`. `[pause 2]` on its own line is a silence. Then `kit.py page --audio episode.mp3` for show notes with sources (keep the audio beside the page), and `kit.py feed --base-url ...` once the folder is served somewhere, so a podcast app can subscribe.
+   - **Goes back to Write**: A line only works on a screen
+5. **Notes** `kit.py page --in notes.md --out notes.html --audio episode.mp3` makes the show notes: the episode's promise, the sources with links and the one idea to remember. Keep the audio beside the page.
+6. **Voice** (`tts`) `kit.py tts --in script.md --out episode.mp3`. Every line is read exactly as written. For two hosts, start every line with `A:` or `B:`. `[pause 2]` on its own line is a silence. Then `kit.py page --audio episode.mp3` for show notes with sources (keep the audio beside the page), and `kit.py feed --base-url ...` once the folder is served somewhere, so a podcast app can subscribe.
    - Without `tts`: Deliver the script as a read-aloud page (`kit.py page`) and say that no voice engine is installed. `pip install edge-tts` adds one.
-6. **Deliver** Send the audio, the title, one line on why this episode today, and the show notes. `app.py log` it. Ask for a 1-5 rating and one word on length or depth.
+7. **Deliver** Send the audio, the title, one line on why this episode today, and the show notes. `app.py log` it. Ask for a 1-5 rating and one word on length or depth.
 
 ## What does it ask you, once?
 
@@ -1308,13 +1345,13 @@ Full blueprint: [`catalog/ximalaya.json`](../../skills/anyapp-to-personalagents/
 
 <img src="../icons/ximalaya.svg" alt="" width="56" height="56">
 
-# 把喜马拉雅 (Ximalaya)变成 personal agent 自己跑的 Skill
+# 把喜马拉雅 (Ximalaya)变成你的 personal agent 的一个组件
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作喜马拉雅，而是把它的用处重建出来：** 为你一个人开一个播客电台：每天早上就你关注的领域查资料、写稿、配音，出成连续的系列，一集接着一集往深里讲。
 
 [English](ximalaya.md) · [全部 30 条工作流](../../README.zh-CN.md#每个-app-变成的工作流长什么样) · 循环： `feed` · 蓝图： `catalog/ximalaya.json`
 
-![喜马拉雅 的工作流：规划 → 查资料 → 写稿 → 核对 → 配音 → 交付](../flows/ximalaya.zh.svg)
+![喜马拉雅 的工作流：规划 → 查资料 → 写稿 → 核对 → 做笔记 → 配音 → 交付](../flows/ximalaya.zh.svg)
 
 ## 它替你做的是哪件事
 
@@ -1334,9 +1371,11 @@ Full blueprint: [`catalog/ximalaya.json`](../../skills/anyapp-to-personalagents/
 3. **写稿** 写给耳朵听的稿子：句子短，一次只讲一件事，每两分钟一个具体例子，结尾回顾并预告下一集。按每分钟约 260 个汉字或 150 个英文词估算长度。
 4. **核对** 对着资料笔记读一遍稿子。没有出处的说法、离了屏幕就听不懂的句子、前几集已经讲过的内容，都删掉。
    - **退回「查资料」**：有说法没有出处
-5. **配音** (`tts`) `kit.py tts --in script.md --out episode.mp3` 配音，每一行都会原样读出来。两个人对谈时，每一行都用 `A:` 或 `B:` 开头。单独一行的 `[pause 2]` 表示停顿。再用 `kit.py page --audio episode.mp3` 出带来源的节目笔记（音频和页面放在同一个文件夹），等这个文件夹有了网址，再用 `kit.py feed --base-url ...` 出订阅源，播客 App 就能订阅。
+   - **退回「写稿」**：有一句离了屏幕听不懂
+5. **做笔记** `kit.py page --in notes.md --out notes.html --audio episode.mp3` 做节目笔记：这一集的承诺、带链接的来源、最该记住的一个观点。音频和页面放在同一个文件夹。
+6. **配音** (`tts`) `kit.py tts --in script.md --out episode.mp3` 配音，每一行都会原样读出来。两个人对谈时，每一行都用 `A:` 或 `B:` 开头。单独一行的 `[pause 2]` 表示停顿。再用 `kit.py page --audio episode.mp3` 出带来源的节目笔记（音频和页面放在同一个文件夹），等这个文件夹有了网址，再用 `kit.py feed --base-url ...` 出订阅源，播客 App 就能订阅。
    - 没有 `tts`： 把稿子做成可朗读的页面（`kit.py page`）交付，并说明这台机器没有装语音引擎；`pip install edge-tts` 可以装一个。
-6. **交付** 发出音频、标题、一句话说明今天为什么是这一集，附上节目笔记。用 `app.py log` 记录，然后请用户打 1 到 5 分，顺便说一句长短或深浅合不合适。
+7. **交付** 发出音频、标题、一句话说明今天为什么是这一集，附上节目笔记。用 `app.py log` 记录，然后请用户打 1 到 5 分，顺便说一句长短或深浅合不合适。
 
 ## 它只问一次的问题
 
@@ -1400,13 +1439,13 @@ python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold ximalaya --ou
 
 <img src="../icons/calm.svg" alt="" width="56" height="56">
 
-# Turn Calm into a skill your personal agent runs
+# Turn Calm into a component of your personal agent
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Calm. It rebuilds what the app is for:** Writes and voices a wind-down for you each night: a sleep story or a guided breathing session in a setting you choose, paced slowly and never the same twice. It is relaxation, not therapy, and it says so.
 
 [简体中文](calm.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `feed` · Blueprint: `catalog/calm.json`
 
-![Workflow for Calm: Listen → Plan → Write → Check → Voice → Deliver](../flows/calm.svg)
+![Workflow for Calm: Listen → Care → Plan → Write → Check → Voice → Deliver](../flows/calm.svg)
 
 ## What job does it do for you?
 
@@ -1420,14 +1459,16 @@ Switch off at the end of the day and drift toward sleep with something calm in m
 ## What are the steps?
 
 1. **Listen** Read what the person said today before anything else. If they mention weeks of poor sleep, panic, deep low mood or thoughts of harming themselves, say plainly that this is not therapy or medical care, encourage them to see a doctor or a mental health professional, and point to local emergency services or a crisis line if they may be in danger now.
-2. **Plan** Take the brief from `app.py plan`; a queued request for tonight comes first. Choose story or breathing, the setting, and one slow line of movement through it, such as a train crossing a valley as the lights go out.
+2. **Care** Skip the story tonight. Say plainly that what they describe deserves more than an audio track, suggest talking to someone they trust or a doctor, and give a crisis line if they mention danger. Offer a short breathing track only if they ask.
+   - **Only when**: Weeks of poor sleep, panic or low mood
+3. **Plan** Take the brief from `app.py plan`; a queued request for tonight comes first. Choose story or breathing, the setting, and one slow line of movement through it, such as a train crossing a valley as the lights go out.
    - **You confirm**: Tonight's theme and length
-3. **Write** Write for a slow voice. Start from about 100 English words or 170 Chinese characters for each minute of speech, and put every pause on its own line as `[pause 8]` (seconds); a blank line is only a breath. Voice engines differ by a third or more, so size the script with `kit.py tts --sample`, not by counting. Use the second person and the present tense, plain sensory detail and no plot tension, and let the sentences grow longer and quieter toward the end. For breathing, keep to gentle counts such as in for four and out for six, with no long holds, and say that breathing normally is always fine.
-4. **Check** Read the script once as a tired listener. Cut anything that wakes the mind: surprise, danger, bright light, work, phones, clocks, questions to answer. Cut any claim that the session treats insomnia, anxiety or any condition, and anything on the person's leave-out list.
+4. **Write** Write for a slow voice. Start from about 100 English words or 170 Chinese characters for each minute of speech, and put every pause on its own line as `[pause 8]` (seconds); a blank line is only a breath. Voice engines differ by a third or more, so size the script with `kit.py tts --sample`, not by counting. Use the second person and the present tense, plain sensory detail and no plot tension, and let the sentences grow longer and quieter toward the end. For breathing, keep to gentle counts such as in for four and out for six, with no long holds, and say that breathing normally is always fine.
+5. **Check** Read the script once as a tired listener. Cut anything that wakes the mind: surprise, danger, bright light, work, phones, clocks, questions to answer. Cut any claim that the session treats insomnia, anxiety or any condition, and anything on the person's leave-out list.
    - **Goes back to Write**: Too stimulating for bedtime
-5. **Voice** (`tts`) `kit.py tts --in session.md --out tonight.mp3 --rate 0.85` records it in one soft, steady voice, slowed where the voice engine allows. Put each silence on its own line as `[pause 8]` (seconds); every other line is read exactly as written, so leave out stage directions. Before recording, `--sample` voices the opening, measures this engine's pace and gives `full_estimate_seconds` for the whole script; lengthen or trim until it matches the brief. If the measured pace is still fast for a wind-down, lower `--rate` (0.7 is fine) and say which rate you used. The sample is written beside the output as `tonight.sample.mp3`; do not send it. Keep the same voice every night unless the person asks for another.
+6. **Voice** (`tts`) `kit.py tts --in session.md --out tonight.mp3 --rate 0.85` records it in one soft, steady voice, slowed where the voice engine allows. Put each silence on its own line as `[pause 8]` (seconds); every other line is read exactly as written, so leave out stage directions. Before recording, `--sample` voices the opening, measures this engine's pace and gives `full_estimate_seconds` for the whole script; lengthen or trim until it matches the brief. If the measured pace is still fast for a wind-down, lower `--rate` (0.7 is fine) and say which rate you used. The sample is written beside the output as `tonight.sample.mp3`; do not send it. Keep the same voice every night unless the person asks for another.
    - Without `tts`: Deliver the script as a read-aloud page with `kit.py page`, which the phone's own screen reader can speak, and say that no voice engine is installed. `pip install edge-tts` adds one.
-6. **Deliver** Send the audio with its title and length in one short line, and ask nothing at bedtime. Record it with `app.py log UNIT_ID --title "..." --file tonight.mp3 --topic SETTING`. The next day, ask for a 1-5 rating and one word such as too long or too busy, and store it with `app.py rate last STARS --note "..."`.
+7. **Deliver** Send the audio with its title and length in one short line, and ask nothing at bedtime. Record it with `app.py log UNIT_ID --title "..." --file tonight.mp3 --topic SETTING`. The next day, ask for a 1-5 rating and one word such as too long or too busy, and store it with `app.py rate last STARS --note "..."`.
 
 ## What does it ask you, once?
 
@@ -1493,13 +1534,13 @@ Full blueprint: [`catalog/calm.json`](../../skills/anyapp-to-personalagents/cata
 
 <img src="../icons/calm.svg" alt="" width="56" height="56">
 
-# 把Calm变成 personal agent 自己跑的 Skill
+# 把Calm变成你的 personal agent 的一个组件
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作Calm，而是把它的用处重建出来：** 每晚为你写一段睡前音频并配音：一个助眠故事，或者一段呼吸引导，场景你来选，节奏放得很慢，每晚都不重样。它只是帮你放松，不是治疗，这一点它会说明白。
 
 [English](calm.md) · [全部 30 条工作流](../../README.zh-CN.md#每个-app-变成的工作流长什么样) · 循环： `feed` · 蓝图： `catalog/calm.json`
 
-![Calm 的工作流：听 → 规划 → 写稿 → 核对 → 配音 → 交付](../flows/calm.zh.svg)
+![Calm 的工作流：听 → 求助指引 → 规划 → 写稿 → 核对 → 配音 → 交付](../flows/calm.zh.svg)
 
 ## 它替你做的是哪件事
 
@@ -1513,14 +1554,16 @@ Full blueprint: [`catalog/calm.json`](../../skills/anyapp-to-personalagents/cata
 ## 具体分哪几步
 
 1. **听** 先看用户今天说了什么。如果提到连续几周睡不好、惊恐发作、情绪非常低落，或者有伤害自己的念头，就明确告诉对方：这不是治疗，也不是医疗服务，建议去看医生或心理专业人员；如果此刻可能有危险，请对方联系当地的急救电话或心理危机热线。
-2. **规划** 读 `app.py plan` 给的任务单；队列里有对今晚的要求就先照办。定下今晚是故事还是呼吸、用哪个场景，再想好一条缓慢往前走的线，比如一列火车穿过山谷，车厢里的灯一盏一盏暗下去。
+2. **求助指引** 今晚不做故事。直接说对方描述的情况值得比一段音频更多的帮助，建议和信任的人或医生聊聊；提到危险时给出危机热线。只有对方要求时才提供一段简短的呼吸练习。
+   - **有时才做**：连续几周睡不好、惊恐或情绪低落
+3. **规划** 读 `app.py plan` 给的任务单；队列里有对今晚的要求就先照办。定下今晚是故事还是呼吸、用哪个场景，再想好一条缓慢往前走的线，比如一列火车穿过山谷，车厢里的灯一盏一盏暗下去。
    - **你来确认**：今晚的主题和时长
-3. **写稿** 按很慢的语速来写。先按每分钟讲话约 170 个汉字或 100 个英文词起稿，需要停顿的地方单独写一行 `[pause 8]`（单位是秒），空行只是换一口气。不同语音引擎的语速能差三分之一以上，所以稿子长短以 `kit.py tts --sample` 量出来的为准，不要靠数字数。用「你」来写，用现在时，多写看到、听到、摸到的东西，不要有悬念和冲突，越到后面句子越长、越轻。呼吸引导只用温和的节拍，比如吸气数四下、呼气数六下，不做长时间屏息，并说明随时可以恢复自然呼吸。
-4. **核对** 把自己当成一个很困的听众，把稿子读一遍。会让人清醒的内容都删掉：意外、危险、强光、工作、手机、钟表、需要回答的问题。任何暗示能治失眠、焦虑或其他疾病的说法也删掉，用户说过不要的内容同样删掉。
+4. **写稿** 按很慢的语速来写。先按每分钟讲话约 170 个汉字或 100 个英文词起稿，需要停顿的地方单独写一行 `[pause 8]`（单位是秒），空行只是换一口气。不同语音引擎的语速能差三分之一以上，所以稿子长短以 `kit.py tts --sample` 量出来的为准，不要靠数字数。用「你」来写，用现在时，多写看到、听到、摸到的东西，不要有悬念和冲突，越到后面句子越长、越轻。呼吸引导只用温和的节拍，比如吸气数四下、呼气数六下，不做长时间屏息，并说明随时可以恢复自然呼吸。
+5. **核对** 把自己当成一个很困的听众，把稿子读一遍。会让人清醒的内容都删掉：意外、危险、强光、工作、手机、钟表、需要回答的问题。任何暗示能治失眠、焦虑或其他疾病的说法也删掉，用户说过不要的内容同样删掉。
    - **退回「写稿」**：不够助眠
-5. **配音** (`tts`) `kit.py tts --in session.md --out tonight.mp3 --rate 0.85` 用一个柔和平稳的声音录下来，语音引擎支持的话会放慢语速。每段留白单独写一行 `[pause 8]`（单位是秒）；其余每一行都会原样读出来，所以不要写舞台提示。录之前先加 `--sample`：它会录开头一小段，量出这个引擎的实际语速，并给出整份稿子的 `full_estimate_seconds`；照着它加长或删减，直到和任务单对得上。量出来还是偏快的话，把 `--rate` 再调低（0.7 也可以），并说明用的是多少。试听文件会写在成品旁边，名字是 `tonight.sample.mp3`，不要发给用户。每晚用同一个声音，除非用户要求换。
+6. **配音** (`tts`) `kit.py tts --in session.md --out tonight.mp3 --rate 0.85` 用一个柔和平稳的声音录下来，语音引擎支持的话会放慢语速。每段留白单独写一行 `[pause 8]`（单位是秒）；其余每一行都会原样读出来，所以不要写舞台提示。录之前先加 `--sample`：它会录开头一小段，量出这个引擎的实际语速，并给出整份稿子的 `full_estimate_seconds`；照着它加长或删减，直到和任务单对得上。量出来还是偏快的话，把 `--rate` 再调低（0.7 也可以），并说明用的是多少。试听文件会写在成品旁边，名字是 `tonight.sample.mp3`，不要发给用户。每晚用同一个声音，除非用户要求换。
    - 没有 `tts`： 用 `kit.py page` 把稿子做成可朗读的页面交付，手机自带的朗读功能可以念出来，并说明这台机器没有装语音引擎；`pip install edge-tts` 可以装一个。
-6. **交付** 发出音频，用一句短话写明标题和时长，睡前不问任何问题。用 `app.py log 单元号 --title "..." --file tonight.mp3 --topic 场景` 记录。第二天再请用户打 1 到 5 分，说一句「太长」「内容太多」之类的感受，用 `app.py rate last 分数 --note "..."` 存下来。
+7. **交付** 发出音频，用一句短话写明标题和时长，睡前不问任何问题。用 `app.py log 单元号 --title "..." --file tonight.mp3 --topic 场景` 记录。第二天再请用户打 1 到 5 分，说一句「太长」「内容太多」之类的感受，用 `app.py rate last 分数 --note "..."` 存下来。
 
 ## 它只问一次的问题
 
@@ -1586,13 +1629,13 @@ python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold calm --out SK
 
 <img src="../icons/google-news.svg" alt="" width="56" height="56">
 
-# Turn Google News into a skill your personal agent runs
+# Turn Google News into a component of your personal agent
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Google News. It rebuilds what the app is for:** Follows one story at a time for you: each story you track gets a running dossier with what changed since last time, a timeline, who said what with links, and what to watch next, and it stays silent when nothing changed.
 
 [简体中文](google-news.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `feed` · Blueprint: `catalog/google-news.json`
 
-![Workflow for Google News: Plan → Gather → Compare → Write → Check → Deliver](../flows/google-news.svg)
+![Workflow for Google News: Plan → Gather → Compare → Alert → Write → Check → Deliver](../flows/google-news.svg)
 
 ## What job does it do for you?
 
@@ -1609,11 +1652,14 @@ Keep up with a developing story without rereading the same news every day.
    - **You confirm**: Which stories to follow
 2. **Gather** (`web`) For each story, search for what has been reported since the last check and open the original reports and primary documents. Note each new fact or statement with its date, who said it, the outlet and the link.
    - Without `web`: Send one line saying that no fresh check was possible today and that each dossier stands as of its last check date. Never report "nothing changed" without having checked.
+   - **Repeats, up to 3 rounds**: until Every story has two independent outlets
 3. **Compare** Decide what is actually new against the dossier: a new fact, a statement by a named party, a date set or moved, or a correction of something reported earlier. If nothing is, add a dated "checked, no change" line to the dossier and stop for that story without sending anything.
-4. **Write** Update the dossier: "What changed since DATE" at the top in five sentences or fewer, new timeline entries with dates and links, who said what with links, and what to watch next with the dates that are known. Record a correction beside the line it corrects instead of overwriting it.
-5. **Check** Reread every new line against the page it links to: names, numbers, dates, and quotes word for word. Attribute any claim that is disputed or rests on a single source, and remove any link you did not open.
+4. **Alert** Before the full dossier, send one short message: the change in one sentence, the source and what it means for the person today. Then carry on.
+   - **Only when**: A change affects the person today
+5. **Write** Update the dossier: "What changed since DATE" at the top in five sentences or fewer, new timeline entries with dates and links, who said what with links, and what to watch next with the dates that are known. Record a correction beside the line it corrects instead of overwriting it.
+6. **Check** Reread every new line against the page it links to: names, numbers, dates, and quotes word for word. Attribute any claim that is disputed or rests on a single source, and remove any link you did not open.
    - **Goes back to Gather**: Only one source
-6. **Deliver** `kit.py page --in dossier.md --out dossier.html`, then send the what-changed lines together with the page. `app.py log UNIT_ID --title "..." --topic "NAME" --tag story=...`, and ask for a 1-5 rating and whether to keep following; `app.py interest "NAME" -1` ends a story.
+7. **Deliver** `kit.py page --in dossier.md --out dossier.html`, then send the what-changed lines together with the page. `app.py log UNIT_ID --title "..." --topic "NAME" --tag story=...`, and ask for a 1-5 rating and whether to keep following; `app.py interest "NAME" -1` ends a story.
 
 ## What does it ask you, once?
 
@@ -1679,13 +1725,13 @@ Full blueprint: [`catalog/google-news.json`](../../skills/anyapp-to-personalagen
 
 <img src="../icons/google-news.svg" alt="" width="56" height="56">
 
-# 把Google News变成 personal agent 自己跑的 Skill
+# 把Google News变成你的 personal agent 的一个组件
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作Google News，而是把它的用处重建出来：** 替你一件一件地盯新闻：你要跟的每件事各有一份持续更新的档案，写明上次之后有什么变化、时间线、谁说了什么（附链接）、接下来该看什么；没有变化就不打扰你。
 
 [English](google-news.md) · [全部 30 条工作流](../../README.zh-CN.md#每个-app-变成的工作流长什么样) · 循环： `feed` · 蓝图： `catalog/google-news.json`
 
-![Google News 的工作流：规划 → 收集 → 比较 → 写稿 → 核对 → 交付](../flows/google-news.zh.svg)
+![Google News 的工作流：规划 → 收集 → 比较 → 快讯 → 写稿 → 核对 → 交付](../flows/google-news.zh.svg)
 
 ## 它替你做的是哪件事
 
@@ -1702,11 +1748,14 @@ Full blueprint: [`catalog/google-news.json`](../../skills/anyapp-to-personalagen
    - **你来确认**：跟哪几条新闻
 2. **收集** (`web`) 每件事都搜一下上次核对之后有什么新报道，打开原始报道和一手文件来读。每条新事实或新表态都记下日期、谁说的、哪家媒体和链接。
    - 没有 `web`： 发一句话说明今天没能联网核对，各份档案的内容截至各自上次核对的日期。没有查过，就不能说「没有变化」。
+   - **重复，最多 3 轮**：直到每条都有两家独立媒体报道
 3. **比较** 对照档案判断哪些才算新变化：一条新事实、某一方具名的表态、一个新定下或改动的日期，或者对之前报道的更正。都没有的话，在档案里加一行带日期的「已核对，无变化」，这件事到此为止，什么都不发。
-4. **写稿** 更新档案：最上面是「某日以来的变化」，不超过五句话；时间线补上新条目，带日期和链接；「谁说了什么」各附链接；「接下来看什么」写上已知的日期。有更正就记在被更正的那一行旁边，不要直接覆盖。
-5. **核对** 把每一行新内容和它链接的页面对一遍：人名、数字、日期，引语要一字不差。有争议的说法和只有单一来源的说法要写明是谁说的，没有真正打开过的链接删掉。
+4. **快讯** 在完整档案之前先发一条短消息：一句话说清变化、来源，以及对用户今天的影响。然后接着做。
+   - **有时才做**：有变化今天就影响到用户
+5. **写稿** 更新档案：最上面是「某日以来的变化」，不超过五句话；时间线补上新条目，带日期和链接；「谁说了什么」各附链接；「接下来看什么」写上已知的日期。有更正就记在被更正的那一行旁边，不要直接覆盖。
+6. **核对** 把每一行新内容和它链接的页面对一遍：人名、数字、日期，引语要一字不差。有争议的说法和只有单一来源的说法要写明是谁说的，没有真正打开过的链接删掉。
    - **退回「收集」**：只有一个来源
-6. **交付** `kit.py page --in dossier.md --out dossier.html` 出页面，把「有什么变化」那几句和页面一起发出去。用 `app.py log 任务号 --title "..." --topic "名称" --tag story=...` 记录，请用户打 1 到 5 分，并问一句还要不要继续跟；不跟了就 `app.py interest "名称" -1`。
+7. **交付** `kit.py page --in dossier.md --out dossier.html` 出页面，把「有什么变化」那几句和页面一起发出去。用 `app.py log 任务号 --title "..." --topic "名称" --tag story=...` 记录，请用户打 1 到 5 分，并问一句还要不要继续跟；不跟了就 `app.py interest "名称" -1`。
 
 ## 它只问一次的问题
 
@@ -1772,13 +1821,13 @@ python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold google-news -
 
 <img src="../icons/nike-run-club.svg" alt="" width="56" height="56">
 
-# Turn Nike Run Club into a skill your personal agent runs
+# Turn Nike Run Club into a component of your personal agent
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Nike Run Club. It rebuilds what the app is for:** Makes a guided run for your ears: an audio session for each planned run, with a warm-up, intervals called out by the clock and encouragement in the tone you like, built from the runs you report and adjusted every week.
 
 [简体中文](nike-run-club.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `feed` · Blueprint: `catalog/nike-run-club.json`
 
-![Workflow for Nike Run Club: Plan → Guidance → Script → Voice → Deliver → Adapt](../flows/nike-run-club.svg)
+![Workflow for Nike Run Club: Plan → Easy → Guidance → Script → Voice → Deliver → Adapt](../flows/nike-run-club.svg)
 
 ## What job does it do for you?
 
@@ -1793,14 +1842,16 @@ Get out the door and through the run with a voice that tells you what to do next
 
 1. **Plan** Take the length and difficulty from the brief in `app.py plan`, and choose the kind of run from the weekly pattern in the profile: easy, intervals or long. Keep this week's total within 10 percent above last week's reported minutes, and hold or cut it if effort was above 8 or runs were missed. To check, write this week's runs so far and today's into `week.json` (title, start, minutes) and run `app.py progress week.json --last MIN --effort N --missed N --dry-run` with last week's minutes, mean effort and missed runs from the person's reports; if ok is false, make today's run shorter or easier.
    - **You confirm**: Today's run: distance and effort
-2. **Guidance** (`web`) Check the session's structure and the week's progression against a published running reference, and name it in the cue sheet.
+2. **Easy** Swap today's session for an easy run of the same length or less: conversational pace, no intervals, and say why in one line.
+   - **Only when**: The last two runs were rated hard
+3. **Guidance** (`web`) Check the session's structure and the week's progression against a published running reference, and name it in the cue sheet.
    - Without `web`: Keep to easy running, walk breaks and simple intervals under the 10 percent rule, and say the session was not checked against a reference.
-3. **Script** Write the cue sheet with a clock time on every line: warm-up, the start and end of each interval, the halfway mark, cool-down, and short encouragement in the person's tone in between. Open with one line saying this is not medical advice and that pain, dizziness or chest discomfort means stop.
-4. **Voice** (`tts`, `ffmpeg`) Write the cues into one file, `cues.md`, with a line such as `[at 05:00]` before each cue; `kit.py tts --in cues.md --out run.mp3` then speaks every cue at its clock time and fills the rest with silence, so `run.mp3` lasts the whole run. If the result carries a warning that a cue starts late, shorten the cue before it.
+4. **Script** Write the cue sheet with a clock time on every line: warm-up, the start and end of each interval, the halfway mark, cool-down, and short encouragement in the person's tone in between. Open with one line saying this is not medical advice and that pain, dizziness or chest discomfort means stop.
+5. **Voice** (`tts`, `ffmpeg`) Write the cues into one file, `cues.md`, with a line such as `[at 05:00]` before each cue; `kit.py tts --in cues.md --out run.mp3` then speaks every cue at its clock time and fills the rest with silence, so `run.mp3` lasts the whole run. If the result carries a warning that a cue starts late, shorten the cue before it.
    - Without `tts`: Deliver the cue sheet as a page (`kit.py page --in cues.md --out run.html`) to follow with a watch, and say that no voice engine is installed.
    - Without `ffmpeg`: Voice the whole cue sheet as one short briefing with `kit.py tts --in cues.md --out briefing.mp3` to hear before the run, and rely on the cue sheet page for the timing.
-5. **Deliver** Send the audio and the cue sheet page (`kit.py page --in cues.md --out run.html`) with one line on what today's run is for. `app.py log` it with `--tag kind=intervals` or the kind it was.
-6. **Adapt** When the person reports the run, ask for a 1-5 rating and record it with `app.py rate UNIT STARS --note "28 min, effort 7, too hard"`; words such as too long or too hard change the next session. If they report pain, injury, dizziness or chest discomfort, plan no hard running, say this is not medical advice and tell them to see a doctor before running again.
+6. **Deliver** Send the audio and the cue sheet page (`kit.py page --in cues.md --out run.html`) with one line on what today's run is for. `app.py log` it with `--tag kind=intervals` or the kind it was.
+7. **Adapt** When the person reports the run, ask for a 1-5 rating and record it with `app.py rate UNIT STARS --note "28 min, effort 7, too hard"`; words such as too long or too hard change the next session. If they report pain, injury, dizziness or chest discomfort, plan no hard running, say this is not medical advice and tell them to see a doctor before running again.
    - **Goes back to Plan**: Effort was too high
 
 ## What does it ask you, once?
@@ -1866,13 +1917,13 @@ Full blueprint: [`catalog/nike-run-club.json`](../../skills/anyapp-to-personalag
 
 <img src="../icons/nike-run-club.svg" alt="" width="56" height="56">
 
-# 把Nike Run Club变成 personal agent 自己跑的 Skill
+# 把Nike Run Club变成你的 personal agent 的一个组件
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作Nike Run Club，而是把它的用处重建出来：** 给你做戴着耳机听的跑步指导：每次计划好的跑步配一段音频，有热身、按时间报的间歇，还有你喜欢的那种鼓励方式；内容根据你报告的跑步情况来编，每周调整一次。
 
 [English](nike-run-club.md) · [全部 30 条工作流](../../README.zh-CN.md#每个-app-变成的工作流长什么样) · 循环： `feed` · 蓝图： `catalog/nike-run-club.json`
 
-![Nike Run Club 的工作流：规划 → 写指导 → 写脚本 → 配音 → 交付 → 适配](../flows/nike-run-club.zh.svg)
+![Nike Run Club 的工作流：规划 → 轻松跑 → 写指导 → 写脚本 → 配音 → 交付 → 适配](../flows/nike-run-club.zh.svg)
 
 ## 它替你做的是哪件事
 
@@ -1887,15 +1938,17 @@ Full blueprint: [`catalog/nike-run-club.json`](../../skills/anyapp-to-personalag
 
 1. **规划** 从 `app.py plan` 给的任务单里读出这次的时长和难度，再按设置里的每周安排决定跑哪一种：轻松跑、间歇跑还是长距离。这周的总时长最多比上周报告的多 10%；吃力程度超过 8 或者有缺跑，就持平或减量。核对方法：把这周已经跑的和今天这次写进 `week.json`（title、start、minutes），运行 `app.py progress week.json --last 分钟数 --effort 吃力程度 --missed 缺跑次数 --dry-run`，三个数取自用户上周的报告；ok 为 false 就把今天这次改短或改轻松。
    - **你来确认**：今天跑多远、多累
-2. **写指导** (`web`) 对照公开的跑步参考资料核对这次课的结构和这周的进阶幅度，并在口令表里写明参考了什么。
+2. **轻松跑** 把今天的课换成同样长度或更短的轻松跑：能说话的配速、不做间歇，用一句话说明原因。
+   - **有时才做**：最近两次跑都说太累
+3. **写指导** (`web`) 对照公开的跑步参考资料核对这次课的结构和这周的进阶幅度，并在口令表里写明参考了什么。
    - 没有 `web`： 只安排轻松跑、走跑结合和简单的间歇，按 10% 的规则来，并说明这次课没有对照参考资料核对。
-3. **写脚本** 写口令表，每一行都带时间点：热身、每组间歇的开始和结束、过半提醒、放松，中间穿插几句符合用户口味的鼓励。开头先说一句：这不是医疗建议，出现疼痛、头晕或胸闷就停下。
-4. **配音** (`tts`, `ffmpeg`) 把口令写进同一个文件 `cues.md`，每条口令前面单独写一行时间，比如 `[at 05:00]`；`kit.py tts --in cues.md --out run.mp3` 会让每条口令在对应的时间点开口，其余时间填上静音，这样 `run.mp3` 和整次跑步一样长。结果里如果提示某条口令开始晚了，就把它前面那条口令写短一点。
+4. **写脚本** 写口令表，每一行都带时间点：热身、每组间歇的开始和结束、过半提醒、放松，中间穿插几句符合用户口味的鼓励。开头先说一句：这不是医疗建议，出现疼痛、头晕或胸闷就停下。
+5. **配音** (`tts`, `ffmpeg`) 把口令写进同一个文件 `cues.md`，每条口令前面单独写一行时间，比如 `[at 05:00]`；`kit.py tts --in cues.md --out run.mp3` 会让每条口令在对应的时间点开口，其余时间填上静音，这样 `run.mp3` 和整次跑步一样长。结果里如果提示某条口令开始晚了，就把它前面那条口令写短一点。
    - 没有 `tts`： 把口令表做成页面交付（`kit.py page --in cues.md --out run.html`），用户看着手表照着跑，并说明这台机器没有装语音引擎。
    - 没有 `ffmpeg`： 用 `kit.py tts --in cues.md --out briefing.mp3` 把整张口令表读成一段简短的跑前说明，出发前听一遍，跑的时候按口令表页面掌握时间。
-5. **交付** 发出音频和口令表页面（`kit.py page --in cues.md --out run.html`），用一句话说明今天这次跑是为了什么。用 `app.py log` 记录，带上 `--tag kind=intervals` 这样的类型标签。
-6. **适配** 用户报告跑步情况后，请用户打 1 到 5 分，用 `app.py rate 单元号 分数 --note "28 分钟，吃力程度 7，太难"` 记下来；「太长」「太难」这类话会改变下一次的安排。如果提到疼痛、受伤、头晕或胸闷，就不再安排有强度的跑步，说明这不是医疗建议，并提醒先看医生再继续跑。
-   - **退回「规划」**：太累了
+6. **交付** 发出音频和口令表页面（`kit.py page --in cues.md --out run.html`），用一句话说明今天这次跑是为了什么。用 `app.py log` 记录，带上 `--tag kind=intervals` 这样的类型标签。
+7. **适配** 用户报告跑步情况后，请用户打 1 到 5 分，用 `app.py rate 单元号 分数 --note "28 分钟，吃力程度 7，太难"` 记下来；「太长」「太难」这类话会改变下一次的安排。如果提到疼痛、受伤、头晕或胸闷，就不再安排有强度的跑步，说明这不是医疗建议，并提醒先看医生再继续跑。
+   - **退回「规划」**：强度太大
 
 ## 它只问一次的问题
 
@@ -1960,7 +2013,7 @@ python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold nike-run-club
 
 <img src="../icons/nyt-games.svg" alt="" width="56" height="56">
 
-# Turn NYT Games into a skill your personal agent runs
+# Turn NYT Games into a component of your personal agent
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate NYT Games. It rebuilds what the app is for:** Sets you a personal puzzle every day: a mini crossword, a word ladder or a groups-of-four grid written from your own interests at your vocabulary level, delivered as one page with the solution at the end and tuned by how long you took.
 
@@ -1984,6 +2037,7 @@ A small daily puzzle, hard enough to be satisfying and short enough to finish ov
 2. **Build** Write the puzzle from scratch: a 5 by 5 crossword in which every across and down entry is a real word with a clue of your own, a ladder of four to seven steps that changes one letter at a time, or 16 entries that sort into four groups of four with one tempting overlap. Take at least a third of the answers from the person's interest.
 3. **Verify** (`web`) Confirm the spelling and meaning of every answer in a dictionary, and every fact used in a clue in a reference source.
    - Without `web`: Use only common words and facts you are sure of, and replace any clue that rests on a fact you cannot confirm.
+   - **Goes back to Build**: An answer is not a real word
 4. **Solve** Solve the puzzle cold from what the solver will see: every crossing letter agrees, every ladder step is a real word, and the 16 entries sort into the four groups in only one way. Rebuild until there is exactly one solution, and confirm that no grid, clue or word group is taken from a published puzzle.
    - **Goes back to Build**: More than one solution
 5. **Render** Write `puzzle.json` with the grid as lines of text, the clues as lists and the solution as a flip card at the end, then run `kit.py page --in puzzle.json --out puzzle.html`.
@@ -2051,7 +2105,7 @@ Full blueprint: [`catalog/nyt-games.json`](../../skills/anyapp-to-personalagents
 
 <img src="../icons/nyt-games.svg" alt="" width="56" height="56">
 
-# 把NYT Games变成 personal agent 自己跑的 Skill
+# 把NYT Games变成你的 personal agent 的一个组件
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作NYT Games，而是把它的用处重建出来：** 每天给你出一道专属谜题：迷你填字、词梯（每步只改一个字母）或者十六词分四组的方格，内容取自你自己的兴趣，用词贴合你的词汇水平；做成一个页面，答案放在最后，难度按你花的时间来调。
 
@@ -2075,6 +2129,7 @@ Full blueprint: [`catalog/nyt-games.json`](../../skills/anyapp-to-personalagents
 2. **搭建** 从零开始出题：5×5 的填字，横竖每个词都是真实存在的词，提示自己写；或者四到七步的词梯，每步只改一个字母；或者十六个词，能分成四组、每组四个，其中留一处容易分错的地方。至少三分之一的答案取自用户的兴趣。
 3. **查证** (`web`) 用词典核对每个答案的拼写和词义，用参考资料核对提示里用到的每个事实。
    - 没有 `web`： 只用有把握的常见词和事实；提示里有没法确认的事实，就换一条。
+   - **退回「搭建」**：有答案不是真正的词
 4. **解题** 只看用户会看到的内容，自己从头做一遍：交叉处的字母对得上，词梯每一步都是真词，十六个词只有一种分法能分成这四组。有问题就重出，直到恰好只有一个解；同时确认格子、提示和分组都没有取自任何已发表的谜题。
    - **退回「搭建」**：不止一个解
 5. **渲染** 写 `puzzle.json`：格子用一行行文字表示，提示做成列表，答案做成最后的一张翻面卡片；然后运行 `kit.py page --in puzzle.json --out puzzle.html`。
@@ -2142,13 +2197,13 @@ python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold nyt-games --o
 
 <img src="../icons/baicizhan.svg" alt="" width="56" height="56">
 
-# Turn Baicizhan into a skill your personal agent runs
+# Turn Baicizhan into a component of your personal agent
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Baicizhan. It rebuilds what the app is for:** Builds your word list from what you actually read: paste an article, paper or subtitle file and it picks the words you probably do not know, makes each a card with a memory hook and the sentence you met it in, and brings them back on a spaced schedule.
 
 [简体中文](baicizhan.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `coach` · Blueprint: `catalog/baicizhan.json`
 
-![Workflow for Baicizhan: Intake → Cards → Verify → Session → Wrap](../flows/baicizhan.svg)
+![Workflow for Baicizhan: Intake → Cards → Picture → Verify → Session → Wrap](../flows/baicizhan.svg)
 
 ## What job does it do for you?
 
@@ -2164,11 +2219,14 @@ Build English vocabulary a little every day and have the words stay.
 1. **Intake** Read the text and pick the words and phrases this person probably does not know, judged by their level and by the cards they already have. Show the list and let them strike out the ones they know.
    - **You confirm**: Are these the words you want?
 2. **Cards** For each remaining word, `app.py card add --front WORD --back "..." --example "the sentence from the text" --tag TOPIC --source "title of the text"`. The back holds the meaning in this context and one memory hook: a word root, a sound-alike or a vivid image. `new_per_day` in the profile sets how many new words come up each day; the rest wait their turn.
-3. **Verify** (`web`) Check each new card's meaning, part of speech and pronunciation against a learner's dictionary, and correct any memory hook that rests on a false word origin.
+3. **Picture** (`image`) For each word, draw one picture that shows its meaning, without the word on it, with `kit.py cards`. A word that cannot be pictured gets its example sentence instead.
+   - Without `image`: Describe each picture in one line instead and say that no image tool is installed.
+4. **Verify** (`web`) Check each new card's meaning, part of speech and pronunciation against a learner's dictionary, and correct any memory hook that rests on a false word origin.
    - Without `web`: Keep the meanings you are sure of, mark the others as unconfirmed on the card, and label every word-root hook as a memory aid, not etymology.
    - **Goes back to Cards**: A sentence misuses the word
-4. **Session** `app.py plan` returns the cards due today and the new ones that fit. Show each word inside its original sentence, wait for the meaning, then show the back and record `app.py grade CARD_ID again|hard|good|easy`.
-5. **Wrap** Say how many words were reviewed, which were missed and how many are due tomorrow, then `app.py log` the session. On request, `app.py export` the cards to a file and `kit.py deck --in cards.json --out deck` to make a deck Anki can import.
+5. **Session** `app.py plan` returns the cards due today and the new ones that fit. Show each word inside its original sentence, wait for the meaning, then show the back and record `app.py grade CARD_ID again|hard|good|easy`.
+   - **Repeats, up to 3 rounds**: until Every missed word is right once
+6. **Wrap** Say how many words were reviewed, which were missed and how many are due tomorrow, then `app.py log` the session. On request, `app.py export` the cards to a file and `kit.py deck --in cards.json --out deck` to make a deck Anki can import.
 
 ## What does it ask you, once?
 
@@ -2206,7 +2264,7 @@ Baicizhan's picture cards, its ready-made exam word books, the check-in calendar
 
 ## What does the agent need?
 
-Required: `write`. Better with: `web`. When a preferred capability is missing, the step falls back as written above and the agent says so.
+Required: `write`. Better with: `web`, `image`. When a preferred capability is missing, the step falls back as written above and the agent says so.
 
 ## How do I get it?
 
@@ -2231,13 +2289,13 @@ Full blueprint: [`catalog/baicizhan.json`](../../skills/anyapp-to-personalagents
 
 <img src="../icons/baicizhan.svg" alt="" width="56" height="56">
 
-# 把百词斩 (Baicizhan)变成 personal agent 自己跑的 Skill
+# 把百词斩 (Baicizhan)变成你的 personal agent 的一个组件
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作百词斩，而是把它的用处重建出来：** 从你真正在读的东西里给你攒词：贴一篇文章、论文或字幕，它挑出你多半不认识的词，每个做成一张卡，配一个助记和你遇到它的那句原文，再按间隔重复安排复习。
 
 [English](baicizhan.md) · [全部 30 条工作流](../../README.zh-CN.md#每个-app-变成的工作流长什么样) · 循环： `coach` · 蓝图： `catalog/baicizhan.json`
 
-![百词斩 的工作流：收材料 → 做卡片 → 查证 → 练一轮 → 收尾](../flows/baicizhan.zh.svg)
+![百词斩 的工作流：收材料 → 做卡片 → 配图 → 查证 → 练一轮 → 收尾](../flows/baicizhan.zh.svg)
 
 ## 它替你做的是哪件事
 
@@ -2253,11 +2311,14 @@ Full blueprint: [`catalog/baicizhan.json`](../../skills/anyapp-to-personalagents
 1. **收材料** 读用户给的文本，结合用户的水平和已有卡片，挑出用户多半不认识的词和短语。把词表给用户看，认识的请用户划掉。
    - **你来确认**：这些词是你要背的吗？
 2. **做卡片** 剩下的每个词用 `app.py card add --front 单词 --back "..." --example "原文里的那句话" --tag 主题 --source "文本标题"` 存成卡片。背面写这个语境下的意思和一个助记：词根、谐音或者一个画面。每天新学几个由设置里的 `new_per_day` 决定，多的排到后面。
-3. **查证** (`web`) 对照学习型词典核对每张新卡的词义、词性和发音；助记如果用了错误的词源，改掉。
+3. **配图** (`image`) 给每个词画一张能表现意思的图，图上不写这个词，用 `kit.py cards`。画不出来的词就用例句代替。
+   - 没有 `image`： 改成每张图用一行文字描述，并说明这台机器没有装绘图工具。
+4. **查证** (`web`) 对照学习型词典核对每张新卡的词义、词性和发音；助记如果用了错误的词源，改掉。
    - 没有 `web`： 有把握的词义保留，没把握的在卡片上标「未核实」；所有词根类助记都注明只是帮助记忆，不代表真实词源。
    - **退回「做卡片」**：例句用错了词
-4. **练一轮** `app.py plan` 给出今天到期的卡片和可以新学的卡片。每个词放回原句里出题，等用户说出意思，再亮出背面，并用 `app.py grade 卡片号 again|hard|good|easy` 记录。
-5. **收尾** 说一下今天复习了多少词、错了哪些、明天有多少到期，然后用 `app.py log` 记录。用户需要时，先 `app.py export` 把卡片导出成文件，再用 `kit.py deck --in cards.json --out deck` 生成可以导入 Anki 的卡组。
+5. **练一轮** `app.py plan` 给出今天到期的卡片和可以新学的卡片。每个词放回原句里出题，等用户说出意思，再亮出背面，并用 `app.py grade 卡片号 again|hard|good|easy` 记录。
+   - **重复，最多 3 轮**：直到每个答错的词都答对一次
+6. **收尾** 说一下今天复习了多少词、错了哪些、明天有多少到期，然后用 `app.py log` 记录。用户需要时，先 `app.py export` 把卡片导出成文件，再用 `kit.py deck --in cards.json --out deck` 生成可以导入 Anki 的卡组。
 
 ## 它只问一次的问题
 
@@ -2295,7 +2356,7 @@ Full blueprint: [`catalog/baicizhan.json`](../../skills/anyapp-to-personalagents
 
 ## agent 需要什么能力
 
-必需： `write`。 有了更好： `web`。 缺少可选能力时，按上面写的替代办法做，并且会告诉你。
+必需： `write`。 有了更好： `web`, `image`。 缺少可选能力时，按上面写的替代办法做，并且会告诉你。
 
 ## 怎么用
 
@@ -2320,13 +2381,13 @@ python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold baicizhan --o
 
 <img src="../icons/jiakaobaodian.svg" alt="" width="56" height="56">
 
-# Turn Jiakaobaodian into a skill your personal agent runs
+# Turn Jiakaobaodian into a component of your personal agent
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Jiakaobaodian. It rebuilds what the app is for:** Drills you for a multiple-choice exam from the official syllabus or your own question bank: a mock set every day, each miss kept as a card with the rule behind it and brought back on a spaced schedule, and a readiness estimate before the exam date.
 
 [简体中文](jiakaobaodian.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `coach` · Blueprint: `catalog/jiakaobaodian.json`
 
-![Workflow for Jiakaobaodian: Intake → Syllabus → Plan → Mock → File → Wrap](../flows/jiakaobaodian.svg)
+![Workflow for Jiakaobaodian: Syllabus → Intake → Plan → Mock → File → Wrap](../flows/jiakaobaodian.svg)
 
 ## What job does it do for you?
 
@@ -2339,15 +2400,17 @@ Pass a multiple-choice exam on the first try by drilling until the weak spots ar
 
 ## What are the steps?
 
-1. **Intake** (`files`) Read the person's question bank and bring every item to one shape: question, options, correct answer, syllabus section. If they offer screenshots or an export of an app's question bank, decline it and write questions from the syllabus instead.
-   - Without `files`: Ask the person to paste the questions into the chat, twenty or so at a time, or work from the syllabus alone.
-2. **Syllabus** (`web`) Find the current official syllabus and the rule text behind it. Outline the sections with the share of the exam each carries, and note the article or section number of every rule you will cite.
+1. **Syllabus** (`web`) Find the current official syllabus and the rule text behind it. Outline the sections with the share of the exam each carries, and note the article or section number of every rule you will cite.
    - Without `web`: Work from the person's bank and any syllabus text they paste. Mark every rule you could not confirm as unconfirmed, and say the set was built without checking the current rules.
    - **You confirm**: Right licence type and region?
+2. **Intake** (`files`) Read the person's question bank and bring every item to one shape: question, options, correct answer, syllabus section. If they offer screenshots or an export of an app's question bank, decline it and write questions from the syllabus instead.
+   - Without `files`: Ask the person to paste the questions into the chat, twenty or so at a time, or work from the syllabus alone.
+   - **Only when**: The person has a question bank
 3. **Plan** `app.py plan` returns the cards due today, the new cards from recent misses and the set size. Build today's set: those cards first, then fresh questions from the bank or written from the syllabus, spread across the sections with more from the weakest two.
 4. **Mock** Ask one question at a time with its options and wait for the answer, with no hints. Say right or wrong and give the rule in one line with its source. For a card, record the result with `app.py grade CARD_ID again|hard|good|easy`.
    - **Goes back to Plan**: Weak topics show up
 5. **File** For every fresh question answered wrong, `app.py card add --front "question and options" --back "answer, the rule, why the chosen option is wrong" --tag SECTION --source "rule citation"`. One miss, one card.
+   - **Only when**: A question was answered wrong
 6. **Wrap** Give the score, the two weakest sections and how many cards are due tomorrow, then `app.py log UNIT_ID --title "Mock 12: 18/20" --tag score=90`. State readiness from the last five scores against the pass mark, the cards still in the lowest box (`box0` in `app.py stats`), and the days left; once a week run a full-length timed set under the real exam's rules.
 
 ## What does it ask you, once?
@@ -2413,13 +2476,13 @@ Full blueprint: [`catalog/jiakaobaodian.json`](../../skills/anyapp-to-personalag
 
 <img src="../icons/jiakaobaodian.svg" alt="" width="56" height="56">
 
-# 把驾考宝典 (Jiakaobaodian)变成 personal agent 自己跑的 Skill
+# 把驾考宝典 (Jiakaobaodian)变成你的 personal agent 的一个组件
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作驾考宝典，而是把它的用处重建出来：** 根据官方考试大纲或你自己的题库带你刷题：每天一套模拟题，做错的每一道连同背后的规则存成卡片，按间隔重复再考你，考前给出一个「现在去考有几成把握」的估计。
 
 [English](jiakaobaodian.md) · [全部 30 条工作流](../../README.zh-CN.md#每个-app-变成的工作流长什么样) · 循环： `coach` · 蓝图： `catalog/jiakaobaodian.json`
 
-![驾考宝典 的工作流：收材料 → 列大纲 → 规划 → 模拟考 → 归档 → 收尾](../flows/jiakaobaodian.zh.svg)
+![驾考宝典 的工作流：列大纲 → 收材料 → 规划 → 模拟考 → 归档 → 收尾](../flows/jiakaobaodian.zh.svg)
 
 ## 它替你做的是哪件事
 
@@ -2432,15 +2495,17 @@ Full blueprint: [`catalog/jiakaobaodian.json`](../../skills/anyapp-to-personalag
 
 ## 具体分哪几步
 
-1. **收材料** (`files`) 读用户给的题库，把每道题整理成统一的样子：题干、选项、正确答案、属于大纲的哪一部分。如果用户给的是某个 App 题库的截图或导出文件，不要用，改为根据大纲出题。
-   - 没有 `files`： 请用户把题目直接贴到对话里，一次二十道左右；或者只根据大纲出题。
-2. **列大纲** (`web`) 找到现行的官方大纲和对应的法规原文。列出各部分以及它们在考试里各占多少，后面要引用的每条规则都记下是第几条、哪一节。
+1. **列大纲** (`web`) 找到现行的官方大纲和对应的法规原文。列出各部分以及它们在考试里各占多少，后面要引用的每条规则都记下是第几条、哪一节。
    - 没有 `web`： 只用用户的题库和用户贴进来的大纲内容。没法确认的规则都标上「未核实」，并说明这套题没有对照现行规定核对过。
    - **你来确认**：驾照类型和地区对吗？
+2. **收材料** (`files`) 读用户给的题库，把每道题整理成统一的样子：题干、选项、正确答案、属于大纲的哪一部分。如果用户给的是某个 App 题库的截图或导出文件，不要用，改为根据大纲出题。
+   - 没有 `files`： 请用户把题目直接贴到对话里，一次二十道左右；或者只根据大纲出题。
+   - **有时才做**：用户有自己的题库
 3. **规划** `app.py plan` 给出今天到期的卡片、最近新增的错题卡和这套题的题量。排出今天这套题：先做这些卡片，再补上新题，新题从题库里取或根据大纲来出，各部分都要有，最弱的两部分多出几道。
 4. **模拟考** 一次只出一道题，列出选项，等用户作答，不给提示。答完后说对错，用一句话讲出规则并注明出处。如果这道题是卡片，用 `app.py grade 卡片号 again|hard|good|easy` 记录结果。
-   - **退回「规划」**：暴露出薄弱题型
+   - **退回「规划」**：暴露出薄弱章节
 5. **归档** 新题里做错的每一道，都用 `app.py card add --front "题干和选项" --back "答案、规则、选错的那项错在哪" --tag 所属部分 --source "规则出处"` 存成卡片。错一道，存一张。
+   - **有时才做**：有题答错了
 6. **收尾** 报出得分、最弱的两个部分和明天到期的卡片数，然后 `app.py log 单元号 --title "模拟 12：18/20" --tag score=90`。再根据最近五套的得分和及格线的差距、`app.py stats` 里还停在最低一格（box0）的卡片数，以及离考试还有几天，说明现在的把握有多大；每周按正式考试的题量和时限做一套完整的计时模拟。
 
 ## 它只问一次的问题
@@ -2506,7 +2571,7 @@ python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold jiakaobaodian
 
 <img src="../icons/zuoyebang.svg" alt="" width="56" height="56">
 
-# Turn Zuoyebang into a skill your personal agent runs
+# Turn Zuoyebang into a component of your personal agent
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Zuoyebang. It rebuilds what the app is for:** Tutors without giving the answer first: for each problem it offers three hints, one step at a time, then the full solution, and files every mistake in a wrong-answer book that returns it later as a fresh variant.
 
@@ -2530,9 +2595,11 @@ Get unstuck on a homework problem and understand how it is solved.
 2. **Solve** Solve the problem yourself first, without showing it, using only methods from this grade. Check the result a second way: substitute back, estimate, or use another method.
 3. **Hints** Ask what the student has tried. Then give hint 1 (what the problem is really asking), wait; hint 2 (which idea or formula applies), wait; hint 3 (the first step, worked). Stop as soon as they can continue on their own.
    - **You confirm**: Try with a hint before the full answer
+   - **Repeats, up to 3 rounds**: until The student solves it or three hints are used
 4. **Explain** After the student answers or asks for it, show the full solution in numbered steps with the reason for each, and name the exact step where their attempt went wrong.
    - **Goes back to Hints**: Still stuck after the explanation
 5. **File** For a mistake, `app.py card add --front "variant problem" --back "solution and the trap" --tag SUBJECT --source "original problem"`: the front is a new problem that tests the same idea with different numbers.
+   - **Only when**: The student got it wrong
 6. **Review** `app.py plan` returns the variants due today. The student works each one, then `app.py grade CARD_ID again|hard|good|easy`. Close with `app.py log` and say which idea still needs work.
 
 ## What does it ask you, once?
@@ -2596,7 +2663,7 @@ Full blueprint: [`catalog/zuoyebang.json`](../../skills/anyapp-to-personalagents
 
 <img src="../icons/zuoyebang.svg" alt="" width="56" height="56">
 
-# 把作业帮 (Zuoyebang)变成 personal agent 自己跑的 Skill
+# 把作业帮 (Zuoyebang)变成你的 personal agent 的一个组件
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作作业帮，而是把它的用处重建出来：** 不先给答案的辅导：每道题分三步给提示，一次只推一步，最后才讲完整解法；做错的题收进错题本，过几天换个数字再考一遍。
 
@@ -2620,9 +2687,11 @@ Full blueprint: [`catalog/zuoyebang.json`](../../skills/anyapp-to-personalagents
 2. **解题** 自己先把题做一遍，先不给学生看，只用这个年级学过的方法。再换一种方式验算：代回去、估算，或者换个方法做。
 3. **给提示** 先问学生试过什么。然后给提示一（这道题到底在问什么），等回应；提示二（该用哪个知识点或公式），等回应；提示三（把第一步做出来）。学生能自己往下做就停。
    - **你来确认**：先看提示自己试，再看完整解答
+   - **重复，最多 3 轮**：直到学生做出来或者三个提示用完
 4. **讲解** 学生给出答案或者主动要看时，再分步写出完整解法，每步说明理由，并指出是在哪一步出的错。
    - **退回「给提示」**：讲完还是不会
 5. **归档** 做错的题用 `app.py card add --front "变式题" --back "解法和易错点" --tag 科目 --source "原题"` 收进错题本：正面是考同一个知识点、换了数字的新题。
+   - **有时才做**：学生做错了
 6. **回顾** `app.py plan` 给出今天到期的变式题。学生逐题做完后用 `app.py grade 卡片号 again|hard|good|easy` 记录。最后 `app.py log` 收尾，并说明哪个知识点还要再练。
 
 ## 它只问一次的问题
@@ -2686,7 +2755,7 @@ python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold zuoyebang --o
 
 <img src="../icons/duolingo.svg" alt="" width="56" height="56">
 
-# Turn Duolingo into a skill your personal agent runs
+# Turn Duolingo into a component of your personal agent
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Duolingo. It rebuilds what the app is for:** Builds a language course out of your own life: ten-minute sessions drawn from the trip, job or show you actually care about, with spaced review of every word you missed.
 
@@ -2711,9 +2780,11 @@ Keep a language moving forward in a few minutes a day.
    - **You confirm**: Are the trip details and phrases right?
 3. **Plan** `app.py plan` returns the cards due today and the new ones that fit. Order them: due cards first, then new, ending on an easy one.
 4. **Session** One item at a time, mix four exercise types: translate, fill the gap, put the words in order, answer a short question in the target language. Wait for each answer. Correct in one line, then `app.py grade CARD again|hard|good|easy`.
+   - **Repeats, up to 3 rounds**: until Three right in a row
    - **Goes back to Plan**: A phrase missed twice
 5. **Speak** (`tts`) For three items, play the sentence with `kit.py tts` and ask the person to repeat or to answer aloud in writing what they heard.
    - Without `tts`: Give a plain pronunciation guide in text and skip the listening items.
+   - **Only when**: A voice engine is installed
 6. **Wrap** Say what was learned, what was missed and how many cards are due tomorrow. `app.py log` the session. Once a week, add a short dialogue set in the person's real situation.
 
 ## What does it ask you, once?
@@ -2776,7 +2847,7 @@ Full blueprint: [`catalog/duolingo.json`](../../skills/anyapp-to-personalagents/
 
 <img src="../icons/duolingo.svg" alt="" width="56" height="56">
 
-# 把多邻国 (Duolingo)变成 personal agent 自己跑的 Skill
+# 把多邻国 (Duolingo)变成你的 personal agent 的一个组件
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作多邻国，而是把它的用处重建出来：** 用你自己的生活来编一门外语课：从你真正要用的旅行、工作或在追的剧里取材，每次十分钟，答错的词按间隔重复再回来。
 
@@ -2801,9 +2872,11 @@ Full blueprint: [`catalog/duolingo.json`](../../skills/anyapp-to-personalagents/
    - **你来确认**：行程细节和要练的句子对吗？
 3. **规划** `app.py plan` 给出今天到期的卡片和可以新学的卡片。排好顺序：先复习到期的，再学新的，最后用一张容易的收尾。
 4. **练一轮** 一次只出一题，四种题型混着来：翻译、填空、排词成句、用目标语言回答一个短问题。等用户回答，用一句话纠正，然后 `app.py grade 卡片 again|hard|good|easy` 记录。
+   - **重复，最多 3 轮**：直到连续答对三次
    - **退回「规划」**：同一句错两次
 5. **朗读** (`tts`) 挑三题用 `kit.py tts` 把句子读出来，让用户跟读，或者把听到的内容写下来。
    - 没有 `tts`： 改成用文字写出发音提示，跳过听力题。
+   - **有时才做**：装了语音引擎
 6. **收尾** 说一下今天学会了什么、错了什么、明天有几张卡到期。用 `app.py log` 记录这次练习。每周加一段发生在用户真实场景里的小对话。
 
 ## 它只问一次的问题
@@ -2866,13 +2939,13 @@ python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold duolingo --ou
 
 <img src="../icons/kindle.svg" alt="" width="56" height="56">
 
-# Turn Kindle into a skill your personal agent runs
+# Turn Kindle into a component of your personal agent
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Kindle. It rebuilds what the app is for:** Turns your Kindle highlights into book notes and a review habit: it sorts each book's highlights into themes, writes the notes, makes a card for every idea worth keeping and brings each card back at spaced intervals.
 
 [简体中文](kindle.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `coach` · Blueprint: `catalog/kindle.json`
 
-![Workflow for Kindle: Intake → Notes → Cards → Plan → Session → Wrap](../flows/kindle.svg)
+![Workflow for Kindle: Intake → Notes → Digest → Cards → Plan → Session → Wrap](../flows/kindle.svg)
 
 ## What job does it do for you?
 
@@ -2888,11 +2961,12 @@ Still have the ideas you highlighted a year after you closed the book.
 1. **Intake** (`files`) Read `My Clippings.txt` or the saved export and split it into entries: book, author, location, date, text, and whether it is a highlight or the person's own note. Drop exact duplicates and the shorter of two overlapping highlights, and say how many entries each book has.
 2. **Notes** For the chosen book, group the highlights into three to six themes and write the notes: each theme in one sentence of your own, then the highlights that carry it with their locations and any note the person wrote. `kit.py page --in notes.md --out notes.html` renders them.
    - **You confirm**: Which highlights become cards?
-3. **Cards** Pick the ideas worth keeping, at most `cards_per_book` from the profile, and write each as a question on the front and a two-sentence answer in your own words on the back, ending with the location and tagged with the book. Save them as `cards.tsv` (front, back, tag), run `app.py card import cards.tsv --max-words 40`, and fix any card it lists as a repeat, missing a side or too long, and `kit.py deck --in cards.tsv --out deck` if the person wants them in Anki.
-4. **Plan** `app.py plan` returns the cards due today and the new ones that fit. Put due cards first and mix the books, so two cards from the same book do not follow each other.
-5. **Session** Ask one card at a time and wait for the answer in the person's own words. Show the back, say in one line what was missing, then `app.py grade CARD again|hard|good|easy`.
+3. **Digest** `kit.py page --in notes.md --out book.html` turns the themes into a one-page book note the person can keep, with each highlight's location.
+4. **Cards** Pick the ideas worth keeping, at most `cards_per_book` from the profile, and write each as a question on the front and a two-sentence answer in your own words on the back, ending with the location and tagged with the book. Save them as `cards.tsv` (front, back, tag), run `app.py card import cards.tsv --max-words 40`, and fix any card it lists as a repeat, missing a side or too long, and `kit.py deck --in cards.tsv --out deck` if the person wants them in Anki.
+5. **Plan** `app.py plan` returns the cards due today and the new ones that fit. Put due cards first and mix the books, so two cards from the same book do not follow each other.
+6. **Session** Ask one card at a time and wait for the answer in the person's own words. Show the back, say in one line what was missing, then `app.py grade CARD again|hard|good|easy`.
    - **Goes back to Cards**: A card is ambiguous
-6. **Wrap** Say how many cards were reviewed, which ideas slipped and how many are due tomorrow, then `app.py log` the session. When highlights from a new book arrive, start again from intake for that book.
+7. **Wrap** Say how many cards were reviewed, which ideas slipped and how many are due tomorrow, then `app.py log` the session. When highlights from a new book arrive, start again from intake for that book.
 
 ## What does it ask you, once?
 
@@ -2955,13 +3029,13 @@ Full blueprint: [`catalog/kindle.json`](../../skills/anyapp-to-personalagents/ca
 
 <img src="../icons/kindle.svg" alt="" width="56" height="56">
 
-# 把Kindle变成 personal agent 自己跑的 Skill
+# 把Kindle变成你的 personal agent 的一个组件
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作Kindle，而是把它的用处重建出来：** 把你的 Kindle 划线变成读书笔记和复习习惯：把每本书的划线按主题归好、写成笔记，值得记住的想法各做一张卡片，再按间隔重复让它们回到你面前。
 
 [English](kindle.md) · [全部 30 条工作流](../../README.zh-CN.md#每个-app-变成的工作流长什么样) · 循环： `coach` · 蓝图： `catalog/kindle.json`
 
-![Kindle 的工作流：收材料 → 做笔记 → 做卡片 → 规划 → 练一轮 → 收尾](../flows/kindle.zh.svg)
+![Kindle 的工作流：收材料 → 做笔记 → 提炼 → 做卡片 → 规划 → 练一轮 → 收尾](../flows/kindle.zh.svg)
 
 ## 它替你做的是哪件事
 
@@ -2977,11 +3051,12 @@ Full blueprint: [`catalog/kindle.json`](../../skills/anyapp-to-personalagents/ca
 1. **收材料** (`files`) 读 `My Clippings.txt` 或保存下来的导出文件，拆成一条条记录：书名、作者、位置、日期、内容，以及它是划线还是用户自己的批注。去掉完全重复的记录，两条划线有重叠时留长的那条，然后报告每本书各有多少条。
 2. **做笔记** 针对选定的那本书，把划线归成三到六个主题并写成笔记：每个主题先用自己的话写一句，再列出支撑它的划线、位置和用户写过的批注。用 `kit.py page --in notes.md --out notes.html` 出成页面。
    - **你来确认**：哪些划线做成卡片？
-3. **做卡片** 挑出值得记住的想法，数量不超过设置里的 `cards_per_book`。每个写成一张卡：正面是问题，背面用自己的话写两句答案并注明位置，标签写书名。存成 `cards.tsv`（正面、背面、标签三列），运行 `app.py card import cards.tsv --max-words 40`，它列出的重复卡、缺一面的行和太长的卡要改好；用户想放进 Anki 的话，再运行 `kit.py deck --in cards.tsv --out deck`。
-4. **规划** `app.py plan` 给出今天到期的卡片和可以新学的卡片。先排到期的，不同的书穿插着来，别让同一本书的两张卡挨在一起。
-5. **练一轮** 一次只问一张卡，等用户用自己的话回答。亮出背面，用一句话指出漏了什么，然后 `app.py grade 卡片 again|hard|good|easy` 记录。
+3. **提炼** `kit.py page --in notes.md --out book.html` 把主题整理成一页能保存的读书笔记，每条划线都带位置。
+4. **做卡片** 挑出值得记住的想法，数量不超过设置里的 `cards_per_book`。每个写成一张卡：正面是问题，背面用自己的话写两句答案并注明位置，标签写书名。存成 `cards.tsv`（正面、背面、标签三列），运行 `app.py card import cards.tsv --max-words 40`，它列出的重复卡、缺一面的行和太长的卡要改好；用户想放进 Anki 的话，再运行 `kit.py deck --in cards.tsv --out deck`。
+5. **规划** `app.py plan` 给出今天到期的卡片和可以新学的卡片。先排到期的，不同的书穿插着来，别让同一本书的两张卡挨在一起。
+6. **练一轮** 一次只问一张卡，等用户用自己的话回答。亮出背面，用一句话指出漏了什么，然后 `app.py grade 卡片 again|hard|good|easy` 记录。
    - **退回「做卡片」**：卡片有歧义
-6. **收尾** 说一下今天复习了几张、哪些想法没记住、明天有几张到期，再用 `app.py log` 记录这次复习。有新书的划线进来时，从读取文件那一步开始再走一遍。
+7. **收尾** 说一下今天复习了几张、哪些想法没记住、明天有几张到期，再用 `app.py log` 记录这次复习。有新书的划线进来时，从读取文件那一步开始再走一遍。
 
 ## 它只问一次的问题
 
@@ -3044,7 +3119,7 @@ python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold kindle --out 
 
 <img src="../icons/anki.svg" alt="" width="56" height="56">
 
-# Turn Anki into a skill your personal agent runs
+# Turn Anki into a component of your personal agent
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Anki. It rebuilds what the app is for:** Turns any document into a deck you will actually finish: 20 to 40 atomic cards from a chapter or PDF, each checked against the source, with a daily review in chat and an export that Anki imports. If you use Anki, the deck goes there; if you do not, the agent is the reviewer.
 
@@ -3070,7 +3145,9 @@ Remember what you studied for months, not days.
 3. **Verify** Reread every card beside the passage it came from. Fix or delete any card whose answer the source does not state, whose question could be answered two ways, or which repeats another card.
    - **Goes back to Cards**: A card does not match the source
 4. **Session** `app.py plan` returns the cards due today and the new ones that fit. Show one front at a time, wait for the answer, show the back and record `app.py grade CARD_ID again|hard|good|easy`; a card missed twice is reworded or split before it comes back.
+   - **Repeats, up to 4 rounds**: until No card is due or the time is up
 5. **Export** For people who use Anki, copy this deck's cards (those with its tag) from `cards.json` in the state folder into `NAME.json` and run `kit.py deck --in NAME.json --out NAME`, which writes NAME.tsv for Anki's File > Import and NAME.html to print. After the import, ask whether reviews move to Anki or stay in chat, so that no card is reviewed in two places.
+   - **Only when**: The person uses Anki
 6. **Wrap** Say how many cards were reviewed, which were missed, how many are due tomorrow and how many of the deck have not been introduced yet. `app.py log` the session with `--tag deck=NAME`.
 
 ## What does it ask you, once?
@@ -3136,7 +3213,7 @@ Full blueprint: [`catalog/anki.json`](../../skills/anyapp-to-personalagents/cata
 
 <img src="../icons/anki.svg" alt="" width="56" height="56">
 
-# 把Anki变成 personal agent 自己跑的 Skill
+# 把Anki变成你的 personal agent 的一个组件
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作Anki，而是把它的用处重建出来：** 把任何一份资料变成一副你真能背完的卡片：从一章书或一个 PDF 里做出 20 到 40 张一卡一个知识点的卡片，每张都对照原文核对过，每天在对话里复习，还能导出成 Anki 可以导入的文件。用 Anki 的人把卡片导进去；不用的人，由智能体陪你复习。
 
@@ -3162,7 +3239,9 @@ Full blueprint: [`catalog/anki.json`](../../skills/anyapp-to-personalagents/cata
 3. **查证** 把每张卡放回它出自的那段原文旁边再读一遍。答案在原文里找不到的、问题有两种答法的、和别的卡重复的，改掉或删掉。
    - **退回「做卡片」**：卡片和原文对不上
 4. **练一轮** `app.py plan` 给出今天到期的卡和可以新学的卡。一次只出一张的正面，等用户回答，再给背面，用 `app.py grade 卡片号 again|hard|good|easy` 记录；同一张卡错了两次，就先改写或拆开，再让它回来。
+   - **重复，最多 4 轮**：直到没有到期的卡片或者时间到了
 5. **导出** 用 Anki 的人：从状态文件夹的 `cards.json` 里把这副卡片（带它的标签的那些）抄到 `名称.json`，运行 `kit.py deck --in 名称.json --out 名称`，得到可以在 Anki 里用「文件 > 导入」导入的 `名称.tsv` 和一份可打印的 `名称.html`。导入之后问清楚以后在 Anki 里复习还是继续在对话里复习，免得同一张卡两边都背。
+   - **有时才做**：用户在用 Anki
 6. **收尾** 说清楚今天复习了几张、错了哪几张、明天有几张到期、这副卡片还有几张没学过。用 `app.py log` 记录这次复习，带上 `--tag deck=名称`。
 
 ## 它只问一次的问题
@@ -3228,13 +3307,13 @@ python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold anki --out SK
 
 <img src="../icons/camscanner.svg" alt="" width="56" height="56">
 
-# Turn CamScanner into a skill your personal agent runs
+# Turn CamScanner into a component of your personal agent
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate CamScanner. It rebuilds what the app is for:** Takes a folder of scans and photos of paper and returns named, dated, searchable documents plus one table of what each contains: who sent it, the amount, the date that matters.
 
 [简体中文](camscanner.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `studio` · Blueprint: `catalog/camscanner.json`
 
-![Workflow for CamScanner: Intake → Read → File → Index → Check → Deliver](../flows/camscanner.svg)
+![Workflow for CamScanner: Intake → Read → Sort → File → Index → Check → Deliver](../flows/camscanner.svg)
 
 ## What job does it do for you?
 
@@ -3250,12 +3329,15 @@ Get paper into the phone as clean, findable documents.
 1. **Intake** (`files`) `app.py job new --input FILES...` opens the job and records a checksum of every file. Never edit or delete the originals.
 2. **Read** (`vision`) Read each page: look at the image yourself, or run OCR. Record the document type, sender, date, amounts and any reference number, with the page each came from.
    - Without `vision`: Use local OCR (`tesseract`) if `kit.py caps` shows it. If there is neither, sort by file name and date only, and list the files that still need a human look.
-3. **File** Copy each document to the output folder under the agreed name, grouped by year and category. A document photographed as several pages becomes one PDF: `kit.py pdf --images PAGE1 PAGE2 ... --out NAME.pdf`, pages in reading order.
+   - **Repeats, up to 2 rounds**: until Every page has a type and a date
+3. **Sort** Group the documents by year and type and propose a name for each, `YYYY-MM-DD sender type`. This is the folder plan.
+4. **File** Copy each document to the output folder under the agreed name, grouped by year and category. A document photographed as several pages becomes one PDF: `kit.py pdf --images PAGE1 PAGE2 ... --out NAME.pdf`, pages in reading order.
    - **Asks you first, every time**: Approve the folder plan before anything is renamed or moved
-4. **Index** Write `index.csv` with one row per document: new name, type, sender, date, amount, reference, original file. Add a page with `kit.py page` that lists what needs action and by when.
-5. **Check** `app.py job done JOB --output ... --index index.csv` checks that every input appears exactly once in the index's original-file column and that no new name repeats; fix what it lists and run it again. Re-read three documents at random and compare each field with the page.
+5. **Index** Write `index.csv` with one row per document: new name, type, sender, date, amount, reference, original file. Add a page with `kit.py page` that lists what needs action and by when.
+6. **Check** `app.py job done JOB --output ... --index index.csv` checks that every input appears exactly once in the index's original-file column and that no new name repeats; fix what it lists and run it again. Re-read three documents at random and compare each field with the page.
    - **Goes back to Read**: A total does not add up
-6. **Deliver** Report how many were filed, which could not be read and what needs action soonest. Then `app.py log`.
+   - **Goes back to Sort**: A document is in the wrong folder
+7. **Deliver** Report how many were filed, which could not be read and what needs action soonest. Then `app.py log`.
 
 ## What does it ask you, once?
 
@@ -3316,13 +3398,13 @@ Full blueprint: [`catalog/camscanner.json`](../../skills/anyapp-to-personalagent
 
 <img src="../icons/camscanner.svg" alt="" width="56" height="56">
 
-# 把扫描全能王 (CamScanner)变成 personal agent 自己跑的 Skill
+# 把扫描全能王 (CamScanner)变成你的 personal agent 的一个组件
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作扫描全能王，而是把它的用处重建出来：** 把一文件夹的扫描件和拍下来的纸质材料，整理成有名字、有日期、搜得到的文件，再给一张表说明每份里有什么：谁发的、金额多少、哪个日期要紧。
 
 [English](camscanner.md) · [全部 30 条工作流](../../README.zh-CN.md#每个-app-变成的工作流长什么样) · 循环： `studio` · 蓝图： `catalog/camscanner.json`
 
-![扫描全能王 的工作流：收材料 → 读原文 → 归档 → 建索引 → 核对 → 交付](../flows/camscanner.zh.svg)
+![扫描全能王 的工作流：收材料 → 读原文 → 分类 → 归档 → 建索引 → 核对 → 交付](../flows/camscanner.zh.svg)
 
 ## 它替你做的是哪件事
 
@@ -3338,12 +3420,15 @@ Full blueprint: [`catalog/camscanner.json`](../../skills/anyapp-to-personalagent
 1. **收材料** (`files`) `app.py job new --input 文件...` 开一单，并给每个文件记下校验值。原件绝不修改、绝不删除。
 2. **读原文** (`vision`) 逐页读：自己看图，或者跑 OCR。记下文件类型、发件方、日期、金额和编号，并注明出自第几页。
    - 没有 `vision`： 如果 `kit.py caps` 显示有本地 OCR（tesseract）就用它。两样都没有时，只按文件名和日期整理，并列出还需要人看一眼的文件。
-3. **归档** 按约定的名字把每份文件复制到输出文件夹，按年份和类别分组。拍成好几页的文件合成一个 PDF：`kit.py pdf --images 第1页 第2页 ... --out 文件名.pdf`，按阅读顺序给页。
+   - **重复，最多 2 轮**：直到每页都有类型和日期
+3. **分类** 把文件按年份和类型分组，给每份拟一个名字，格式是「年-月-日 发件方 类型」。这就是文件夹方案。
+4. **归档** 按约定的名字把每份文件复制到输出文件夹，按年份和类别分组。拍成好几页的文件合成一个 PDF：`kit.py pdf --images 第1页 第2页 ... --out 文件名.pdf`，按阅读顺序给页。
    - **每次先问你**：改名或移动之前，确认归档方案
-4. **建索引** 写一份 `index.csv`，每份文件一行：新文件名、类型、发件方、日期、金额、编号、原文件。再用 `kit.py page` 出一页，列出哪些需要处理、什么时候到期。
-5. **核对** `app.py job done 单号 --output ... --index index.csv` 会核对每个输入文件在索引的「原文件」一列里恰好出现一次、新文件名没有重复；把它列出的问题改掉后再跑一遍。随机抽三份重读，把每个字段和原页对一遍。
-   - **退回「读原文」**：合计对不上
-6. **交付** 汇报归档了多少份、哪些没读出来、最先要处理的是什么。再 `app.py log`。
+5. **建索引** 写一份 `index.csv`，每份文件一行：新文件名、类型、发件方、日期、金额、编号、原文件。再用 `kit.py page` 出一页，列出哪些需要处理、什么时候到期。
+6. **核对** `app.py job done 单号 --output ... --index index.csv` 会核对每个输入文件在索引的「原文件」一列里恰好出现一次、新文件名没有重复；把它列出的问题改掉后再跑一遍。随机抽三份重读，把每个字段和原页对一遍。
+   - **退回「读原文」**：金额对不上
+   - **退回「分类」**：有文件放错了文件夹
+7. **交付** 汇报归档了多少份、哪些没读出来、最先要处理的是什么。再 `app.py log`。
 
 ## 它只问一次的问题
 
@@ -3404,13 +3489,13 @@ python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold camscanner --
 
 <img src="../icons/jianying.svg" alt="" width="56" height="56">
 
-# Turn Jianying into a skill your personal agent runs
+# Turn Jianying into a component of your personal agent
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Jianying. It rebuilds what the app is for:** Makes the rough cut from your own clips: you hand over the footage with a transcript or a description, and it returns a cut list, a captions file, title cards and, where ffmpeg exists, an assembled draft video for you to finish in the app.
 
 [简体中文](jianying.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `studio` · Blueprint: `catalog/jianying.json`
 
-![Workflow for Jianying: Intake → Log → Cards → Cut → Assemble → Deliver](../flows/jianying.svg)
+![Workflow for Jianying: Intake → Log → Captions → Cards → Cut → Assemble → Deliver](../flows/jianying.svg)
 
 ## What job does it do for you?
 
@@ -3426,14 +3511,15 @@ Turn a pile of raw clips into a video worth posting without spending the evening
 1. **Intake** (`files`) `app.py job new --input CLIPS...` opens the job and records a checksum of every clip. Read the transcript or description and note the target length and orientation. Never edit, move or delete the originals.
 2. **Log** (`vision`) Look at frames from each clip and write a shot log: file, start and end time of each usable stretch, what happens, what is said, and any flaw such as shake, blur or bad sound.
    - Without `vision`: Build the shot log from the transcript or the person's description alone, mark every entry as not seen, and ask the person to confirm the start and end of the three moments that matter most.
-3. **Cards** (`image`) Write the title card and any section cards as `titles.json`, a few words each, and draw them with `kit.py cards --in titles.json --out cards --center`, which writes `cards/card-01.png` and so on. Pass `--width` and `--height` to match the orientation.
+3. **Captions** Write `captions.srt` from the transcript, one line of at most 16 Chinese characters or 42 letters, timed to the speech.
+4. **Cards** (`image`) Write the title card and any section cards as `titles.json`, a few words each, and draw them with `kit.py cards --in titles.json --out cards --center`, which writes `cards/card-01.png` and so on. Pass `--width` and `--height` to match the orientation.
    - Without `image`: Skip the images. Put each title's text in the `note` column of the shot it belongs to in `cutlist.csv`, so the person can type it into a text template in the app.
-4. **Cut** Write `cutlist.csv` with the header `file,in,out,seconds,note`, one row per shot in order: the clip, the in and out time inside that clip, and in `note` why the shot is there. A title card is a row too: its image as `file` and how long it stays as `seconds`. Put the strongest moment in the first three seconds. `kit.py cut --in cutlist.csv --check --target SECONDS` checks every row against its clip and prints `timeline`, each shot's start and end in the cut; fix what `problems` lists. Then write `captions.srt` from the transcript, timed against that timeline, at most two short lines per caption, and run the check again with `--captions captions.srt`.
+5. **Cut** Write `cutlist.csv` with the header `file,in,out,seconds,note`, one row per shot in order: the clip, the in and out time inside that clip, and in `note` why the shot is there. A title card is a row too: its image as `file` and how long it stays as `seconds`. Put the strongest moment in the first three seconds. `kit.py cut --in cutlist.csv --check --target SECONDS` checks every row against its clip and prints `timeline`, each shot's start and end in the cut; fix what `problems` lists. Then write `captions.srt` from the transcript, timed against that timeline, at most two short lines per caption, and run the check again with `--captions captions.srt`.
    - **You confirm**: Approve the cut list before rendering
-5. **Assemble** (`ffmpeg`) `kit.py cut --in cutlist.csv --out draft.mp4 --width W --height H` cuts every row out of its clip into a new file, holds the title cards as stills and joins everything in order at one size and frame rate. A shot of another shape gets black bars; add `--fill` to crop it to the frame. Check that `seconds` in the result matches `planned_seconds`. Keep `captions.srt` beside the video as a separate file.
+6. **Assemble** (`ffmpeg`) `kit.py cut --in cutlist.csv --out draft.mp4 --width W --height H` cuts every row out of its clip into a new file, holds the title cards as stills and joins everything in order at one size and frame rate. A shot of another shape gets black bars; add `--fill` to crop it to the frame. Check that `seconds` in the result matches `planned_seconds`. Keep `captions.srt` beside the video as a separate file.
    - Without `ffmpeg`: Do not assemble a video. Deliver the cut list, the captions file and the title cards, say that ffmpeg is not installed on this machine, and explain that the cut list can be followed row by row in the app. `kit.py cut --check` still prints the timeline.
    - **Goes back to Cut**: A clip runs over
-6. **Deliver** Report the running time, what was left out and why, and what is still to finish in the app: music, transitions, effects, colour. `app.py job done JOB --output cutlist.csv captions.srt ...`, then `app.py log` and ask for a 1-5 rating.
+7. **Deliver** Report the running time, what was left out and why, and what is still to finish in the app: music, transitions, effects, colour. `app.py job done JOB --output cutlist.csv captions.srt ...`, then `app.py log` and ask for a 1-5 rating.
 
 ## What does it ask you, once?
 
@@ -3496,13 +3582,13 @@ Full blueprint: [`catalog/jianying.json`](../../skills/anyapp-to-personalagents/
 
 <img src="../icons/jianying.svg" alt="" width="56" height="56">
 
-# 把剪映 (Jianying)变成 personal agent 自己跑的 Skill
+# 把剪映 (Jianying)变成你的 personal agent 的一个组件
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作剪映，而是把它的用处重建出来：** 用你自己的素材出一版粗剪：交来视频片段，附上台词稿或一段说明，它给出剪辑表、字幕文件和标题卡；机器上有 ffmpeg 的话，再拼出一条草稿视频，剩下的精修你回剪映做。
 
 [English](jianying.md) · [全部 30 条工作流](../../README.zh-CN.md#每个-app-变成的工作流长什么样) · 循环： `studio` · 蓝图： `catalog/jianying.json`
 
-![剪映 的工作流：收材料 → 记录 → 做卡片 → 剪辑 → 汇总 → 交付](../flows/jianying.zh.svg)
+![剪映 的工作流：收材料 → 记录 → 上字幕 → 做卡片 → 剪辑 → 汇总 → 交付](../flows/jianying.zh.svg)
 
 ## 它替你做的是哪件事
 
@@ -3518,14 +3604,15 @@ Full blueprint: [`catalog/jianying.json`](../../skills/anyapp-to-personalagents/
 1. **收材料** (`files`) `app.py job new --input 素材...` 开一单，并给每段素材记下校验值。读一遍台词稿或说明，记下目标时长和横竖屏。原素材绝不修改、挪动或删除。
 2. **记录** (`vision`) 每段素材抽几帧看一遍，写一份场记：文件名、每个可用片段的起止时间、画面里发生了什么、说了什么，以及抖动、虚焦、收音差这类毛病。
    - 没有 `vision`： 只根据台词稿或用户的说明来写场记，每一条都标明「没看过画面」，并请用户确认最要紧的三个镜头从哪里开始、到哪里结束。
-3. **做卡片** (`image`) 把片头标题和需要的分段标题写进 `titles.json`，每张几个字，用 `kit.py cards --in titles.json --out cards --center` 画成图片，文件名是 `cards/card-01.png` 这样往下排。用 `--width` 和 `--height` 调成和视频一样的横竖屏比例。
+3. **上字幕** 根据逐字稿写 `captions.srt`，每行最多 16 个汉字或 42 个字母，时间和说话对齐。
+4. **做卡片** (`image`) 把片头标题和需要的分段标题写进 `titles.json`，每张几个字，用 `kit.py cards --in titles.json --out cards --center` 画成图片，文件名是 `cards/card-01.png` 这样往下排。用 `--width` 和 `--height` 调成和视频一样的横竖屏比例。
    - 没有 `image`： 不出图片。把每个标题的文字写进 `cutlist.csv` 里对应镜头的 `note` 一栏，用户回剪映套一个文字模板打上去就行。
-4. **剪辑** 写出 `cutlist.csv`，表头是 `file,in,out,seconds,note`，按顺序每个镜头一行：素材文件、在这段素材里的入点和出点，`note` 里写为什么用它。标题卡也占一行：`file` 写图片，`seconds` 写停留几秒。最抓人的画面放在前三秒。`kit.py cut --in cutlist.csv --check --target 目标秒数` 会对照素材检查每一行，并在 `timeline` 里给出每个镜头在成片里的起止时间；`problems` 里列出的问题都要改掉。再根据台词稿写 `captions.srt`，时间照这份 `timeline` 来算，每条字幕最多两行短句，然后加上 `--captions captions.srt` 再检查一遍。
+5. **剪辑** 写出 `cutlist.csv`，表头是 `file,in,out,seconds,note`，按顺序每个镜头一行：素材文件、在这段素材里的入点和出点，`note` 里写为什么用它。标题卡也占一行：`file` 写图片，`seconds` 写停留几秒。最抓人的画面放在前三秒。`kit.py cut --in cutlist.csv --check --target 目标秒数` 会对照素材检查每一行，并在 `timeline` 里给出每个镜头在成片里的起止时间；`problems` 里列出的问题都要改掉。再根据台词稿写 `captions.srt`，时间照这份 `timeline` 来算，每条字幕最多两行短句，然后加上 `--captions captions.srt` 再检查一遍。
    - **你来确认**：渲染前确认剪辑表
-5. **汇总** (`ffmpeg`) `kit.py cut --in cutlist.csv --out draft.mp4 --width 宽 --height 高` 会按剪辑表把每个镜头从素材里截成新文件，标题卡作为静帧停留，再按顺序拼起来，分辨率和帧率统一。横竖屏不一样的镜头会留黑边，加 `--fill` 就裁切成满屏。看一下结果里的 `seconds` 和 `planned_seconds` 是否一致。`captions.srt` 作为单独的文件放在视频旁边。
+6. **汇总** (`ffmpeg`) `kit.py cut --in cutlist.csv --out draft.mp4 --width 宽 --height 高` 会按剪辑表把每个镜头从素材里截成新文件，标题卡作为静帧停留，再按顺序拼起来，分辨率和帧率统一。横竖屏不一样的镜头会留黑边，加 `--fill` 就裁切成满屏。看一下结果里的 `seconds` 和 `planned_seconds` 是否一致。`captions.srt` 作为单独的文件放在视频旁边。
    - 没有 `ffmpeg`： 不拼视频。交付剪辑表、字幕文件和标题卡，说明这台机器没有装 ffmpeg，用户可以照着剪辑表在剪映里一行一行地剪。`kit.py cut --check` 仍然会给出时间线。
    - **退回「剪辑」**：片段超时
-6. **交付** 汇报成片时长、哪些素材没用以及原因，再列出还要回剪映做的事：配乐、转场、特效、调色。`app.py job done 单号 --output cutlist.csv captions.srt ...`，再 `app.py log`，然后请用户打 1 到 5 分。
+7. **交付** 汇报成片时长、哪些素材没用以及原因，再列出还要回剪映做的事：配乐、转场、特效、调色。`app.py job done 单号 --output cutlist.csv captions.srt ...`，再 `app.py log`，然后请用户打 1 到 5 分。
 
 ## 它只问一次的问题
 
@@ -3588,7 +3675,7 @@ python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold jianying --ou
 
 <img src="../icons/google-photos.svg" alt="" width="56" height="56">
 
-# Turn Google Photos into a skill your personal agent runs
+# Turn Google Photos into a component of your personal agent
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Google Photos. It rebuilds what the app is for:** Takes a folder of trip photos and returns a chosen album: the best 30 with captions, a day-by-day page and a short recap video, with the originals left untouched.
 
@@ -3680,7 +3767,7 @@ Full blueprint: [`catalog/google-photos.json`](../../skills/anyapp-to-personalag
 
 <img src="../icons/google-photos.svg" alt="" width="56" height="56">
 
-# 把谷歌相册 (Google Photos)变成 personal agent 自己跑的 Skill
+# 把谷歌相册 (Google Photos)变成你的 personal agent 的一个组件
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作谷歌相册，而是把它的用处重建出来：** 把一趟旅行的照片文件夹整理成一本挑好的相册：选出最好的 30 张并配上说明，按天排成一页，再剪一段回顾短片，原片一张不动。
 
@@ -3772,7 +3859,7 @@ python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold google-photos
 
 <img src="../icons/google-translate.svg" alt="" width="56" height="56">
 
-# Turn Google Translate into a skill your personal agent runs
+# Turn Google Translate into a component of your personal agent
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Google Translate. It rebuilds what the app is for:** Translates a document the way you write: it keeps a personal glossary of your job titles, product names and preferred terms, works through the file section by section, and returns the translation, a list of the choices it made and anything it is unsure about. It is not a sworn or legal translation, and it says so.
 
@@ -3795,10 +3882,12 @@ Get a document into another language so that its reader can act on it.
 2. **Terms** Read `glossary.md`, then scan the document for names, titles, product names and terms that recur. Use the glossary wherever it applies, propose a rendering for each new term, and ask the person about no more than five that matter most. Each settled term is one line in `glossary.md`, written `source = target`.
    - **You confirm**: Approve the glossary
 3. **Translate** Translate one section at a time into the job's work folder, keeping headings, lists, tables, numbers and formatting marks in place. Write the way the person writes, and note each real choice as you make it: a term, a tone, a sentence split or merged, a phrase left in the original.
+   - **Repeats, up to 6 rounds**: until Every section is translated
 4. **Verify** (`web`) Look up the established translation of every official name in the document: organisations, laws, standards, published works and places.
    - Without `web`: Keep the original name in brackets after your rendering and put it on the unsure list, marked as not looked up.
 5. **Check** Run `kit.py compare --source SOURCE --result TRANSLATION --terms GLOSSARY --structure` on the two as text files, with `glossary.md` from the state folder as GLOSSARY. It lists each number that is in one text and not in the other, each glossary term whose agreed rendering appears less often than the term, and a difference in the number of headings or paragraphs. Settle every item: correct it, or explain it in `choices.md`. Then compare source and translation section by section for what counting cannot see: nothing dropped, nothing added, every name and unit identical. Last, read the translation on its own and rewrite any sentence that still follows the word order of the source.
    - **Goes back to Translate**: A number or term drifted
+   - **Goes back to Terms**: A recurring term is not in the glossary
 6. **Deliver** Return three files: the translation, `choices.md` with a one-line reason for each choice, and `unsure.md` with the source sentence and the alternatives for each doubt. `app.py job done JOB --output ...` and `app.py log`; when the person corrects a term, add it to `glossary.md` as a line `source = target` and record `app.py rate last STARS --note "..."`.
 
 ## What does it ask you, once?
@@ -3863,7 +3952,7 @@ Full blueprint: [`catalog/google-translate.json`](../../skills/anyapp-to-persona
 
 <img src="../icons/google-translate.svg" alt="" width="56" height="56">
 
-# 把谷歌翻译 (Google Translate)变成 personal agent 自己跑的 Skill
+# 把谷歌翻译 (Google Translate)变成你的 personal agent 的一个组件
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作谷歌翻译，而是把它的用处重建出来：** 按你自己的写法来翻译一份文件：它记着你的个人术语表（职位、产品名、惯用说法），一节一节地翻，交回译文、一份它做了哪些取舍的清单，以及它拿不准的地方。它做不了需要宣誓或盖章的认证翻译，也不能当法律译本用，这一点它会明说。
 
@@ -3886,10 +3975,12 @@ Full blueprint: [`catalog/google-translate.json`](../../skills/anyapp-to-persona
 2. **术语表** 先读 `glossary.md`，再把文件扫一遍，找出人名、头衔、产品名和反复出现的术语。术语表里有的照用，新术语各拟一个译法，其中最要紧的拿去问用户，最多问五个。定下来的术语在 `glossary.md` 里各占一行，写成「原词 = 译法」。
    - **你来确认**：确认术语表
 3. **翻译** 一节一节地翻，译文写到这一单的工作文件夹里，标题、列表、表格、数字和格式标记都留在原位。照用户平时的写法来写，每做一个实质的取舍就随手记下：一个术语、一种语气、一句话的拆分或合并、一处保留原文。
+   - **重复，最多 6 轮**：直到每一节都翻译完
 4. **查证** (`web`) 文件里的每个正式名称都查一下通行译名：机构、法律、标准、已出版的作品和地名。
    - 没有 `web`： 在自己的译法后面用括号保留原名，并列入「拿不准」清单，注明没有查证。
 5. **核对** 把原文和译文都存成文本文件，运行 `kit.py compare --source 原文 --result 译文 --terms GLOSSARY --structure`，GLOSSARY 是状态文件夹里的 `glossary.md`。它会列出只在一边出现的数字、约定译法出现次数比原词少的术语，以及标题或段落数目对不上的地方。列出的每一项都要处理：改正，或者在 `choices.md` 里说明。再把原文和译文一节一节对照，看计数看不出来的：没有漏译，没有添加，人名和单位完全一致。最后丢开原文单读译文，还带着原文语序的句子重写。
-   - **退回「翻译」**：数字或术语变了
+   - **退回「翻译」**：数字或术语走样了
+   - **退回「术语表」**：反复出现的术语不在词表里
 6. **交付** 交回三个文件：译文；`choices.md`，每处取舍配一句理由；`unsure.md`，每处疑问附上原句和几种备选译法。`app.py job done 单号 --output ...`，再 `app.py log`；用户改了某个术语，就在 `glossary.md` 里写一行「原词 = 译法」，并用 `app.py rate last 分数 --note "..."` 记录。
 
 ## 它只问一次的问题
@@ -3954,7 +4045,7 @@ python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold google-transl
 
 <img src="../icons/grammarly.svg" alt="" width="56" height="56">
 
-# Turn Grammarly into a skill your personal agent runs
+# Turn Grammarly into a component of your personal agent
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Grammarly. It rebuilds what the app is for:** Edits a draft in your own voice: returns a clean version and a short list of changes with reasons, and keeps a style sheet of the words you use and avoid that grows with every edit you accept or reject.
 
@@ -4044,7 +4135,7 @@ Full blueprint: [`catalog/grammarly.json`](../../skills/anyapp-to-personalagents
 
 <img src="../icons/grammarly.svg" alt="" width="56" height="56">
 
-# 把Grammarly变成 personal agent 自己跑的 Skill
+# 把Grammarly变成你的 personal agent 的一个组件
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作Grammarly，而是把它的用处重建出来：** 按你自己的口吻改稿：给回一份干净的版本和一张简短的修改清单，每条都说明理由；同时维护一份文风表，记下你爱用和不用的词，每次你接受或退回修改，它都会更新。
 
@@ -4134,13 +4225,13 @@ python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold grammarly --o
 
 <img src="../icons/linkedin.svg" alt="" width="56" height="56">
 
-# Turn LinkedIn into a skill your personal agent runs
+# Turn LinkedIn into a component of your personal agent
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate LinkedIn. It rebuilds what the app is for:** Turns your own profile export or CV plus one job posting into an application pack: a tailored CV, a cover note, and five likely interview questions with answer outlines drawn from your real history. It never invents experience, and it never messages anyone or applies for you.
 
 [简体中文](linkedin.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `studio` · Blueprint: `catalog/linkedin.json`
 
-![Workflow for LinkedIn: Intake → Match → Employer → Write → Check → Deliver](../flows/linkedin.svg)
+![Workflow for LinkedIn: Intake → Match → Employer → Write → Prep → Check → Deliver](../flows/linkedin.svg)
 
 ## What job does it do for you?
 
@@ -4159,9 +4250,10 @@ Apply for a job with a CV and a note that fit that posting, and walk into the in
 3. **Employer** (`web`) Read the employer's own site for what it makes, whom it serves and the words it uses for this kind of work. Note two facts worth mentioning in the cover note, each with the page it came from.
    - Without `web`: Work from the posting alone, make no claim about the company beyond what the posting says, and tell the person the employer was not looked up.
 4. **Write** Write `cv.md` with the same jobs, titles, dates and numbers, reordered and reworded so the evidence for this posting comes first, and `cover-note.md` in under 200 words in the person's voice. Write `questions.md`: five likely questions, each with an outline (the situation, what you did, the result) tied to a real entry, one of them about the largest gap with an honest way to answer it.
-5. **Check** Run `kit.py compare --source PROFILE_OR_CV --result cv.md` with the source as a text file: a number under `added` is in the CV but not in the person's own file, so correct it or delete it, while `missing` only shows what the tailored CV left out. Then trace every line of the CV and every answer outline back to the source files, delete anything that is not there, and keep each employer, title, date and number identical. List what the person should confirm before sending, such as a figure they gave from memory.
+5. **Prep** Write five likely interview questions for this posting, each with a short answer built from a real entry in the CV.
+6. **Check** Run `kit.py compare --source PROFILE_OR_CV --result cv.md` with the source as a text file: a number under `added` is in the CV but not in the person's own file, so correct it or delete it, while `missing` only shows what the tailored CV left out. Then trace every line of the CV and every answer outline back to the source files, delete anything that is not there, and keep each employer, title, date and number identical. List what the person should confirm before sending, such as a figure they gave from memory.
    - **Goes back to Write**: A claim is not in your CV
-6. **Deliver** `kit.py page --in cv.md --out cv.html` gives a CV that prints to PDF. `app.py job done JOB --output cv.md cv.html cover-note.md questions.md`, then `app.py log`, and hand the pack over with the gaps named; the person reviews it and sends it themselves.
+7. **Deliver** `kit.py page --in cv.md --out cv.html` gives a CV that prints to PDF. `app.py job done JOB --output cv.md cv.html cover-note.md questions.md`, then `app.py log`, and hand the pack over with the gaps named; the person reviews it and sends it themselves.
    - **Asks you first, every time**: Nothing is sent to an employer without you
 
 ## What does it ask you, once?
@@ -4226,13 +4318,13 @@ Full blueprint: [`catalog/linkedin.json`](../../skills/anyapp-to-personalagents/
 
 <img src="../icons/linkedin.svg" alt="" width="56" height="56">
 
-# 把领英 (LinkedIn)变成 personal agent 自己跑的 Skill
+# 把领英 (LinkedIn)变成你的 personal agent 的一个组件
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作领英，而是把它的用处重建出来：** 拿你自己的个人资料导出或简历，加上一份招聘启事，做出一套申请材料：一份针对这个职位改过的简历、一封附信、五个很可能被问到的面试题，每题的回答提纲都取自你的真实经历。它不编造经历，不替你给任何人发消息，也不替你投递。
 
 [English](linkedin.md) · [全部 30 条工作流](../../README.zh-CN.md#每个-app-变成的工作流长什么样) · 循环： `studio` · 蓝图： `catalog/linkedin.json`
 
-![领英 的工作流：收材料 → 匹配 → 查公司 → 写稿 → 核对 → 交付](../flows/linkedin.zh.svg)
+![领英 的工作流：收材料 → 匹配 → 查公司 → 写稿 → 准备面试 → 核对 → 交付](../flows/linkedin.zh.svg)
 
 ## 它替你做的是哪件事
 
@@ -4251,9 +4343,10 @@ Full blueprint: [`catalog/linkedin.json`](../../skills/anyapp-to-personalagents/
 3. **查公司** (`web`) 读雇主官网，弄清它做什么、服务谁、怎么称呼这类工作。记下两条值得写进附信的事实，各注明出自哪个页面。
    - 没有 `web`： 只依据启事本身来写，关于公司不说启事以外的话，并告诉用户这次没有查雇主的资料。
 4. **写稿** 写 `cv.md`：工作、头衔、时间和数字都不变，只调整顺序和措辞，让最能对上这份启事的内容排在前面；再用用户自己的口吻写一封 200 词以内的 `cover-note.md`。写 `questions.md`：五个很可能被问到的问题，每题配一个提纲（当时的情况、你做了什么、结果如何），都落在一段真实经历上，其中一题针对最大的缺口，并给出一个诚实的答法。
-5. **核对** 把原始文件存成文本，运行 `kit.py compare --source 原始文件 --result cv.md`：`added` 里的数字是简历里有、用户自己的文件里没有的，要改正或删掉；`missing` 只是这份简历没用上的内容。再把简历的每一行、每个回答提纲都对回原始文件，原文件里没有的一律删掉，雇主、头衔、时间和数字必须一字不差。列出用户发出去之前要自己确认的地方，比如凭记忆报的数字。
+5. **准备面试** 针对这个职位写五个可能被问到的面试题，每题配一个用简历里真实经历写成的简短回答。
+6. **核对** 把原始文件存成文本，运行 `kit.py compare --source 原始文件 --result cv.md`：`added` 里的数字是简历里有、用户自己的文件里没有的，要改正或删掉；`missing` 只是这份简历没用上的内容。再把简历的每一行、每个回答提纲都对回原始文件，原文件里没有的一律删掉，雇主、头衔、时间和数字必须一字不差。列出用户发出去之前要自己确认的地方，比如凭记忆报的数字。
    - **退回「写稿」**：有说法简历里没有
-6. **交付** `kit.py page --in cv.md --out cv.html` 出一份可以直接打印成 PDF 的简历。`app.py job done 单号 --output cv.md cv.html cover-note.md questions.md`，再 `app.py log`，交付时把缺口说清楚；材料由用户自己过目、自己投递。
+7. **交付** `kit.py page --in cv.md --out cv.html` 出一份可以直接打印成 PDF 的简历。`app.py job done 单号 --output cv.md cv.html cover-note.md questions.md`，再 `app.py log`，交付时把缺口说清楚；材料由用户自己过目、自己投递。
    - **每次先问你**：不经你点头，不发给任何雇主
 
 ## 它只问一次的问题
@@ -4318,13 +4411,13 @@ python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold linkedin --ou
 
 <img src="../icons/youtube.svg" alt="" width="56" height="56">
 
-# Turn YouTube into a skill your personal agent runs
+# Turn YouTube into a component of your personal agent
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate YouTube. It rebuilds what the app is for:** Turns one long video into a watch plan: from its transcript it picks the 20 minutes worth your time as a timestamped cut list, adds notes and a five-question quiz on one page, and sends you back to YouTube to watch only those parts.
 
 [简体中文](youtube.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `studio` · Blueprint: `catalog/youtube.json`
 
-![Workflow for YouTube: Fetch → Intake → Map → Cut → Notes → Deliver](../flows/youtube.svg)
+![Workflow for YouTube: Fetch → Intake → Map → Cut → Notes → Quiz → Deliver](../flows/youtube.svg)
 
 ## What job does it do for you?
 
@@ -4339,13 +4432,15 @@ Get what matters out of a long video without giving it the whole evening.
 
 1. **Fetch** (`web`) If the person sent a link instead of a transcript, read the video's title, channel, length and public captions with timestamps, and save the captions as `transcript.txt`. Read text only: never download the video or its audio.
    - Without `web`: Ask the person to open the transcript panel under the video ("Show transcript"), copy it with the timestamps, and paste it here or send it as a file.
+   - **Only when**: The person sent a link, not a transcript
 2. **Intake** (`files`) Save pasted text as `transcript.txt`, then `app.py job new --input transcript.txt` opens the job and records the file's checksum. Check that the timestamps run to the end of the video; if there are none, ask for a transcript that has them.
 3. **Map** Split the transcript into segments where the subject changes, each with a start time, an end time and one line on what is said. Mark each segment as core, supporting or skippable for what the person wants from the video.
    - **You confirm**: Which parts are worth watching
 4. **Cut** Choose segments in their original order until they add up to the target length, within one minute. For each cut write the start, the end, the duration and one line on why it is worth watching, then say in one line what was left out.
 5. **Notes** Write six to ten notes in your own words, each with the timestamp where it is said and at most one short quoted sentence. Then write five quiz questions that can be answered from the chosen cuts alone, each with its answer and timestamp.
    - **Goes back to Cut**: A timestamp misses the transcript
-6. **Deliver** Put the cut list (each cut as `12:30-15:10` and its reason), the notes and the quiz (as `Q:` and `A:` lines, which become flip cards, each answer with its timestamp) into `plan.md`. Run `kit.py timecheck --transcript transcript.txt --plan plan.md --target MINUTES --questions N` and fix every problem it lists, then `kit.py page --in plan.md --out watch-plan.html`. Then `app.py job done JOB --output watch-plan.html`, `app.py log` it with `--tag subject=...`, and ask for a 1-5 rating.
+6. **Quiz** Write five questions on the parts worth watching, each answerable from one cut, with the timestamp in the answer.
+7. **Deliver** Put the cut list (each cut as `12:30-15:10` and its reason), the notes and the quiz (as `Q:` and `A:` lines, which become flip cards, each answer with its timestamp) into `plan.md`. Run `kit.py timecheck --transcript transcript.txt --plan plan.md --target MINUTES --questions N` and fix every problem it lists, then `kit.py page --in plan.md --out watch-plan.html`. Then `app.py job done JOB --output watch-plan.html`, `app.py log` it with `--tag subject=...`, and ask for a 1-5 rating.
 
 ## What does it ask you, once?
 
@@ -4408,13 +4503,13 @@ Full blueprint: [`catalog/youtube.json`](../../skills/anyapp-to-personalagents/c
 
 <img src="../icons/youtube.svg" alt="" width="56" height="56">
 
-# 把YouTube变成 personal agent 自己跑的 Skill
+# 把YouTube变成你的 personal agent 的一个组件
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作YouTube，而是把它的用处重建出来：** 把一个长视频变成一份观看计划：根据字幕文本挑出最值得看的 20 分钟，列成带时间戳的片段清单，配上笔记和五道小测题，做成一个页面，你回到 YouTube 只看这几段就行。
 
 [English](youtube.md) · [全部 30 条工作流](../../README.zh-CN.md#每个-app-变成的工作流长什么样) · 循环： `studio` · 蓝图： `catalog/youtube.json`
 
-![YouTube 的工作流：取数据 → 收材料 → 画地图 → 剪辑 → 做笔记 → 交付](../flows/youtube.zh.svg)
+![YouTube 的工作流：取数据 → 收材料 → 画地图 → 剪辑 → 做笔记 → 出小测 → 交付](../flows/youtube.zh.svg)
 
 ## 它替你做的是哪件事
 
@@ -4429,13 +4524,15 @@ Full blueprint: [`catalog/youtube.json`](../../skills/anyapp-to-personalagents/c
 
 1. **取数据** (`web`) 用户给的是链接而不是字幕文本时，读取视频的标题、频道、时长和带时间戳的公开字幕，把字幕存成 `transcript.txt`。只读文字，绝不下载视频或音频。
    - 没有 `web`： 请用户打开视频下方的转写文稿面板（Show transcript），连同时间戳一起复制，粘贴过来或者存成文件发来。
+   - **有时才做**：用户发的是链接而不是逐字稿
 2. **收材料** (`files`) 粘贴来的文字先存成 `transcript.txt`，再用 `app.py job new --input transcript.txt` 开一单并记下文件的校验值。确认时间戳一直标到视频结尾；完全没有时间戳的话，请用户换一份带时间戳的。
 3. **画地图** 在话题转换的地方把字幕切成若干段，每段记下开始时间、结束时间和一句话的内容概括。再按用户想从视频里得到的东西，把每段标成核心、辅助或可跳过。
    - **你来确认**：哪些部分值得看
 4. **剪辑** 按原来的先后顺序选段，直到总时长达到目标，误差不超过一分钟。每段写明开始时间、结束时间、时长和一句值得看的理由，最后用一句话交代没选进来的内容。
 5. **做笔记** 用自己的话写六到十条笔记，每条标出对应的时间戳，原话最多引一个短句。再出五道只看选中片段就能答的小测题，每题附答案和时间戳。
    - **退回「剪辑」**：时间点和字幕对不上
-6. **交付** 把片段清单（每段写成 `12:30-15:10` 加上理由）、笔记和小测题（写成 `Q:`、`A:` 两行，页面上会变成翻面卡片，每个答案带时间戳）放进 `plan.md`。运行 `kit.py timecheck --transcript transcript.txt --plan plan.md --target 分钟数 --questions 题数`，把它列出的问题全部改掉，再运行 `kit.py page --in plan.md --out watch-plan.html`。然后 `app.py job done 单号 --output watch-plan.html`，用 `app.py log` 记录并带上 `--tag subject=...`，请用户打 1 到 5 分。
+6. **出小测** 就值得看的部分写五个问题，每题都能在某一段里找到答案，答案里写上时间点。
+7. **交付** 把片段清单（每段写成 `12:30-15:10` 加上理由）、笔记和小测题（写成 `Q:`、`A:` 两行，页面上会变成翻面卡片，每个答案带时间戳）放进 `plan.md`。运行 `kit.py timecheck --transcript transcript.txt --plan plan.md --target 分钟数 --questions 题数`，把它列出的问题全部改掉，再运行 `kit.py page --in plan.md --out watch-plan.html`。然后 `app.py job done 单号 --output watch-plan.html`，用 `app.py log` 记录并带上 `--tag subject=...`，请用户打 1 到 5 分。
 
 ## 它只问一次的问题
 
@@ -4498,7 +4595,7 @@ python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold youtube --out
 
 <img src="../icons/keep.svg" alt="" width="56" height="56">
 
-# Turn Keep into a skill your personal agent runs
+# Turn Keep into a component of your personal agent
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Keep. It rebuilds what the app is for:** Keeps your training log and plans the next week from it: you report each session in a sentence, and every Sunday it reviews the week and sets next week's sessions as cards and calendar events, with the load adjusted to how the last one felt.
 
@@ -4518,6 +4615,7 @@ Keep exercising week after week without having to work out what to do next.
 ## What are the steps?
 
 1. **Capture** When the person reports a session, record it as one entry with everything they measured: `app.py add --kind run --value 35 --unit min --also km=5.2 --note "..."`, with the kind they did. Then `app.py add --kind effort --value 6` for how hard it felt. If they mention pain, record it in the note and follow the pain rule in the checks.
+   - **Repeats, up to 7 rounds**: until Every session this week is logged
 2. **Review** `app.py plan` says whether the weekly review is due and which week it covers: the seven days ending on the review day, so a review run late still covers Monday to Sunday. Run `app.py review` then, or whenever the person asks for a review. It returns minutes and distance per kind, the change from the week before, mean effort and progress against goals.
    - **Goes back to Capture**: Sessions are missing
 3. **Write** Write the review from those numbers only: what was done, what changed, one thing that went well. Then plan next week: raise total minutes by at most 10 percent, hold or cut if mean effort was above 8 or sessions were missed, and write each session as a card with warm-up, main set and cool-down. Put the sessions in `sessions.json` (title, start, minutes) and run `app.py progress sessions.json`: it reads last week's minutes, mean effort and missed sessions from the ledger and says whether the plan stays within the limit. If ok is false, shorten or drop sessions and run it again before anything is sent.
@@ -4589,7 +4687,7 @@ Full blueprint: [`catalog/keep.json`](../../skills/anyapp-to-personalagents/cata
 
 <img src="../icons/keep.svg" alt="" width="56" height="56">
 
-# 把Keep变成 personal agent 自己跑的 Skill
+# 把Keep变成你的 personal agent 的一个组件
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作Keep，而是把它的用处重建出来：** 替你记训练日志，并据此排下一周：每次练完说一句，每周日它回顾这一周，把下周的训练排成一张张训练卡和日历事项，强度按上周的感受来调。
 
@@ -4609,6 +4707,7 @@ Full blueprint: [`catalog/keep.json`](../../skills/anyapp-to-personalagents/cata
 ## 具体分哪几步
 
 1. **记录** 用户报告一次训练后，把这次量到的数字记成一条：`app.py add --kind run --value 35 --unit min --also km=5.2 --note "..."`，kind 写实际练的项目。再用 `app.py add --kind effort --value 6` 记下吃力程度。提到疼痛就写进 note，并按检查项里的疼痛规则处理。
+   - **重复，最多 7 轮**：直到本周每次训练都记上了
 2. **回顾** `app.py plan` 会说明周回顾是否到期、覆盖哪一周：到回顾日为止的七天，所以晚几天做，回顾的仍是周一到周日。到期时运行 `app.py review`，用户随时要回顾也可以直接运行。它返回每类训练的分钟数和距离、和上一周相比的变化、平均吃力程度以及目标完成情况。
    - **退回「记录」**：有训练没记上
 3. **写稿** 只根据这些数字写回顾：练了什么、有什么变化、哪一点做得好。再排下一周：总时长最多加 10%；平均吃力程度超过 8 或者有缺练就持平或减量。每次训练写成一张卡，包含热身、主项和放松。把各次训练写进 `sessions.json`（title、start、minutes），运行 `app.py progress sessions.json`：它从账本读出上周的分钟数、平均吃力程度和缺练次数，告诉你计划有没有超过上限。ok 为 false 就缩短或删掉几节课再查，查过才能发出去。
@@ -4680,7 +4779,7 @@ python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold keep --out SK
 
 <img src="../icons/goodreads.svg" alt="" width="56" height="56">
 
-# Turn Goodreads into a skill your personal agent runs
+# Turn Goodreads into a component of your personal agent
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Goodreads. It rebuilds what the app is for:** Keeps your reading log: books come in from your Goodreads library export or from a line you send when you finish one, and each month it writes a review of books and pages, what you rated high and why, and the next three books with a reason for each; once a year it makes a year-in-books page.
 
@@ -4702,6 +4801,7 @@ Know what you have read, what it gave you and what to read next.
 1. **Capture** (`files`) Read the header row of the CSV, then each row: title, author, the person's rating, number of pages, date read, shelf and review. Keep the books on the read shelf that have a date read, and set the to-read shelf aside for the `next` stage.
    - Without `files`: Ask the person to list the books they finished: title, author, date finished, stars from 1 to 5 and one line on why.
 2. **Record** For each finished book not yet in the ledger (`app.py export` lists the entries), add entries dated the day it was finished: `app.py add --kind book --value 1 --at DATE --note "Title | Author"`, `app.py add --kind pages --value 320 --unit pages --at DATE --note "Title"` and, if it was rated, `app.py add --kind rating --value 5 --at DATE --note "Title: why"`. A book with no date read goes on a list for the person to date; never guess one.
+   - **Only when**: A new export or a finished book arrived
 3. **Review** `app.py plan` says whether the monthly review is due. If it is, `app.py review --period month` returns books and pages for the calendar month (the whole previous month when run in its first week), the mean rating, the change from the month before and progress against the goal. `--period year` gives the year so far.
 4. **Write** Write the review from those numbers only: books and pages, each book rated 4 or 5 with the person's own reason, and what the high ratings have in common. For a year in books, total the year's entries from `app.py export` and add the longest book, the five highest rated and the month with the most pages.
    - **Goes back to Review**: A number does not match the log
@@ -4773,7 +4873,7 @@ Full blueprint: [`catalog/goodreads.json`](../../skills/anyapp-to-personalagents
 
 <img src="../icons/goodreads.svg" alt="" width="56" height="56">
 
-# 把Goodreads变成 personal agent 自己跑的 Skill
+# 把Goodreads变成你的 personal agent 的一个组件
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作Goodreads，而是把它的用处重建出来：** 替你记阅读日志：书从你导出的 Goodreads 书库文件里来，或者读完一本时你说一句；每个月它写一份回顾，读了几本、多少页、哪些打了高分以及为什么，再挑出接下来的三本并各给一个理由；每年还做一页「年度阅读」。
 
@@ -4795,6 +4895,7 @@ Full blueprint: [`catalog/goodreads.json`](../../skills/anyapp-to-personalagents
 1. **记录** (`files`) 先读 CSV 的表头，再逐行读：书名、作者、用户的评分、页数、读完日期、书架和书评。留下「已读」书架上有读完日期的书，「想读」书架先放一边，留给 `next` 那一步用。
    - 没有 `files`： 请用户把读完的书列出来：书名、作者、读完日期、1 到 5 星的评分，再加一句为什么。
 2. **记一笔** 每本读完但还没进账本的书（`app.py export` 能看到已有记录），按读完那天的日期记几条：`app.py add --kind book --value 1 --at 日期 --note "书名 | 作者"`，`app.py add --kind pages --value 320 --unit pages --at 日期 --note "书名"`，打过分的再加一条 `app.py add --kind rating --value 5 --at 日期 --note "书名：理由"`。没有读完日期的书列出来请用户补，不要自己猜。
+   - **有时才做**：来了新的导出文件或刚读完一本
 3. **回顾** `app.py plan` 会说明月回顾是否到期。到期就运行 `app.py review --period month`，得到这个自然月的本数和页数（月初第一周运行时是上一整个月）、平均评分、和上个月相比的变化以及目标完成情况。`--period year` 给出今年到目前为止的数字。
 4. **写稿** 只根据这些数字写回顾：读了几本、多少页，每本 4 星和 5 星的书配上用户自己说的理由，再写这些高分书有什么共同点。做「年度阅读」时，从 `app.py export` 里把全年的记录加总，再列出最厚的一本、评分最高的五本和读得最多的那个月。
    - **退回「回顾」**：数字和记录对不上
@@ -4866,7 +4967,7 @@ python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold goodreads --o
 
 <img src="../icons/rocket-money.svg" alt="" width="56" height="56">
 
-# Turn Rocket Money into a skill your personal agent runs
+# Turn Rocket Money into a component of your personal agent
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Rocket Money. It rebuilds what the app is for:** Reads the bank or card CSV you export, finds every recurring charge, lists your subscriptions with the next charge date and the yearly cost, and writes a monthly review of spending against your goals.
 
@@ -4893,6 +4994,7 @@ Know where the money goes each month and stop paying for things you forgot about
 5. **Cancel notes** (`web`) For each subscription the person wants gone, look up how that merchant takes cancellations and draft the note or list the steps. Do not send anything.
    - Without `web`: Draft a plain cancellation note with the charge date and amount, and say that the merchant's own cancellation steps could not be checked.
    - **Asks you first, every time**: You cancel; I only draft the steps
+   - **Only when**: The person marked a subscription to cancel
 6. **Deliver** Send the review and the drafts, say which rows could not be categorised, then `app.py log` and ask for a 1-5 rating.
 
 ## What does it ask you, once?
@@ -4956,7 +5058,7 @@ Full blueprint: [`catalog/rocket-money.json`](../../skills/anyapp-to-personalage
 
 <img src="../icons/rocket-money.svg" alt="" width="56" height="56">
 
-# 把Rocket Money变成 personal agent 自己跑的 Skill
+# 把Rocket Money变成你的 personal agent 的一个组件
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作Rocket Money，而是把它的用处重建出来：** 读你自己导出的银行或信用卡 CSV，找出所有周期性扣款，列出每项订阅的下次扣款日和一年要花多少，每月再写一份对照目标的支出回顾。
 
@@ -4983,6 +5085,7 @@ Full blueprint: [`catalog/rocket-money.json`](../../skills/anyapp-to-personalage
 5. **退订指引** (`web`) 用户想停掉的订阅，逐个查清商家接受哪种取消方式，起草取消信或列出步骤。什么都不要发出去。
    - 没有 `web`： 起草一封写明扣款日期和金额的普通取消信，并说明没能核实该商家的具体取消步骤。
    - **每次先问你**：退订由你来做，我只写步骤
+   - **有时才做**：用户标了要退订的订阅
 6. **交付** 发出回顾和草稿，说明哪些行没能归类，再 `app.py log`，然后请用户打 1 到 5 分。
 
 ## 它只问一次的问题
@@ -5046,13 +5149,13 @@ python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold rocket-money 
 
 <img src="../icons/xiaohongshu.svg" alt="" width="56" height="56">
 
-# Turn Xiaohongshu into a skill your personal agent runs
+# Turn Xiaohongshu into a component of your personal agent
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Xiaohongshu. It rebuilds what the app is for:** Writes a guide for one person and one decision: a set of swipeable cards with the picks, prices as seen and dated, a checklist and what to skip, all fitted to your budget, dates and taste.
 
 [简体中文](xiaohongshu.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `guide` · Blueprint: `catalog/xiaohongshu.json`
 
-![Workflow for Xiaohongshu: Clarify → Research → Write → Check → Render → Deliver](../flows/xiaohongshu.svg)
+![Workflow for Xiaohongshu: Clarify → Research → Rank → Write → Check → Render → Deliver](../flows/xiaohongshu.svg)
 
 ## What job does it do for you?
 
@@ -5069,12 +5172,14 @@ Before a trip, a purchase or a first try at something, find out what people who 
    - **You confirm**: Budget, dates and must-haves
 2. **Research** (`web`) Collect more options than the guide will use. For each, read the official page and two independent opinions, and note the price, the opening hours, the booking rule and the date you saw them.
    - Without `web`: Build the guide from what the person supplies and what you know, mark every price and opening time as unchecked, and list what they should confirm before going.
-3. **Write** Write the cards in this order: a cover with the plan in one line, one card per pick with why it suits this person and the dated price, a card on what to skip and why, a checklist, a cost total. One idea per card, no more than five short lines. For the cost card, put every price in `costs.json` (item, amount, qty, per person or group, the day you saw it as `seen`, currency) and let `kit.py costs --in costs.json --people N --budget B --out cost.md` add it up and write the card.
-4. **Check** Confirm every pick is open on the person's dates and within budget, the times between stops are realistic, and the cost card adds up: `kit.py costs` must return ok, with no unpriced item, no mixed currencies and nothing over budget, and every price in `undated` is looked up again or marked as undated on its card.
+   - **Repeats, up to 3 rounds**: until There are twice as many options as picks
+3. **Rank** Put the options in a file and run `app.py rank options.json`: options that break a limit are left out with the reason, the rest are scored on the person's criteria.
+4. **Write** Write the cards in this order: a cover with the plan in one line, one card per pick with why it suits this person and the dated price, a card on what to skip and why, a checklist, a cost total. One idea per card, no more than five short lines. For the cost card, put every price in `costs.json` (item, amount, qty, per person or group, the day you saw it as `seen`, currency) and let `kit.py costs --in costs.json --people N --budget B --out cost.md` add it up and write the card.
+5. **Check** Confirm every pick is open on the person's dates and within budget, the times between stops are realistic, and the cost card adds up: `kit.py costs` must return ok, with no unpriced item, no mixed currencies and nothing over budget, and every price in `undated` is looked up again or marked as undated on its card.
    - **Goes back to Research**: A place is closed or a price is stale
-5. **Render** (`image`) `kit.py cards --in guide.json --out guide --width 1080 --height 1440` draws the swipeable cards. Also make `kit.py page` with the checklist and source links.
+6. **Render** (`image`) `kit.py cards --in guide.json --out guide --width 1080 --height 1440` draws the swipeable cards. Also make `kit.py page` with the checklist and source links.
    - Without `image`: Deliver the whole guide as one page with `kit.py page`, one section per card.
-6. **Deliver** Send the cards with the single most important tip in one line. `app.py log` with `--tag kind=...`, then ask for a 1-5 rating, and ask again after they have used the guide.
+7. **Deliver** Send the cards with the single most important tip in one line. `app.py log` with `--tag kind=...`, then ask for a 1-5 rating, and ask again after they have used the guide.
 
 ## What does it ask you, once?
 
@@ -5136,13 +5241,13 @@ Full blueprint: [`catalog/xiaohongshu.json`](../../skills/anyapp-to-personalagen
 
 <img src="../icons/xiaohongshu.svg" alt="" width="56" height="56">
 
-# 把小红书 (Xiaohongshu)变成 personal agent 自己跑的 Skill
+# 把小红书 (Xiaohongshu)变成你的 personal agent 的一个组件
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作小红书，而是把它的用处重建出来：** 为你的一个决定写一份只给你看的攻略：一组可以滑着看的卡片，有选哪些、标明查询日期的价格、一张清单和避雷项，全按你的预算、日期和口味来。
 
 [English](xiaohongshu.md) · [全部 30 条工作流](../../README.zh-CN.md#每个-app-变成的工作流长什么样) · 循环： `guide` · 蓝图： `catalog/xiaohongshu.json`
 
-![小红书 的工作流：问清楚 → 查资料 → 写稿 → 核对 → 渲染 → 交付](../flows/xiaohongshu.zh.svg)
+![小红书 的工作流：问清楚 → 查资料 → 排序 → 写稿 → 核对 → 渲染 → 交付](../flows/xiaohongshu.zh.svg)
 
 ## 它替你做的是哪件事
 
@@ -5159,12 +5264,14 @@ Full blueprint: [`catalog/xiaohongshu.json`](../../skills/anyapp-to-personalagen
    - **你来确认**：预算、日期和必须要有的
 2. **查资料** (`web`) 先找出比最终用得上的更多的选项。每个都看官方页面和两处独立评价，记下价格、营业时间、预约规则，以及是哪天查到的。
    - 没有 `web`： 只用用户给的信息和已有知识来做，所有价格和营业时间都标成「未核实」，并列出出发前要自己确认的事项。
-3. **写稿** 按这个顺序写卡片：封面用一句话说清整体安排；每个推荐一张，写明为什么适合这位用户，价格带上查询日期；一张避雷卡说明哪些别去、为什么；一张清单；一张费用合计。每张只讲一件事，不超过五行短句。费用卡这样做：把每个价格写进 `costs.json`（item、amount、qty、按人还是按整组算的 per、查询日期 seen、currency），用 `kit.py costs --in costs.json --people 人数 --budget 预算 --out cost.md` 算合计并写出卡片。
-4. **核对** 确认每个推荐在用户的日期当天营业、价格在预算内，各站之间的时间排得开，费用卡的合计算得对：`kit.py costs` 要返回 ok，没有缺价格的项、没有混用币种、没有超预算；`undated` 里的价格要重新查，或者在卡片上注明没有查询日期。
+   - **重复，最多 3 轮**：直到选项数是最终推荐的两倍
+3. **排序** 把选项写进文件，运行 `app.py rank options.json`：超出限制的选项会被去掉并写明原因，其余的按用户的标准打分。
+4. **写稿** 按这个顺序写卡片：封面用一句话说清整体安排；每个推荐一张，写明为什么适合这位用户，价格带上查询日期；一张避雷卡说明哪些别去、为什么；一张清单；一张费用合计。每张只讲一件事，不超过五行短句。费用卡这样做：把每个价格写进 `costs.json`（item、amount、qty、按人还是按整组算的 per、查询日期 seen、currency），用 `kit.py costs --in costs.json --people 人数 --budget 预算 --out cost.md` 算合计并写出卡片。
+5. **核对** 确认每个推荐在用户的日期当天营业、价格在预算内，各站之间的时间排得开，费用卡的合计算得对：`kit.py costs` 要返回 ok，没有缺价格的项、没有混用币种、没有超预算；`undated` 里的价格要重新查，或者在卡片上注明没有查询日期。
    - **退回「查资料」**：店关了或价格过时
-5. **渲染** (`image`) `kit.py cards --in guide.json --out guide --width 1080 --height 1440` 画出可以滑着看的卡片。另外用 `kit.py page` 出一页，放清单和来源链接。
+6. **渲染** (`image`) `kit.py cards --in guide.json --out guide --width 1080 --height 1440` 画出可以滑着看的卡片。另外用 `kit.py page` 出一页，放清单和来源链接。
    - 没有 `image`： 用 `kit.py page` 把整份攻略做成一页，每张卡片对应一节。
-6. **交付** 发出卡片，用一句话点出最要紧的那条提醒。`app.py log` 记录时带上 `--tag kind=...`，请用户打 1 到 5 分；等真正用过以后再问一次。
+7. **交付** 发出卡片，用一句话点出最要紧的那条提醒。`app.py log` 记录时带上 `--tag kind=...`，请用户打 1 到 5 分；等真正用过以后再问一次。
 
 ## 它只问一次的问题
 
@@ -5226,13 +5333,13 @@ python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold xiaohongshu -
 
 <img src="../icons/zhihu.svg" alt="" width="56" height="56">
 
-# Turn Zhihu into a skill your personal agent runs
+# Turn Zhihu into a component of your personal agent
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Zhihu. It rebuilds what the app is for:** Convenes a roundtable on one hard question: three or four named positions, each with its best evidence, a map of where they disagree and why, and what would change the answer.
 
 [简体中文](zhihu.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `guide` · Blueprint: `catalog/zhihu.json`
 
-![Workflow for Zhihu: Clarify → Research → Write → Check → Deliver](../flows/zhihu.svg)
+![Workflow for Zhihu: Clarify → Research → Steelman → Write → Check → Deliver](../flows/zhihu.svg)
 
 ## What job does it do for you?
 
@@ -5249,10 +5356,13 @@ Understand a hard question by reading how informed people answer it and where th
    - **You confirm**: Is this the question you mean?
 2. **Research** (`web`) Find three or four positions that informed people actually hold, including the one you find least convincing. For each, note who holds it, its best evidence and its weakest point, with sources. Keep them in `roundtable.json`: `question`, `kind` (fact, forecast or values), and for each position `name`, `holders`, `claim`, `evidence` (each with `text` and a `source` with `title`, `url` and `opened: true` once you have read it) and `weakest`.
    - Without `web`: Lay out the positions from what you know, name them by school of thought instead of by person, and open by saying no sources were checked for this answer.
-3. **Write** Write the answer: the short version in three sentences, then each position stated as its holders would state it, then the disagreement map that says whether each dispute is about facts, forecasts or values, then what evidence would change the answer. Add a recommendation only if the person asked for one. Put the short version in `short`, each dispute in `disputes` (`about`, `between` with two or more position names, `kind`), the evidence that would change the answer in `would_change`, any recommendation in `recommendation` and your own view, if any, in `own_view`. Then run `kit.py roundtable --in roundtable.json --out answer.md`, adding `--recommend` when they asked for one, `--no-web` when nothing could be checked, and `--min-words`/`--max-words` from the brief.
-4. **Check** Test each position: would someone who holds it accept this wording? Remove any source you did not open, and any sentence that settles a value dispute by assertion. `kit.py roundtable` lists as problems fewer than three or more than four positions, a position with no holder, claim, evidence, opened source or weakest point, a source marked unopened, a dispute with no kind or naming an unknown position, an empty `would_change`, a short version over three sentences, and a recommendation nobody asked for. Under `review` it lists positions much thinner than the fullest one and words such as obviously that settle a point by assertion; fix each and run it again.
+3. **Steelman** (`web`) Take the position you find least convincing and find its strongest case: the best source its holders cite and the fact that would change your mind.
+   - Without `web`: Work from what the person gave you and say in the delivery that nothing was checked online.
+4. **Write** Write the answer: the short version in three sentences, then each position stated as its holders would state it, then the disagreement map that says whether each dispute is about facts, forecasts or values, then what evidence would change the answer. Add a recommendation only if the person asked for one. Put the short version in `short`, each dispute in `disputes` (`about`, `between` with two or more position names, `kind`), the evidence that would change the answer in `would_change`, any recommendation in `recommendation` and your own view, if any, in `own_view`. Then run `kit.py roundtable --in roundtable.json --out answer.md`, adding `--recommend` when they asked for one, `--no-web` when nothing could be checked, and `--min-words`/`--max-words` from the brief.
+5. **Check** Test each position: would someone who holds it accept this wording? Remove any source you did not open, and any sentence that settles a value dispute by assertion. `kit.py roundtable` lists as problems fewer than three or more than four positions, a position with no holder, claim, evidence, opened source or weakest point, a source marked unopened, a dispute with no kind or naming an unknown position, an empty `would_change`, a short version over three sentences, and a recommendation nobody asked for. Under `review` it lists positions much thinner than the fullest one and words such as obviously that settle a point by assertion; fix each and run it again.
    - **Goes back to Research**: A position has no source
-5. **Deliver** `kit.py page --in answer.md --out answer.html`, send it with the short version in the message. `app.py log` with `--tag domain=...` and ask for a 1-5 rating and which position they want pushed further.
+   - **Goes back to Clarify**: It is really two questions
+6. **Deliver** `kit.py page --in answer.md --out answer.html`, send it with the short version in the message. `app.py log` with `--tag domain=...` and ask for a 1-5 rating and which position they want pushed further.
 
 ## What does it ask you, once?
 
@@ -5314,13 +5424,13 @@ Full blueprint: [`catalog/zhihu.json`](../../skills/anyapp-to-personalagents/cat
 
 <img src="../icons/zhihu.svg" alt="" width="56" height="56">
 
-# 把知乎 (Zhihu)变成 personal agent 自己跑的 Skill
+# 把知乎 (Zhihu)变成你的 personal agent 的一个组件
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作知乎，而是把它的用处重建出来：** 就一个难问题开一场圆桌：摆出三四种有名有姓的立场，各自给出最硬的证据，画清分歧在哪、为什么分歧，再说明什么情况下答案会变。
 
 [English](zhihu.md) · [全部 30 条工作流](../../README.zh-CN.md#每个-app-变成的工作流长什么样) · 循环： `guide` · 蓝图： `catalog/zhihu.json`
 
-![知乎 的工作流：问清楚 → 查资料 → 写稿 → 核对 → 交付](../flows/zhihu.zh.svg)
+![知乎 的工作流：问清楚 → 查资料 → 最强反方 → 写稿 → 核对 → 交付](../flows/zhihu.zh.svg)
 
 ## 它替你做的是哪件事
 
@@ -5337,10 +5447,13 @@ Full blueprint: [`catalog/zhihu.json`](../../skills/anyapp-to-personalagents/cat
    - **你来确认**：你要问的是这个问题吗？
 2. **查资料** (`web`) 找出懂行的人确实持有的三四种立场，包括你自己最不认同的那种。每种记下谁在主张、最硬的证据、最弱的一环，并注明来源。都写进 `roundtable.json`：`question`、`kind`（fact、forecast 或 values，也可写事实、预测、价值），每种立场写 `name`、`holders`、`claim`、`evidence`（每条有 `text` 和 `source`，`source` 里写 `title`、`url`，真正读过的加 `opened: true`）和 `weakest`。
    - 没有 `web`： 凭已有知识摆出各方立场，用学派或阵营来称呼而不点具体的人，并在开头说明这份回答没有查证来源。
-3. **写稿** 写出回答：先用三句话给短版本；再逐一陈述各方立场，要写得让持这个立场的人自己也认可；然后是分歧图，说明每处争议争的是事实、预测还是价值；最后写什么证据出现会改变答案。用户要建议时才加建议。短版本写进 `short`，每处分歧写进 `disputes`（`about`、`between` 里写两种以上立场的名字、`kind`），会改变答案的证据写进 `would_change`，建议写进 `recommendation`，你自己的看法写进 `own_view`。然后运行 `kit.py roundtable --in roundtable.json --out answer.md`，用户要建议时加 `--recommend`，没法联网查证时加 `--no-web`，任务单给了字数就加 `--min-words`、`--max-words`。
-4. **核对** 逐个立场检验：持这个立场的人会接受这样的表述吗？没有真正打开过的来源删掉，靠断言了结价值分歧的句子也删掉。`kit.py roundtable` 会把这些列为问题：立场少于三种或多于四种，某种立场缺主张者、主张、证据、打开过的来源或最弱一环，来源标着没打开，分歧没标类型或写了不存在的立场，`would_change` 为空，短版本超过三句，用户没要却写了建议。`review` 里还会列出篇幅远少于最详细那种的立场，以及「显然」「毫无疑问」这类靠断言了结争论的字眼。逐条改好再跑一遍。
-   - **退回「查资料」**：有立场没有出处
-5. **交付** `kit.py page --in answer.md --out answer.html` 出页面，发消息时把短版本直接写上。`app.py log` 记录时带上 `--tag domain=...`，请用户打 1 到 5 分，问一句想把哪种立场再往下追。
+3. **最强反方** (`web`) 拿你觉得最站不住的那个立场，找它最有力的论证：持这个立场的人引用的最好来源，以及能让你改变看法的那个事实。
+   - 没有 `web`： 只用用户给的材料来做，并在交付时说明这次没有联网核对。
+4. **写稿** 写出回答：先用三句话给短版本；再逐一陈述各方立场，要写得让持这个立场的人自己也认可；然后是分歧图，说明每处争议争的是事实、预测还是价值；最后写什么证据出现会改变答案。用户要建议时才加建议。短版本写进 `short`，每处分歧写进 `disputes`（`about`、`between` 里写两种以上立场的名字、`kind`），会改变答案的证据写进 `would_change`，建议写进 `recommendation`，你自己的看法写进 `own_view`。然后运行 `kit.py roundtable --in roundtable.json --out answer.md`，用户要建议时加 `--recommend`，没法联网查证时加 `--no-web`，任务单给了字数就加 `--min-words`、`--max-words`。
+5. **核对** 逐个立场检验：持这个立场的人会接受这样的表述吗？没有真正打开过的来源删掉，靠断言了结价值分歧的句子也删掉。`kit.py roundtable` 会把这些列为问题：立场少于三种或多于四种，某种立场缺主张者、主张、证据、打开过的来源或最弱一环，来源标着没打开，分歧没标类型或写了不存在的立场，`would_change` 为空，短版本超过三句，用户没要却写了建议。`review` 里还会列出篇幅远少于最详细那种的立场，以及「显然」「毫无疑问」这类靠断言了结争论的字眼。逐条改好再跑一遍。
+   - **退回「查资料」**：有立场没有来源
+   - **退回「问清楚」**：其实是两个问题
+6. **交付** `kit.py page --in answer.md --out answer.html` 出页面，发消息时把短版本直接写上。`app.py log` 记录时带上 `--tag domain=...`，请用户打 1 到 5 分，问一句想把哪种立场再往下追。
 
 ## 它只问一次的问题
 
@@ -5402,13 +5515,13 @@ python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold zhihu --out S
 
 <img src="../icons/netflix.svg" alt="" width="56" height="56">
 
-# Turn Netflix into a skill your personal agent runs
+# Turn Netflix into a component of your personal agent
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Netflix. It rebuilds what the app is for:** Answers "what do we watch tonight": from the viewing history you downloaded, who is on the couch and how long you have, it gives a shortlist of three, each with one honest reason and where it streams as checked that day, and it learns from what you picked.
 
 [简体中文](netflix.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `guide` · Blueprint: `catalog/netflix.json`
 
-![Workflow for Netflix: History → Tonight → Candidates → Write → Check → Deliver](../flows/netflix.svg)
+![Workflow for Netflix: Tonight → History → Candidates → Write → Check → Deliver → Watched](../flows/netflix.svg)
 
 ## What job does it do for you?
 
@@ -5421,16 +5534,18 @@ Decide what to watch tonight without scrolling for half an hour.
 
 ## What are the steps?
 
-1. **History** (`files`) When a new CSV arrives, read it using the columns it actually has. Note what was finished, what was dropped after an episode or two and what was watched twice, and write the pattern in about ten lines to `taste.md` in the state folder.
-   - Without `files`: Ask the person to paste the rows of the CSV into the chat, or to name ten titles they finished and three they gave up on, and write `taste.md` from that.
-2. **Tonight** Take tonight's facts from the message and ask only for what is missing: who is on the couch, how many minutes, what mood. Then take the brief from `app.py plan --ask "TONIGHT IN ONE LINE"`. Titles saved earlier with `app.py queue add "TITLE"` come back in the result as `saved`; weigh them first, and when one is picked, `app.py queue drop ID` takes it off the list.
+1. **Tonight** Take tonight's facts from the message and ask only for what is missing: who is on the couch, how many minutes, what mood. Then take the brief from `app.py plan --ask "TONIGHT IN ONE LINE"`. Titles saved earlier with `app.py queue add "TITLE"` come back in the result as `saved`; weigh them first, and when one is picked, `app.py queue drop ID` takes it off the list.
    - **You confirm**: Mood and time for tonight
+2. **History** (`files`) When a new CSV arrives, read it using the columns it actually has. Note what was finished, what was dropped after an episode or two and what was watched twice, and write the pattern in about ten lines to `taste.md` in the state folder.
+   - Without `files`: Ask the person to paste the rows of the CSV into the chat, or to name ten titles they finished and three they gave up on, and write `taste.md` from that.
+   - **Only when**: A new viewing history arrived
 3. **Candidates** (`web`) Draw up six to eight candidates that fit the taste notes, the company and the time, leaving out anything already in the history unless a rewatch was asked for. For each one, open a public page and confirm its runtime, its age rating and where it streams in the person's country today.
    - Without `web`: Choose from what you know, and write on every pick that availability was not checked today, so the person should search the title in their own app before settling on it.
 4. **Write** Cut the list to three: one safe pick, one stretch, and one that still fits if the evening runs short. For each give the title, year and runtime, one honest reason tied to something in their history, one honest drawback, and where it streams with today's date.
 5. **Check** Confirm that each pick fits the time and suits everyone watching, that no reason gives away the plot, and that every availability line carries today's date or says it was not checked.
    - **Goes back to Candidates**: Not on your services
 6. **Deliver** Send the shortlist as one short message and record it with `app.py log UNIT_ID --title "..." --tag company=... --tag mood=...`. When the person says which one they chose and how it went, `app.py rate last STARS --note "..."` and add one line to `taste.md`.
+7. **Watched** When they say what they watched, record it with `app.py pick ID` and one word on how it went. That pick moves tomorrow's weights.
 
 ## What does it ask you, once?
 
@@ -5494,13 +5609,13 @@ Full blueprint: [`catalog/netflix.json`](../../skills/anyapp-to-personalagents/c
 
 <img src="../icons/netflix.svg" alt="" width="56" height="56">
 
-# 把网飞 (Netflix)变成 personal agent 自己跑的 Skill
+# 把网飞 (Netflix)变成你的 personal agent 的一个组件
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作网飞，而是把它的用处重建出来：** 回答「今晚看什么」：根据你自己下载的观看记录、今晚有谁一起看、有多少时间，给出三个备选，每个附一条实在的理由，并注明当天查到的播放平台；你最后选了哪个，它会记住。
 
 [English](netflix.md) · [全部 30 条工作流](../../README.zh-CN.md#每个-app-变成的工作流长什么样) · 循环： `guide` · 蓝图： `catalog/netflix.json`
 
-![网飞 的工作流：读历史 → 今晚看啥 → 找候选 → 写稿 → 核对 → 交付](../flows/netflix.zh.svg)
+![网飞 的工作流：今晚看啥 → 读历史 → 找候选 → 写稿 → 核对 → 交付 → 记看过](../flows/netflix.zh.svg)
 
 ## 它替你做的是哪件事
 
@@ -5513,16 +5628,18 @@ Full blueprint: [`catalog/netflix.json`](../../skills/anyapp-to-personalagents/c
 
 ## 具体分哪几步
 
-1. **读历史** (`files`) 拿到新的 CSV，就按文件里实际有的列来读。记下哪些看完了、哪些看一两集就弃了、哪些看过两遍，把规律写成十行左右，存到状态文件夹的 `taste.md`。
-   - 没有 `files`： 请用户把 CSV 的内容直接贴到对话里，或者说出十部看完的和三部弃掉的，据此写 `taste.md`。
-2. **今晚看啥** 从消息里读出今晚的情况，缺什么才问什么：有谁一起看、有多少分钟、想看什么感觉的。然后用 `app.py plan --ask "今晚的情况，一句话"` 取任务单。之前用 `app.py queue add "片名"` 存下的「以后再看」会列在结果的 `saved` 里：先考虑它们，选中哪一部，就用 `app.py queue drop ID` 把它从清单里去掉。
+1. **今晚看啥** 从消息里读出今晚的情况，缺什么才问什么：有谁一起看、有多少分钟、想看什么感觉的。然后用 `app.py plan --ask "今晚的情况，一句话"` 取任务单。之前用 `app.py queue add "片名"` 存下的「以后再看」会列在结果的 `saved` 里：先考虑它们，选中哪一部，就用 `app.py queue drop ID` 把它从清单里去掉。
    - **你来确认**：今晚的心情和时间
+2. **读历史** (`files`) 拿到新的 CSV，就按文件里实际有的列来读。记下哪些看完了、哪些看一两集就弃了、哪些看过两遍，把规律写成十行左右，存到状态文件夹的 `taste.md`。
+   - 没有 `files`： 请用户把 CSV 的内容直接贴到对话里，或者说出十部看完的和三部弃掉的，据此写 `taste.md`。
+   - **有时才做**：来了新的观看记录
 3. **找候选** (`web`) 按口味笔记、今晚的人和时间，列出六到八个候选；观看记录里已有的不选，除非用户说想重看。每个候选都打开一个公开页面，确认片长、分级，以及今天在用户所在地区的哪个平台能看。
    - 没有 `web`： 凭已有知识来选，并在每个备选上写明今天没有核对过在哪能看，请用户定下来之前先在自己的 App 里搜一下片名。
 4. **写稿** 筛到三个：一个稳妥的，一个稍微出圈的，一个时间不够也看得完的。每个写明片名、年份和片长，一条和用户观看记录挂得上的实在理由，一个实话实说的缺点，以及在哪个平台能看，并注明今天的日期。
 5. **核对** 逐个确认：时间装得下，今晚在场的人都适合看，理由里没有剧透，每条播放平台信息要么带着今天的日期，要么写明没有核对。
    - **退回「找候选」**：你没订这个平台
 6. **交付** 把片单写成一条简短的消息发出去，用 `app.py log 任务号 --title "..." --tag company=... --tag mood=...` 记录。用户回来说选了哪部、看得怎么样时，用 `app.py rate last 分数 --note "..."` 记下，并在 `taste.md` 里加一行。
+7. **记看过** 对方说看了哪部，就用 `app.py pick ID` 记下，再加一个词说说怎么样。这次选择会调整下次的权重。
 
 ## 它只问一次的问题
 

@@ -1,12 +1,12 @@
 cff-version: 1.2.0
 message: "If you use this skill or its catalog, please cite it as below."
 title: "AnyApp to Personal Agents"
-abstract: "An open-source agent skill that turns any app into a skill a personal agent runs. The agent rebuilds the app's loop for one person instead of operating the app. Ships 30 blueprints for widely used apps in China and the United States, a fit gate, a generator and a runtime."
+abstract: "An open-source agent skill that turns any app into a component of a personal agent. The agent rebuilds the app's loop for one person instead of operating the app. Ships 30 blueprints for widely used apps in China and the United States, a fit gate, a generator and a runtime."
 type: software
 authors:
   - family-names: Zhong
     given-names: Yuzhang
-version: 2.24.0
+version: 2.25.0
 date-released: 2026-12-16
 license: MIT
 repository-code: "https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents"

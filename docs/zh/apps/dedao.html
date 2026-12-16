@@ -56,12 +56,12 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 </head>
 <body>
 <header>
-<a class="brand" href="../../">AnyApp to Personal Agents</a>
-<span class="nav"><a href="../../">全部 30 个 App</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/dedao.html">English</a></span>
+<a class="brand" href="../../zh/">AnyApp to Personal Agents</a>
+<span class="nav"><a href="../../zh/">全部 30 个 App</a><a href="../../zh/try.html">体验</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/dedao.html">English</a></span>
 </header>
 <main>
 <img class="app-icon" src="../../icons/dedao.svg" alt="" width="56" height="56">
-<h1>把得到 (Dedao)变成 personal agent 自己跑的 Skill</h1>
+<h1>把得到 (Dedao)变成你的 personal agent 的一个组件</h1>
 <p class="lead"><strong>用开源的 AnyApp to Personal Agents，agent 不去操作得到，而是把它的用处重建出来：</strong> 照着你点的书和大问题一本一本往下做：每本写稿、配音，出一期 20 分钟的解读和一页知识卡，再从你的书单里挑下一本。</p>
 <p><span class="tag">信息流循环</span><span class="tag">中国</span><span class="tag">audio</span></p>
 <img class="flow" src="../../flows/dedao.zh.svg" alt="得到 的工作流图" width="1000">
@@ -75,8 +75,10 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <li><strong>查资料</strong> <small>(web)</small> 读用户给的原文；没有原文就找至少三个相互独立的公开来源。记下作者的核心主张、最有力的三个论证和最像样的一条反对意见，每条都写明出处。<br><small>没有 <code>web</code>: 只用用户给的原文或笔记来写。什么都没有时，说明这一期只凭已有印象，内容限于这本书广为人知的部分，并请用户提供原文。</small></li>
 <li><strong>写稿</strong> 用自己的话写一份给耳朵听的稿子：问题、主张、三个论证各配一个具体案例、反对意见、这本书对用户有什么用。再写知识卡：一句话主张、三个要点、一个可以去做的动作、来源。</li>
 <li><strong>核对</strong> 把稿子和资料笔记对一遍。没有出处的说法、贴着原书行文走的段落、把自己的看法说成作者观点的地方，都删掉或改掉。<br><small class="mark"><strong>退回「查资料」</strong>：引文书里找不到</small></li>
-<li><strong>配音</strong> <small>(tts)</small> <code>kit.py tts --in script.md --out digest.mp3</code> 配音，再用 <code>kit.py page --in card.md --out card.html --audio digest.mp3</code> 出知识卡，播放器放在最上面。<br><small>没有 <code>tts</code>: 用 <code>kit.py page</code> 把稿子和知识卡做成一页交付，并说明这台机器没有装语音引擎。</small></li>
+<li><strong>做卡片</strong> 写一页知识卡片：这本书的问题、两句话的答案、三个观点各配一个例子、本周可以试的一件事。用 <code>kit.py page --in card.md --out card.html</code>。</li>
+<li><strong>配音</strong> <small>(tts)</small> <code>kit.py tts --in script.md --out digest.mp3</code> 给解读配音。<br><small>没有 <code>tts</code>: 用 <code>kit.py page</code> 把稿子和知识卡做成一页交付，并说明这台机器没有装语音引擎。</small></li>
 <li><strong>交付</strong> 发出音频和知识卡，用一句话说明为什么现在听这一本。<code>app.py log</code> 记录时带上 <code>--tag field=...</code>，再请用户打 1 到 5 分，问一句这本要不要再深挖一期。</li>
+<li><strong>下一步</strong> 定下一本书：用户排过的，或者和这本书观点相反、或在它基础上往前走的。用 <code>app.py queue add</code> 加进去，一句话说明为什么接着读它。<br><small class="mark"><strong>你来确认</strong>：下一本读这个？</small></li>
 </ol>
 <h2>它只问一次的问题</h2><ul><li>书单上有哪些书或者想弄懂的大问题？先说三个就够，以后随时可以加。</li><li>为什么想读这些：工作要用、手头有个决定要做，还是单纯好奇？</li><li>一般什么时候听？多久出一期合适？</li><li>手里有这本书或者读书笔记吗？有的话把文件或划线发过来。</li></ul>
 <h2>它怎么越用越懂你</h2><p>每期 1 到 5 分，加上「太浅」「太长」「这本再来一期」这类一句话。</p><p>会调整：接下来的书从哪些领域挑、每期时长、讲多深、一本书要不要做第二期。</p>

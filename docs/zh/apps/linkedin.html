@@ -56,12 +56,12 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 </head>
 <body>
 <header>
-<a class="brand" href="../../">AnyApp to Personal Agents</a>
-<span class="nav"><a href="../../">全部 30 个 App</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/linkedin.html">English</a></span>
+<a class="brand" href="../../zh/">AnyApp to Personal Agents</a>
+<span class="nav"><a href="../../zh/">全部 30 个 App</a><a href="../../zh/try.html">体验</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/linkedin.html">English</a></span>
 </header>
 <main>
 <img class="app-icon" src="../../icons/linkedin.svg" alt="" width="56" height="56">
-<h1>把领英 (LinkedIn)变成 personal agent 自己跑的 Skill</h1>
+<h1>把领英 (LinkedIn)变成你的 personal agent 的一个组件</h1>
 <p class="lead"><strong>用开源的 AnyApp to Personal Agents，agent 不去操作领英，而是把它的用处重建出来：</strong> 拿你自己的个人资料导出或简历，加上一份招聘启事，做出一套申请材料：一份针对这个职位改过的简历、一封附信、五个很可能被问到的面试题，每题的回答提纲都取自你的真实经历。它不编造经历，不替你给任何人发消息，也不替你投递。</p>
 <p><span class="tag">工作室循环</span><span class="tag">美国</span><span class="tag">file</span></p>
 <img class="flow" src="../../flows/linkedin.zh.svg" alt="领英 的工作流图" width="1000">
@@ -75,6 +75,7 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <li><strong>匹配</strong> 列出启事的要求，硬性条件排在前面。每条要求旁边写上用户经历里能证明它的那一条，带上起止时间；找不到就写「缺口」。把这张表存成工作文件夹里的 <code>match.md</code>。<br><small class="mark"><strong>你来确认</strong>：申请哪几个职位</small></li>
 <li><strong>查公司</strong> <small>(web)</small> 读雇主官网，弄清它做什么、服务谁、怎么称呼这类工作。记下两条值得写进附信的事实，各注明出自哪个页面。<br><small>没有 <code>web</code>: 只依据启事本身来写，关于公司不说启事以外的话，并告诉用户这次没有查雇主的资料。</small></li>
 <li><strong>写稿</strong> 写 <code>cv.md</code>：工作、头衔、时间和数字都不变，只调整顺序和措辞，让最能对上这份启事的内容排在前面；再用用户自己的口吻写一封 200 词以内的 <code>cover-note.md</code>。写 <code>questions.md</code>：五个很可能被问到的问题，每题配一个提纲（当时的情况、你做了什么、结果如何），都落在一段真实经历上，其中一题针对最大的缺口，并给出一个诚实的答法。</li>
+<li><strong>准备面试</strong> 针对这个职位写五个可能被问到的面试题，每题配一个用简历里真实经历写成的简短回答。</li>
 <li><strong>核对</strong> 把原始文件存成文本，运行 <code>kit.py compare --source 原始文件 --result cv.md</code>：<code>added</code> 里的数字是简历里有、用户自己的文件里没有的，要改正或删掉；<code>missing</code> 只是这份简历没用上的内容。再把简历的每一行、每个回答提纲都对回原始文件，原文件里没有的一律删掉，雇主、头衔、时间和数字必须一字不差。列出用户发出去之前要自己确认的地方，比如凭记忆报的数字。<br><small class="mark"><strong>退回「写稿」</strong>：有说法简历里没有</small></li>
 <li><strong>交付</strong> <code>kit.py page --in cv.md --out cv.html</code> 出一份可以直接打印成 PDF 的简历。<code>app.py job done 单号 --output cv.md cv.html cover-note.md questions.md</code>，再 <code>app.py log</code>，交付时把缺口说清楚；材料由用户自己过目、自己投递。<br><small class="mark"><strong>每次先问你</strong>：不经你点头，不发给任何雇主</small></li>
 </ol>

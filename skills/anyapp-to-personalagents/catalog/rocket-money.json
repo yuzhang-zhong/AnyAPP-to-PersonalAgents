@@ -24,6 +24,23 @@
   },
   "verdict": "companion",
   "loop": "ledger",
+  "native": {
+    "name": {
+      "en": "Recurring charge detection",
+      "zh": "周期扣款识别"
+    },
+    "does": {
+      "en": "Rocket Money finds charges that repeat on a schedule and alerts when a price goes up.",
+      "zh": "Rocket Money 找出按周期重复的扣款，涨价时提醒你。"
+    },
+    "here": {
+      "en": "A charge far from its own usual amount is flagged; a fixed price that changes is a price change.",
+      "zh": "和自己平时金额相差很大的扣款会被标出；固定价格变了就算涨价。"
+    },
+    "settings": {
+      "z": 3.5
+    }
+  },
   "job": {
     "en": "Know where the money goes each month and stop paying for things you forgot about.",
     "zh": "弄清楚每个月钱花到哪儿去了，别再为早就忘了的东西付钱。"
@@ -94,12 +111,18 @@
     },
     {
       "id": "review",
-      "back": {"to": "recurring", "when": {"en": "A merchant has no label", "zh": "有商户没归类"}},
       "do": {
         "en": "When `app.py plan` says a review is due, `app.py review --period month` returns totals by category, the change from last month and progress against goals.",
         "zh": "`app.py plan` 提示该做回顾时，用 `app.py review --period month` 取出各类别合计、和上月相比的变化，以及目标完成情况。"
       },
-      "needs": []
+      "needs": [],
+      "back": {
+        "to": "recurring",
+        "when": {
+          "en": "A merchant has no label",
+          "zh": "有商户没归类"
+        }
+      }
     },
     {
       "id": "write",
@@ -111,7 +134,20 @@
     },
     {
       "id": "cancel-notes",
-      "gate": {"kind": "consent", "ask": {"en": "You cancel; I only draft the steps", "zh": "退订由你来做，我只写步骤"}},
+      "after": [
+        "review"
+      ],
+      "when": {
+        "en": "The person marked a subscription to cancel",
+        "zh": "用户标了要退订的订阅"
+      },
+      "gate": {
+        "kind": "consent",
+        "ask": {
+          "en": "You cancel; I only draft the steps",
+          "zh": "退订由你来做，我只写步骤"
+        }
+      },
       "do": {
         "en": "For each subscription the person wants gone, look up how that merchant takes cancellations and draft the note or list the steps. Do not send anything.",
         "zh": "用户想停掉的订阅，逐个查清商家接受哪种取消方式，起草取消信或列出步骤。什么都不要发出去。"
@@ -128,6 +164,10 @@
     },
     {
       "id": "deliver",
+      "after": [
+        "write",
+        "cancel-notes"
+      ],
       "do": {
         "en": "Send the review and the drafts, say which rows could not be categorised, then `app.py log` and ask for a 1-5 rating.",
         "zh": "发出回顾和草稿，说明哪些行没能归类，再 `app.py log`，然后请用户打 1 到 5 分。"

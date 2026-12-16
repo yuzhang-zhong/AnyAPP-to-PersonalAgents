@@ -1,12 +1,12 @@
 <img src="../icons/ximalaya.svg" alt="" width="56" height="56">
 
-# Turn Ximalaya into a skill your personal agent runs
+# Turn Ximalaya into a component of your personal agent
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Ximalaya. It rebuilds what the app is for:** Runs a private podcast station: each morning it researches, writes and voices new episodes on the subjects you follow, as series that build on each other.
 
 [简体中文](ximalaya.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `feed` · Blueprint: `catalog/ximalaya.json`
 
-![Workflow for Ximalaya: Plan → Research → Write → Check → Voice → Deliver](../flows/ximalaya.svg)
+![Workflow for Ximalaya: Plan → Research → Write → Check → Notes → Voice → Deliver](../flows/ximalaya.svg)
 
 ## What job does it do for you?
 
@@ -26,9 +26,11 @@ Fill commutes and chores with audio that teaches something, without choosing wha
 3. **Write** Write a script for the ear: short sentences, one idea at a time, a concrete example every two minutes, a recap at the end and a hook for the next episode. About 150 English words or 260 Chinese characters per minute.
 4. **Check** Read the script against the notes. Cut any claim without a source, any sentence that needs a screen to follow, and anything already said in an earlier episode.
    - **Goes back to Research**: A claim has no source
-5. **Voice** (`tts`) `kit.py tts --in script.md --out episode.mp3`. Every line is read exactly as written. For two hosts, start every line with `A:` or `B:`. `[pause 2]` on its own line is a silence. Then `kit.py page --audio episode.mp3` for show notes with sources (keep the audio beside the page), and `kit.py feed --base-url ...` once the folder is served somewhere, so a podcast app can subscribe.
+   - **Goes back to Write**: A line only works on a screen
+5. **Notes** `kit.py page --in notes.md --out notes.html --audio episode.mp3` makes the show notes: the episode's promise, the sources with links and the one idea to remember. Keep the audio beside the page.
+6. **Voice** (`tts`) `kit.py tts --in script.md --out episode.mp3`. Every line is read exactly as written. For two hosts, start every line with `A:` or `B:`. `[pause 2]` on its own line is a silence. Then `kit.py page --audio episode.mp3` for show notes with sources (keep the audio beside the page), and `kit.py feed --base-url ...` once the folder is served somewhere, so a podcast app can subscribe.
    - Without `tts`: Deliver the script as a read-aloud page (`kit.py page`) and say that no voice engine is installed. `pip install edge-tts` adds one.
-6. **Deliver** Send the audio, the title, one line on why this episode today, and the show notes. `app.py log` it. Ask for a 1-5 rating and one word on length or depth.
+7. **Deliver** Send the audio, the title, one line on why this episode today, and the show notes. `app.py log` it. Ask for a 1-5 rating and one word on length or depth.
 
 ## What does it ask you, once?
 

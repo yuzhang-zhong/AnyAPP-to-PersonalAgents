@@ -396,18 +396,62 @@ def rhythm_note(ctx, beat=None):
                    "可以改成给一个日历提醒。")
 
 
+def stage_after(stages, i):
+    """The stages that must finish before stage i starts: its `after` list, or else the stage before it."""
+    if "after" in stages[i]:
+        return list(stages[i]["after"] or [])
+    return [stages[i - 1].get("id")] if i > 0 else []
+
+
+def stage_backs(stage):
+    back = stage.get("back")
+    return [] if back is None else (back if isinstance(back, list) else [back])
+
+
+def stage_ancestors(stages):
+    """For each stage id, every stage that leads to it."""
+    up = {}
+    for i, stage in enumerate(stages):
+        found = set()
+        for a in stage_after(stages, i):
+            found |= {a} | up.get(a, set())
+        up[stage.get("id")] = found
+    return up
+
+
+def stage_waves(stages):
+    """Stages grouped into waves: everything in a wave can run at the same time once the waves before are done."""
+    level = {}
+    for i, stage in enumerate(stages):
+        level[stage["id"]] = 1 + max((level.get(a, 0) for a in stage_after(stages, i)), default=0)
+    waves = {}
+    for stage in stages:
+        waves.setdefault(level[stage["id"]], []).append(stage["id"])
+    return [waves[k] for k in sorted(waves)]
+
+
 def resolve_stages(ctx):
     """Blueprint stages with text resolved and missing capabilities turned into fallbacks."""
     caps = read_json(ctx.path("caps.json"))
     have = (caps or {}).get("caps", caps or {})
-    stages = []
-    for stage in ctx.bp.get("stages") or []:
+    stages, all_stages = [], ctx.bp.get("stages") or []
+    for stage in all_stages:
         needs = list(stage.get("needs") or [])
         out = {"id": stage.get("id"), "do": ctx.t(stage.get("do")), "needs": needs, "degraded": False}
+        i = len(stages)
+        if "after" in stage or (i and stage_after(all_stages, i) != [all_stages[i - 1]["id"]]):
+            out["after"] = stage_after(all_stages, i)
+        if stage.get("when"):
+            out["only_when"] = ctx.t(stage["when"])
+        if stage.get("repeat"):
+            out["repeat"] = {"until": ctx.t(stage["repeat"].get("until")), "max": stage["repeat"].get("max")}
         if stage.get("gate"):
             out["gate"] = gate_brief(ctx, stage)
-        if stage.get("back"):
-            out["back"] = {"to": stage["back"].get("to"), "when": ctx.t(stage["back"].get("when"))}
+        backs = [{"to": b.get("to"), "when": ctx.t(b.get("when"))} for b in stage_backs(stage)]
+        if len(backs) == 1:
+            out["back"] = backs[0]
+        elif backs:
+            out["back"] = backs
         missing = [n for n in needs if caps is not None and not have.get(n)]
         if missing:
             fallbacks = stage.get("fallback") or {}
@@ -418,6 +462,9 @@ def resolve_stages(ctx):
         stages.append(out)
     out = {"stages": stages, "caps_known": caps is not None,
            "degraded": any(s["degraded"] for s in stages)}
+    waves = stage_waves(all_stages)
+    if any(len(w) > 1 for w in waves):
+        out["waves"] = waves
     gates = [dict(stage=s["id"], **s["gate"]) for s in stages if s.get("gate")]
     if gates:
         out["gates"] = gates
@@ -434,7 +481,7 @@ BACK_WINDOW_DAYS = 30
 # a gate is skipped only while the recency-weighted chance that the person would change something is low,
 # a skipped gate is still shown (the agent states what it assumed), and every few runs it asks anyway so a
 # change of taste is caught. "streak" is the 2.23 rule, kept for comparison.
-GATE_POLICY = {"mode": "adaptive", "decay": 0.85, "prior": 1.0, "max_off": 0.25, "min_answers": 3, "spot_every": 10,
+GATE_POLICY = {"mode": "adaptive", "decay": 0.85, "prior": 1.0, "max_off": 0.15, "min_answers": 3, "spot_every": 10,
                "trust_after": TRUST_AFTER}
 # When repeated send-backs become a lesson, and how long a lesson lasts. Counted in runs, not days, so a skill
 # used once a week learns as well as one used daily; a lesson stays while it keeps working.
@@ -1513,8 +1560,9 @@ def cmd_back(ctx, args):
         if name not in ids:
             raise Fail(ctx.say(f"unknown stage {name}; stages: {', '.join(ids)}",
                                f"没有 {name} 这一步；步骤有：{'、'.join(ids)}"))
-    if ids.index(args.to_stage) >= ids.index(args.from_stage):
-        raise Fail(ctx.say("back goes to an earlier stage", "只能退回更早的步骤"))
+    if args.to_stage not in stage_ancestors(ctx.bp.get("stages") or [])[args.from_stage]:
+        raise Fail(ctx.say(f"back goes to a stage that leads to {args.from_stage}",
+                           f"只能退回到通向 {args.from_stage} 的步骤"))
     row = {"from": args.from_stage, "to": args.to_stage, "reason": args.reason, "at": ctx.now()}
     topic = args.topic or unit_topic(ctx, args.unit)
     if args.unit:
@@ -2390,7 +2438,12 @@ ENGINES = {
     },
 }
 
-RANK_DEFAULTS = {"half_life_days": 3.0, "diversity": 0.3, "z": 3.5}
+# Engine settings. A blueprint's `native.settings` adapt them to the app's own algorithm (a news feed ages in hours,
+# a serial never does); the person's `rank` settings in the profile win over both.
+RANK_DEFAULTS = {"half_life_days": 3.0, "diversity": 0.3, "z": 3.5, "explore": 1.0, "series_boost": 1.15,
+                 "target_recall": 0.7, "learn_rate": 0.1}
+RANK_BOUNDS = {"half_life_days": (0.05, 3650.0), "diversity": (0.0, 1.0), "z": (1.5, 8.0), "explore": (0.0, 1.0),
+               "series_boost": (1.0, 3.0), "target_recall": (0.5, 0.99), "learn_rate": (0.005, 0.5)}
 HLR_THETA = [0.0, 2.0, -1.5]   # bias, sqrt(1 + right), sqrt(1 + wrong): a new card has a half-life of about 1.4 days
 HLR_RATE = 0.05
 
@@ -2435,25 +2488,38 @@ def loop_graph(bp, lang="en"):
         edges.append({"from": f"source-{i}", "to": "engine", "kind": "input"})
     nodes.append({"id": "engine", "kind": "algorithm", "label": engine["name"], "detail": engine})
     edges.append({"from": "rhythm", "to": "engine", "kind": "trigger"})
-    previous = "engine"
-    for stage in stages:
+    successors = set()
+    for i, stage in enumerate(stages):
         sid = "stage:" + stage["id"]
         needs = list(stage.get("needs") or [])
         node = {"id": sid, "kind": "stage", "label": stage["id"], "needs": needs,
                 "fallback": sorted((stage.get("fallback") or {}).keys()),
                 "detail": text_in(stage.get("do"), lang)}
-        edges.append({"from": previous, "to": sid, "kind": "brief" if previous == "engine" else "flow"})
+        after = stage_after(stages, i)
+        for a in after or ["engine"]:
+            edges.append({"from": "stage:" + a if a != "engine" else "engine", "to": sid,
+                          "kind": "brief" if a == "engine" else "flow"})
+            successors.add(a)
+        if stage.get("when"):
+            node["when"] = text_in(stage["when"], lang)
+        if stage.get("repeat"):
+            node["repeat"] = {"until": text_in(stage["repeat"].get("until"), lang), "max": stage["repeat"].get("max")}
+            edges.append({"from": sid, "to": sid, "kind": "repeat", "label": node["repeat"]["until"]})
         gate = stage.get("gate")
         if gate:
             node["gate"] = {"kind": gate.get("kind"), "ask": text_in(gate.get("ask"), lang)}
             edges.append({"from": sid, "to": "person", "kind": "confirm", "gate": gate.get("kind"),
                           "label": text_in(gate.get("ask"), lang)})
-        back = stage.get("back")
-        if back:
+        for back in stage_backs(stage):
             edges.append({"from": sid, "to": "stage:" + back["to"], "kind": "back",
                           "label": text_in(back.get("when"), lang)})
         nodes.append(node)
-        previous = sid
+    ends = [s["id"] for s in stages if s["id"] not in successors]
+    native = bp.get("native") or {}
+    if native:
+        nodes[[n["id"] for n in nodes].index("engine")]["native"] = {
+            "name": text_in(native.get("name"), lang), "does": text_in(native.get("does"), lang),
+            "here": text_in(native.get("here"), lang), "settings": native.get("settings") or {}}
     unit = bp.get("unit") or {}
     feedback = bp.get("feedback") or {}
     state = bp.get("state") or {}
@@ -2466,12 +2532,26 @@ def loop_graph(bp, lang="en"):
         {"id": "memory", "kind": "state", "label": "记忆" if zh else "memory",
          "arms": list(state.get("arms") or []), "keys": sorted((state.get("profile") or {}).keys())},
     ]
-    edges += [{"from": previous, "to": "unit", "kind": "makes"},
-              {"from": "unit", "to": "person", "kind": "delivers"},
+    for end in ends:
+        side = next(s for s in stages if s["id"] == end).get("when")
+        edges.append({"from": "stage:" + end, "to": "person" if side else "unit",
+                      "kind": "instead" if side else "makes"})
+    edges += [{"from": "unit", "to": "person", "kind": "delivers"},
               {"from": "person", "to": "signal", "kind": "reacts"},
               {"from": "signal", "to": "memory", "kind": "updates", "tunes": tunes},
               {"from": "memory", "to": "engine", "kind": "steers"}]
-    cycle = ["engine"] + ["stage:" + s["id"] for s in stages] + ["unit", "person", "signal", "memory", "engine"]
+    # the main path round the loop: back from the last stage that makes the unit, through the longest branch
+    by_id = {s["id"]: (i, s) for i, s in enumerate(stages)}
+    makers = [e for e in ends if not by_id[e][1].get("when")] or ends
+    path, here = [], makers[-1] if makers else None
+    depth = {}
+    for i, stage in enumerate(stages):
+        depth[stage["id"]] = 1 + max((depth[a] for a in stage_after(stages, i)), default=0)
+    while here:
+        path.append(here)
+        options = stage_after(stages, by_id[here][0])
+        here = max(options, key=lambda a: (not by_id[a][1].get("when"), depth[a], -by_id[a][0])) if options else None
+    cycle = ["engine"] + ["stage:" + sid for sid in reversed(path)] + ["unit", "person", "signal", "memory", "engine"]
     blast = {}
     for stage in stages:
         for cap in stage.get("needs") or []:
@@ -2480,18 +2560,27 @@ def loop_graph(bp, lang="en"):
                  if c in preferred and c not in (s.get("fallback") or {})]
     ids = [s["id"] for s in stages]
     gated = [i for i, s in enumerate(stages) if s.get("gate")]
-    inner = [{"from": s["id"], "to": s["back"]["to"], "span": ids.index(s["id"]) - ids.index(s["back"]["to"]),
-              "when": text_in(s["back"].get("when"), lang)} for s in stages if s.get("back")]
+    inner = [{"from": s["id"], "to": b["to"], "span": ids.index(s["id"]) - ids.index(b["to"]),
+              "when": text_in(b.get("when"), lang)} for s in stages for b in stage_backs(s)]
+    waves = stage_waves(stages)
+    level = {sid: k for k, wave in enumerate(waves, 1) for sid in wave}
     return {"id": bp.get("id"), "loop": loop, "nodes": nodes, "edges": edges,
             "cycle": cycle, "analysis": {
-                "steps_to_feedback": len(stages) + 2,
+                "steps_to_feedback": len(waves) + 2,
+                "waves": waves,
+                "parallel": [w for w in waves if len(w) > 1],
+                "conditional": [{"stage": s["id"], "when": text_in(s["when"], lang)} for s in stages if s.get("when")],
+                "repeats": [{"stage": s["id"], "until": text_in(s["repeat"].get("until"), lang),
+                             "max": s["repeat"].get("max")} for s in stages if s.get("repeat")],
+                "ends": ends,
                 "stages_by_capability": blast,
                 "unguarded": unguarded,
                 "gates": [{"stage": stages[i]["id"], "kind": stages[i]["gate"].get("kind")} for i in gated],
-                "steps_before_you_see_it": (gated[0] + 1) if gated else len(stages) + 1,
+                "steps_before_you_see_it": min(level[stages[i]["id"]] for i in gated) if gated else len(waves) + 1,
                 "inner_loops": inner,
                 "tunes": tunes,
-                "engine": engine["name"]}}
+                "engine": engine["name"],
+                "tuned_after": text_in(native.get("name"), lang) if native else None}}
 
 
 def graph_mermaid(graph):
@@ -2506,8 +2595,8 @@ def graph_mermaid(graph):
         out.append("  " + key + shape % q(label))
     for edge in graph["edges"]:
         a, b = (edge[k].replace(":", "_").replace("-", "_") for k in ("from", "to"))
-        arrow = "-.->" if edge["kind"] in ("reacts", "updates", "steers", "back", "confirm") else "-->"
-        label = edge.get("label") if edge["kind"] in ("back", "confirm") else edge["kind"]
+        arrow = "-.->" if edge["kind"] in ("reacts", "updates", "steers", "back", "confirm", "repeat", "instead") else "-->"
+        label = edge.get("label") if edge["kind"] in ("back", "confirm", "repeat") else edge["kind"]
         out.append(f"  {a} {arrow}|{q(label)}| {b}")
     return "\n".join(out) + "\n"
 
@@ -2521,8 +2610,8 @@ def graph_dot(graph):
     for node in graph["nodes"]:
         out.append(f"  {q(node['id'])} [label={q(node['label'])}, shape={shapes.get(node['kind'], 'box')}];")
     for edge in graph["edges"]:
-        style = ", style=dashed" if edge["kind"] in ("reacts", "updates", "steers", "back", "confirm") else ""
-        label = edge.get("label") if edge["kind"] in ("back", "confirm") else edge["kind"]
+        style = ", style=dashed" if edge["kind"] in ("reacts", "updates", "steers", "back", "confirm", "repeat", "instead") else ""
+        label = edge.get("label") if edge["kind"] in ("back", "confirm", "repeat") else edge["kind"]
         out.append(f"  {q(edge['from'])} -> {q(edge['to'])} [label={q(label)}{style}];")
     out.append("}")
     return "\n".join(out) + "\n"
@@ -2538,14 +2627,20 @@ def save_engine(ctx, state):
 
 def rank_settings(ctx):
     out = dict(RANK_DEFAULTS)
-    own = ctx.profile().get("rank")
-    if isinstance(own, dict):
-        for key, value in own.items():
-            if key in out and isinstance(value, (int, float)) and not isinstance(value, bool):
-                out[key] = float(value)
-    out["diversity"] = min(1.0, max(0.0, out["diversity"]))
-    out["half_life_days"] = max(0.1, out["half_life_days"])
+    native = (ctx.bp.get("native") or {}).get("settings")
+    for source in (native, ctx.profile().get("rank")):
+        if isinstance(source, dict):
+            for key, value in source.items():
+                if key in out and isinstance(value, (int, float)) and not isinstance(value, bool):
+                    out[key] = float(value)
+    for key, (lo, hi) in RANK_BOUNDS.items():
+        out[key] = min(hi, max(lo, out[key]))
     return out
+
+
+def native_name(ctx):
+    native = ctx.bp.get("native") or {}
+    return ctx.t(native.get("name")) if native.get("name") else None
 
 
 def read_items(ctx, path, key):
@@ -2623,21 +2718,23 @@ def rank_feed(ctx, items, n):
         # A topic the person never named starts below their interests, as a new creator does on a platform:
         # it can still win a turn through sampling, and every rating or pick moves it from there.
         alpha, beta = (arm["alpha"], arm["beta"]) if arm else (1.0, 2.0)
-        sample = ctx.rng.betavariate(alpha, beta)
+        mean = alpha / (alpha + beta)
+        sample = mean + params["explore"] * (ctx.rng.betavariate(alpha, beta) - mean)
         age = age_days(ctx, item.get("published"))
         fresh = 0.5 ** (age / params["half_life_days"]) if age is not None else 1.0
         fit = 1.0
         if isinstance(item.get("size"), (int, float)) and isinstance(size, (int, float)) and size > 0:
             fit = math.exp(-((item["size"] - size) / size) ** 2)
         row = rows.get(topic)
-        boost = 1.15 if row and row["delivered"] < row["of"] else 1.0
+        boost = params["series_boost"] if row and row["delivered"] < row["of"] else 1.0
         if item.get("request"):
             boost *= 2.0
-        parts = {"affinity": round(sample, 3), "affinity_mean": round(alpha / (alpha + beta), 3),
+        parts = {"affinity": round(sample, 3), "affinity_mean": round(mean, 3),
                  "freshness": round(fresh, 3), "fit": round(fit, 3), "boost": round(boost, 2)}
         scored.append(dict(item, score=round(sample * fresh * fit * boost, 4), parts=parts))
     ranked = mmr(scored, params["diversity"], n or len(scored))
-    return {"ranked": ranked, "left_out": left_out, "settings": params}
+    shown = {k: params[k] for k in ("half_life_days", "diversity", "explore", "series_boost")}
+    return {"ranked": ranked, "left_out": left_out, "settings": shown}
 
 
 def review_counts(ctx):
@@ -2694,6 +2791,7 @@ def hlr_update(ctx, card_id, recalled):
 
 def rank_coach(ctx, n):
     theta, counts = hlr_theta(ctx), review_counts(ctx)
+    target = rank_settings(ctx)["target_recall"]
     rows, tags = [], {}
     for card in ctx.cards()["cards"]:
         if not card.get("seen"):
@@ -2708,12 +2806,14 @@ def rank_coach(ctx, n):
                      "days_since": days, "due": card.get("due")})
         tags.setdefault(card.get("tag") or "-", []).append(p)
     every = rows
-    rows = [r for r in rows if (parse_date(r["due"]) if r.get("due") else ctx.today) <= ctx.today]
+    # due by its box, or because the model says recall has fallen below the target
+    rows = [r for r in rows if (parse_date(r["due"]) if r.get("due") else ctx.today) <= ctx.today
+            or r["p_recall"] < target]
     rows.sort(key=lambda r: (r["p_recall"], r["id"]))
     mastery = {k: {"cards": len(v), "mastery": round(sum(v) / len(v), 3)} for k, v in sorted(tags.items())}
     return {"ranked": rows[:n] if n else rows, "not_due": len(every) - len(rows), "mastery": mastery,
             "expected_recall": round(sum(r["p_recall"] for r in every) / len(every), 3) if every else None,
-            "at_risk": sum(r["p_recall"] < 0.7 for r in every), "theta": theta,
+            "at_risk": sum(r["p_recall"] < target for r in every), "target_recall": target, "theta": theta,
             "new_waiting": sum(1 for c in ctx.cards()["cards"] if not c.get("seen"))}
 
 
@@ -2746,12 +2846,17 @@ def tag_posteriors(ctx):
 
 def rank_studio(ctx, items, n):
     table = tag_posteriors(ctx)
+    explore = rank_settings(ctx)["explore"]
+
+    def draw(cell):
+        mean = cell["alpha"] / (cell["alpha"] + cell["beta"])
+        return mean + explore * (ctx.rng.betavariate(cell["alpha"], cell["beta"]) - mean)
     if items is None:
         best = {}
         for dim, values in table.items():
-            draws = {v: ctx.rng.betavariate(c["alpha"], c["beta"]) for v, c in sorted(values.items())}
+            draws = {v: draw(c) for v, c in sorted(values.items())}
             best[dim] = max(draws, key=draws.get) if draws else None
-        return {"recommend": best, "posteriors": table,
+        return {"recommend": best, "posteriors": table, "settings": {"explore": explore},
                 "hint": ctx.say("Log units with --tag DIMENSION=VALUE and rate them; the best values rise.",
                                 "记录成品时加 --tag 维度=取值，再打分；好的取值会排到前面。")}
     scored = []
@@ -2761,11 +2866,11 @@ def rank_studio(ctx, items, n):
         for dim in table:
             if dim in tags:
                 cell = table[dim].get(str(tags[dim])) or {"alpha": 1.0, "beta": 1.0}
-                parts[dim] = round(ctx.rng.betavariate(cell["alpha"], cell["beta"]), 3)
+                parts[dim] = round(draw(cell), 3)
         score = sum(parts.values()) / len(parts) if parts else ctx.rng.betavariate(1, 1)
         scored.append(dict(item, score=round(score, 4), parts=parts))
     scored.sort(key=lambda s: -s["score"])
-    return {"ranked": scored[:n] if n else scored, "posteriors": table}
+    return {"ranked": scored[:n] if n else scored, "posteriors": table, "settings": {"explore": explore}}
 
 
 def robust_z(value, others):
@@ -2933,7 +3038,7 @@ def rank_guide(ctx, items, extra, n):
                            x={k: round(v, 4) for k, v in x.items()}))
     scored.sort(key=lambda s: (-s["score"], s["id"]))
     return {"ranked": scored[:n] if n else scored, "left_out": left_out,
-            "criteria": criteria}
+            "criteria": criteria, "settings": {"learn_rate": rank_settings(ctx)["learn_rate"]}}
 
 
 def cmd_rank(ctx, args):
@@ -2952,6 +3057,8 @@ def cmd_rank(ctx, args):
         out = rank_guide(ctx, items, extra, n)
     out = dict({"id": ctx.bp["id"], "loop": ctx.loop, "date": ctx.today.isoformat(),
                 "engine": describe_engine(ctx.loop, ctx.lang)["name"]}, **out)
+    if native_name(ctx):
+        out["tuned_after"] = native_name(ctx)
     if ctx.loop in ("feed", "studio", "guide") and not getattr(args, "dry_run", False):
         keep = [{k: r.get(k) for k in ("id", "title", "topic", "tags", "x")} for r in out.get("ranked") or []]
         last = {"date": ctx.today.isoformat(), "loop": ctx.loop, "ranked": keep}
@@ -2993,7 +3100,7 @@ def cmd_pick(ctx, args):
         for other in ranked[:index]:
             for name in weights:
                 diff = (chosen.get("x") or {}).get(name, 0.0) - (other.get("x") or {}).get(name, 0.0)
-                weights[name] = max(0.01, weights[name] + 0.1 * diff)
+                weights[name] = max(0.01, weights[name] + rank_settings(ctx)["learn_rate"] * diff)
         total = sum(weights.values()) or 1.0
         weights = {k: round(v / total, 4) for k, v in weights.items()}
         state["weights"] = weights
@@ -3008,19 +3115,25 @@ def cmd_pick(ctx, args):
 
 def cmd_engine(ctx, args):
     out = describe_engine(ctx.loop, ctx.lang)
+    native = ctx.bp.get("native") or {}
+    if native:
+        out["native"] = {"name": ctx.t(native.get("name")), "does": ctx.t(native.get("does")),
+                         "here": ctx.t(native.get("here")), "settings": native.get("settings") or {}}
     state = engine_state(ctx)
     if ctx.loop == "feed":
         out["learned"] = {"arms": {k: v["mean"] for k, v in sorted(arms(ctx).items())},
                           "clicks": state.get("clicks") or {}, "settings": rank_settings(ctx)}
     elif ctx.loop == "coach":
         out["learned"] = {"theta": hlr_theta(ctx), "updates": (state.get("hlr") or {}).get("updates", 0),
+                          "target_recall": rank_settings(ctx)["target_recall"],
                           "half_life_new_card_days": round(hlr_half_life(hlr_theta(ctx), [1.0, 1.0, 1.0]), 2)}
     elif ctx.loop == "studio":
-        out["learned"] = {"posteriors": tag_posteriors(ctx)}
+        out["learned"] = {"posteriors": tag_posteriors(ctx), "settings": {"explore": rank_settings(ctx)["explore"]}}
     elif ctx.loop == "ledger":
         out["learned"] = {"entries": len(ctx.entries()), "settings": {"z": rank_settings(ctx)["z"]}}
     else:
-        out["learned"] = {"criteria": guide_criteria(ctx, {}), "picks": state.get("picks", 0)}
+        out["learned"] = {"criteria": guide_criteria(ctx, {}), "picks": state.get("picks", 0),
+                          "settings": {"learn_rate": rank_settings(ctx)["learn_rate"]}}
     return out
 
 

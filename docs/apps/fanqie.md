@@ -1,6 +1,6 @@
 <img src="../icons/fanqie.svg" alt="" width="56" height="56">
 
-# Turn Fanqie Novel into a skill your personal agent runs
+# Turn Fanqie Novel into a component of your personal agent
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Fanqie Novel. It rebuilds what the app is for:** Writes a serial novel for one reader: a new chapter each night in the genre and tone you pick, held together by a canon file of characters, world rules and open threads, and steered by one line from you.
 
@@ -24,9 +24,11 @@ Have a next chapter waiting every night, without hunting for a book worth follow
 2. **Write** Write the chapter in the chosen genre and tone at the length in the brief, about 230 English words or 400 Chinese characters per minute of reading. Open inside a scene, keep each character's way of speaking as the canon describes it, and give the chapter a number and a title.
 3. **Check** Read the chapter against `canon.md`: names, ages, relationships, world rules, the timeline and who knows what. Fix every contradiction, and cut anything on the reader's never list and anything that echoes a published novel.
    - **Goes back to Write**: Breaks the canon
+   - **Goes back to Plan**: The chapter ends without a hook
 4. **Canon** Update `canon.md`: add each new character, place and rule with the chapter that set it, mark threads opened or closed, and add a one-line summary of this chapter. Never rewrite an earlier fact; if the story has to change one, write down the reason inside the story.
 5. **Voice** (`tts`) If the reader asked for audio, `kit.py tts --in chapter-040.md --out chapter-040.mp3` reads the chapter in one steady narrator voice. Add `--lang zh` or `--lang en` when the language guess is wrong.
    - Without `tts`: Deliver the chapter as a read-aloud page with `kit.py page` and say that no voice engine is installed. `pip install edge-tts` adds one.
+   - **Only when**: The reader asked for audio
 6. **Deliver** Send the chapter with its number and title, plus the audio if there is one. Record it with `app.py log UNIT_ID --title "..." --file chapter-040.md`, ask for a 1-5 rating and one line on what should happen next, and store that line with `app.py queue add`.
 
 ## What does it ask you, once?

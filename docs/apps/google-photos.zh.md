@@ -1,6 +1,6 @@
 <img src="../icons/google-photos.svg" alt="" width="56" height="56">
 
-# 把谷歌相册 (Google Photos)变成 personal agent 自己跑的 Skill
+# 把谷歌相册 (Google Photos)变成你的 personal agent 的一个组件
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作谷歌相册，而是把它的用处重建出来：** 把一趟旅行的照片文件夹整理成一本挑好的相册：选出最好的 30 张并配上说明，按天排成一页，再剪一段回顾短片，原片一张不动。
 

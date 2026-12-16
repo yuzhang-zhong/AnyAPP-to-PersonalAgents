@@ -1,12 +1,12 @@
 <img src="../icons/linkedin.svg" alt="" width="56" height="56">
 
-# Turn LinkedIn into a skill your personal agent runs
+# Turn LinkedIn into a component of your personal agent
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate LinkedIn. It rebuilds what the app is for:** Turns your own profile export or CV plus one job posting into an application pack: a tailored CV, a cover note, and five likely interview questions with answer outlines drawn from your real history. It never invents experience, and it never messages anyone or applies for you.
 
 [简体中文](linkedin.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `studio` · Blueprint: `catalog/linkedin.json`
 
-![Workflow for LinkedIn: Intake → Match → Employer → Write → Check → Deliver](../flows/linkedin.svg)
+![Workflow for LinkedIn: Intake → Match → Employer → Write → Prep → Check → Deliver](../flows/linkedin.svg)
 
 ## What job does it do for you?
 
@@ -25,9 +25,10 @@ Apply for a job with a CV and a note that fit that posting, and walk into the in
 3. **Employer** (`web`) Read the employer's own site for what it makes, whom it serves and the words it uses for this kind of work. Note two facts worth mentioning in the cover note, each with the page it came from.
    - Without `web`: Work from the posting alone, make no claim about the company beyond what the posting says, and tell the person the employer was not looked up.
 4. **Write** Write `cv.md` with the same jobs, titles, dates and numbers, reordered and reworded so the evidence for this posting comes first, and `cover-note.md` in under 200 words in the person's voice. Write `questions.md`: five likely questions, each with an outline (the situation, what you did, the result) tied to a real entry, one of them about the largest gap with an honest way to answer it.
-5. **Check** Run `kit.py compare --source PROFILE_OR_CV --result cv.md` with the source as a text file: a number under `added` is in the CV but not in the person's own file, so correct it or delete it, while `missing` only shows what the tailored CV left out. Then trace every line of the CV and every answer outline back to the source files, delete anything that is not there, and keep each employer, title, date and number identical. List what the person should confirm before sending, such as a figure they gave from memory.
+5. **Prep** Write five likely interview questions for this posting, each with a short answer built from a real entry in the CV.
+6. **Check** Run `kit.py compare --source PROFILE_OR_CV --result cv.md` with the source as a text file: a number under `added` is in the CV but not in the person's own file, so correct it or delete it, while `missing` only shows what the tailored CV left out. Then trace every line of the CV and every answer outline back to the source files, delete anything that is not there, and keep each employer, title, date and number identical. List what the person should confirm before sending, such as a figure they gave from memory.
    - **Goes back to Write**: A claim is not in your CV
-6. **Deliver** `kit.py page --in cv.md --out cv.html` gives a CV that prints to PDF. `app.py job done JOB --output cv.md cv.html cover-note.md questions.md`, then `app.py log`, and hand the pack over with the gaps named; the person reviews it and sends it themselves.
+7. **Deliver** `kit.py page --in cv.md --out cv.html` gives a CV that prints to PDF. `app.py job done JOB --output cv.md cv.html cover-note.md questions.md`, then `app.py log`, and hand the pack over with the gaps named; the person reviews it and sends it themselves.
    - **Asks you first, every time**: Nothing is sent to an employer without you
 
 ## What does it ask you, once?

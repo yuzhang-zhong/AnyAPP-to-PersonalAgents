@@ -1,6 +1,6 @@
 <img src="../icons/grammarly.svg" alt="" width="56" height="56">
 
-# 把Grammarly变成 personal agent 自己跑的 Skill
+# 把Grammarly变成你的 personal agent 的一个组件
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作Grammarly，而是把它的用处重建出来：** 按你自己的口吻改稿：给回一份干净的版本和一张简短的修改清单，每条都说明理由；同时维护一份文风表，记下你爱用和不用的词，每次你接受或退回修改，它都会更新。
 

@@ -1,6 +1,6 @@
 <img src="../icons/goodreads.svg" alt="" width="56" height="56">
 
-# 把Goodreads变成 personal agent 自己跑的 Skill
+# 把Goodreads变成你的 personal agent 的一个组件
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作Goodreads，而是把它的用处重建出来：** 替你记阅读日志：书从你导出的 Goodreads 书库文件里来，或者读完一本时你说一句；每个月它写一份回顾，读了几本、多少页、哪些打了高分以及为什么，再挑出接下来的三本并各给一个理由；每年还做一页「年度阅读」。
 
@@ -22,6 +22,7 @@
 1. **记录** (`files`) 先读 CSV 的表头，再逐行读：书名、作者、用户的评分、页数、读完日期、书架和书评。留下「已读」书架上有读完日期的书，「想读」书架先放一边，留给 `next` 那一步用。
    - 没有 `files`： 请用户把读完的书列出来：书名、作者、读完日期、1 到 5 星的评分，再加一句为什么。
 2. **记一笔** 每本读完但还没进账本的书（`app.py export` 能看到已有记录），按读完那天的日期记几条：`app.py add --kind book --value 1 --at 日期 --note "书名 | 作者"`，`app.py add --kind pages --value 320 --unit pages --at 日期 --note "书名"`，打过分的再加一条 `app.py add --kind rating --value 5 --at 日期 --note "书名：理由"`。没有读完日期的书列出来请用户补，不要自己猜。
+   - **有时才做**：来了新的导出文件或刚读完一本
 3. **回顾** `app.py plan` 会说明月回顾是否到期。到期就运行 `app.py review --period month`，得到这个自然月的本数和页数（月初第一周运行时是上一整个月）、平均评分、和上个月相比的变化以及目标完成情况。`--period year` 给出今年到目前为止的数字。
 4. **写稿** 只根据这些数字写回顾：读了几本、多少页，每本 4 星和 5 星的书配上用户自己说的理由，再写这些高分书有什么共同点。做「年度阅读」时，从 `app.py export` 里把全年的记录加总，再列出最厚的一本、评分最高的五本和读得最多的那个月。
    - **退回「回顾」**：数字和记录对不上

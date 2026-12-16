@@ -1,6 +1,6 @@
 <img src="../icons/google-photos.svg" alt="" width="56" height="56">
 
-# Turn Google Photos into a skill your personal agent runs
+# Turn Google Photos into a component of your personal agent
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Google Photos. It rebuilds what the app is for:** Takes a folder of trip photos and returns a chosen album: the best 30 with captions, a day-by-day page and a short recap video, with the originals left untouched.
 

@@ -84,67 +84,115 @@
   "path": "M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"
  },
  "ximalaya": {
-  "source": "monogram",
-  "hex": "F86442"
+  "source": "tabler",
+  "slug": "headphones",
+  "hex": "F86442",
+  "size": 24,
+  "body": "<g fill=\"none\" stroke=\"#ffffff\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 15a2 2 0 0 1 2-2h1a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm11 0a2 2 0 0 1 2-2h1a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2z\"/><path d=\"M4 15v-3a8 8 0 0 1 16 0v3\"/></g>"
  },
  "toutiao": {
-  "source": "monogram",
-  "hex": "F04142"
+  "source": "arcticons",
+  "slug": "toutiao",
+  "hex": "F04142",
+  "size": 48,
+  "body": "<g fill=\"none\" stroke=\"#ffffff\" stroke-dashoffset=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9.5 5.5h29c2.216 0 4 1.784 4 4v29c0 2.216-1.784 4-4 4h-29c-2.216 0-4-1.784-4-4v-29c0-2.216 1.784-4 4-4m-4 30.748l37-1.99m-37-20.515l37-1.991M25.3 25.977l12.339-.664M10.383 26.78l12.324-.664\"/><path d=\"M25.298 23.24c2.984-.722 6.14-1.848 8.54-3.113c1.247-.658 2.803-1.626 2.852-2.882l-9.66.52\"/><path d=\"M27.474 17.002c-.407.647-.596 1.012-.983 1.613c1.232 1.335 4.1 2.872 11.146 3.936M31.44 24.35v6.042m-3.87-1.902l-1.44 2.41m9.305-2.828l1.445 2.25m-16.413-1.456l1.452 2.261m-3.415-13.476c.034 6.46-.331 9.803-6.391 14.003m-.593-9.151l3.52.346m-3.52-4.065l3.52.346\"/></g>"
  },
  "linkedin": {
-  "source": "monogram",
-  "hex": "0A66C2"
+  "source": "arcticons",
+  "slug": "linkedin",
+  "hex": "0A66C2",
+  "size": 48,
+  "body": "<rect width=\"37\" height=\"37\" x=\"5.5\" y=\"5.5\" fill=\"none\" stroke=\"#ffffff\" stroke-linecap=\"round\" stroke-linejoin=\"round\" rx=\"4\" ry=\"4\"/><circle cx=\"17.002\" cy=\"15.399\" r=\"1.899\" fill=\"none\" stroke=\"#ffffff\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path fill=\"none\" stroke=\"#ffffff\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M17.002 20.126V34.5m15.895 0v-8.95a5.424 5.424 0 0 0-10.849 0m0 8.95V20.126\"/>"
  },
  "kindle": {
-  "source": "monogram",
-  "hex": "232F3E"
+  "source": "arcticons",
+  "slug": "kindle",
+  "hex": "232F3E",
+  "size": 48,
+  "body": "<circle cx=\"24\" cy=\"24\" r=\"21.5\" fill=\"none\" stroke=\"#ffffff\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path fill=\"none\" stroke=\"#ffffff\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M6.944 37.03a56.3 56.3 0 0 1 9.696-.751c4.318 0 11.836 1.626 20.316 4.879\"/><path fill=\"none\" stroke=\"#ffffff\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M20.167 36.547c1.52-.212 3.833-2.679 3.833-2.679a15 15 0 0 0 2.237-1.57l2.179 2.124v1.24l1.29.885l3.589-2.96s-.379-1.293-1.262-1.64c-.042-.62-2.748-5.06-3-5.425m-6.589.533a15 15 0 0 0 2.44 1.542c.392.028 6.532-4.093 6.532-4.093a4.73 4.73 0 0 0 2.13-1.122a2.7 2.7 0 0 0 .225-1.15s.365-.476.365-.645s.28-1.01.28-1.093\"/><path fill=\"none\" stroke=\"#ffffff\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M24.855 24.504s.701.869.925.869s5.103-2.58 5.215-3.14m-10.828 6.532c.09-.084 2.644-1.444 2.644-1.444\"/><path fill=\"none\" stroke=\"#ffffff\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M18.154 21.868c.477 1.907 3.673 5.453 3.673 5.453l3.365-3.294s-2.832-3.028-3.169-3.953s-.785-2.524-1.682-2.916s-4.458-2.243-4.458-2.243l-.673 1.233a11.73 11.73 0 0 0-5.13 9.673c0 6.561.756 8.804.756 8.804s4.85-1.037 6.589-2.888s2.742-2.972 2.742-2.972l.353-3.004\"/><path fill=\"none\" stroke=\"#ffffff\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M11.597 34.44a3.44 3.44 0 0 0 1.423 1.93m19.701-2.31a15.5 15.5 0 0 0 3.391 4.532a17 17 0 0 0 2.25 1.304M30.03 36.28c.573.756 2.396 2.817 2.956 3.448M20.167 17.079l.454-.426s2.047 1.402 2.664 1.01s.589-.842.589-.842s1.01-.617.981-.925a1.7 1.7 0 0 1 0-.449h.841s-.532-1.598-.196-2.186l.336-.59l.401.365a2.6 2.6 0 0 0 1.03-2.58c-.393-1.57-2.776-4.037-3.87-4.205s-.953.196-.953.196s-1.99-1.177-3.224-.084s-2.692 2.356-2.663 4.599s.056 2.887.224 3.112a2.6 2.6 0 0 0 .766.481l-.494.964m17.924.738l3.028.2l-5.284 5.663l-2.511-.308z\"/>"
  },
  "calm": {
-  "source": "monogram",
-  "hex": "3D7BE0"
+  "source": "arcticons",
+  "slug": "calm",
+  "hex": "3D7BE0",
+  "size": 48,
+  "body": "<path fill=\"none\" stroke=\"#ffffff\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M14.65 18.873s-4.06-5.815-9.023 4.171c-4.128 8.307 4.303 8.286 5.81 6.91c1.233-1.126 2.492-4.066 4.787-3.541c1.476.337.72 2.292 1.377 3.278c.656.984 2.033 1.18 4.13-2.95s2.82-6.36 1.574-8.917s-2.295 4.655-1.573 7.737s.59 4.13 1.967 4.917s3.344-2.36 3.934-2.163s.918 1.639.918 1.967\"/><path fill=\"none\" stroke=\"#ffffff\" stroke-linecap=\"round\" d=\"M28.55 30.281s2.164-4.13 3.148-3.41s2.164 1.837 2.098 3.345s1.115-3.41 2.295-3.475s1.901 3.606 3.606 4s3.475-.984 3.803-1.312m-29.374-2.492s-1.574 2.098.131 3.213s3.016-1.311 3.016-1.311\"/>"
  },
  "camscanner": {
-  "source": "monogram",
-  "hex": "19BC9C"
+  "source": "arcticons",
+  "slug": "camscanner",
+  "hex": "19BC9C",
+  "size": 48,
+  "body": "<path fill=\"none\" stroke=\"#ffffff\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M9 5a4 4 0 0 0-4 4v30a4 4 0 0 0 4 4h30a4 4 0 0 0 4-4V9a4 4 0 0 0-4-4zM5 34.533h38\"/><path fill=\"none\" stroke=\"#ffffff\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M26.809 26.972c1.042 1.357 2.348 1.862 4.167 1.862h2.516a4.244 4.244 0 0 0 4.24-4.249a4.244 4.244 0 0 0-4.24-4.249h-2.78a4.244 4.244 0 0 1-4.24-4.248a4.244 4.244 0 0 1 4.24-4.25h2.516c1.818 0 3.125.506 4.167 1.863m-15.867 9.434v.07a5.63 5.63 0 1 1-11.26 0v-5.736a5.63 5.63 0 1 1 11.26 0v.07\"/>"
  },
  "zuoyebang": {
-  "source": "monogram",
-  "hex": "22C16B"
+  "source": "arcticons",
+  "slug": "baidu-homework",
+  "hex": "22C16B",
+  "size": 48,
+  "body": "<rect width=\"37\" height=\"37\" x=\"5.5\" y=\"5.5\" fill=\"none\" stroke=\"#ffffff\" stroke-linecap=\"round\" stroke-linejoin=\"round\" rx=\"4\" ry=\"4\"/><path fill=\"none\" stroke=\"#ffffff\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M12.417 31.481L34.536 28.4M25.88 17.569c-2.303-2.036-4.56-.465-6.555 2.468c-1.57 2.309-1.666 4.953.08 5.738c3.124 1.404 7.413-6.04 6.123-7.853M36 17.44c-2.304-2.036-4.561-.465-6.556 2.467c-1.57 2.31-1.667 4.953.08 5.738c3.123 1.404 7.412-6.04 6.123-7.853m-21.851.21c1.57-.866 2.468-1.042 2.468-1.042l-4.263 10.081\"/>"
  },
  "fanqie": {
-  "source": "monogram",
-  "hex": "FF4D4F"
+  "source": "arcticons",
+  "slug": "fanqie-novel",
+  "hex": "FF4D4F",
+  "size": 48,
+  "body": "<path fill=\"none\" stroke=\"#ffffff\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M9.5 5.5h29c2.216 0 4 1.784 4 4v29c0 2.216-1.784 4-4 4h-29c-2.216 0-4-1.784-4-4v-29c0-2.216 1.784-4 4-4\"/><path fill=\"none\" stroke=\"#ffffff\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M5.5 26.722a24.783 24.783 0 0 1 37-.017M35.167 5.5v8.047L31.634 11.5l-3.533 2.046V5.5\"/><path fill=\"none\" stroke=\"#ffffff\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M22.723 26.761c-.064-1.203.578-2.181 1.29-2.181s1.29.976 1.283 2.168c-.007 1.191-.74 2.16-1.283 3.207c-.612-1.019-1.231-2.097-1.29-3.194m7.044 1.874c.806-.896 1.951-1.134 2.455-.63s.222 1.602-.626 2.44c-.847.837-2.05 1.004-3.175 1.36c.288-1.153.612-2.353 1.346-3.17m-11.52 0c-.805-.896-1.95-1.134-2.454-.63s-.222 1.602.626 2.44c.847.837 2.05 1.004 3.175 1.36c-.288-1.153-.612-2.353-1.347-3.17m15.103 5.813c1.203-.064 2.182.578 2.182 1.29s-.977 1.29-2.168 1.283s-2.16-.74-3.207-1.283c1.019-.612 2.097-1.231 3.193-1.29m-18.686 0c-1.203-.064-2.181.578-2.181 1.29s.976 1.29 2.168 1.283c1.191-.007 2.16-.74 3.207-1.283c-1.019-.612-2.097-1.231-3.194-1.29\"/>"
  },
  "xiachufang": {
-  "source": "monogram",
-  "hex": "E0412F"
+  "source": "tabler",
+  "slug": "chef-hat",
+  "hex": "E0412F",
+  "size": 24,
+  "body": "<path fill=\"none\" stroke=\"#ffffff\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M12 3c1.918 0 3.52 1.35 3.91 3.151A4 4 0 0 1 18 13.874V21H6v-7.126a4 4 0 1 1 2.092-7.723A4 4 0 0 1 12 3M6.161 17.009L18 17\"/>"
  },
  "dedao": {
-  "source": "monogram",
-  "hex": "F26722"
+  "source": "tabler",
+  "slug": "book-2",
+  "hex": "F26722",
+  "size": 24,
+  "body": "<g fill=\"none\" stroke=\"#ffffff\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M19 4v16H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z\"/><path d=\"M19 16H7a2 2 0 0 0-2 2M9 8h6\"/></g>"
  },
  "keep": {
-  "source": "monogram",
-  "hex": "1F1D1A"
+  "source": "arcticons",
+  "slug": "keep",
+  "hex": "1F1D1A",
+  "size": 48,
+  "body": "<path fill=\"none\" stroke=\"#ffffff\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M8.37 5.5a2.82 2.82 0 0 0-2.78 2.86v31.07a2.83 2.83 0 0 0 4.7 2.35l.11-.1l.08-.09L24 28.07l13.57 13.56a2.82 2.82 0 1 0 4.06-3.91l-.08-.08L26 22.11a2.85 2.85 0 0 0-2-.86a2.8 2.8 0 0 0-2.14 1L11.23 32.86V8.36A2.82 2.82 0 0 0 8.45 5.5ZM28 24.07l13.52-13.59a2.83 2.83 0 0 0 0-4a2.87 2.87 0 0 0-2.11-.85a2.78 2.78 0 0 0-1.93.86L22 22.05\"/>"
  },
  "rocket-money": {
-  "source": "monogram",
-  "hex": "1F1D1A"
+  "source": "arcticons",
+  "slug": "rocket-money",
+  "hex": "1F1D1A",
+  "size": 48,
+  "body": "<path fill=\"none\" stroke=\"#ffffff\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M35.158 44.087c10.147-6.209 13.379-19.53 7.216-29.754S22.99.853 12.843 7.063C2.695 13.27-.537 26.591 5.625 36.815a21.6 21.6 0 0 0 7.217 7.27l5.765-7.115c-6.203-3.047-8.817-10.66-5.84-17.005c2.979-6.345 10.422-9.02 16.625-5.973s8.818 10.66 5.84 17.005a12.6 12.6 0 0 1-5.74 5.923z\"/>"
  },
  "moji-weather": {
-  "source": "monogram",
-  "hex": "1F1D1A"
+  "source": "tabler",
+  "slug": "sun-high",
+  "hex": "1F1D1A",
+  "size": 24,
+  "body": "<path fill=\"none\" stroke=\"#ffffff\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M14.828 14.828a4 4 0 1 0-5.656-5.656a4 4 0 0 0 5.656 5.656m-8.485 2.829l-1.414 1.414M6.343 6.343L4.929 4.929m12.728 1.414l1.414-1.414m-1.414 12.728l1.414 1.414M4 12H2m10-8V2m8 10h2m-10 8v2\"/>"
  },
  "baicizhan": {
-  "source": "monogram",
-  "hex": "1F1D1A"
+  "source": "tabler",
+  "slug": "vocabulary",
+  "hex": "1F1D1A",
+  "size": 24,
+  "body": "<path fill=\"none\" stroke=\"#ffffff\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M10 19H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h6a2 2 0 0 1 2 2a2 2 0 0 1 2-2h6a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-6a2 2 0 0 0-2 2a2 2 0 0 0-2-2m2-14v16M7 7h1m-1 4h1m8-4h1m-1 4h1m-1 4h1\"/>"
  },
  "jiakaobaodian": {
-  "source": "monogram",
-  "hex": "2C8DF4"
+  "source": "tabler",
+  "slug": "steering-wheel",
+  "hex": "2C8DF4",
+  "size": 24,
+  "body": "<g fill=\"none\" stroke=\"#ffffff\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0\"/><path d=\"M10 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0m2 2v7m-2-9l-6.75-2M14 12l6.75-2\"/></g>"
  },
  "jianying": {
-  "source": "monogram",
-  "hex": "111111"
+  "source": "arcticons",
+  "slug": "capcut",
+  "hex": "111111",
+  "size": 48,
+  "body": "<path fill=\"none\" stroke=\"#ffffff\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M43.5 35.9L4.505 16.242v-1.383a3.717 3.717 0 0 1 3.722-3.728h21.998a3.717 3.717 0 0 1 3.722 3.728v1.695\"/><path fill=\"none\" stroke=\"#ffffff\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"m43.5 11.836l-39 19.66l.005 1.645a3.717 3.717 0 0 0 3.723 3.728h21.996a3.717 3.717 0 0 0 3.723-3.728v-1.948\"/>"
  }
 }

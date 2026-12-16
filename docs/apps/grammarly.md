@@ -1,6 +1,6 @@
 <img src="../icons/grammarly.svg" alt="" width="56" height="56">
 
-# Turn Grammarly into a skill your personal agent runs
+# Turn Grammarly into a component of your personal agent
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Grammarly. It rebuilds what the app is for:** Edits a draft in your own voice: returns a clean version and a short list of changes with reasons, and keeps a style sheet of the words you use and avoid that grows with every edit you accept or reject.
 

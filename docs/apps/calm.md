@@ -1,12 +1,12 @@
 <img src="../icons/calm.svg" alt="" width="56" height="56">
 
-# Turn Calm into a skill your personal agent runs
+# Turn Calm into a component of your personal agent
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Calm. It rebuilds what the app is for:** Writes and voices a wind-down for you each night: a sleep story or a guided breathing session in a setting you choose, paced slowly and never the same twice. It is relaxation, not therapy, and it says so.
 
 [简体中文](calm.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `feed` · Blueprint: `catalog/calm.json`
 
-![Workflow for Calm: Listen → Plan → Write → Check → Voice → Deliver](../flows/calm.svg)
+![Workflow for Calm: Listen → Care → Plan → Write → Check → Voice → Deliver](../flows/calm.svg)
 
 ## What job does it do for you?
 
@@ -20,14 +20,16 @@ Switch off at the end of the day and drift toward sleep with something calm in m
 ## What are the steps?
 
 1. **Listen** Read what the person said today before anything else. If they mention weeks of poor sleep, panic, deep low mood or thoughts of harming themselves, say plainly that this is not therapy or medical care, encourage them to see a doctor or a mental health professional, and point to local emergency services or a crisis line if they may be in danger now.
-2. **Plan** Take the brief from `app.py plan`; a queued request for tonight comes first. Choose story or breathing, the setting, and one slow line of movement through it, such as a train crossing a valley as the lights go out.
+2. **Care** Skip the story tonight. Say plainly that what they describe deserves more than an audio track, suggest talking to someone they trust or a doctor, and give a crisis line if they mention danger. Offer a short breathing track only if they ask.
+   - **Only when**: Weeks of poor sleep, panic or low mood
+3. **Plan** Take the brief from `app.py plan`; a queued request for tonight comes first. Choose story or breathing, the setting, and one slow line of movement through it, such as a train crossing a valley as the lights go out.
    - **You confirm**: Tonight's theme and length
-3. **Write** Write for a slow voice. Start from about 100 English words or 170 Chinese characters for each minute of speech, and put every pause on its own line as `[pause 8]` (seconds); a blank line is only a breath. Voice engines differ by a third or more, so size the script with `kit.py tts --sample`, not by counting. Use the second person and the present tense, plain sensory detail and no plot tension, and let the sentences grow longer and quieter toward the end. For breathing, keep to gentle counts such as in for four and out for six, with no long holds, and say that breathing normally is always fine.
-4. **Check** Read the script once as a tired listener. Cut anything that wakes the mind: surprise, danger, bright light, work, phones, clocks, questions to answer. Cut any claim that the session treats insomnia, anxiety or any condition, and anything on the person's leave-out list.
+4. **Write** Write for a slow voice. Start from about 100 English words or 170 Chinese characters for each minute of speech, and put every pause on its own line as `[pause 8]` (seconds); a blank line is only a breath. Voice engines differ by a third or more, so size the script with `kit.py tts --sample`, not by counting. Use the second person and the present tense, plain sensory detail and no plot tension, and let the sentences grow longer and quieter toward the end. For breathing, keep to gentle counts such as in for four and out for six, with no long holds, and say that breathing normally is always fine.
+5. **Check** Read the script once as a tired listener. Cut anything that wakes the mind: surprise, danger, bright light, work, phones, clocks, questions to answer. Cut any claim that the session treats insomnia, anxiety or any condition, and anything on the person's leave-out list.
    - **Goes back to Write**: Too stimulating for bedtime
-5. **Voice** (`tts`) `kit.py tts --in session.md --out tonight.mp3 --rate 0.85` records it in one soft, steady voice, slowed where the voice engine allows. Put each silence on its own line as `[pause 8]` (seconds); every other line is read exactly as written, so leave out stage directions. Before recording, `--sample` voices the opening, measures this engine's pace and gives `full_estimate_seconds` for the whole script; lengthen or trim until it matches the brief. If the measured pace is still fast for a wind-down, lower `--rate` (0.7 is fine) and say which rate you used. The sample is written beside the output as `tonight.sample.mp3`; do not send it. Keep the same voice every night unless the person asks for another.
+6. **Voice** (`tts`) `kit.py tts --in session.md --out tonight.mp3 --rate 0.85` records it in one soft, steady voice, slowed where the voice engine allows. Put each silence on its own line as `[pause 8]` (seconds); every other line is read exactly as written, so leave out stage directions. Before recording, `--sample` voices the opening, measures this engine's pace and gives `full_estimate_seconds` for the whole script; lengthen or trim until it matches the brief. If the measured pace is still fast for a wind-down, lower `--rate` (0.7 is fine) and say which rate you used. The sample is written beside the output as `tonight.sample.mp3`; do not send it. Keep the same voice every night unless the person asks for another.
    - Without `tts`: Deliver the script as a read-aloud page with `kit.py page`, which the phone's own screen reader can speak, and say that no voice engine is installed. `pip install edge-tts` adds one.
-6. **Deliver** Send the audio with its title and length in one short line, and ask nothing at bedtime. Record it with `app.py log UNIT_ID --title "..." --file tonight.mp3 --topic SETTING`. The next day, ask for a 1-5 rating and one word such as too long or too busy, and store it with `app.py rate last STARS --note "..."`.
+7. **Deliver** Send the audio with its title and length in one short line, and ask nothing at bedtime. Record it with `app.py log UNIT_ID --title "..." --file tonight.mp3 --topic SETTING`. The next day, ask for a 1-5 rating and one word such as too long or too busy, and store it with `app.py rate last STARS --note "..."`.
 
 ## What does it ask you, once?
 

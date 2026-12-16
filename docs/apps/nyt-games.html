@@ -57,11 +57,11 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <body>
 <header>
 <a class="brand" href="../">AnyApp to Personal Agents</a>
-<span class="nav"><a href="../">All 30 apps</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/nyt-games.html">简体中文</a></span>
+<span class="nav"><a href="../">All 30 apps</a><a href="../try.html">Try it</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/nyt-games.html">简体中文</a></span>
 </header>
 <main>
 <img class="app-icon" src="../icons/nyt-games.svg" alt="" width="56" height="56">
-<h1>Turn NYT Games into a skill your personal agent runs</h1>
+<h1>Turn NYT Games into a component of your personal agent</h1>
 <p class="lead"><strong>With the open-source AnyApp to Personal Agents skill, your agent does not operate NYT Games. It rebuilds what the app is for:</strong> Sets you a personal puzzle every day: a mini crossword, a word ladder or a groups-of-four grid written from your own interests at your vocabulary level, delivered as one page with the solution at the end and tuned by how long you took.</p>
 <p><span class="tag">Feed loop</span><span class="tag">United States</span><span class="tag">page</span></p>
 <img class="flow" src="../flows/nyt-games.svg" alt="Workflow diagram for NYT Games" width="1000">
@@ -73,7 +73,7 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <ol class="steps">
 <li><strong>Plan</strong> Take the brief from <code>app.py plan</code>: the interest to draw on, the target solve time and the difficulty. Pick the type, rotating between mini crossword, word ladder and groups of four unless the ratings favor one.<br><small class="mark"><strong>You confirm</strong>: Difficulty and theme</small></li>
 <li><strong>Build</strong> Write the puzzle from scratch: a 5 by 5 crossword in which every across and down entry is a real word with a clue of your own, a ladder of four to seven steps that changes one letter at a time, or 16 entries that sort into four groups of four with one tempting overlap. Take at least a third of the answers from the person&#x27;s interest.</li>
-<li><strong>Verify</strong> <small>(web)</small> Confirm the spelling and meaning of every answer in a dictionary, and every fact used in a clue in a reference source.<br><small>Without <code>web</code>: Use only common words and facts you are sure of, and replace any clue that rests on a fact you cannot confirm.</small></li>
+<li><strong>Verify</strong> <small>(web)</small> Confirm the spelling and meaning of every answer in a dictionary, and every fact used in a clue in a reference source.<br><small>Without <code>web</code>: Use only common words and facts you are sure of, and replace any clue that rests on a fact you cannot confirm.</small><br><small class="mark"><strong>Goes back to Build</strong>: An answer is not a real word</small></li>
 <li><strong>Solve</strong> Solve the puzzle cold from what the solver will see: every crossing letter agrees, every ladder step is a real word, and the 16 entries sort into the four groups in only one way. Rebuild until there is exactly one solution, and confirm that no grid, clue or word group is taken from a published puzzle.<br><small class="mark"><strong>Goes back to Build</strong>: More than one solution</small></li>
 <li><strong>Render</strong> Write <code>puzzle.json</code> with the grid as lines of text, the clues as lists and the solution as a flip card at the end, then run <code>kit.py page --in puzzle.json --out puzzle.html</code>.</li>
 <li><strong>Deliver</strong> Send the page with one line on today&#x27;s theme and <code>app.py log</code> it with <code>--tag type=crossword</code> or the type it was. Ask for the solve time and a 1-5 rating, then <code>app.py rate last STARS --note &quot;6 min, too easy&quot;</code>.</li>

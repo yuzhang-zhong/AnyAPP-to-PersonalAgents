@@ -25,6 +25,23 @@
   },
   "verdict": "companion",
   "loop": "ledger",
+  "native": {
+    "name": {
+      "en": "Reading Challenge pace",
+      "zh": "阅读挑战进度"
+    },
+    "does": {
+      "en": "Goodreads tracks your yearly goal and tells you whether you are ahead or behind.",
+      "zh": "Goodreads 跟踪年度目标，告诉你是超前还是落后。"
+    },
+    "here": {
+      "en": "Each month is measured against your own goal and your usual pace.",
+      "zh": "每个月都和你自己的目标、平时的速度比。"
+    },
+    "settings": {
+      "z": 3.5
+    }
+  },
   "job": {
     "en": "Know what you have read, what it gave you and what to read next.",
     "zh": "清楚自己读了什么、读出了什么、接下来读哪本。"
@@ -101,6 +118,10 @@
     },
     {
       "id": "record",
+      "when": {
+        "en": "A new export or a finished book arrived",
+        "zh": "来了新的导出文件或刚读完一本"
+      },
       "do": {
         "en": "For each finished book not yet in the ledger (`app.py export` lists the entries), add entries dated the day it was finished: `app.py add --kind book --value 1 --at DATE --note \"Title | Author\"`, `app.py add --kind pages --value 320 --unit pages --at DATE --note \"Title\"` and, if it was rated, `app.py add --kind rating --value 5 --at DATE --note \"Title: why\"`. A book with no date read goes on a list for the person to date; never guess one.",
         "zh": "每本读完但还没进账本的书（`app.py export` 能看到已有记录），按读完那天的日期记几条：`app.py add --kind book --value 1 --at 日期 --note \"书名 | 作者\"`，`app.py add --kind pages --value 320 --unit pages --at 日期 --note \"书名\"`，打过分的再加一条 `app.py add --kind rating --value 5 --at 日期 --note \"书名：理由\"`。没有读完日期的书列出来请用户补，不要自己猜。"
@@ -109,6 +130,10 @@
     },
     {
       "id": "review",
+      "after": [
+        "capture",
+        "record"
+      ],
       "do": {
         "en": "`app.py plan` says whether the monthly review is due. If it is, `app.py review --period month` returns books and pages for the calendar month (the whole previous month when run in its first week), the mean rating, the change from the month before and progress against the goal. `--period year` gives the year so far.",
         "zh": "`app.py plan` 会说明月回顾是否到期。到期就运行 `app.py review --period month`，得到这个自然月的本数和页数（月初第一周运行时是上一整个月）、平均评分、和上个月相比的变化以及目标完成情况。`--period year` 给出今年到目前为止的数字。"
@@ -117,16 +142,31 @@
     },
     {
       "id": "write",
-      "back": {"to": "review", "when": {"en": "A number does not match the log", "zh": "数字和记录对不上"}},
       "do": {
         "en": "Write the review from those numbers only: books and pages, each book rated 4 or 5 with the person's own reason, and what the high ratings have in common. For a year in books, total the year's entries from `app.py export` and add the longest book, the five highest rated and the month with the most pages.",
         "zh": "只根据这些数字写回顾：读了几本、多少页，每本 4 星和 5 星的书配上用户自己说的理由，再写这些高分书有什么共同点。做「年度阅读」时，从 `app.py export` 里把全年的记录加总，再列出最厚的一本、评分最高的五本和读得最多的那个月。"
       },
-      "needs": []
+      "needs": [],
+      "back": {
+        "to": "review",
+        "when": {
+          "en": "A number does not match the log",
+          "zh": "数字和记录对不上"
+        }
+      }
     },
     {
       "id": "next",
-      "gate": {"kind": "taste", "ask": {"en": "Pick from the next-book shortlist", "zh": "从下一本书的候选里挑"}},
+      "after": [
+        "review"
+      ],
+      "gate": {
+        "kind": "taste",
+        "ask": {
+          "en": "Pick from the next-book shortlist",
+          "zh": "从下一本书的候选里挑"
+        }
+      },
       "do": {
         "en": "Choose the next three books, from the to-read shelf first, and give each one reason tied to a book the person rated high. Confirm each title, author and page count, and that it is not already in the log.",
         "zh": "挑出接下来的三本书，优先从「想读」书架里选，每本给一个理由，并且要和用户打过高分的某本书挂上钩。核对每本的书名、作者和页数，确认它不在已读记录里。"
@@ -143,6 +183,10 @@
     },
     {
       "id": "deliver",
+      "after": [
+        "write",
+        "next"
+      ],
       "do": {
         "en": "`kit.py page --in review.md --out reading-review.html` renders the review, with the next three books as a checklist. Send it with the month summed up in one line, `app.py log` it, and ask for a 1-5 rating of the picks.",
         "zh": "`kit.py page --in review.md --out reading-review.html` 出成页面，接下来的三本书做成勾选清单。发出时用一句话概括这个月，`app.py log` 记录，再请用户给这三本的推荐打 1 到 5 分。"

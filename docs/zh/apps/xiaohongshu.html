@@ -56,12 +56,12 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 </head>
 <body>
 <header>
-<a class="brand" href="../../">AnyApp to Personal Agents</a>
-<span class="nav"><a href="../../">全部 30 个 App</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/xiaohongshu.html">English</a></span>
+<a class="brand" href="../../zh/">AnyApp to Personal Agents</a>
+<span class="nav"><a href="../../zh/">全部 30 个 App</a><a href="../../zh/try.html">体验</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/xiaohongshu.html">English</a></span>
 </header>
 <main>
 <img class="app-icon" src="../../icons/xiaohongshu.svg" alt="" width="56" height="56">
-<h1>把小红书 (Xiaohongshu)变成 personal agent 自己跑的 Skill</h1>
+<h1>把小红书 (Xiaohongshu)变成你的 personal agent 的一个组件</h1>
 <p class="lead"><strong>用开源的 AnyApp to Personal Agents，agent 不去操作小红书，而是把它的用处重建出来：</strong> 为你的一个决定写一份只给你看的攻略：一组可以滑着看的卡片，有选哪些、标明查询日期的价格、一张清单和避雷项，全按你的预算、日期和口味来。</p>
 <p><span class="tag">向导循环</span><span class="tag">中国</span><span class="tag">cards</span></p>
 <img class="flow" src="../../flows/xiaohongshu.zh.svg" alt="小红书 的工作流图" width="1000">
@@ -72,7 +72,8 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <h2>具体分哪几步</h2>
 <ol class="steps">
 <li><strong>问清楚</strong> 用一句话复述这个决定，带上日期、人数和预算。只有缺的条件会改变推荐时才追问。然后用 <code>app.py plan --ask &quot;这个决定，一句话&quot;</code> 取任务单。<br><small class="mark"><strong>你来确认</strong>：预算、日期和必须要有的</small></li>
-<li><strong>查资料</strong> <small>(web)</small> 先找出比最终用得上的更多的选项。每个都看官方页面和两处独立评价，记下价格、营业时间、预约规则，以及是哪天查到的。<br><small>没有 <code>web</code>: 只用用户给的信息和已有知识来做，所有价格和营业时间都标成「未核实」，并列出出发前要自己确认的事项。</small></li>
+<li><strong>查资料</strong> <small>(web)</small> 先找出比最终用得上的更多的选项。每个都看官方页面和两处独立评价，记下价格、营业时间、预约规则，以及是哪天查到的。<br><small>没有 <code>web</code>: 只用用户给的信息和已有知识来做，所有价格和营业时间都标成「未核实」，并列出出发前要自己确认的事项。</small><br><small class="mark"><strong>重复，最多 3 轮</strong>：直到选项数是最终推荐的两倍</small></li>
+<li><strong>排序</strong> 把选项写进文件，运行 <code>app.py rank options.json</code>：超出限制的选项会被去掉并写明原因，其余的按用户的标准打分。</li>
 <li><strong>写稿</strong> 按这个顺序写卡片：封面用一句话说清整体安排；每个推荐一张，写明为什么适合这位用户，价格带上查询日期；一张避雷卡说明哪些别去、为什么；一张清单；一张费用合计。每张只讲一件事，不超过五行短句。费用卡这样做：把每个价格写进 <code>costs.json</code>（item、amount、qty、按人还是按整组算的 per、查询日期 seen、currency），用 <code>kit.py costs --in costs.json --people 人数 --budget 预算 --out cost.md</code> 算合计并写出卡片。</li>
 <li><strong>核对</strong> 确认每个推荐在用户的日期当天营业、价格在预算内，各站之间的时间排得开，费用卡的合计算得对：<code>kit.py costs</code> 要返回 ok，没有缺价格的项、没有混用币种、没有超预算；<code>undated</code> 里的价格要重新查，或者在卡片上注明没有查询日期。<br><small class="mark"><strong>退回「查资料」</strong>：店关了或价格过时</small></li>
 <li><strong>渲染</strong> <small>(image)</small> <code>kit.py cards --in guide.json --out guide --width 1080 --height 1440</code> 画出可以滑着看的卡片。另外用 <code>kit.py page</code> 出一页，放清单和来源链接。<br><small>没有 <code>image</code>: 用 <code>kit.py page</code> 把整份攻略做成一页，每张卡片对应一节。</small></li>

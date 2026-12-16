@@ -25,6 +25,23 @@
   },
   "verdict": "rebuild",
   "loop": "ledger",
+  "native": {
+    "name": {
+      "en": "Training load trend",
+      "zh": "训练负荷趋势"
+    },
+    "does": {
+      "en": "Keep tracks your weekly training load and nudges when it jumps or drops.",
+      "zh": "Keep 记录每周训练量，突然大涨或大跌时提醒你。"
+    },
+    "here": {
+      "en": "A week far outside your usual load is flagged before next week is planned.",
+      "zh": "和平时相差很大的一周会被标出来，再排下周。"
+    },
+    "settings": {
+      "z": 3.0
+    }
+  },
   "job": {
     "en": "Keep exercising week after week without having to work out what to do next.",
     "zh": "一周一周练下去，不用自己琢磨下一步该练什么。"
@@ -81,6 +98,13 @@
   "stages": [
     {
       "id": "capture",
+      "repeat": {
+        "until": {
+          "en": "Every session this week is logged",
+          "zh": "本周每次训练都记上了"
+        },
+        "max": 7
+      },
       "do": {
         "en": "When the person reports a session, record it as one entry with everything they measured: `app.py add --kind run --value 35 --unit min --also km=5.2 --note \"...\"`, with the kind they did. Then `app.py add --kind effort --value 6` for how hard it felt. If they mention pain, record it in the note and follow the pain rule in the checks.",
         "zh": "用户报告一次训练后，把这次量到的数字记成一条：`app.py add --kind run --value 35 --unit min --also km=5.2 --note \"...\"`，kind 写实际练的项目。再用 `app.py add --kind effort --value 6` 记下吃力程度。提到疼痛就写进 note，并按检查项里的疼痛规则处理。"
@@ -89,12 +113,18 @@
     },
     {
       "id": "review",
-      "back": {"to": "capture", "when": {"en": "Sessions are missing", "zh": "有训练没记上"}},
       "do": {
         "en": "`app.py plan` says whether the weekly review is due and which week it covers: the seven days ending on the review day, so a review run late still covers Monday to Sunday. Run `app.py review` then, or whenever the person asks for a review. It returns minutes and distance per kind, the change from the week before, mean effort and progress against goals.",
         "zh": "`app.py plan` 会说明周回顾是否到期、覆盖哪一周：到回顾日为止的七天，所以晚几天做，回顾的仍是周一到周日。到期时运行 `app.py review`，用户随时要回顾也可以直接运行。它返回每类训练的分钟数和距离、和上一周相比的变化、平均吃力程度以及目标完成情况。"
       },
-      "needs": []
+      "needs": [],
+      "back": {
+        "to": "capture",
+        "when": {
+          "en": "Sessions are missing",
+          "zh": "有训练没记上"
+        }
+      }
     },
     {
       "id": "write",
@@ -106,7 +136,16 @@
     },
     {
       "id": "guidance",
-      "gate": {"kind": "taste", "ask": {"en": "Approve next week's plan", "zh": "确认下周的训练计划"}},
+      "after": [
+        "review"
+      ],
+      "gate": {
+        "kind": "taste",
+        "ask": {
+          "en": "Approve next week's plan",
+          "zh": "确认下周的训练计划"
+        }
+      },
       "do": {
         "en": "Check the progression and any unfamiliar exercise against a published training reference, and name it in the plan.",
         "zh": "对照公开的训练参考资料核对进阶幅度和不熟悉的动作，并在计划里写明参考了什么。"
@@ -123,6 +162,10 @@
     },
     {
       "id": "render",
+      "after": [
+        "write",
+        "guidance"
+      ],
       "do": {
         "en": "`kit.py page --in week.md --out week.html` for the review and session cards, and `kit.py ics --in sessions.json --out next-week.ics` so the sessions land on the calendar on the days the person can train.",
         "zh": "`kit.py page --in week.md --out week.html` 出回顾和训练卡，`kit.py ics --in sessions.json --out next-week.ics` 把各次训练排进日历，日期用用户能练的那几天。"

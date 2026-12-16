@@ -57,11 +57,11 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <body>
 <header>
 <a class="brand" href="../">AnyApp to Personal Agents</a>
-<span class="nav"><a href="../">All 30 apps</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/xiaohongshu.html">简体中文</a></span>
+<span class="nav"><a href="../">All 30 apps</a><a href="../try.html">Try it</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/xiaohongshu.html">简体中文</a></span>
 </header>
 <main>
 <img class="app-icon" src="../icons/xiaohongshu.svg" alt="" width="56" height="56">
-<h1>Turn Xiaohongshu into a skill your personal agent runs</h1>
+<h1>Turn Xiaohongshu into a component of your personal agent</h1>
 <p class="lead"><strong>With the open-source AnyApp to Personal Agents skill, your agent does not operate Xiaohongshu. It rebuilds what the app is for:</strong> Writes a guide for one person and one decision: a set of swipeable cards with the picks, prices as seen and dated, a checklist and what to skip, all fitted to your budget, dates and taste.</p>
 <p><span class="tag">Guide loop</span><span class="tag">China</span><span class="tag">cards</span></p>
 <img class="flow" src="../flows/xiaohongshu.svg" alt="Workflow diagram for Xiaohongshu" width="1000">
@@ -72,7 +72,8 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <h2>What are the steps?</h2>
 <ol class="steps">
 <li><strong>Clarify</strong> Restate the decision in one sentence with dates, people and budget. Ask only for a missing constraint that would change the picks. Then take the brief from <code>app.py plan --ask &quot;THE DECISION IN ONE LINE&quot;</code>.<br><small class="mark"><strong>You confirm</strong>: Budget, dates and must-haves</small></li>
-<li><strong>Research</strong> <small>(web)</small> Collect more options than the guide will use. For each, read the official page and two independent opinions, and note the price, the opening hours, the booking rule and the date you saw them.<br><small>Without <code>web</code>: Build the guide from what the person supplies and what you know, mark every price and opening time as unchecked, and list what they should confirm before going.</small></li>
+<li><strong>Research</strong> <small>(web)</small> Collect more options than the guide will use. For each, read the official page and two independent opinions, and note the price, the opening hours, the booking rule and the date you saw them.<br><small>Without <code>web</code>: Build the guide from what the person supplies and what you know, mark every price and opening time as unchecked, and list what they should confirm before going.</small><br><small class="mark"><strong>Repeats, up to 3 rounds</strong>: until There are twice as many options as picks</small></li>
+<li><strong>Rank</strong> Put the options in a file and run <code>app.py rank options.json</code>: options that break a limit are left out with the reason, the rest are scored on the person&#x27;s criteria.</li>
 <li><strong>Write</strong> Write the cards in this order: a cover with the plan in one line, one card per pick with why it suits this person and the dated price, a card on what to skip and why, a checklist, a cost total. One idea per card, no more than five short lines. For the cost card, put every price in <code>costs.json</code> (item, amount, qty, per person or group, the day you saw it as <code>seen</code>, currency) and let <code>kit.py costs --in costs.json --people N --budget B --out cost.md</code> add it up and write the card.</li>
 <li><strong>Check</strong> Confirm every pick is open on the person&#x27;s dates and within budget, the times between stops are realistic, and the cost card adds up: <code>kit.py costs</code> must return ok, with no unpriced item, no mixed currencies and nothing over budget, and every price in <code>undated</code> is looked up again or marked as undated on its card.<br><small class="mark"><strong>Goes back to Research</strong>: A place is closed or a price is stale</small></li>
 <li><strong>Render</strong> <small>(image)</small> <code>kit.py cards --in guide.json --out guide --width 1080 --height 1440</code> draws the swipeable cards. Also make <code>kit.py page</code> with the checklist and source links.<br><small>Without <code>image</code>: Deliver the whole guide as one page with <code>kit.py page</code>, one section per card.</small></li>

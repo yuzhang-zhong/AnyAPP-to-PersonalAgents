@@ -56,12 +56,12 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 </head>
 <body>
 <header>
-<a class="brand" href="../../">AnyApp to Personal Agents</a>
-<span class="nav"><a href="../../">全部 30 个 App</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/youtube.html">English</a></span>
+<a class="brand" href="../../zh/">AnyApp to Personal Agents</a>
+<span class="nav"><a href="../../zh/">全部 30 个 App</a><a href="../../zh/try.html">体验</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/youtube.html">English</a></span>
 </header>
 <main>
 <img class="app-icon" src="../../icons/youtube.svg" alt="" width="56" height="56">
-<h1>把YouTube变成 personal agent 自己跑的 Skill</h1>
+<h1>把YouTube变成你的 personal agent 的一个组件</h1>
 <p class="lead"><strong>用开源的 AnyApp to Personal Agents，agent 不去操作YouTube，而是把它的用处重建出来：</strong> 把一个长视频变成一份观看计划：根据字幕文本挑出最值得看的 20 分钟，列成带时间戳的片段清单，配上笔记和五道小测题，做成一个页面，你回到 YouTube 只看这几段就行。</p>
 <p><span class="tag">工作室循环</span><span class="tag">美国</span><span class="tag">page</span></p>
 <img class="flow" src="../../flows/youtube.zh.svg" alt="YouTube 的工作流图" width="1000">
@@ -71,11 +71,12 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <p><strong>你说：</strong> 这个大会演讲有 2 小时 10 分钟，我只有 20 分钟。字幕文本在这里，我想看他们怎么把云服务账单降下来的那部分。</p><p><strong>你拿到：</strong> 一个 watch-plan.html：七个片段共 19 分 40 秒，比如 00:41:10 到 00:44:30「把批处理任务迁到竞价实例」；八条带时间戳的笔记；五道小测题，答案在卡片背面；最后一句话说明略过了哪三个话题。</p>
 <h2>具体分哪几步</h2>
 <ol class="steps">
-<li><strong>取数据</strong> <small>(web)</small> 用户给的是链接而不是字幕文本时，读取视频的标题、频道、时长和带时间戳的公开字幕，把字幕存成 <code>transcript.txt</code>。只读文字，绝不下载视频或音频。<br><small>没有 <code>web</code>: 请用户打开视频下方的转写文稿面板（Show transcript），连同时间戳一起复制，粘贴过来或者存成文件发来。</small></li>
+<li><strong>取数据</strong> <small>(web)</small> 用户给的是链接而不是字幕文本时，读取视频的标题、频道、时长和带时间戳的公开字幕，把字幕存成 <code>transcript.txt</code>。只读文字，绝不下载视频或音频。<br><small>没有 <code>web</code>: 请用户打开视频下方的转写文稿面板（Show transcript），连同时间戳一起复制，粘贴过来或者存成文件发来。</small><br><small class="mark"><strong>有时才做</strong>：用户发的是链接而不是逐字稿</small></li>
 <li><strong>收材料</strong> <small>(files)</small> 粘贴来的文字先存成 <code>transcript.txt</code>，再用 <code>app.py job new --input transcript.txt</code> 开一单并记下文件的校验值。确认时间戳一直标到视频结尾；完全没有时间戳的话，请用户换一份带时间戳的。</li>
 <li><strong>画地图</strong> 在话题转换的地方把字幕切成若干段，每段记下开始时间、结束时间和一句话的内容概括。再按用户想从视频里得到的东西，把每段标成核心、辅助或可跳过。<br><small class="mark"><strong>你来确认</strong>：哪些部分值得看</small></li>
 <li><strong>剪辑</strong> 按原来的先后顺序选段，直到总时长达到目标，误差不超过一分钟。每段写明开始时间、结束时间、时长和一句值得看的理由，最后用一句话交代没选进来的内容。</li>
 <li><strong>做笔记</strong> 用自己的话写六到十条笔记，每条标出对应的时间戳，原话最多引一个短句。再出五道只看选中片段就能答的小测题，每题附答案和时间戳。<br><small class="mark"><strong>退回「剪辑」</strong>：时间点和字幕对不上</small></li>
+<li><strong>出小测</strong> 就值得看的部分写五个问题，每题都能在某一段里找到答案，答案里写上时间点。</li>
 <li><strong>交付</strong> 把片段清单（每段写成 <code>12:30-15:10</code> 加上理由）、笔记和小测题（写成 <code>Q:</code>、<code>A:</code> 两行，页面上会变成翻面卡片，每个答案带时间戳）放进 <code>plan.md</code>。运行 <code>kit.py timecheck --transcript transcript.txt --plan plan.md --target 分钟数 --questions 题数</code>，把它列出的问题全部改掉，再运行 <code>kit.py page --in plan.md --out watch-plan.html</code>。然后 <code>app.py job done 单号 --output watch-plan.html</code>，用 <code>app.py log</code> 记录并带上 <code>--tag subject=...</code>，请用户打 1 到 5 分。</li>
 </ol>
 <h2>它只问一次的问题</h2><ul><li>看这个视频是想得到什么：主要观点、操作步骤，还是某个具体问题的答案？</li><li>打算花多少分钟看？默认 20 分钟。</li><li>这个话题你已经了解多少？了解的部分计划里可以跳过。</li></ul>

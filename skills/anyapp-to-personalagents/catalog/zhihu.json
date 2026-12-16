@@ -4,7 +4,11 @@
   "app": {
     "name": "Zhihu",
     "name_local": "知乎",
-    "aliases": ["zhi hu", "知乎App", "知乎问答"],
+    "aliases": [
+      "zhi hu",
+      "知乎App",
+      "知乎问答"
+    ],
     "region": "CN",
     "category": "questions and expert answers",
     "usage": {
@@ -20,6 +24,23 @@
   },
   "verdict": "rebuild",
   "loop": "guide",
+  "native": {
+    "name": {
+      "en": "Upvote ranking by credibility",
+      "zh": "按可信度的赞同排序"
+    },
+    "does": {
+      "en": "Zhihu ranks answers by upvotes, weighted by the answerers' standing on the topic.",
+      "zh": "知乎按赞同数给回答排序，并按回答者在这个话题上的分量加权。"
+    },
+    "here": {
+      "en": "Positions are ranked by evidence, not by votes, and the criteria you care about weigh more over time.",
+      "zh": "立场按证据排，不按票数；你在意的标准会慢慢占更大权重。"
+    },
+    "settings": {
+      "learn_rate": 0.1
+    }
+  },
   "job": {
     "en": "Understand a hard question by reading how informed people answer it and where they disagree.",
     "zh": "看懂行的人怎么回答、分歧在哪，把一个难问题想明白。"
@@ -29,24 +50,56 @@
     "zh": "就一个难问题开一场圆桌：摆出三四种有名有姓的立场，各自给出最硬的证据，画清分歧在哪、为什么分歧，再说明什么情况下答案会变"
   },
   "unit": {
-    "name": {"en": "roundtable answer", "zh": "一份圆桌回答"},
+    "name": {
+      "en": "roundtable answer",
+      "zh": "一份圆桌回答"
+    },
     "format": "page",
-    "size": {"default": 900, "min": 500, "max": 1500, "unit": "words"}
+    "size": {
+      "default": 900,
+      "min": 500,
+      "max": 1500,
+      "unit": "words"
+    }
   },
   "ask_once": [
-    {"en": "What is your background, so the answer starts at the right level?", "zh": "你是做什么的？这样回答可以从合适的深度讲起。"},
-    {"en": "Do you usually want a recommendation at the end, or only the map of positions?", "zh": "一般希望最后给出建议，还是只把各方立场摆清楚？"},
-    {"en": "Which kinds of sources do you trust most: papers, practitioners, official data?", "zh": "你最信哪类来源：论文、一线从业者，还是官方数据？"}
+    {
+      "en": "What is your background, so the answer starts at the right level?",
+      "zh": "你是做什么的？这样回答可以从合适的深度讲起。"
+    },
+    {
+      "en": "Do you usually want a recommendation at the end, or only the map of positions?",
+      "zh": "一般希望最后给出建议，还是只把各方立场摆清楚？"
+    },
+    {
+      "en": "Which kinds of sources do you trust most: papers, practitioners, official data?",
+      "zh": "你最信哪类来源：论文、一线从业者，还是官方数据？"
+    }
   ],
   "sources": [
-    {"en": "Primary evidence found by web search: studies, official statistics, original documents, practitioners writing under their own names.", "zh": "联网找到的一手证据：研究论文、官方统计、原始文件、实名从业者写的文章。"},
-    {"en": "The strongest published statement of each position, in the words of someone who holds it.", "zh": "每种立场最有分量的公开表述，出自真正持这个立场的人。"},
-    {"en": "The person's own situation, when the question is about a decision they face.", "zh": "如果问题关系到用户自己的决定，还要用上用户的具体情况。"}
+    {
+      "en": "Primary evidence found by web search: studies, official statistics, original documents, practitioners writing under their own names.",
+      "zh": "联网找到的一手证据：研究论文、官方统计、原始文件、实名从业者写的文章。"
+    },
+    {
+      "en": "The strongest published statement of each position, in the words of someone who holds it.",
+      "zh": "每种立场最有分量的公开表述，出自真正持这个立场的人。"
+    },
+    {
+      "en": "The person's own situation, when the question is about a decision they face.",
+      "zh": "如果问题关系到用户自己的决定，还要用上用户的具体情况。"
+    }
   ],
   "stages": [
     {
       "id": "clarify",
-      "gate": {"kind": "taste", "ask": {"en": "Is this the question you mean?", "zh": "你要问的是这个问题吗？"}},
+      "gate": {
+        "kind": "taste",
+        "ask": {
+          "en": "Is this the question you mean?",
+          "zh": "你要问的是这个问题吗？"
+        }
+      },
       "do": {
         "en": "Restate the question in one sentence and name what kind it is: a matter of fact, a forecast, or a choice of values. Ask only for a detail that would change which positions matter. Then take the brief from `app.py plan --ask \"THE QUESTION\"`.",
         "zh": "用一句话复述问题，并指出它属于哪一类：事实问题、预测问题，还是价值取舍。只有某个细节会改变该请哪些立场上桌时才追问。然后用 `app.py plan --ask \"问题原话\"` 取任务单。"
@@ -59,7 +112,9 @@
         "en": "Find three or four positions that informed people actually hold, including the one you find least convincing. For each, note who holds it, its best evidence and its weakest point, with sources. Keep them in `roundtable.json`: `question`, `kind` (fact, forecast or values), and for each position `name`, `holders`, `claim`, `evidence` (each with `text` and a `source` with `title`, `url` and `opened: true` once you have read it) and `weakest`.",
         "zh": "找出懂行的人确实持有的三四种立场，包括你自己最不认同的那种。每种记下谁在主张、最硬的证据、最弱的一环，并注明来源。都写进 `roundtable.json`：`question`、`kind`（fact、forecast 或 values，也可写事实、预测、价值），每种立场写 `name`、`holders`、`claim`、`evidence`（每条有 `text` 和 `source`，`source` 里写 `title`、`url`，真正读过的加 `opened: true`）和 `weakest`。"
       },
-      "needs": ["web"],
+      "needs": [
+        "web"
+      ],
       "fallback": {
         "web": {
           "en": "Lay out the positions from what you know, name them by school of thought instead of by person, and open by saying no sources were checked for this answer.",
@@ -68,7 +123,30 @@
       }
     },
     {
+      "id": "steelman",
+      "after": [
+        "clarify"
+      ],
+      "do": {
+        "en": "Take the position you find least convincing and find its strongest case: the best source its holders cite and the fact that would change your mind.",
+        "zh": "拿你觉得最站不住的那个立场，找它最有力的论证：持这个立场的人引用的最好来源，以及能让你改变看法的那个事实。"
+      },
+      "needs": [
+        "web"
+      ],
+      "fallback": {
+        "web": {
+          "en": "Work from what the person gave you and say in the delivery that nothing was checked online.",
+          "zh": "只用用户给的材料来做，并在交付时说明这次没有联网核对。"
+        }
+      }
+    },
+    {
       "id": "write",
+      "after": [
+        "research",
+        "steelman"
+      ],
       "do": {
         "en": "Write the answer: the short version in three sentences, then each position stated as its holders would state it, then the disagreement map that says whether each dispute is about facts, forecasts or values, then what evidence would change the answer. Add a recommendation only if the person asked for one. Put the short version in `short`, each dispute in `disputes` (`about`, `between` with two or more position names, `kind`), the evidence that would change the answer in `would_change`, any recommendation in `recommendation` and your own view, if any, in `own_view`. Then run `kit.py roundtable --in roundtable.json --out answer.md`, adding `--recommend` when they asked for one, `--no-web` when nothing could be checked, and `--min-words`/`--max-words` from the brief.",
         "zh": "写出回答：先用三句话给短版本；再逐一陈述各方立场，要写得让持这个立场的人自己也认可；然后是分歧图，说明每处争议争的是事实、预测还是价值；最后写什么证据出现会改变答案。用户要建议时才加建议。短版本写进 `short`，每处分歧写进 `disputes`（`about`、`between` 里写两种以上立场的名字、`kind`），会改变答案的证据写进 `would_change`，建议写进 `recommendation`，你自己的看法写进 `own_view`。然后运行 `kit.py roundtable --in roundtable.json --out answer.md`，用户要建议时加 `--recommend`，没法联网查证时加 `--no-web`，任务单给了字数就加 `--min-words`、`--max-words`。"
@@ -77,12 +155,27 @@
     },
     {
       "id": "check",
-      "back": {"to": "research", "when": {"en": "A position has no source", "zh": "有立场没有出处"}},
       "do": {
         "en": "Test each position: would someone who holds it accept this wording? Remove any source you did not open, and any sentence that settles a value dispute by assertion. `kit.py roundtable` lists as problems fewer than three or more than four positions, a position with no holder, claim, evidence, opened source or weakest point, a source marked unopened, a dispute with no kind or naming an unknown position, an empty `would_change`, a short version over three sentences, and a recommendation nobody asked for. Under `review` it lists positions much thinner than the fullest one and words such as obviously that settle a point by assertion; fix each and run it again.",
         "zh": "逐个立场检验：持这个立场的人会接受这样的表述吗？没有真正打开过的来源删掉，靠断言了结价值分歧的句子也删掉。`kit.py roundtable` 会把这些列为问题：立场少于三种或多于四种，某种立场缺主张者、主张、证据、打开过的来源或最弱一环，来源标着没打开，分歧没标类型或写了不存在的立场，`would_change` 为空，短版本超过三句，用户没要却写了建议。`review` 里还会列出篇幅远少于最详细那种的立场，以及「显然」「毫无疑问」这类靠断言了结争论的字眼。逐条改好再跑一遍。"
       },
-      "needs": []
+      "needs": [],
+      "back": [
+        {
+          "to": "research",
+          "when": {
+            "en": "A position has no source",
+            "zh": "有立场没有来源"
+          }
+        },
+        {
+          "to": "clarify",
+          "when": {
+            "en": "It is really two questions",
+            "zh": "其实是两个问题"
+          }
+        }
+      ]
     },
     {
       "id": "deliver",
@@ -93,29 +186,70 @@
       "needs": []
     }
   ],
-  "caps": {"required": ["write"], "preferred": ["web"]},
-  "state": {
-    "profile": {"recommend": true},
-    "arms": ["domain"]
+  "caps": {
+    "required": [
+      "write"
+    ],
+    "preferred": [
+      "web"
+    ]
   },
-  "rhythm": {"trigger": "on-demand", "default": {"en": "when a question comes up", "zh": "有问题想弄明白的时候"}},
+  "state": {
+    "profile": {
+      "recommend": true
+    },
+    "arms": [
+      "domain"
+    ]
+  },
+  "rhythm": {
+    "trigger": "on-demand",
+    "default": {
+      "en": "when a question comes up",
+      "zh": "有问题想弄明白的时候"
+    }
+  },
   "feedback": {
     "signal": {
       "en": "A 1-5 rating per answer, plus words such as too long, too basic, or just tell me what you would do.",
       "zh": "每份回答 1 到 5 分，加上「太长」「太基础」「直接说你会怎么选」这类一句话。"
     },
     "tunes": [
-      {"en": "answer length", "zh": "回答多长"},
-      {"en": "starting level", "zh": "从多深讲起"},
-      {"en": "whether a recommendation is included", "zh": "要不要给建议"},
-      {"en": "which kinds of sources lead", "zh": "优先用哪类来源"}
+      {
+        "en": "answer length",
+        "zh": "回答多长"
+      },
+      {
+        "en": "starting level",
+        "zh": "从多深讲起"
+      },
+      {
+        "en": "whether a recommendation is included",
+        "zh": "要不要给建议"
+      },
+      {
+        "en": "which kinds of sources lead",
+        "zh": "优先用哪类来源"
+      }
     ]
   },
   "checks": [
-    {"en": "At least three positions are presented, each with a named holder or school and at least one source that was opened.", "zh": "至少摆出三种立场，每种都有具体的主张者或学派，并且至少有一个真正打开看过的来源。"},
-    {"en": "Each disagreement is labelled as being about facts, forecasts or values.", "zh": "每处分歧都标明争的是事实、预测还是价值。"},
-    {"en": "The answer states what evidence would change it.", "zh": "回答里写了出现什么证据会改变结论。"},
-    {"en": "The agent's own view, if given, is marked as its own and kept apart from the positions.", "zh": "智能体自己的看法如果写了，要标明是自己的，并且和各方立场分开。"}
+    {
+      "en": "At least three positions are presented, each with a named holder or school and at least one source that was opened.",
+      "zh": "至少摆出三种立场，每种都有具体的主张者或学派，并且至少有一个真正打开看过的来源。"
+    },
+    {
+      "en": "Each disagreement is labelled as being about facts, forecasts or values.",
+      "zh": "每处分歧都标明争的是事实、预测还是价值。"
+    },
+    {
+      "en": "The answer states what evidence would change it.",
+      "zh": "回答里写了出现什么证据会改变结论。"
+    },
+    {
+      "en": "The agent's own view, if given, is marked as its own and kept apart from the positions.",
+      "zh": "智能体自己的看法如果写了，要标明是自己的，并且和各方立场分开。"
+    }
   ],
   "stays_in_app": {
     "en": "Real people answering from experience, the comment threads under their answers, following authors, and asking the crowd. The agent never invents a personal experience or answers as if it were a named person.",

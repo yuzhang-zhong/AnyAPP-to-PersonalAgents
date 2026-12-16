@@ -4,7 +4,13 @@
   "app": {
     "name": "Kindle",
     "name_local": null,
-    "aliases": ["Amazon Kindle", "Kindle app", "亚马逊 Kindle", "Kindle 阅读器", "Kindle 电子书"],
+    "aliases": [
+      "Amazon Kindle",
+      "Kindle app",
+      "亚马逊 Kindle",
+      "Kindle 阅读器",
+      "Kindle 电子书"
+    ],
     "region": "US",
     "category": "reading and highlights",
     "usage": {
@@ -20,6 +26,23 @@
   },
   "verdict": "companion",
   "loop": "coach",
+  "native": {
+    "name": {
+      "en": "Popular highlights",
+      "zh": "热门划线"
+    },
+    "does": {
+      "en": "Kindle marks the passages many readers highlight and resurfaces your own highlights in Daily Review.",
+      "zh": "Kindle 标出很多人划过的段落，并在每日回顾里把你自己的划线翻出来。"
+    },
+    "here": {
+      "en": "Your own highlights become questions, and an idea comes back before you would forget it.",
+      "zh": "你自己的划线变成问题，一个观点在你忘掉之前回来。"
+    },
+    "settings": {
+      "target_recall": 0.8
+    }
+  },
   "job": {
     "en": "Still have the ideas you highlighted a year after you closed the book.",
     "zh": "书合上一年以后，当时划过线的想法还记得。"
@@ -29,19 +52,45 @@
     "zh": "把你的 Kindle 划线变成读书笔记和复习习惯：把每本书的划线按主题归好、写成笔记，值得记住的想法各做一张卡片，再按间隔重复让它们回到你面前"
   },
   "unit": {
-    "name": {"en": "review session", "zh": "一次复习"},
+    "name": {
+      "en": "review session",
+      "zh": "一次复习"
+    },
     "format": "cards",
-    "size": {"default": 10, "min": 5, "max": 30, "unit": "cards"}
+    "size": {
+      "default": 10,
+      "min": 5,
+      "max": 30,
+      "unit": "cards"
+    }
   },
   "ask_once": [
-    {"en": "Where is your highlights file: My Clippings.txt from the e-reader, or an export you saved or can paste?", "zh": "划线文件在哪里：阅读器里的 My Clippings.txt，还是你另外导出保存、可以粘贴过来的内容？"},
-    {"en": "Which book first, and what do you want to keep from it?", "zh": "先整理哪一本？想从里面留下什么？"},
-    {"en": "How many new cards a day, and at what time do you review?", "zh": "每天学几张新卡，什么时候复习？"}
+    {
+      "en": "Where is your highlights file: My Clippings.txt from the e-reader, or an export you saved or can paste?",
+      "zh": "划线文件在哪里：阅读器里的 My Clippings.txt，还是你另外导出保存、可以粘贴过来的内容？"
+    },
+    {
+      "en": "Which book first, and what do you want to keep from it?",
+      "zh": "先整理哪一本？想从里面留下什么？"
+    },
+    {
+      "en": "How many new cards a day, and at what time do you review?",
+      "zh": "每天学几张新卡，什么时候复习？"
+    }
   ],
   "sources": [
-    {"en": "The person's own highlights and notes: `My Clippings.txt` or a pasted export, each entry with its book, location and date.", "zh": "用户自己的划线和批注：`My Clippings.txt` 或粘贴来的导出内容，每条都带书名、位置和日期。"},
-    {"en": "The notes the person typed next to a highlight, taken as the best sign of what matters to them.", "zh": "用户在划线旁边写下的批注，这是判断用户看重什么的最好依据。"},
-    {"en": "The cards already in the deck and how each was graded.", "zh": "卡组里已有的卡片，以及每张卡之前的掌握情况。"}
+    {
+      "en": "The person's own highlights and notes: `My Clippings.txt` or a pasted export, each entry with its book, location and date.",
+      "zh": "用户自己的划线和批注：`My Clippings.txt` 或粘贴来的导出内容，每条都带书名、位置和日期。"
+    },
+    {
+      "en": "The notes the person typed next to a highlight, taken as the best sign of what matters to them.",
+      "zh": "用户在划线旁边写下的批注，这是判断用户看重什么的最好依据。"
+    },
+    {
+      "en": "The cards already in the deck and how each was graded.",
+      "zh": "卡组里已有的卡片，以及每张卡之前的掌握情况。"
+    }
   ],
   "stages": [
     {
@@ -50,11 +99,19 @@
         "en": "Read `My Clippings.txt` or the saved export and split it into entries: book, author, location, date, text, and whether it is a highlight or the person's own note. Drop exact duplicates and the shorter of two overlapping highlights, and say how many entries each book has.",
         "zh": "读 `My Clippings.txt` 或保存下来的导出文件，拆成一条条记录：书名、作者、位置、日期、内容，以及它是划线还是用户自己的批注。去掉完全重复的记录，两条划线有重叠时留长的那条，然后报告每本书各有多少条。"
       },
-      "needs": ["files"]
+      "needs": [
+        "files"
+      ]
     },
     {
       "id": "notes",
-      "gate": {"kind": "taste", "ask": {"en": "Which highlights become cards?", "zh": "哪些划线做成卡片？"}},
+      "gate": {
+        "kind": "taste",
+        "ask": {
+          "en": "Which highlights become cards?",
+          "zh": "哪些划线做成卡片？"
+        }
+      },
       "do": {
         "en": "For the chosen book, group the highlights into three to six themes and write the notes: each theme in one sentence of your own, then the highlights that carry it with their locations and any note the person wrote. `kit.py page --in notes.md --out notes.html` renders them.",
         "zh": "针对选定的那本书，把划线归成三到六个主题并写成笔记：每个主题先用自己的话写一句，再列出支撑它的划线、位置和用户写过的批注。用 `kit.py page --in notes.md --out notes.html` 出成页面。"
@@ -62,7 +119,18 @@
       "needs": []
     },
     {
+      "id": "digest",
+      "do": {
+        "en": "`kit.py page --in notes.md --out book.html` turns the themes into a one-page book note the person can keep, with each highlight's location.",
+        "zh": "`kit.py page --in notes.md --out book.html` 把主题整理成一页能保存的读书笔记，每条划线都带位置。"
+      },
+      "needs": []
+    },
+    {
       "id": "cards",
+      "after": [
+        "notes"
+      ],
       "do": {
         "en": "Pick the ideas worth keeping, at most `cards_per_book` from the profile, and write each as a question on the front and a two-sentence answer in your own words on the back, ending with the location and tagged with the book. Save them as `cards.tsv` (front, back, tag), run `app.py card import cards.tsv --max-words 40`, and fix any card it lists as a repeat, missing a side or too long, and `kit.py deck --in cards.tsv --out deck` if the person wants them in Anki.",
         "zh": "挑出值得记住的想法，数量不超过设置里的 `cards_per_book`。每个写成一张卡：正面是问题，背面用自己的话写两句答案并注明位置，标签写书名。存成 `cards.tsv`（正面、背面、标签三列），运行 `app.py card import cards.tsv --max-words 40`，它列出的重复卡、缺一面的行和太长的卡要改好；用户想放进 Anki 的话，再运行 `kit.py deck --in cards.tsv --out deck`。"
@@ -79,15 +147,25 @@
     },
     {
       "id": "session",
-      "back": {"to": "cards", "when": {"en": "A card is ambiguous", "zh": "卡片有歧义"}},
       "do": {
         "en": "Ask one card at a time and wait for the answer in the person's own words. Show the back, say in one line what was missing, then `app.py grade CARD again|hard|good|easy`.",
         "zh": "一次只问一张卡，等用户用自己的话回答。亮出背面，用一句话指出漏了什么，然后 `app.py grade 卡片 again|hard|good|easy` 记录。"
       },
-      "needs": []
+      "needs": [],
+      "back": {
+        "to": "cards",
+        "when": {
+          "en": "A card is ambiguous",
+          "zh": "卡片有歧义"
+        }
+      }
     },
     {
       "id": "wrap",
+      "after": [
+        "session",
+        "digest"
+      ],
       "do": {
         "en": "Say how many cards were reviewed, which ideas slipped and how many are due tomorrow, then `app.py log` the session. When highlights from a new book arrive, start again from intake for that book.",
         "zh": "说一下今天复习了几张、哪些想法没记住、明天有几张到期，再用 `app.py log` 记录这次复习。有新书的划线进来时，从读取文件那一步开始再走一遍。"
@@ -95,29 +173,71 @@
       "needs": []
     }
   ],
-  "caps": {"required": ["write", "files"], "preferred": []},
-  "state": {
-    "profile": {"new_per_day": 5, "rhythm": "daily 21:00", "cards_per_book": 12},
-    "arms": ["book"]
+  "caps": {
+    "required": [
+      "write",
+      "files"
+    ],
+    "preferred": []
   },
-  "rhythm": {"trigger": "schedule", "default": {"en": "daily 21:00", "zh": "每天 21:00"}},
+  "state": {
+    "profile": {
+      "new_per_day": 5,
+      "rhythm": "daily 21:00",
+      "cards_per_book": 12
+    },
+    "arms": [
+      "book"
+    ]
+  },
+  "rhythm": {
+    "trigger": "schedule",
+    "default": {
+      "en": "daily 21:00",
+      "zh": "每天 21:00"
+    }
+  },
   "feedback": {
     "signal": {
       "en": "Each card is graded again, hard, good or easy, and the person can say a card is not worth keeping or an idea is missing.",
       "zh": "每张卡记为 again、hard、good 或 easy；用户也可以直接说哪张卡不值得留，或者漏了哪个想法。"
     },
     "tunes": [
-      {"en": "when each card returns", "zh": "每张卡片什么时候再出现"},
-      {"en": "how many new cards a day", "zh": "每天学几张新卡"},
-      {"en": "how many cards a book gets", "zh": "一本书做几张卡"},
-      {"en": "which kinds of ideas become cards", "zh": "哪类想法会做成卡片"}
+      {
+        "en": "when each card returns",
+        "zh": "每张卡片什么时候再出现"
+      },
+      {
+        "en": "how many new cards a day",
+        "zh": "每天学几张新卡"
+      },
+      {
+        "en": "how many cards a book gets",
+        "zh": "一本书做几张卡"
+      },
+      {
+        "en": "which kinds of ideas become cards",
+        "zh": "哪类想法会做成卡片"
+      }
     ]
   },
   "checks": [
-    {"en": "Every card and every line of the notes traces to a highlight or note in the file, with its location.", "zh": "每张卡片、笔记里的每一条都能对上文件里的某条划线或批注，并标了位置。"},
-    {"en": "The number of entries used for the book equals the number in the file minus the duplicates reported.", "zh": "这本书用到的记录数等于文件里的条数减去报告过的重复条数。"},
-    {"en": "Card answers are in your own words, and nothing in the notes comes from parts of the book the person did not highlight.", "zh": "卡片答案是用自己的话写的；笔记里没有来自用户未划线部分的内容。"},
-    {"en": "Every card shown in a session was graded.", "zh": "这次复习里出现的每张卡都记了结果。"}
+    {
+      "en": "Every card and every line of the notes traces to a highlight or note in the file, with its location.",
+      "zh": "每张卡片、笔记里的每一条都能对上文件里的某条划线或批注，并标了位置。"
+    },
+    {
+      "en": "The number of entries used for the book equals the number in the file minus the duplicates reported.",
+      "zh": "这本书用到的记录数等于文件里的条数减去报告过的重复条数。"
+    },
+    {
+      "en": "Card answers are in your own words, and nothing in the notes comes from parts of the book the person did not highlight.",
+      "zh": "卡片答案是用自己的话写的；笔记里没有来自用户未划线部分的内容。"
+    },
+    {
+      "en": "Every card shown in a session was graded.",
+      "zh": "这次复习里出现的每张卡都记了结果。"
+    }
   ],
   "stays_in_app": {
     "en": "Buying and reading the books, syncing across devices and making the highlights. The agent reads only the highlights file you hand over; it does not sign in to your Amazon account or open the books themselves.",

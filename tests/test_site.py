@@ -25,14 +25,17 @@ class SiteTests(unittest.TestCase):
         for app in IDS:
             stages = json.loads((CATALOG / (app + ".json")).read_text(encoding="utf-8"))["stages"]
             gates = sum(1 for s in stages if s.get("gate"))
-            backs = sum(1 for s in stages if s.get("back"))
+            backs = sum(len(s["back"]) if isinstance(s.get("back"), list) else (1 if s.get("back") else 0) for s in stages)
             self.assertGreaterEqual(gates, 1, app)
             self.assertGreaterEqual(backs, 1, app)
             text = (DOCS / "flows" / (app + ".svg")).read_text(encoding="utf-8")
             xml.dom.minidom.parseString(text.encode("utf-8"))
             xml.dom.minidom.parse(str(DOCS / "flows" / (app + ".zh.svg")))
-            # a dot per stage, an inner dot per gate ring, the person, and the legend's ring
-            self.assertEqual(text.count("<circle"), len(stages) + gates + 1 + 2, app)
+            # a dot per stage, an inner dot per gate ring, the person, the legend's ring, and the legend's
+            # hollow dot when some stage runs only sometimes
+            sometimes = 1 if any(s.get("when") for s in stages) else 0
+            in_icon = (DOCS / "icons" / (app + ".svg")).read_text(encoding="utf-8").count("<circle")
+            self.assertEqual(text.count("<circle") - in_icon, len(stages) + gates + 1 + 2 + sometimes, app)
             # one dashed arc per back edge, plus the legend's sample
             self.assertEqual(text.count(dash), backs + 1, app)
             self.assertIn(">ENGINE<", text, app)
@@ -40,7 +43,7 @@ class SiteTests(unittest.TestCase):
                 ctext = (DOCS / "cards" / card).read_text(encoding="utf-8")
                 xml.dom.minidom.parseString(ctext.encode("utf-8"))
                 # a dot per stage, an inner dot per gate, and the ring beside the confirmation line
-                self.assertEqual(ctext.count("<circle"), len(stages) + gates + 2, card)
+                self.assertEqual(ctext.count("<circle") - in_icon, len(stages) + gates + 2, card)
                 self.assertEqual(ctext.count(dash), backs, card)
 
     def test_every_app_has_an_icon(self):
@@ -64,7 +67,11 @@ class SiteTests(unittest.TestCase):
         self.assertTrue(text.startswith("# AnyAPP-to-PersonalAgents\n\n> "))
         links = re.findall(r"\]\((https://[^)\s]+)\)", text)
         prefix = "https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/main/"
+        site = "https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/"
         for link in links:
+            if link.startswith(site):
+                self.assertTrue((DOCS / link[len(site):]).is_file(), link)
+                continue
             self.assertTrue(link.startswith(prefix), link)
             self.assertTrue((ROOT / link[len(prefix):]).is_file(), link)
         for app in IDS:

@@ -1,12 +1,12 @@
 <img src="../icons/ximalaya.svg" alt="" width="56" height="56">
 
-# 把喜马拉雅 (Ximalaya)变成 personal agent 自己跑的 Skill
+# 把喜马拉雅 (Ximalaya)变成你的 personal agent 的一个组件
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作喜马拉雅，而是把它的用处重建出来：** 为你一个人开一个播客电台：每天早上就你关注的领域查资料、写稿、配音，出成连续的系列，一集接着一集往深里讲。
 
 [English](ximalaya.md) · [全部 30 条工作流](../../README.zh-CN.md#每个-app-变成的工作流长什么样) · 循环： `feed` · 蓝图： `catalog/ximalaya.json`
 
-![喜马拉雅 的工作流：规划 → 查资料 → 写稿 → 核对 → 配音 → 交付](../flows/ximalaya.zh.svg)
+![喜马拉雅 的工作流：规划 → 查资料 → 写稿 → 核对 → 做笔记 → 配音 → 交付](../flows/ximalaya.zh.svg)
 
 ## 它替你做的是哪件事
 
@@ -26,9 +26,11 @@
 3. **写稿** 写给耳朵听的稿子：句子短，一次只讲一件事，每两分钟一个具体例子，结尾回顾并预告下一集。按每分钟约 260 个汉字或 150 个英文词估算长度。
 4. **核对** 对着资料笔记读一遍稿子。没有出处的说法、离了屏幕就听不懂的句子、前几集已经讲过的内容，都删掉。
    - **退回「查资料」**：有说法没有出处
-5. **配音** (`tts`) `kit.py tts --in script.md --out episode.mp3` 配音，每一行都会原样读出来。两个人对谈时，每一行都用 `A:` 或 `B:` 开头。单独一行的 `[pause 2]` 表示停顿。再用 `kit.py page --audio episode.mp3` 出带来源的节目笔记（音频和页面放在同一个文件夹），等这个文件夹有了网址，再用 `kit.py feed --base-url ...` 出订阅源，播客 App 就能订阅。
+   - **退回「写稿」**：有一句离了屏幕听不懂
+5. **做笔记** `kit.py page --in notes.md --out notes.html --audio episode.mp3` 做节目笔记：这一集的承诺、带链接的来源、最该记住的一个观点。音频和页面放在同一个文件夹。
+6. **配音** (`tts`) `kit.py tts --in script.md --out episode.mp3` 配音，每一行都会原样读出来。两个人对谈时，每一行都用 `A:` 或 `B:` 开头。单独一行的 `[pause 2]` 表示停顿。再用 `kit.py page --audio episode.mp3` 出带来源的节目笔记（音频和页面放在同一个文件夹），等这个文件夹有了网址，再用 `kit.py feed --base-url ...` 出订阅源，播客 App 就能订阅。
    - 没有 `tts`： 把稿子做成可朗读的页面（`kit.py page`）交付，并说明这台机器没有装语音引擎；`pip install edge-tts` 可以装一个。
-6. **交付** 发出音频、标题、一句话说明今天为什么是这一集，附上节目笔记。用 `app.py log` 记录，然后请用户打 1 到 5 分，顺便说一句长短或深浅合不合适。
+7. **交付** 发出音频、标题、一句话说明今天为什么是这一集，附上节目笔记。用 `app.py log` 记录，然后请用户打 1 到 5 分，顺便说一句长短或深浅合不合适。
 
 ## 它只问一次的问题
 

@@ -993,7 +993,7 @@ class Engine(Base):
         second = self.app("back", "script", "research", "--reason", "quote not traced")
         self.assertEqual(second["lesson"]["to"], "research")
         self.assertTrue(self.app("plan")["lessons"])
-        self.assertIn("earlier", self.fails(APP, "back", "research", "script", "--reason", "x")["error"])
+        self.assertIn("leads to", self.fails(APP, "back", "research", "script", "--reason", "x")["error"])
 
     def runs(self, start, n):
         day = date.fromisoformat(start)

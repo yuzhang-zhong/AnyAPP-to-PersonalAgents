@@ -57,11 +57,11 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <body>
 <header>
 <a class="brand" href="../">AnyApp to Personal Agents</a>
-<span class="nav"><a href="../">All 30 apps</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/nike-run-club.html">简体中文</a></span>
+<span class="nav"><a href="../">All 30 apps</a><a href="../try.html">Try it</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/nike-run-club.html">简体中文</a></span>
 </header>
 <main>
 <img class="app-icon" src="../icons/nike-run-club.svg" alt="" width="56" height="56">
-<h1>Turn Nike Run Club into a skill your personal agent runs</h1>
+<h1>Turn Nike Run Club into a component of your personal agent</h1>
 <p class="lead"><strong>With the open-source AnyApp to Personal Agents skill, your agent does not operate Nike Run Club. It rebuilds what the app is for:</strong> Makes a guided run for your ears: an audio session for each planned run, with a warm-up, intervals called out by the clock and encouragement in the tone you like, built from the runs you report and adjusted every week.</p>
 <p><span class="tag">Feed loop</span><span class="tag">United States</span><span class="tag">audio</span></p>
 <img class="flow" src="../flows/nike-run-club.svg" alt="Workflow diagram for Nike Run Club" width="1000">
@@ -72,6 +72,7 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <h2>What are the steps?</h2>
 <ol class="steps">
 <li><strong>Plan</strong> Take the length and difficulty from the brief in <code>app.py plan</code>, and choose the kind of run from the weekly pattern in the profile: easy, intervals or long. Keep this week&#x27;s total within 10 percent above last week&#x27;s reported minutes, and hold or cut it if effort was above 8 or runs were missed. To check, write this week&#x27;s runs so far and today&#x27;s into <code>week.json</code> (title, start, minutes) and run <code>app.py progress week.json --last MIN --effort N --missed N --dry-run</code> with last week&#x27;s minutes, mean effort and missed runs from the person&#x27;s reports; if ok is false, make today&#x27;s run shorter or easier.<br><small class="mark"><strong>You confirm</strong>: Today&#x27;s run: distance and effort</small></li>
+<li><strong>Easy</strong> Swap today&#x27;s session for an easy run of the same length or less: conversational pace, no intervals, and say why in one line.<br><small class="mark"><strong>Only when</strong>: The last two runs were rated hard</small></li>
 <li><strong>Guidance</strong> <small>(web)</small> Check the session&#x27;s structure and the week&#x27;s progression against a published running reference, and name it in the cue sheet.<br><small>Without <code>web</code>: Keep to easy running, walk breaks and simple intervals under the 10 percent rule, and say the session was not checked against a reference.</small></li>
 <li><strong>Script</strong> Write the cue sheet with a clock time on every line: warm-up, the start and end of each interval, the halfway mark, cool-down, and short encouragement in the person&#x27;s tone in between. Open with one line saying this is not medical advice and that pain, dizziness or chest discomfort means stop.</li>
 <li><strong>Voice</strong> <small>(tts, ffmpeg)</small> Write the cues into one file, <code>cues.md</code>, with a line such as <code>[at 05:00]</code> before each cue; <code>kit.py tts --in cues.md --out run.mp3</code> then speaks every cue at its clock time and fills the rest with silence, so <code>run.mp3</code> lasts the whole run. If the result carries a warning that a cue starts late, shorten the cue before it.<br><small>Without <code>tts</code>: Deliver the cue sheet as a page (<code>kit.py page --in cues.md --out run.html</code>) to follow with a watch, and say that no voice engine is installed. Without <code>ffmpeg</code>: Voice the whole cue sheet as one short briefing with <code>kit.py tts --in cues.md --out briefing.mp3</code> to hear before the run, and rely on the cue sheet page for the timing.</small></li>

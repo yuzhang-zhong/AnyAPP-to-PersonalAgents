@@ -1,12 +1,12 @@
 <img src="../icons/bilibili.svg" alt="" width="56" height="56">
 
-# 把哔哩哔哩 (Bilibili)变成 personal agent 自己跑的 Skill
+# 把哔哩哔哩 (Bilibili)变成你的 personal agent 的一个组件
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作哔哩哔哩，而是把它的用处重建出来：** 只为你一个人做讲解视频课：每节课写稿、画卡片、配音、合成一条短视频，从你已经会的地方讲起，连成一个系列。
 
 [English](bilibili.md) · [全部 30 条工作流](../../README.zh-CN.md#每个-app-变成的工作流长什么样) · 循环： `feed` · 蓝图： `catalog/bilibili.json`
 
-![哔哩哔哩 的工作流：规划 → 查资料 → 写脚本 → 核对 → 渲染 → 交付](../flows/bilibili.zh.svg)
+![哔哩哔哩 的工作流：规划 → 查资料 → 写脚本 → 核对 → 出画面 → 配音 → 剪辑 → 交付](../flows/bilibili.zh.svg)
 
 ## 它替你做的是哪件事
 
@@ -26,11 +26,14 @@
 3. **写脚本** 把这节课写成 6 到 12 张卡片。每张有几个字的标题、屏幕上最多三行短句，以及对应的旁白，每张约 20 秒。用一个问题开头，结尾回顾并留一道练习。
 4. **核对** 把卡片和旁白对着资料笔记读一遍。没有出处的事实、五秒内读不完的卡片、跳过了系列里还没讲的前置内容的地方，都改掉。
    - **退回「查资料」**：有说法没有出处
-5. **渲染** (`image`, `tts`, `ffmpeg`) `kit.py cards --in cards.json --out frames` 画卡片，`kit.py tts --in narration.md --out voice.mp3` 配音，`kit.py video --images frames/*.png --audio voice.mp3 --out lesson.mp4` 合成视频。
+5. **出画面** (`image`) `kit.py cards --in cards.json --out frames` 画卡片。
    - 没有 `image`： 不做视频。用 `kit.py page` 把这节课做成一页，每张卡片一节；有语音引擎的话把音频附上。
-   - 没有 `tts`： 做成无声视频，把旁白作为字幕写在每张卡片上；连 ffmpeg 也没有就出页面。
-   - 没有 `ffmpeg`： 用 `kit.py page --audio` 把卡片图片和音频放在一页里交付，并说明要有 ffmpeg 才能合成视频文件。
-6. **交付** 发出视频，带上标题、这是系列的第几节和那道练习。`app.py log` 记录时带上 `--tag series=...`，再请用户打 1 到 5 分，问一句节奏合不合适。
+6. **配音** (`tts`) `kit.py tts --in narration.md --out voice.mp3` 录旁白，一张卡片的台词一段。
+   - 没有 `tts`： 做成无声视频，把旁白作为字幕写在每张卡片上。
+7. **剪辑** (`ffmpeg`) `kit.py video --images frames/*.png --audio voice.mp3 --out lesson.mp4` 把卡片和配音剪在一起，每张卡片在读到它的时候出现。
+   - 没有 `ffmpeg`： 把卡片和音频分开发，并写明顺序，说明这台机器没有装 ffmpeg。
+   - **退回「写脚本」**：有张卡片停留太短，来不及看
+8. **交付** 发出视频，带上标题、这是系列的第几节和那道练习。`app.py log` 记录时带上 `--tag series=...`，再请用户打 1 到 5 分，问一句节奏合不合适。
 
 ## 它只问一次的问题
 

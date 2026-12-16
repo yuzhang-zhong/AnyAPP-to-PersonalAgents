@@ -4,7 +4,12 @@
   "app": {
     "name": "Jiakaobaodian",
     "name_local": "驾考宝典",
-    "aliases": ["Jiakao Baodian", "jia kao bao dian", "驾考宝典App", "驾考"],
+    "aliases": [
+      "Jiakao Baodian",
+      "jia kao bao dian",
+      "驾考宝典App",
+      "驾考"
+    ],
     "region": "CN",
     "category": "driving theory test practice",
     "usage": {
@@ -20,6 +25,23 @@
   },
   "verdict": "rebuild",
   "loop": "coach",
+  "native": {
+    "name": {
+      "en": "Mistake book by exam weight",
+      "zh": "按考试权重的错题本"
+    },
+    "does": {
+      "en": "Jiakaobaodian weights practice by each section's share of the exam and drills your wrong answers.",
+      "zh": "驾考宝典按各章节在考试里的占比安排练习，并反复练你的错题。"
+    },
+    "here": {
+      "en": "Mock sets follow the exam's weights; a wrong answer comes back until recall is above 90%.",
+      "zh": "模拟题按考试权重出；答错的题一直回来，直到记得的概率超过 90%。"
+    },
+    "settings": {
+      "target_recall": 0.9
+    }
+  },
   "job": {
     "en": "Pass a multiple-choice exam on the first try by drilling until the weak spots are gone.",
     "zh": "把薄弱的地方一道一道练掉，选择题考试一次过。"
@@ -29,44 +51,67 @@
     "zh": "根据官方考试大纲或你自己的题库带你刷题：每天一套模拟题，做错的每一道连同背后的规则存成卡片，按间隔重复再考你，考前给出一个「现在去考有几成把握」的估计"
   },
   "unit": {
-    "name": {"en": "mock set", "zh": "一套模拟题"},
+    "name": {
+      "en": "mock set",
+      "zh": "一套模拟题"
+    },
     "format": "text",
-    "size": {"default": 20, "min": 10, "max": 100, "unit": "questions"}
+    "size": {
+      "default": 20,
+      "min": 10,
+      "max": 100,
+      "unit": "questions"
+    }
   },
   "ask_once": [
-    {"en": "Which exam, and on what date? For a driving test, say which part and which licence class.", "zh": "考什么，哪天考？如果是驾照考试，说一下是科目几、考哪种准驾车型。"},
-    {"en": "How does the real exam work: how many questions, how many minutes, and what score passes?", "zh": "正式考试是什么规则：多少道题、多少分钟、多少分及格？"},
-    {"en": "Do you have a question bank of your own, such as a handout from your school or a textbook's exercises, or should I write questions from the official syllabus?", "zh": "你手上有自己的题库吗，比如驾校发的资料、教材后面的练习？还是由我根据官方大纲来出题？"},
-    {"en": "How many questions a day, and at what time?", "zh": "每天做多少道，什么时候做？"}
+    {
+      "en": "Which exam, and on what date? For a driving test, say which part and which licence class.",
+      "zh": "考什么，哪天考？如果是驾照考试，说一下是科目几、考哪种准驾车型。"
+    },
+    {
+      "en": "How does the real exam work: how many questions, how many minutes, and what score passes?",
+      "zh": "正式考试是什么规则：多少道题、多少分钟、多少分及格？"
+    },
+    {
+      "en": "Do you have a question bank of your own, such as a handout from your school or a textbook's exercises, or should I write questions from the official syllabus?",
+      "zh": "你手上有自己的题库吗，比如驾校发的资料、教材后面的练习？还是由我根据官方大纲来出题？"
+    },
+    {
+      "en": "How many questions a day, and at what time?",
+      "zh": "每天做多少道，什么时候做？"
+    }
   ],
   "sources": [
-    {"en": "The official syllabus and the rule text published by the exam authority, found by web search. For China's driving theory test that means the Road Traffic Safety Law, its implementing regulations and the Ministry of Public Security's rules on driving licences.", "zh": "联网找到的官方考试大纲，以及主管部门公布的法规原文。国内驾照理论考试对应的是《道路交通安全法》及其实施条例，和公安部关于机动车驾驶证申领和使用的规定。"},
-    {"en": "The person's own question bank, as a file or pasted text: a handout, textbook exercises, or questions they typed.", "zh": "用户自己的题库，文件或直接贴的文字都行：驾校的资料、教材练习，或者自己录入的题目。"},
-    {"en": "Their misses in earlier sets, kept as cards, and the score of every set in the log.", "zh": "之前做错的题都存成了卡片，每套题的得分记在日志里。"}
+    {
+      "en": "The official syllabus and the rule text published by the exam authority, found by web search. For China's driving theory test that means the Road Traffic Safety Law, its implementing regulations and the Ministry of Public Security's rules on driving licences.",
+      "zh": "联网找到的官方考试大纲，以及主管部门公布的法规原文。国内驾照理论考试对应的是《道路交通安全法》及其实施条例，和公安部关于机动车驾驶证申领和使用的规定。"
+    },
+    {
+      "en": "The person's own question bank, as a file or pasted text: a handout, textbook exercises, or questions they typed.",
+      "zh": "用户自己的题库，文件或直接贴的文字都行：驾校的资料、教材练习，或者自己录入的题目。"
+    },
+    {
+      "en": "Their misses in earlier sets, kept as cards, and the score of every set in the log.",
+      "zh": "之前做错的题都存成了卡片，每套题的得分记在日志里。"
+    }
   ],
   "stages": [
     {
-      "id": "intake",
-      "do": {
-        "en": "Read the person's question bank and bring every item to one shape: question, options, correct answer, syllabus section. If they offer screenshots or an export of an app's question bank, decline it and write questions from the syllabus instead.",
-        "zh": "读用户给的题库，把每道题整理成统一的样子：题干、选项、正确答案、属于大纲的哪一部分。如果用户给的是某个 App 题库的截图或导出文件，不要用，改为根据大纲出题。"
-      },
-      "needs": ["files"],
-      "fallback": {
-        "files": {
-          "en": "Ask the person to paste the questions into the chat, twenty or so at a time, or work from the syllabus alone.",
-          "zh": "请用户把题目直接贴到对话里，一次二十道左右；或者只根据大纲出题。"
-        }
-      }
-    },
-    {
       "id": "syllabus",
-      "gate": {"kind": "taste", "ask": {"en": "Right licence type and region?", "zh": "驾照类型和地区对吗？"}},
+      "gate": {
+        "kind": "taste",
+        "ask": {
+          "en": "Right licence type and region?",
+          "zh": "驾照类型和地区对吗？"
+        }
+      },
       "do": {
         "en": "Find the current official syllabus and the rule text behind it. Outline the sections with the share of the exam each carries, and note the article or section number of every rule you will cite.",
         "zh": "找到现行的官方大纲和对应的法规原文。列出各部分以及它们在考试里各占多少，后面要引用的每条规则都记下是第几条、哪一节。"
       },
-      "needs": ["web"],
+      "needs": [
+        "web"
+      ],
       "fallback": {
         "web": {
           "en": "Work from the person's bank and any syllabus text they paste. Mark every rule you could not confirm as unconfirmed, and say the set was built without checking the current rules.",
@@ -75,7 +120,32 @@
       }
     },
     {
+      "id": "intake",
+      "after": [],
+      "when": {
+        "en": "The person has a question bank",
+        "zh": "用户有自己的题库"
+      },
+      "do": {
+        "en": "Read the person's question bank and bring every item to one shape: question, options, correct answer, syllabus section. If they offer screenshots or an export of an app's question bank, decline it and write questions from the syllabus instead.",
+        "zh": "读用户给的题库，把每道题整理成统一的样子：题干、选项、正确答案、属于大纲的哪一部分。如果用户给的是某个 App 题库的截图或导出文件，不要用，改为根据大纲出题。"
+      },
+      "needs": [
+        "files"
+      ],
+      "fallback": {
+        "files": {
+          "en": "Ask the person to paste the questions into the chat, twenty or so at a time, or work from the syllabus alone.",
+          "zh": "请用户把题目直接贴到对话里，一次二十道左右；或者只根据大纲出题。"
+        }
+      }
+    },
+    {
       "id": "plan",
+      "after": [
+        "intake",
+        "syllabus"
+      ],
       "do": {
         "en": "`app.py plan` returns the cards due today, the new cards from recent misses and the set size. Build today's set: those cards first, then fresh questions from the bank or written from the syllabus, spread across the sections with more from the weakest two.",
         "zh": "`app.py plan` 给出今天到期的卡片、最近新增的错题卡和这套题的题量。排出今天这套题：先做这些卡片，再补上新题，新题从题库里取或根据大纲来出，各部分都要有，最弱的两部分多出几道。"
@@ -84,15 +154,25 @@
     },
     {
       "id": "mock",
-      "back": {"to": "plan", "when": {"en": "Weak topics show up", "zh": "暴露出薄弱题型"}},
       "do": {
         "en": "Ask one question at a time with its options and wait for the answer, with no hints. Say right or wrong and give the rule in one line with its source. For a card, record the result with `app.py grade CARD_ID again|hard|good|easy`.",
         "zh": "一次只出一道题，列出选项，等用户作答，不给提示。答完后说对错，用一句话讲出规则并注明出处。如果这道题是卡片，用 `app.py grade 卡片号 again|hard|good|easy` 记录结果。"
       },
-      "needs": []
+      "needs": [],
+      "back": {
+        "to": "plan",
+        "when": {
+          "en": "Weak topics show up",
+          "zh": "暴露出薄弱章节"
+        }
+      }
     },
     {
       "id": "file",
+      "when": {
+        "en": "A question was answered wrong",
+        "zh": "有题答错了"
+      },
       "do": {
         "en": "For every fresh question answered wrong, `app.py card add --front \"question and options\" --back \"answer, the rule, why the chosen option is wrong\" --tag SECTION --source \"rule citation\"`. One miss, one card.",
         "zh": "新题里做错的每一道，都用 `app.py card add --front \"题干和选项\" --back \"答案、规则、选错的那项错在哪\" --tag 所属部分 --source \"规则出处\"` 存成卡片。错一道，存一张。"
@@ -108,30 +188,80 @@
       "needs": []
     }
   ],
-  "caps": {"required": ["write"], "preferred": ["web", "files"]},
-  "state": {
-    "profile": {"new_per_day": 20, "rhythm": "daily 20:00", "exam": "", "exam_date": "", "pass_percent": 90},
-    "arms": ["section", "error-type"]
+  "caps": {
+    "required": [
+      "write"
+    ],
+    "preferred": [
+      "web",
+      "files"
+    ]
   },
-  "rhythm": {"trigger": "schedule", "default": {"en": "daily 20:00", "zh": "每天 20:00"}},
+  "state": {
+    "profile": {
+      "new_per_day": 20,
+      "rhythm": "daily 20:00",
+      "exam": "",
+      "exam_date": "",
+      "pass_percent": 90
+    },
+    "arms": [
+      "section",
+      "error-type"
+    ]
+  },
+  "rhythm": {
+    "trigger": "schedule",
+    "default": {
+      "en": "daily 20:00",
+      "zh": "每天 20:00"
+    }
+  },
   "feedback": {
     "signal": {
       "en": "Each answer, right or wrong; each card graded again, hard, good or easy; and the score of every set.",
       "zh": "每道题的对错，每张卡片记为 again、hard、good 还是 easy，以及每套题的得分。"
     },
     "tunes": [
-      {"en": "when each missed question returns", "zh": "每道错题什么时候再出现"},
-      {"en": "which sections get more questions", "zh": "哪些部分多出题"},
-      {"en": "how many questions a day", "zh": "每天做多少道"},
-      {"en": "the readiness estimate", "zh": "对考试把握的估计"}
+      {
+        "en": "when each missed question returns",
+        "zh": "每道错题什么时候再出现"
+      },
+      {
+        "en": "which sections get more questions",
+        "zh": "哪些部分多出题"
+      },
+      {
+        "en": "how many questions a day",
+        "zh": "每天做多少道"
+      },
+      {
+        "en": "the readiness estimate",
+        "zh": "对考试把握的估计"
+      }
     ]
   },
   "checks": [
-    {"en": "No question comes from Jiakaobaodian's or any other app's question bank: each one is from the person's own file or was written from a cited rule.", "zh": "没有一道题来自驾考宝典或其他 App 的题库：每道题要么出自用户自己的文件，要么是根据注明出处的规则新出的。"},
-    {"en": "Every explanation names the rule and where it is published, or is marked unconfirmed.", "zh": "每条解析都写明了规则和出处，没核实的标了「未核实」。"},
-    {"en": "Every question answered wrong today is a card, and every card asked today was graded.", "zh": "今天做错的每道题都存成了卡片，今天考到的每张卡片都记了结果。"},
-    {"en": "The readiness estimate states the scores it is based on and the pass mark, and is never given as a promise of passing.", "zh": "对把握的估计写明了依据的是哪几次得分、及格线是多少，而且不说成「保证能过」。"},
-    {"en": "Each question has exactly one correct option, checked against the rule before it is asked.", "zh": "每道题只有一个正确选项，出题前对照规则核对过。"}
+    {
+      "en": "No question comes from Jiakaobaodian's or any other app's question bank: each one is from the person's own file or was written from a cited rule.",
+      "zh": "没有一道题来自驾考宝典或其他 App 的题库：每道题要么出自用户自己的文件，要么是根据注明出处的规则新出的。"
+    },
+    {
+      "en": "Every explanation names the rule and where it is published, or is marked unconfirmed.",
+      "zh": "每条解析都写明了规则和出处，没核实的标了「未核实」。"
+    },
+    {
+      "en": "Every question answered wrong today is a card, and every card asked today was graded.",
+      "zh": "今天做错的每道题都存成了卡片，今天考到的每张卡片都记了结果。"
+    },
+    {
+      "en": "The readiness estimate states the scores it is based on and the pass mark, and is never given as a promise of passing.",
+      "zh": "对把握的估计写明了依据的是哪几次得分、及格线是多少，而且不说成「保证能过」。"
+    },
+    {
+      "en": "Each question has exactly one correct option, checked against the rule before it is asked.",
+      "zh": "每道题只有一个正确选项，出题前对照规则核对过。"
+    }
   ],
   "stays_in_app": {
     "en": "The app's own question bank, its videos and exam-room simulations, the road-test lessons and exam booking. The agent drills theory from the syllabus or your own material; it cannot teach you to drive, and its estimate is not a result.",

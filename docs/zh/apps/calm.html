@@ -56,12 +56,12 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 </head>
 <body>
 <header>
-<a class="brand" href="../../">AnyApp to Personal Agents</a>
-<span class="nav"><a href="../../">全部 30 个 App</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/calm.html">English</a></span>
+<a class="brand" href="../../zh/">AnyApp to Personal Agents</a>
+<span class="nav"><a href="../../zh/">全部 30 个 App</a><a href="../../zh/try.html">体验</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/calm.html">English</a></span>
 </header>
 <main>
 <img class="app-icon" src="../../icons/calm.svg" alt="" width="56" height="56">
-<h1>把Calm变成 personal agent 自己跑的 Skill</h1>
+<h1>把Calm变成你的 personal agent 的一个组件</h1>
 <p class="lead"><strong>用开源的 AnyApp to Personal Agents，agent 不去操作Calm，而是把它的用处重建出来：</strong> 每晚为你写一段睡前音频并配音：一个助眠故事，或者一段呼吸引导，场景你来选，节奏放得很慢，每晚都不重样。它只是帮你放松，不是治疗，这一点它会说明白。</p>
 <p><span class="tag">信息流循环</span><span class="tag">美国</span><span class="tag">audio</span></p>
 <img class="flow" src="../../flows/calm.zh.svg" alt="Calm 的工作流图" width="1000">
@@ -72,6 +72,7 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <h2>具体分哪几步</h2>
 <ol class="steps">
 <li><strong>听</strong> 先看用户今天说了什么。如果提到连续几周睡不好、惊恐发作、情绪非常低落，或者有伤害自己的念头，就明确告诉对方：这不是治疗，也不是医疗服务，建议去看医生或心理专业人员；如果此刻可能有危险，请对方联系当地的急救电话或心理危机热线。</li>
+<li><strong>求助指引</strong> 今晚不做故事。直接说对方描述的情况值得比一段音频更多的帮助，建议和信任的人或医生聊聊；提到危险时给出危机热线。只有对方要求时才提供一段简短的呼吸练习。<br><small class="mark"><strong>有时才做</strong>：连续几周睡不好、惊恐或情绪低落</small></li>
 <li><strong>规划</strong> 读 <code>app.py plan</code> 给的任务单；队列里有对今晚的要求就先照办。定下今晚是故事还是呼吸、用哪个场景，再想好一条缓慢往前走的线，比如一列火车穿过山谷，车厢里的灯一盏一盏暗下去。<br><small class="mark"><strong>你来确认</strong>：今晚的主题和时长</small></li>
 <li><strong>写稿</strong> 按很慢的语速来写。先按每分钟讲话约 170 个汉字或 100 个英文词起稿，需要停顿的地方单独写一行 <code>[pause 8]</code>（单位是秒），空行只是换一口气。不同语音引擎的语速能差三分之一以上，所以稿子长短以 <code>kit.py tts --sample</code> 量出来的为准，不要靠数字数。用「你」来写，用现在时，多写看到、听到、摸到的东西，不要有悬念和冲突，越到后面句子越长、越轻。呼吸引导只用温和的节拍，比如吸气数四下、呼气数六下，不做长时间屏息，并说明随时可以恢复自然呼吸。</li>
 <li><strong>核对</strong> 把自己当成一个很困的听众，把稿子读一遍。会让人清醒的内容都删掉：意外、危险、强光、工作、手机、钟表、需要回答的问题。任何暗示能治失眠、焦虑或其他疾病的说法也删掉，用户说过不要的内容同样删掉。<br><small class="mark"><strong>退回「写稿」</strong>：不够助眠</small></li>

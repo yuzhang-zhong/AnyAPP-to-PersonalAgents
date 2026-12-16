@@ -4,7 +4,12 @@
   "app": {
     "name": "Google Translate",
     "name_local": "谷歌翻译",
-    "aliases": ["Google 翻译", "googletranslate", "translate.google.com", "谷歌翻譯"],
+    "aliases": [
+      "Google 翻译",
+      "googletranslate",
+      "translate.google.com",
+      "谷歌翻譯"
+    ],
     "region": "US",
     "category": "translation",
     "usage": {
@@ -20,6 +25,23 @@
   },
   "verdict": "rebuild",
   "loop": "studio",
+  "native": {
+    "name": {
+      "en": "Glossary and translation memory",
+      "zh": "术语表与翻译记忆"
+    },
+    "does": {
+      "en": "Google Translate's glossaries fix how named terms are translated across every document.",
+      "zh": "Google 翻译的术语表让专有名词在所有文件里译法一致。"
+    },
+    "here": {
+      "en": "Your glossary grows with each job; the register you keep becomes the default.",
+      "zh": "你的术语表每次都会变长；你保留的语气会变成默认。"
+    },
+    "settings": {
+      "explore": 0.3
+    }
+  },
   "job": {
     "en": "Get a document into another language so that its reader can act on it.",
     "zh": "把一份文件变成另一种语言，对方读了就能照着办。"
@@ -29,21 +51,53 @@
     "zh": "按你自己的写法来翻译一份文件：它记着你的个人术语表（职位、产品名、惯用说法），一节一节地翻，交回译文、一份它做了哪些取舍的清单，以及它拿不准的地方。它做不了需要宣誓或盖章的认证翻译，也不能当法律译本用，这一点它会明说"
   },
   "unit": {
-    "name": {"en": "translated document", "zh": "一份译文"},
+    "name": {
+      "en": "translated document",
+      "zh": "一份译文"
+    },
     "format": "file",
-    "size": {"default": 1500, "min": 50, "max": 20000, "unit": "words"}
+    "size": {
+      "default": 1500,
+      "min": 50,
+      "max": 20000,
+      "unit": "words"
+    }
   },
   "ask_once": [
-    {"en": "Which languages do you translate between, and which variant: US or British English, simplified or traditional Chinese?", "zh": "一般在哪两种语言之间翻？具体用哪种写法：美式还是英式英语，简体还是繁体中文？"},
-    {"en": "Who usually reads your translations: clients, colleagues, officials, friends?", "zh": "译文一般给谁看：客户、同事、政府部门，还是朋友？"},
-    {"en": "What are your fixed terms? Give your job title, company and product names, and any word you always render one way.", "zh": "你有哪些固定译法？说一下你的职位、公司名、产品名，还有你一向只用一种译法的词。"},
-    {"en": "When a sentence can be faithful or natural but not both, which do you want by default?", "zh": "一句话忠实和通顺不能兼得的时候，默认选哪个？"}
+    {
+      "en": "Which languages do you translate between, and which variant: US or British English, simplified or traditional Chinese?",
+      "zh": "一般在哪两种语言之间翻？具体用哪种写法：美式还是英式英语，简体还是繁体中文？"
+    },
+    {
+      "en": "Who usually reads your translations: clients, colleagues, officials, friends?",
+      "zh": "译文一般给谁看：客户、同事、政府部门，还是朋友？"
+    },
+    {
+      "en": "What are your fixed terms? Give your job title, company and product names, and any word you always render one way.",
+      "zh": "你有哪些固定译法？说一下你的职位、公司名、产品名，还有你一向只用一种译法的词。"
+    },
+    {
+      "en": "When a sentence can be faithful or natural but not both, which do you want by default?",
+      "zh": "一句话忠实和通顺不能兼得的时候，默认选哪个？"
+    }
   ],
   "sources": [
-    {"en": "The document the person hands over, as a file.", "zh": "用户交过来的文件。"},
-    {"en": "The personal glossary and style notes in `glossary.md` in the state folder, built from the person's own terms and corrections.", "zh": "状态文件夹里的 `glossary.md`：个人术语表和文风笔记，来自用户给的固定译法和历次修改。"},
-    {"en": "Translations or original writing the person shares, as a model of how they write in the target language.", "zh": "用户提供的旧译文或自己写的东西，用来参照用户在目标语言里的写法。"},
-    {"en": "Established names found by web search: an organisation's own name in the target language, the published title of a law, a standard or a book.", "zh": "联网查到的通行译名：机构自己在目标语言里用的名称，法律、标准和书籍已经出版的译名。"}
+    {
+      "en": "The document the person hands over, as a file.",
+      "zh": "用户交过来的文件。"
+    },
+    {
+      "en": "The personal glossary and style notes in `glossary.md` in the state folder, built from the person's own terms and corrections.",
+      "zh": "状态文件夹里的 `glossary.md`：个人术语表和文风笔记，来自用户给的固定译法和历次修改。"
+    },
+    {
+      "en": "Translations or original writing the person shares, as a model of how they write in the target language.",
+      "zh": "用户提供的旧译文或自己写的东西，用来参照用户在目标语言里的写法。"
+    },
+    {
+      "en": "Established names found by web search: an organisation's own name in the target language, the published title of a law, a standard or a book.",
+      "zh": "联网查到的通行译名：机构自己在目标语言里用的名称，法律、标准和书籍已经出版的译名。"
+    }
   ],
   "stages": [
     {
@@ -52,11 +106,19 @@
         "en": "`app.py job new --input FILE --preset zh-en` opens the job with the language pair as its preset. Note who will read the translation and why; if it is for a court, a visa, a notary or any other use that requires a sworn or certified translation, say at once that this cannot serve as one and that an accredited translator is needed.",
         "zh": "`app.py job new --input 文件 --preset zh-en` 开一单，preset 写语言方向。记下译文给谁看、做什么用；如果是交给法院、办签证、做公证，或者其他必须用宣誓翻译、认证翻译的场合，当场说明这份译文不能充当那种译本，需要找有资质的译员。"
       },
-      "needs": ["files"]
+      "needs": [
+        "files"
+      ]
     },
     {
       "id": "terms",
-      "gate": {"kind": "taste", "ask": {"en": "Approve the glossary", "zh": "确认术语表"}},
+      "gate": {
+        "kind": "taste",
+        "ask": {
+          "en": "Approve the glossary",
+          "zh": "确认术语表"
+        }
+      },
       "do": {
         "en": "Read `glossary.md`, then scan the document for names, titles, product names and terms that recur. Use the glossary wherever it applies, propose a rendering for each new term, and ask the person about no more than five that matter most. Each settled term is one line in `glossary.md`, written `source = target`.",
         "zh": "先读 `glossary.md`，再把文件扫一遍，找出人名、头衔、产品名和反复出现的术语。术语表里有的照用，新术语各拟一个译法，其中最要紧的拿去问用户，最多问五个。定下来的术语在 `glossary.md` 里各占一行，写成「原词 = 译法」。"
@@ -65,6 +127,13 @@
     },
     {
       "id": "translate",
+      "repeat": {
+        "until": {
+          "en": "Every section is translated",
+          "zh": "每一节都翻译完"
+        },
+        "max": 6
+      },
       "do": {
         "en": "Translate one section at a time into the job's work folder, keeping headings, lists, tables, numbers and formatting marks in place. Write the way the person writes, and note each real choice as you make it: a term, a tone, a sentence split or merged, a phrase left in the original.",
         "zh": "一节一节地翻，译文写到这一单的工作文件夹里，标题、列表、表格、数字和格式标记都留在原位。照用户平时的写法来写，每做一个实质的取舍就随手记下：一个术语、一种语气、一句话的拆分或合并、一处保留原文。"
@@ -73,11 +142,16 @@
     },
     {
       "id": "verify",
+      "after": [
+        "terms"
+      ],
       "do": {
         "en": "Look up the established translation of every official name in the document: organisations, laws, standards, published works and places.",
         "zh": "文件里的每个正式名称都查一下通行译名：机构、法律、标准、已出版的作品和地名。"
       },
-      "needs": ["web"],
+      "needs": [
+        "web"
+      ],
       "fallback": {
         "web": {
           "en": "Keep the original name in brackets after your rendering and put it on the unsure list, marked as not looked up.",
@@ -87,12 +161,31 @@
     },
     {
       "id": "check",
-      "back": {"to": "translate", "when": {"en": "A number or term drifted", "zh": "数字或术语变了"}},
+      "after": [
+        "translate",
+        "verify"
+      ],
       "do": {
         "en": "Run `kit.py compare --source SOURCE --result TRANSLATION --terms GLOSSARY --structure` on the two as text files, with `glossary.md` from the state folder as GLOSSARY. It lists each number that is in one text and not in the other, each glossary term whose agreed rendering appears less often than the term, and a difference in the number of headings or paragraphs. Settle every item: correct it, or explain it in `choices.md`. Then compare source and translation section by section for what counting cannot see: nothing dropped, nothing added, every name and unit identical. Last, read the translation on its own and rewrite any sentence that still follows the word order of the source.",
         "zh": "把原文和译文都存成文本文件，运行 `kit.py compare --source 原文 --result 译文 --terms GLOSSARY --structure`，GLOSSARY 是状态文件夹里的 `glossary.md`。它会列出只在一边出现的数字、约定译法出现次数比原词少的术语，以及标题或段落数目对不上的地方。列出的每一项都要处理：改正，或者在 `choices.md` 里说明。再把原文和译文一节一节对照，看计数看不出来的：没有漏译，没有添加，人名和单位完全一致。最后丢开原文单读译文，还带着原文语序的句子重写。"
       },
-      "needs": []
+      "needs": [],
+      "back": [
+        {
+          "to": "translate",
+          "when": {
+            "en": "A number or term drifted",
+            "zh": "数字或术语走样了"
+          }
+        },
+        {
+          "to": "terms",
+          "when": {
+            "en": "A recurring term is not in the glossary",
+            "zh": "反复出现的术语不在词表里"
+          }
+        }
+      ]
     },
     {
       "id": "deliver",
@@ -103,30 +196,78 @@
       "needs": []
     }
   ],
-  "caps": {"required": ["write", "files"], "preferred": ["web"]},
-  "state": {
-    "profile": {"prefer": "natural", "ask_terms_max": 5, "section_words": 400},
-    "arms": ["pair", "genre"]
+  "caps": {
+    "required": [
+      "write",
+      "files"
+    ],
+    "preferred": [
+      "web"
+    ]
   },
-  "rhythm": {"trigger": "on-demand", "default": {"en": "when there is a document to translate", "zh": "有文件要翻译的时候"}},
+  "state": {
+    "profile": {
+      "prefer": "natural",
+      "ask_terms_max": 5,
+      "section_words": 400
+    },
+    "arms": [
+      "pair",
+      "genre"
+    ]
+  },
+  "rhythm": {
+    "trigger": "on-demand",
+    "default": {
+      "en": "when there is a document to translate",
+      "zh": "有文件要翻译的时候"
+    }
+  },
   "feedback": {
     "signal": {
       "en": "The person corrects a term, rewrites a sentence, or says a passage reads like a translation.",
       "zh": "用户改了某个术语、重写了某句话，或者说哪一段「一看就是翻译过来的」。"
     },
     "tunes": [
-      {"en": "the glossary", "zh": "术语表"},
-      {"en": "how freely sentences are restructured", "zh": "句子可以调整到什么程度"},
-      {"en": "the register for each kind of reader", "zh": "面对不同读者时的语气"},
-      {"en": "which choices are worth listing", "zh": "哪些取舍值得列出来"}
+      {
+        "en": "the glossary",
+        "zh": "术语表"
+      },
+      {
+        "en": "how freely sentences are restructured",
+        "zh": "句子可以调整到什么程度"
+      },
+      {
+        "en": "the register for each kind of reader",
+        "zh": "面对不同读者时的语气"
+      },
+      {
+        "en": "which choices are worth listing",
+        "zh": "哪些取舍值得列出来"
+      }
     ]
   },
   "checks": [
-    {"en": "Every section of the source has a counterpart in the translation, and every number, date, name and unit matches the source.", "zh": "原文的每一节在译文里都有对应，数字、日期、人名和单位都和原文一致。"},
-    {"en": "Each glossary term is rendered the same way every time it appears.", "zh": "术语表里的每个词，每次出现都是同一种译法。"},
-    {"en": "The choices list and the unsure list are both delivered; an empty one says that it is empty.", "zh": "取舍清单和「拿不准」清单都交付了；哪份是空的，就写明是空的。"},
-    {"en": "The delivery states that this is not a sworn, certified or legal translation.", "zh": "交付时写明这不是宣誓翻译、认证翻译，也不是法律译本。"},
-    {"en": "The original file is unchanged (checksums match).", "zh": "原文件没有改动（校验值一致）。"}
+    {
+      "en": "Every section of the source has a counterpart in the translation, and every number, date, name and unit matches the source.",
+      "zh": "原文的每一节在译文里都有对应，数字、日期、人名和单位都和原文一致。"
+    },
+    {
+      "en": "Each glossary term is rendered the same way every time it appears.",
+      "zh": "术语表里的每个词，每次出现都是同一种译法。"
+    },
+    {
+      "en": "The choices list and the unsure list are both delivered; an empty one says that it is empty.",
+      "zh": "取舍清单和「拿不准」清单都交付了；哪份是空的，就写明是空的。"
+    },
+    {
+      "en": "The delivery states that this is not a sworn, certified or legal translation.",
+      "zh": "交付时写明这不是宣誓翻译、认证翻译，也不是法律译本。"
+    },
+    {
+      "en": "The original file is unchanged (checksums match).",
+      "zh": "原文件没有改动（校验值一致）。"
+    }
   ],
   "stays_in_app": {
     "en": "Pointing the camera at a sign, live conversation, offline language packs and the quick lookup of a word or a sentence. Use Google Translate when speed matters and the agent for a document that goes out under your name. Sworn, certified and legal translation belongs to an accredited human translator.",

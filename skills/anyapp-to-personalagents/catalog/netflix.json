@@ -4,7 +4,12 @@
   "app": {
     "name": "Netflix",
     "name_local": "网飞",
-    "aliases": ["奈飞", "網飛", "Net flix", "netflix app"],
+    "aliases": [
+      "奈飞",
+      "網飛",
+      "Net flix",
+      "netflix app"
+    ],
     "region": "US",
     "category": "streaming video",
     "usage": {
@@ -20,6 +25,23 @@
   },
   "verdict": "companion",
   "loop": "guide",
+  "native": {
+    "name": {
+      "en": "Personalized rows",
+      "zh": "个性化推荐行"
+    },
+    "does": {
+      "en": "Netflix ranks titles for each profile from what similar viewers finished, then varies the rows.",
+      "zh": "Netflix 根据相似观众看完的片子给每个账号排序，再让每一行各不相同。"
+    },
+    "here": {
+      "en": "Three picks with different roles; what you actually watch shifts the weights for next time.",
+      "zh": "三部片子角色各不相同；你真正看了哪部，会调整下次的权重。"
+    },
+    "settings": {
+      "learn_rate": 0.12
+    }
+  },
   "job": {
     "en": "Decide what to watch tonight without scrolling for half an hour.",
     "zh": "今晚看什么能很快定下来，不用翻上半个小时。"
@@ -29,30 +51,84 @@
     "zh": "回答「今晚看什么」：根据你自己下载的观看记录、今晚有谁一起看、有多少时间，给出三个备选，每个附一条实在的理由，并注明当天查到的播放平台；你最后选了哪个，它会记住"
   },
   "unit": {
-    "name": {"en": "tonight's shortlist", "zh": "一份今晚的片单"},
+    "name": {
+      "en": "tonight's shortlist",
+      "zh": "一份今晚的片单"
+    },
     "format": "text",
-    "size": {"default": 3, "min": 1, "max": 5, "unit": "picks"}
+    "size": {
+      "default": 3,
+      "min": 1,
+      "max": 5,
+      "unit": "picks"
+    }
   },
   "ask_once": [
-    {"en": "Can you download the viewing activity CSV from your Netflix account page and hand it to me? Which profile is it from?", "zh": "能从 Netflix 账户页面把观看记录下载成 CSV 交给我吗？是哪个个人资料的记录？"},
-    {"en": "Who usually watches with you, and is there anything one of them will not watch?", "zh": "平时都和谁一起看？他们当中有人有坚决不看的类型吗？"},
-    {"en": "Which country are you in, and which streaming services do you pay for besides Netflix?", "zh": "你在哪个国家或地区？除了 Netflix 还订了哪些流媒体？"},
-    {"en": "Subtitles or dubbing? Are older films and foreign-language titles welcome?", "zh": "看字幕还是看配音？老片和外语片能接受吗？"}
+    {
+      "en": "Can you download the viewing activity CSV from your Netflix account page and hand it to me? Which profile is it from?",
+      "zh": "能从 Netflix 账户页面把观看记录下载成 CSV 交给我吗？是哪个个人资料的记录？"
+    },
+    {
+      "en": "Who usually watches with you, and is there anything one of them will not watch?",
+      "zh": "平时都和谁一起看？他们当中有人有坚决不看的类型吗？"
+    },
+    {
+      "en": "Which country are you in, and which streaming services do you pay for besides Netflix?",
+      "zh": "你在哪个国家或地区？除了 Netflix 还订了哪些流媒体？"
+    },
+    {
+      "en": "Subtitles or dubbing? Are older films and foreign-language titles welcome?",
+      "zh": "看字幕还是看配音？老片和外语片能接受吗？"
+    }
   ],
   "sources": [
-    {"en": "The viewing activity CSV the person downloads from their own Netflix account. The agent never signs in to Netflix and never reads the account.", "zh": "用户从自己的 Netflix 账户下载的观看记录 CSV。智能体不登录 Netflix，也不读取账户。"},
-    {"en": "What the person says tonight: who is watching, how much time there is, what mood they are in.", "zh": "用户当晚说的情况：谁在看、有多少时间、想看什么感觉的。"},
-    {"en": "Public pages found by web search, to confirm runtime, age rating and where a title streams in the person's country that day.", "zh": "联网查到的公开页面，用来确认片长、分级，以及这部片当天在用户所在地区的哪个平台能看。"},
-    {"en": "Earlier shortlists and what was picked from them, kept in `taste.md` and in the engine's history.", "zh": "之前的片单和最后选了哪部，记在 `taste.md` 和引擎的历史记录里。"}
+    {
+      "en": "The viewing activity CSV the person downloads from their own Netflix account. The agent never signs in to Netflix and never reads the account.",
+      "zh": "用户从自己的 Netflix 账户下载的观看记录 CSV。智能体不登录 Netflix，也不读取账户。"
+    },
+    {
+      "en": "What the person says tonight: who is watching, how much time there is, what mood they are in.",
+      "zh": "用户当晚说的情况：谁在看、有多少时间、想看什么感觉的。"
+    },
+    {
+      "en": "Public pages found by web search, to confirm runtime, age rating and where a title streams in the person's country that day.",
+      "zh": "联网查到的公开页面，用来确认片长、分级，以及这部片当天在用户所在地区的哪个平台能看。"
+    },
+    {
+      "en": "Earlier shortlists and what was picked from them, kept in `taste.md` and in the engine's history.",
+      "zh": "之前的片单和最后选了哪部，记在 `taste.md` 和引擎的历史记录里。"
+    }
   ],
   "stages": [
     {
+      "id": "tonight",
+      "gate": {
+        "kind": "taste",
+        "ask": {
+          "en": "Mood and time for tonight",
+          "zh": "今晚的心情和时间"
+        }
+      },
+      "do": {
+        "en": "Take tonight's facts from the message and ask only for what is missing: who is on the couch, how many minutes, what mood. Then take the brief from `app.py plan --ask \"TONIGHT IN ONE LINE\"`. Titles saved earlier with `app.py queue add \"TITLE\"` come back in the result as `saved`; weigh them first, and when one is picked, `app.py queue drop ID` takes it off the list.",
+        "zh": "从消息里读出今晚的情况，缺什么才问什么：有谁一起看、有多少分钟、想看什么感觉的。然后用 `app.py plan --ask \"今晚的情况，一句话\"` 取任务单。之前用 `app.py queue add \"片名\"` 存下的「以后再看」会列在结果的 `saved` 里：先考虑它们，选中哪一部，就用 `app.py queue drop ID` 把它从清单里去掉。"
+      },
+      "needs": []
+    },
+    {
       "id": "history",
+      "after": [],
+      "when": {
+        "en": "A new viewing history arrived",
+        "zh": "来了新的观看记录"
+      },
       "do": {
         "en": "When a new CSV arrives, read it using the columns it actually has. Note what was finished, what was dropped after an episode or two and what was watched twice, and write the pattern in about ten lines to `taste.md` in the state folder.",
         "zh": "拿到新的 CSV，就按文件里实际有的列来读。记下哪些看完了、哪些看一两集就弃了、哪些看过两遍，把规律写成十行左右，存到状态文件夹的 `taste.md`。"
       },
-      "needs": ["files"],
+      "needs": [
+        "files"
+      ],
       "fallback": {
         "files": {
           "en": "Ask the person to paste the rows of the CSV into the chat, or to name ten titles they finished and three they gave up on, and write `taste.md` from that.",
@@ -61,21 +137,18 @@
       }
     },
     {
-      "id": "tonight",
-      "gate": {"kind": "taste", "ask": {"en": "Mood and time for tonight", "zh": "今晚的心情和时间"}},
-      "do": {
-        "en": "Take tonight's facts from the message and ask only for what is missing: who is on the couch, how many minutes, what mood. Then take the brief from `app.py plan --ask \"TONIGHT IN ONE LINE\"`. Titles saved earlier with `app.py queue add \"TITLE\"` come back in the result as `saved`; weigh them first, and when one is picked, `app.py queue drop ID` takes it off the list.",
-        "zh": "从消息里读出今晚的情况，缺什么才问什么：有谁一起看、有多少分钟、想看什么感觉的。然后用 `app.py plan --ask \"今晚的情况，一句话\"` 取任务单。之前用 `app.py queue add \"片名\"` 存下的「以后再看」会列在结果的 `saved` 里：先考虑它们，选中哪一部，就用 `app.py queue drop ID` 把它从清单里去掉。"
-      },
-      "needs": []
-    },
-    {
       "id": "candidates",
+      "after": [
+        "history",
+        "tonight"
+      ],
       "do": {
         "en": "Draw up six to eight candidates that fit the taste notes, the company and the time, leaving out anything already in the history unless a rewatch was asked for. For each one, open a public page and confirm its runtime, its age rating and where it streams in the person's country today.",
         "zh": "按口味笔记、今晚的人和时间，列出六到八个候选；观看记录里已有的不选，除非用户说想重看。每个候选都打开一个公开页面，确认片长、分级，以及今天在用户所在地区的哪个平台能看。"
       },
-      "needs": ["web"],
+      "needs": [
+        "web"
+      ],
       "fallback": {
         "web": {
           "en": "Choose from what you know, and write on every pick that availability was not checked today, so the person should search the title in their own app before settling on it.",
@@ -93,12 +166,18 @@
     },
     {
       "id": "check",
-      "back": {"to": "candidates", "when": {"en": "Not on your services", "zh": "你没订这个平台"}},
       "do": {
         "en": "Confirm that each pick fits the time and suits everyone watching, that no reason gives away the plot, and that every availability line carries today's date or says it was not checked.",
         "zh": "逐个确认：时间装得下，今晚在场的人都适合看，理由里没有剧透，每条播放平台信息要么带着今天的日期，要么写明没有核对。"
       },
-      "needs": []
+      "needs": [],
+      "back": {
+        "to": "candidates",
+        "when": {
+          "en": "Not on your services",
+          "zh": "你没订这个平台"
+        }
+      }
     },
     {
       "id": "deliver",
@@ -107,32 +186,90 @@
         "zh": "把片单写成一条简短的消息发出去，用 `app.py log 任务号 --title \"...\" --tag company=... --tag mood=...` 记录。用户回来说选了哪部、看得怎么样时，用 `app.py rate last 分数 --note \"...\"` 记下，并在 `taste.md` 里加一行。"
       },
       "needs": []
+    },
+    {
+      "id": "watched",
+      "do": {
+        "en": "When they say what they watched, record it with `app.py pick ID` and one word on how it went. That pick moves tomorrow's weights.",
+        "zh": "对方说看了哪部，就用 `app.py pick ID` 记下，再加一个词说说怎么样。这次选择会调整下次的权重。"
+      },
+      "needs": []
     }
   ],
-  "caps": {"required": ["write"], "preferred": ["files", "web"]},
-  "state": {
-    "profile": {"country": "US", "services": ["netflix"], "spoilers": false},
-    "arms": ["company", "mood"]
+  "caps": {
+    "required": [
+      "write"
+    ],
+    "preferred": [
+      "files",
+      "web"
+    ]
   },
-  "rhythm": {"trigger": "on-demand", "default": {"en": "when you sit down to watch", "zh": "坐下来准备看点什么的时候"}},
+  "state": {
+    "profile": {
+      "country": "US",
+      "services": [
+        "netflix"
+      ],
+      "spoilers": false
+    },
+    "arms": [
+      "company",
+      "mood"
+    ]
+  },
+  "rhythm": {
+    "trigger": "on-demand",
+    "default": {
+      "en": "when you sit down to watch",
+      "zh": "坐下来准备看点什么的时候"
+    }
+  },
   "feedback": {
     "signal": {
       "en": "Which of the three was picked, whether it was finished, a 1-5 rating, and words such as too slow, too dark or more like this.",
       "zh": "三个里选了哪个、有没有看完、1 到 5 分的评分，加上「太慢」「太压抑」「多来点这种」这类一句话。"
     },
     "tunes": [
-      {"en": "which kinds of titles are offered for which company", "zh": "和不同的人一起看时推荐哪类片"},
-      {"en": "how far the stretch pick strays from the usual", "zh": "出圈的那个备选离平时的口味有多远"},
-      {"en": "the runtime that suits a weeknight", "zh": "工作日晚上合适的片长"},
-      {"en": "what is never suggested again", "zh": "哪些以后不再推荐"}
+      {
+        "en": "which kinds of titles are offered for which company",
+        "zh": "和不同的人一起看时推荐哪类片"
+      },
+      {
+        "en": "how far the stretch pick strays from the usual",
+        "zh": "出圈的那个备选离平时的口味有多远"
+      },
+      {
+        "en": "the runtime that suits a weeknight",
+        "zh": "工作日晚上合适的片长"
+      },
+      {
+        "en": "what is never suggested again",
+        "zh": "哪些以后不再推荐"
+      }
     ]
   },
   "checks": [
-    {"en": "The shortlist has the number of picks asked for, three by default, and none of them is in the viewing history unless a rewatch was requested.", "zh": "片单的数量符合要求，默认三个；除非用户说想重看，没有一个出现在观看记录里。"},
-    {"en": "Each pick's runtime fits the time the person gave; for a series, the reason says how many episodes fit tonight.", "zh": "每个备选的片长都在用户给的时间之内；如果是剧集，理由里写明今晚能看几集。"},
-    {"en": "Each reason refers to something in the person's own history or to what they said tonight, and no reason reveals the plot.", "zh": "每条理由都对应用户观看记录里的内容或今晚说过的话，没有剧透。"},
-    {"en": "Every availability line names the service, the country and the date it was checked, or says plainly that availability was not checked.", "zh": "每条播放平台信息都写明平台、地区和核对日期，没核对的就直接写明没有核对。"},
-    {"en": "If children are watching, every pick's age rating was confirmed, or the pick says the rating was not confirmed.", "zh": "有孩子一起看时，每个备选的分级都确认过，没确认的写明没有确认。"}
+    {
+      "en": "The shortlist has the number of picks asked for, three by default, and none of them is in the viewing history unless a rewatch was requested.",
+      "zh": "片单的数量符合要求，默认三个；除非用户说想重看，没有一个出现在观看记录里。"
+    },
+    {
+      "en": "Each pick's runtime fits the time the person gave; for a series, the reason says how many episodes fit tonight.",
+      "zh": "每个备选的片长都在用户给的时间之内；如果是剧集，理由里写明今晚能看几集。"
+    },
+    {
+      "en": "Each reason refers to something in the person's own history or to what they said tonight, and no reason reveals the plot.",
+      "zh": "每条理由都对应用户观看记录里的内容或今晚说过的话，没有剧透。"
+    },
+    {
+      "en": "Every availability line names the service, the country and the date it was checked, or says plainly that availability was not checked.",
+      "zh": "每条播放平台信息都写明平台、地区和核对日期，没核对的就直接写明没有核对。"
+    },
+    {
+      "en": "If children are watching, every pick's age rating was confirmed, or the pick says the rating was not confirmed.",
+      "zh": "有孩子一起看时，每个备选的分级都确认过，没确认的写明没有确认。"
+    }
   ],
   "stays_in_app": {
     "en": "Watching itself, the catalog, profiles, downloads and Netflix's own rows of suggestions. The agent never signs in, never plays anything and never adds to your list; it knows only what is in the file you downloaded and what you tell it.",

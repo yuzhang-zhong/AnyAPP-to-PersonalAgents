@@ -1,6 +1,6 @@
 <img src="../icons/rocket-money.svg" alt="" width="56" height="56">
 
-# Turn Rocket Money into a skill your personal agent runs
+# Turn Rocket Money into a component of your personal agent
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Rocket Money. It rebuilds what the app is for:** Reads the bank or card CSV you export, finds every recurring charge, lists your subscriptions with the next charge date and the yearly cost, and writes a monthly review of spending against your goals.
 
@@ -27,6 +27,7 @@ Know where the money goes each month and stop paying for things you forgot about
 5. **Cancel notes** (`web`) For each subscription the person wants gone, look up how that merchant takes cancellations and draft the note or list the steps. Do not send anything.
    - Without `web`: Draft a plain cancellation note with the charge date and amount, and say that the merchant's own cancellation steps could not be checked.
    - **Asks you first, every time**: You cancel; I only draft the steps
+   - **Only when**: The person marked a subscription to cancel
 6. **Deliver** Send the review and the drafts, say which rows could not be categorised, then `app.py log` and ask for a 1-5 rating.
 
 ## What does it ask you, once?

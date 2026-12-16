@@ -56,12 +56,12 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 </head>
 <body>
 <header>
-<a class="brand" href="../../">AnyApp to Personal Agents</a>
-<span class="nav"><a href="../../">全部 30 个 App</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/keep.html">English</a></span>
+<a class="brand" href="../../zh/">AnyApp to Personal Agents</a>
+<span class="nav"><a href="../../zh/">全部 30 个 App</a><a href="../../zh/try.html">体验</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/keep.html">English</a></span>
 </header>
 <main>
 <img class="app-icon" src="../../icons/keep.svg" alt="" width="56" height="56">
-<h1>把Keep变成 personal agent 自己跑的 Skill</h1>
+<h1>把Keep变成你的 personal agent 的一个组件</h1>
 <p class="lead"><strong>用开源的 AnyApp to Personal Agents，agent 不去操作Keep，而是把它的用处重建出来：</strong> 替你记训练日志，并据此排下一周：每次练完说一句，每周日它回顾这一周，把下周的训练排成一张张训练卡和日历事项，强度按上周的感受来调。</p>
 <p><span class="tag">账本循环</span><span class="tag">中国</span><span class="tag">page</span></p>
 <img class="flow" src="../../flows/keep.zh.svg" alt="Keep 的工作流图" width="1000">
@@ -71,7 +71,7 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <p><strong>你说：</strong> 当我的 Keep 计划：想在三月前能不停地跑完 5 公里，周二、周四、周六各能练 40 分钟，家里有哑铃。</p><p><strong>你拿到：</strong> 每次练完发一句「跑了 30 分钟，吃力程度 6」。每周日 20:00 收到一份回顾（本周 95 分钟，比上周多 8%，平均吃力程度 6.3）和下周的三张训练卡，日历里已经排好。</p>
 <h2>具体分哪几步</h2>
 <ol class="steps">
-<li><strong>记录</strong> 用户报告一次训练后，把这次量到的数字记成一条：<code>app.py add --kind run --value 35 --unit min --also km=5.2 --note &quot;...&quot;</code>，kind 写实际练的项目。再用 <code>app.py add --kind effort --value 6</code> 记下吃力程度。提到疼痛就写进 note，并按检查项里的疼痛规则处理。</li>
+<li><strong>记录</strong> 用户报告一次训练后，把这次量到的数字记成一条：<code>app.py add --kind run --value 35 --unit min --also km=5.2 --note &quot;...&quot;</code>，kind 写实际练的项目。再用 <code>app.py add --kind effort --value 6</code> 记下吃力程度。提到疼痛就写进 note，并按检查项里的疼痛规则处理。<br><small class="mark"><strong>重复，最多 7 轮</strong>：直到本周每次训练都记上了</small></li>
 <li><strong>回顾</strong> <code>app.py plan</code> 会说明周回顾是否到期、覆盖哪一周：到回顾日为止的七天，所以晚几天做，回顾的仍是周一到周日。到期时运行 <code>app.py review</code>，用户随时要回顾也可以直接运行。它返回每类训练的分钟数和距离、和上一周相比的变化、平均吃力程度以及目标完成情况。<br><small class="mark"><strong>退回「记录」</strong>：有训练没记上</small></li>
 <li><strong>写稿</strong> 只根据这些数字写回顾：练了什么、有什么变化、哪一点做得好。再排下一周：总时长最多加 10%；平均吃力程度超过 8 或者有缺练就持平或减量。每次训练写成一张卡，包含热身、主项和放松。把各次训练写进 <code>sessions.json</code>（title、start、minutes），运行 <code>app.py progress sessions.json</code>：它从账本读出上周的分钟数、平均吃力程度和缺练次数，告诉你计划有没有超过上限。ok 为 false 就缩短或删掉几节课再查，查过才能发出去。</li>
 <li><strong>写指导</strong> <small>(web)</small> 对照公开的训练参考资料核对进阶幅度和不熟悉的动作，并在计划里写明参考了什么。<br><small>没有 <code>web</code>: 只用常见动作，按 10% 的规则来排，并说明这周的计划没有对照参考资料核对。</small><br><small class="mark"><strong>你来确认</strong>：确认下周的训练计划</small></li>

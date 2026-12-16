@@ -24,6 +24,23 @@
   },
   "verdict": "rebuild",
   "loop": "coach",
+  "native": {
+    "name": {
+      "en": "Picture recall and skip",
+      "zh": "看图斩词"
+    },
+    "does": {
+      "en": "Baicizhan shows a picture for each word and lets you skip (斩) the ones you already know for good.",
+      "zh": "百词斩每个词配一张图，已经会的词可以直接斩掉。"
+    },
+    "here": {
+      "en": "Words you skip leave the deck; the rest come back before your recall falls below 85%.",
+      "zh": "斩掉的词不再出现；其余的在记忆概率降到 85% 之前回来。"
+    },
+    "settings": {
+      "target_recall": 0.85
+    }
+  },
   "job": {
     "en": "Build English vocabulary a little every day and have the words stay.",
     "zh": "每天背一点英语单词，而且背了能记住。"
@@ -76,7 +93,13 @@
   "stages": [
     {
       "id": "intake",
-      "gate": {"kind": "taste", "ask": {"en": "Are these the words you want?", "zh": "这些词是你要背的吗？"}},
+      "gate": {
+        "kind": "taste",
+        "ask": {
+          "en": "Are these the words you want?",
+          "zh": "这些词是你要背的吗？"
+        }
+      },
       "do": {
         "en": "Read the text and pick the words and phrases this person probably does not know, judged by their level and by the cards they already have. Show the list and let them strike out the ones they know.",
         "zh": "读用户给的文本，结合用户的水平和已有卡片，挑出用户多半不认识的词和短语。把词表给用户看，认识的请用户划掉。"
@@ -92,8 +115,26 @@
       "needs": []
     },
     {
+      "id": "picture",
+      "do": {
+        "en": "For each word, draw one picture that shows its meaning, without the word on it, with `kit.py cards`. A word that cannot be pictured gets its example sentence instead.",
+        "zh": "给每个词画一张能表现意思的图，图上不写这个词，用 `kit.py cards`。画不出来的词就用例句代替。"
+      },
+      "needs": [
+        "image"
+      ],
+      "fallback": {
+        "image": {
+          "en": "Describe each picture in one line instead and say that no image tool is installed.",
+          "zh": "改成每张图用一行文字描述，并说明这台机器没有装绘图工具。"
+        }
+      }
+    },
+    {
       "id": "verify",
-      "back": {"to": "cards", "when": {"en": "A sentence misuses the word", "zh": "例句用错了词"}},
+      "after": [
+        "cards"
+      ],
       "do": {
         "en": "Check each new card's meaning, part of speech and pronunciation against a learner's dictionary, and correct any memory hook that rests on a false word origin.",
         "zh": "对照学习型词典核对每张新卡的词义、词性和发音；助记如果用了错误的词源，改掉。"
@@ -106,10 +147,28 @@
           "en": "Keep the meanings you are sure of, mark the others as unconfirmed on the card, and label every word-root hook as a memory aid, not etymology.",
           "zh": "有把握的词义保留，没把握的在卡片上标「未核实」；所有词根类助记都注明只是帮助记忆，不代表真实词源。"
         }
+      },
+      "back": {
+        "to": "cards",
+        "when": {
+          "en": "A sentence misuses the word",
+          "zh": "例句用错了词"
+        }
       }
     },
     {
       "id": "session",
+      "after": [
+        "verify",
+        "picture"
+      ],
+      "repeat": {
+        "until": {
+          "en": "Every missed word is right once",
+          "zh": "每个答错的词都答对一次"
+        },
+        "max": 3
+      },
       "do": {
         "en": "`app.py plan` returns the cards due today and the new ones that fit. Show each word inside its original sentence, wait for the meaning, then show the back and record `app.py grade CARD_ID again|hard|good|easy`.",
         "zh": "`app.py plan` 给出今天到期的卡片和可以新学的卡片。每个词放回原句里出题，等用户说出意思，再亮出背面，并用 `app.py grade 卡片号 again|hard|good|easy` 记录。"
@@ -130,7 +189,8 @@
       "write"
     ],
     "preferred": [
-      "web"
+      "web",
+      "image"
     ]
   },
   "state": {

@@ -4,7 +4,12 @@
   "app": {
     "name": "YouTube",
     "name_local": null,
-    "aliases": ["You Tube", "YT", "油管", "YouTube 视频"],
+    "aliases": [
+      "You Tube",
+      "YT",
+      "油管",
+      "YouTube 视频"
+    ],
     "region": "US",
     "category": "video",
     "usage": {
@@ -20,6 +25,23 @@
   },
   "verdict": "companion",
   "loop": "studio",
+  "native": {
+    "name": {
+      "en": "Chapters and most replayed",
+      "zh": "章节与最常重看"
+    },
+    "does": {
+      "en": "YouTube splits long videos into chapters and shows which moments viewers replay most.",
+      "zh": "YouTube 把长视频分成章节，并标出观众最常重看的片段。"
+    },
+    "here": {
+      "en": "Cut lengths you keep set the next target length.",
+      "zh": "你留下的剪辑长度决定下次的目标长度。"
+    },
+    "settings": {
+      "explore": 0.4
+    }
+  },
   "job": {
     "en": "Get what matters out of a long video without giving it the whole evening.",
     "zh": "不用搭上一整晚，也能把一个长视频里有用的部分看到、记住。"
@@ -29,28 +51,60 @@
     "zh": "把一个长视频变成一份观看计划：根据字幕文本挑出最值得看的 20 分钟，列成带时间戳的片段清单，配上笔记和五道小测题，做成一个页面，你回到 YouTube 只看这几段就行"
   },
   "unit": {
-    "name": {"en": "watch plan", "zh": "一份观看计划"},
+    "name": {
+      "en": "watch plan",
+      "zh": "一份观看计划"
+    },
     "format": "page",
-    "size": {"default": 20, "min": 5, "max": 60, "unit": "minutes"}
+    "size": {
+      "default": 20,
+      "min": 5,
+      "max": 60,
+      "unit": "minutes"
+    }
   },
   "ask_once": [
-    {"en": "What do you want from this video: the main argument, the how-to steps, or the answer to one specific question?", "zh": "看这个视频是想得到什么：主要观点、操作步骤，还是某个具体问题的答案？"},
-    {"en": "How many minutes can you give it? The default is 20.", "zh": "打算花多少分钟看？默认 20 分钟。"},
-    {"en": "What do you already know about the subject, so the plan can skip the basics?", "zh": "这个话题你已经了解多少？了解的部分计划里可以跳过。"}
+    {
+      "en": "What do you want from this video: the main argument, the how-to steps, or the answer to one specific question?",
+      "zh": "看这个视频是想得到什么：主要观点、操作步骤，还是某个具体问题的答案？"
+    },
+    {
+      "en": "How many minutes can you give it? The default is 20.",
+      "zh": "打算花多少分钟看？默认 20 分钟。"
+    },
+    {
+      "en": "What do you already know about the subject, so the plan can skip the basics?",
+      "zh": "这个话题你已经了解多少？了解的部分计划里可以跳过。"
+    }
   ],
   "sources": [
-    {"en": "The transcript the person supplies, with timestamps: a file, pasted text, or the text copied from the video's \"Show transcript\" panel.", "zh": "用户提供的带时间戳的字幕文本：文件、粘贴的文字，或者从视频的转写文稿面板（Show transcript）里复制出来的内容。"},
-    {"en": "The public captions of a video the person links, when the host has a tool that can read them.", "zh": "用户给了链接、宿主又有工具能读取时，这个视频的公开字幕。"},
-    {"en": "Earlier watch plans and their ratings, to learn how dense the person likes a plan.", "zh": "之前的观看计划和评分，用来了解用户喜欢多紧凑的计划。"}
+    {
+      "en": "The transcript the person supplies, with timestamps: a file, pasted text, or the text copied from the video's \"Show transcript\" panel.",
+      "zh": "用户提供的带时间戳的字幕文本：文件、粘贴的文字，或者从视频的转写文稿面板（Show transcript）里复制出来的内容。"
+    },
+    {
+      "en": "The public captions of a video the person links, when the host has a tool that can read them.",
+      "zh": "用户给了链接、宿主又有工具能读取时，这个视频的公开字幕。"
+    },
+    {
+      "en": "Earlier watch plans and their ratings, to learn how dense the person likes a plan.",
+      "zh": "之前的观看计划和评分，用来了解用户喜欢多紧凑的计划。"
+    }
   ],
   "stages": [
     {
       "id": "fetch",
+      "when": {
+        "en": "The person sent a link, not a transcript",
+        "zh": "用户发的是链接而不是逐字稿"
+      },
       "do": {
         "en": "If the person sent a link instead of a transcript, read the video's title, channel, length and public captions with timestamps, and save the captions as `transcript.txt`. Read text only: never download the video or its audio.",
         "zh": "用户给的是链接而不是字幕文本时，读取视频的标题、频道、时长和带时间戳的公开字幕，把字幕存成 `transcript.txt`。只读文字，绝不下载视频或音频。"
       },
-      "needs": ["web"],
+      "needs": [
+        "web"
+      ],
       "fallback": {
         "web": {
           "en": "Ask the person to open the transcript panel under the video (\"Show transcript\"), copy it with the timestamps, and paste it here or send it as a file.",
@@ -64,11 +118,19 @@
         "en": "Save pasted text as `transcript.txt`, then `app.py job new --input transcript.txt` opens the job and records the file's checksum. Check that the timestamps run to the end of the video; if there are none, ask for a transcript that has them.",
         "zh": "粘贴来的文字先存成 `transcript.txt`，再用 `app.py job new --input transcript.txt` 开一单并记下文件的校验值。确认时间戳一直标到视频结尾；完全没有时间戳的话，请用户换一份带时间戳的。"
       },
-      "needs": ["files"]
+      "needs": [
+        "files"
+      ]
     },
     {
       "id": "map",
-      "gate": {"kind": "taste", "ask": {"en": "Which parts are worth watching", "zh": "哪些部分值得看"}},
+      "gate": {
+        "kind": "taste",
+        "ask": {
+          "en": "Which parts are worth watching",
+          "zh": "哪些部分值得看"
+        }
+      },
       "do": {
         "en": "Split the transcript into segments where the subject changes, each with a start time, an end time and one line on what is said. Mark each segment as core, supporting or skippable for what the person wants from the video.",
         "zh": "在话题转换的地方把字幕切成若干段，每段记下开始时间、结束时间和一句话的内容概括。再按用户想从视频里得到的东西，把每段标成核心、辅助或可跳过。"
@@ -85,15 +147,36 @@
     },
     {
       "id": "notes",
-      "back": {"to": "cut", "when": {"en": "A timestamp misses the transcript", "zh": "时间点和字幕对不上"}},
       "do": {
         "en": "Write six to ten notes in your own words, each with the timestamp where it is said and at most one short quoted sentence. Then write five quiz questions that can be answered from the chosen cuts alone, each with its answer and timestamp.",
         "zh": "用自己的话写六到十条笔记，每条标出对应的时间戳，原话最多引一个短句。再出五道只看选中片段就能答的小测题，每题附答案和时间戳。"
+      },
+      "needs": [],
+      "back": {
+        "to": "cut",
+        "when": {
+          "en": "A timestamp misses the transcript",
+          "zh": "时间点和字幕对不上"
+        }
+      }
+    },
+    {
+      "id": "quiz",
+      "after": [
+        "cut"
+      ],
+      "do": {
+        "en": "Write five questions on the parts worth watching, each answerable from one cut, with the timestamp in the answer.",
+        "zh": "就值得看的部分写五个问题，每题都能在某一段里找到答案，答案里写上时间点。"
       },
       "needs": []
     },
     {
       "id": "deliver",
+      "after": [
+        "notes",
+        "quiz"
+      ],
       "do": {
         "en": "Put the cut list (each cut as `12:30-15:10` and its reason), the notes and the quiz (as `Q:` and `A:` lines, which become flip cards, each answer with its timestamp) into `plan.md`. Run `kit.py timecheck --transcript transcript.txt --plan plan.md --target MINUTES --questions N` and fix every problem it lists, then `kit.py page --in plan.md --out watch-plan.html`. Then `app.py job done JOB --output watch-plan.html`, `app.py log` it with `--tag subject=...`, and ask for a 1-5 rating.",
         "zh": "把片段清单（每段写成 `12:30-15:10` 加上理由）、笔记和小测题（写成 `Q:`、`A:` 两行，页面上会变成翻面卡片，每个答案带时间戳）放进 `plan.md`。运行 `kit.py timecheck --transcript transcript.txt --plan plan.md --target 分钟数 --questions 题数`，把它列出的问题全部改掉，再运行 `kit.py page --in plan.md --out watch-plan.html`。然后 `app.py job done 单号 --output watch-plan.html`，用 `app.py log` 记录并带上 `--tag subject=...`，请用户打 1 到 5 分。"
@@ -101,30 +184,77 @@
       "needs": []
     }
   ],
-  "caps": {"required": ["write", "files"], "preferred": ["web"]},
-  "state": {
-    "profile": {"quiz_questions": 5, "notes_max": 10},
-    "arms": ["subject", "purpose"]
+  "caps": {
+    "required": [
+      "write",
+      "files"
+    ],
+    "preferred": [
+      "web"
+    ]
   },
-  "rhythm": {"trigger": "on-demand", "default": {"en": "when a long video is waiting", "zh": "有长视频要看的时候"}},
+  "state": {
+    "profile": {
+      "quiz_questions": 5,
+      "notes_max": 10
+    },
+    "arms": [
+      "subject",
+      "purpose"
+    ]
+  },
+  "rhythm": {
+    "trigger": "on-demand",
+    "default": {
+      "en": "when a long video is waiting",
+      "zh": "有长视频要看的时候"
+    }
+  },
   "feedback": {
     "signal": {
       "en": "A 1-5 rating per plan, words such as too long, too thin or the quiz was too easy, and which cuts the person says they skipped.",
       "zh": "每份计划 1 到 5 分，加上「太长」「太单薄」「题太简单」这类一句话，以及用户说自己跳过了哪几段。"
     },
     "tunes": [
-      {"en": "the target length", "zh": "目标时长"},
-      {"en": "how much background is kept", "zh": "保留多少背景铺垫"},
-      {"en": "how many notes there are", "zh": "笔记写几条"},
-      {"en": "how hard the quiz is", "zh": "小测题的难度"}
+      {
+        "en": "the target length",
+        "zh": "目标时长"
+      },
+      {
+        "en": "how much background is kept",
+        "zh": "保留多少背景铺垫"
+      },
+      {
+        "en": "how many notes there are",
+        "zh": "笔记写几条"
+      },
+      {
+        "en": "how hard the quiz is",
+        "zh": "小测题的难度"
+      }
     ]
   },
   "checks": [
-    {"en": "Every start and end time in the cut list exists in the transcript; the cuts are in order and do not overlap.", "zh": "片段清单里的每个开始和结束时间都能在字幕里找到；片段按顺序排列，互不重叠。"},
-    {"en": "The cuts add up to the target length, within one minute.", "zh": "各片段时长相加等于目标时长，误差不超过一分钟。"},
-    {"en": "Every note and every quiz answer points to a timestamp inside a chosen cut, and the answer can be found there.", "zh": "每条笔记、每道题的答案都指向选中片段内的时间戳，并且在那里确实找得到。"},
-    {"en": "The quiz has exactly the number of questions in the profile, and each has one clear answer.", "zh": "小测题的数量和设置里的一致，每题只有一个明确的答案。"},
-    {"en": "No video or audio was downloaded, clipped or re-uploaded, and no note quotes more than one short sentence.", "zh": "没有下载、剪辑或重新上传任何视频和音频；每条笔记引用的原话不超过一个短句。"}
+    {
+      "en": "Every start and end time in the cut list exists in the transcript; the cuts are in order and do not overlap.",
+      "zh": "片段清单里的每个开始和结束时间都能在字幕里找到；片段按顺序排列，互不重叠。"
+    },
+    {
+      "en": "The cuts add up to the target length, within one minute.",
+      "zh": "各片段时长相加等于目标时长，误差不超过一分钟。"
+    },
+    {
+      "en": "Every note and every quiz answer points to a timestamp inside a chosen cut, and the answer can be found there.",
+      "zh": "每条笔记、每道题的答案都指向选中片段内的时间戳，并且在那里确实找得到。"
+    },
+    {
+      "en": "The quiz has exactly the number of questions in the profile, and each has one clear answer.",
+      "zh": "小测题的数量和设置里的一致，每题只有一个明确的答案。"
+    },
+    {
+      "en": "No video or audio was downloaded, clipped or re-uploaded, and no note quotes more than one short sentence.",
+      "zh": "没有下载、剪辑或重新上传任何视频和音频；每条笔记引用的原话不超过一个短句。"
+    }
   ],
   "stays_in_app": {
     "en": "The video itself, the creator's channel, comments, subscriptions and recommendations. You watch the chosen parts on YouTube; the agent reads only the transcript and never downloads, clips or re-uploads anything.",

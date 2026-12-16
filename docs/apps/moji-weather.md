@@ -1,12 +1,12 @@
 <img src="../icons/moji-weather.svg" alt="" width="56" height="56">
 
-# Turn Moji Weather into a skill your personal agent runs
+# Turn Moji Weather into a component of your personal agent
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Moji Weather. It rebuilds what the app is for:** Writes a "today for me" brief: it reads a public forecast and turns it into decisions for your own day, such as what to wear for the 8:10 bike commute and whether Saturday's hike still holds, each with the number behind it.
 
 [简体中文](moji-weather.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `feed` · Blueprint: `catalog/moji-weather.json`
 
-![Workflow for Moji Weather: Plan → Forecast → Decide → Write → Check → Deliver](../flows/moji-weather.svg)
+![Workflow for Moji Weather: Plan → Day → Forecast → Decide → Write → Check → Heads up → Deliver](../flows/moji-weather.svg)
 
 ## What job does it do for you?
 
@@ -20,14 +20,17 @@ Know what today's weather means for what I am about to do.
 ## What are the steps?
 
 1. **Plan** Take the brief from `app.py plan`. Its topic is the decision to lead with and a queued request, such as Saturday's hike, comes first. List today's decision points from the profile with the place and the hour of each.
-2. **Forecast** (`web`) Fetch the public forecast for each place and hour on the list: temperature, feels-like, chance and amount of rain, wind, air quality and any official warning. Note the source and the time it was issued. Save the notes as `forecast.json`: `source`, `issued` with its time zone, `places` holding each place's hours (`time`, `temp`, `feels`, `rain_pct`, `rain_mm`, `wind`, `aqi`) and `warnings` (`place`, `kind`, `level`, `issuer`, `from`, `until`).
+2. **Day** Read the day's fixed points from the profile and any message: commute hours, outdoor plans, who needs dressing. Each becomes a place and an hour to check.
+3. **Forecast** (`web`) Fetch the public forecast for each place and hour on the list: temperature, feels-like, chance and amount of rain, wind, air quality and any official warning. Note the source and the time it was issued. Save the notes as `forecast.json`: `source`, `issued` with its time zone, `places` holding each place's hours (`time`, `temp`, `feels`, `rain_pct`, `rain_mm`, `wind`, `aqi`) and `warnings` (`place`, `kind`, `level`, `issuer`, `from`, `until`).
    - Without `web`: Ask the person to paste today's forecast for their places and work from that. If they cannot, send one line saying the forecast could not be checked today, and give no advice from memory.
-3. **Decide** Turn each decision point into one decision using the forecast for that hour and the person's own thresholds in the profile: layers and rain gear for the commute, go, move or cancel for each plan. For a plan more than two days out, say it holds for now and name when it will be checked again. Put the decision points and the profile thresholds in `points.json` and run `kit.py weather --forecast forecast.json --points points.json --out brief.txt`: it takes each point's hours, picks clothes and rain gear by those thresholds, marks plans to reconsider when rain, wind or air passes them, puts warnings first and draws a first brief to edit. Any problem it lists, such as a stale forecast or a point with no forecast hour, is fixed before writing.
+4. **Decide** Turn each decision point into one decision using the forecast for that hour and the person's own thresholds in the profile: layers and rain gear for the commute, go, move or cancel for each plan. For a plan more than two days out, say it holds for now and name when it will be checked again. Put the decision points and the profile thresholds in `points.json` and run `kit.py weather --forecast forecast.json --points points.json --out brief.txt`: it takes each point's hours, picks clothes and rain gear by those thresholds, marks plans to reconsider when rain, wind or air passes them, puts warnings first and draws a first brief to edit. Any problem it lists, such as a stale forecast or a point with no forecast hour, is fixed before writing.
    - **You confirm**: Do these calls match your day?
-4. **Write** Write the brief: one line per decision, the decision first and then the hour and the numbers behind it. Lead with any official warning, add the one thing that could change today, and end with the source and issue time. Keep it under 150 English words or 250 Chinese characters.
-5. **Check** Compare every number in the brief with the forecast notes, and every hour with the person's schedule. Remove any line that rests on a forecast older than twelve hours or on no forecast at all.
+5. **Write** Write the brief: one line per decision, the decision first and then the hour and the numbers behind it. Lead with any official warning, add the one thing that could change today, and end with the source and issue time. Keep it under 150 English words or 250 Chinese characters.
+6. **Check** Compare every number in the brief with the forecast notes, and every hour with the person's schedule. Remove any line that rests on a forecast older than twelve hours or on no forecast at all.
    - **Goes back to Forecast**: Forecast older than 12 hours
-6. **Deliver** Send the brief as plain text. `app.py log UNIT_ID --title "..." --summary "..."`, and in the evening ask for a 1-5 rating and whether the clothing advice was too warm or too cold, then store it with `app.py rate last STARS --note "..."`.
+7. **Heads up** Send one line now: when the rain starts, for how long, and what to take. The full brief follows.
+   - **Only when**: Rain falls in a commute window
+8. **Deliver** Send the brief as plain text. `app.py log UNIT_ID --title "..." --summary "..."`, and in the evening ask for a 1-5 rating and whether the clothing advice was too warm or too cold, then store it with `app.py rate last STARS --note "..."`.
 
 ## What does it ask you, once?
 

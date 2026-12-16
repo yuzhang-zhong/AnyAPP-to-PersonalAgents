@@ -1,12 +1,12 @@
 <img src="../icons/youtube.svg" alt="" width="56" height="56">
 
-# 把YouTube变成 personal agent 自己跑的 Skill
+# 把YouTube变成你的 personal agent 的一个组件
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作YouTube，而是把它的用处重建出来：** 把一个长视频变成一份观看计划：根据字幕文本挑出最值得看的 20 分钟，列成带时间戳的片段清单，配上笔记和五道小测题，做成一个页面，你回到 YouTube 只看这几段就行。
 
 [English](youtube.md) · [全部 30 条工作流](../../README.zh-CN.md#每个-app-变成的工作流长什么样) · 循环： `studio` · 蓝图： `catalog/youtube.json`
 
-![YouTube 的工作流：取数据 → 收材料 → 画地图 → 剪辑 → 做笔记 → 交付](../flows/youtube.zh.svg)
+![YouTube 的工作流：取数据 → 收材料 → 画地图 → 剪辑 → 做笔记 → 出小测 → 交付](../flows/youtube.zh.svg)
 
 ## 它替你做的是哪件事
 
@@ -21,13 +21,15 @@
 
 1. **取数据** (`web`) 用户给的是链接而不是字幕文本时，读取视频的标题、频道、时长和带时间戳的公开字幕，把字幕存成 `transcript.txt`。只读文字，绝不下载视频或音频。
    - 没有 `web`： 请用户打开视频下方的转写文稿面板（Show transcript），连同时间戳一起复制，粘贴过来或者存成文件发来。
+   - **有时才做**：用户发的是链接而不是逐字稿
 2. **收材料** (`files`) 粘贴来的文字先存成 `transcript.txt`，再用 `app.py job new --input transcript.txt` 开一单并记下文件的校验值。确认时间戳一直标到视频结尾；完全没有时间戳的话，请用户换一份带时间戳的。
 3. **画地图** 在话题转换的地方把字幕切成若干段，每段记下开始时间、结束时间和一句话的内容概括。再按用户想从视频里得到的东西，把每段标成核心、辅助或可跳过。
    - **你来确认**：哪些部分值得看
 4. **剪辑** 按原来的先后顺序选段，直到总时长达到目标，误差不超过一分钟。每段写明开始时间、结束时间、时长和一句值得看的理由，最后用一句话交代没选进来的内容。
 5. **做笔记** 用自己的话写六到十条笔记，每条标出对应的时间戳，原话最多引一个短句。再出五道只看选中片段就能答的小测题，每题附答案和时间戳。
    - **退回「剪辑」**：时间点和字幕对不上
-6. **交付** 把片段清单（每段写成 `12:30-15:10` 加上理由）、笔记和小测题（写成 `Q:`、`A:` 两行，页面上会变成翻面卡片，每个答案带时间戳）放进 `plan.md`。运行 `kit.py timecheck --transcript transcript.txt --plan plan.md --target 分钟数 --questions 题数`，把它列出的问题全部改掉，再运行 `kit.py page --in plan.md --out watch-plan.html`。然后 `app.py job done 单号 --output watch-plan.html`，用 `app.py log` 记录并带上 `--tag subject=...`，请用户打 1 到 5 分。
+6. **出小测** 就值得看的部分写五个问题，每题都能在某一段里找到答案，答案里写上时间点。
+7. **交付** 把片段清单（每段写成 `12:30-15:10` 加上理由）、笔记和小测题（写成 `Q:`、`A:` 两行，页面上会变成翻面卡片，每个答案带时间戳）放进 `plan.md`。运行 `kit.py timecheck --transcript transcript.txt --plan plan.md --target 分钟数 --questions 题数`，把它列出的问题全部改掉，再运行 `kit.py page --in plan.md --out watch-plan.html`。然后 `app.py job done 单号 --output watch-plan.html`，用 `app.py log` 记录并带上 `--tag subject=...`，请用户打 1 到 5 分。
 
 ## 它只问一次的问题
 

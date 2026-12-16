@@ -57,11 +57,11 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <body>
 <header>
 <a class="brand" href="../">AnyApp to Personal Agents</a>
-<span class="nav"><a href="../">All 30 apps</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/google-news.html">简体中文</a></span>
+<span class="nav"><a href="../">All 30 apps</a><a href="../try.html">Try it</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/google-news.html">简体中文</a></span>
 </header>
 <main>
 <img class="app-icon" src="../icons/google-news.svg" alt="" width="56" height="56">
-<h1>Turn Google News into a skill your personal agent runs</h1>
+<h1>Turn Google News into a component of your personal agent</h1>
 <p class="lead"><strong>With the open-source AnyApp to Personal Agents skill, your agent does not operate Google News. It rebuilds what the app is for:</strong> Follows one story at a time for you: each story you track gets a running dossier with what changed since last time, a timeline, who said what with links, and what to watch next, and it stays silent when nothing changed.</p>
 <p><span class="tag">Feed loop</span><span class="tag">United States</span><span class="tag">page</span></p>
 <img class="flow" src="../flows/google-news.svg" alt="Workflow diagram for Google News" width="1000">
@@ -72,8 +72,9 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <h2>What are the steps?</h2>
 <ol class="steps">
 <li><strong>Plan</strong> Each tracked story is an interest, added with <code>app.py interest &quot;NAME&quot; 1</code>. Run <code>app.py plan --n N</code>, with N the number of tracked stories, to get the unit ids, then open every story&#x27;s file under <code>dossiers/</code> in the state folder and note its last check date and watch list; check each story once, even if the briefs name one twice.<br><small class="mark"><strong>You confirm</strong>: Which stories to follow</small></li>
-<li><strong>Gather</strong> <small>(web)</small> For each story, search for what has been reported since the last check and open the original reports and primary documents. Note each new fact or statement with its date, who said it, the outlet and the link.<br><small>Without <code>web</code>: Send one line saying that no fresh check was possible today and that each dossier stands as of its last check date. Never report &quot;nothing changed&quot; without having checked.</small></li>
+<li><strong>Gather</strong> <small>(web)</small> For each story, search for what has been reported since the last check and open the original reports and primary documents. Note each new fact or statement with its date, who said it, the outlet and the link.<br><small>Without <code>web</code>: Send one line saying that no fresh check was possible today and that each dossier stands as of its last check date. Never report &quot;nothing changed&quot; without having checked.</small><br><small class="mark"><strong>Repeats, up to 3 rounds</strong>: until Every story has two independent outlets</small></li>
 <li><strong>Compare</strong> Decide what is actually new against the dossier: a new fact, a statement by a named party, a date set or moved, or a correction of something reported earlier. If nothing is, add a dated &quot;checked, no change&quot; line to the dossier and stop for that story without sending anything.</li>
+<li><strong>Alert</strong> Before the full dossier, send one short message: the change in one sentence, the source and what it means for the person today. Then carry on.<br><small class="mark"><strong>Only when</strong>: A change affects the person today</small></li>
 <li><strong>Write</strong> Update the dossier: &quot;What changed since DATE&quot; at the top in five sentences or fewer, new timeline entries with dates and links, who said what with links, and what to watch next with the dates that are known. Record a correction beside the line it corrects instead of overwriting it.</li>
 <li><strong>Check</strong> Reread every new line against the page it links to: names, numbers, dates, and quotes word for word. Attribute any claim that is disputed or rests on a single source, and remove any link you did not open.<br><small class="mark"><strong>Goes back to Gather</strong>: Only one source</small></li>
 <li><strong>Deliver</strong> <code>kit.py page --in dossier.md --out dossier.html</code>, then send the what-changed lines together with the page. <code>app.py log UNIT_ID --title &quot;...&quot; --topic &quot;NAME&quot; --tag story=...</code>, and ask for a 1-5 rating and whether to keep following; <code>app.py interest &quot;NAME&quot; -1</code> ends a story.</li>

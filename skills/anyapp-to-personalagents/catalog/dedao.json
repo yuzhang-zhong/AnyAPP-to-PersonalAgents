@@ -4,7 +4,13 @@
   "app": {
     "name": "Dedao",
     "name_local": "得到",
-    "aliases": ["得到App", "iGet", "Get App", "de dao", "得到听书"],
+    "aliases": [
+      "得到App",
+      "iGet",
+      "Get App",
+      "de dao",
+      "得到听书"
+    ],
     "region": "CN",
     "category": "knowledge courses and book digests",
     "usage": {
@@ -20,6 +26,26 @@
   },
   "verdict": "rebuild",
   "loop": "feed",
+  "native": {
+    "name": {
+      "en": "Knowledge-graph picks",
+      "zh": "知识图谱选书"
+    },
+    "does": {
+      "en": "Dedao links its book digests by shared ideas and suggests the next one from what you just finished.",
+      "zh": "得到把每本书的解读按共同的观点连起来，根据你刚听完的推荐下一本。"
+    },
+    "here": {
+      "en": "The next book is chosen for how it connects to the last one, and books never go stale.",
+      "zh": "下一本按它和上一本的关系来选，书不会过时。"
+    },
+    "settings": {
+      "half_life_days": 365,
+      "diversity": 0.5,
+      "explore": 0.5,
+      "series_boost": 1.2
+    }
+  },
   "job": {
     "en": "Get the core of a serious book in the time of one commute, and keep something from it afterwards.",
     "zh": "用一趟通勤的时间听懂一本正经书的核心，听完还能留下点东西。"
@@ -29,25 +55,60 @@
     "zh": "照着你点的书和大问题一本一本往下做：每本写稿、配音，出一期 20 分钟的解读和一页知识卡，再从你的书单里挑下一本"
   },
   "unit": {
-    "name": {"en": "book digest", "zh": "一期解读"},
+    "name": {
+      "en": "book digest",
+      "zh": "一期解读"
+    },
     "format": "audio",
-    "size": {"default": 20, "min": 10, "max": 30, "unit": "minutes"}
+    "size": {
+      "default": 20,
+      "min": 10,
+      "max": 30,
+      "unit": "minutes"
+    }
   },
   "ask_once": [
-    {"en": "Which books or big ideas are on your list? Three is enough to start, and you can add more any time.", "zh": "书单上有哪些书或者想弄懂的大问题？先说三个就够，以后随时可以加。"},
-    {"en": "Why are you reading them: for work, for a decision you face, or out of curiosity?", "zh": "为什么想读这些：工作要用、手头有个决定要做，还是单纯好奇？"},
-    {"en": "When do you listen, and how often should a new digest arrive?", "zh": "一般什么时候听？多久出一期合适？"},
-    {"en": "Do you own the book or have notes on it? If so, share the file or your highlights.", "zh": "手里有这本书或者读书笔记吗？有的话把文件或划线发过来。"}
+    {
+      "en": "Which books or big ideas are on your list? Three is enough to start, and you can add more any time.",
+      "zh": "书单上有哪些书或者想弄懂的大问题？先说三个就够，以后随时可以加。"
+    },
+    {
+      "en": "Why are you reading them: for work, for a decision you face, or out of curiosity?",
+      "zh": "为什么想读这些：工作要用、手头有个决定要做，还是单纯好奇？"
+    },
+    {
+      "en": "When do you listen, and how often should a new digest arrive?",
+      "zh": "一般什么时候听？多久出一期合适？"
+    },
+    {
+      "en": "Do you own the book or have notes on it? If so, share the file or your highlights.",
+      "zh": "手里有这本书或者读书笔记吗？有的话把文件或划线发过来。"
+    }
   ],
   "sources": [
-    {"en": "The book itself when the person supplies it, or their own notes and highlights.", "zh": "用户提供的原书，或者用户自己的笔记和划线。"},
-    {"en": "Public material found by web search: the author's talks and papers, the publisher's table of contents, serious reviews, criticism from the field.", "zh": "联网找到的公开材料：作者的演讲和论文、出版社公布的目录、严肃书评、同行的批评。"},
-    {"en": "Earlier digests in this library, so each new one can connect to what the person already heard.", "zh": "这里已经做过的解读，新的一期可以和听过的内容接上。"}
+    {
+      "en": "The book itself when the person supplies it, or their own notes and highlights.",
+      "zh": "用户提供的原书，或者用户自己的笔记和划线。"
+    },
+    {
+      "en": "Public material found by web search: the author's talks and papers, the publisher's table of contents, serious reviews, criticism from the field.",
+      "zh": "联网找到的公开材料：作者的演讲和论文、出版社公布的目录、严肃书评、同行的批评。"
+    },
+    {
+      "en": "Earlier digests in this library, so each new one can connect to what the person already heard.",
+      "zh": "这里已经做过的解读，新的一期可以和听过的内容接上。"
+    }
   ],
   "stages": [
     {
       "id": "plan",
-      "gate": {"kind": "taste", "ask": {"en": "This book and this angle?", "zh": "这本书、这个角度可以吗？"}},
+      "gate": {
+        "kind": "taste",
+        "ask": {
+          "en": "This book and this angle?",
+          "zh": "这本书、这个角度可以吗？"
+        }
+      },
       "do": {
         "en": "Take the brief from `app.py plan`; a book the person queued with `app.py queue add` comes first. Write the one question this digest will answer for them.",
         "zh": "读 `app.py plan` 给的任务单，用户用 `app.py queue add` 点过的书排在最前。写下这一期要替用户回答的那一个问题。"
@@ -60,7 +121,9 @@
         "en": "Read the supplied text, or gather at least three independent public sources on the book. Note the author's main claim, the three strongest arguments and the best objection, each with its source.",
         "zh": "读用户给的原文；没有原文就找至少三个相互独立的公开来源。记下作者的核心主张、最有力的三个论证和最像样的一条反对意见，每条都写明出处。"
       },
-      "needs": ["web"],
+      "needs": [
+        "web"
+      ],
       "fallback": {
         "web": {
           "en": "Work only from the text or notes the person supplied. If there are none, say this digest rests on recall alone, keep to what the book is well known for, and ask for the text.",
@@ -78,20 +141,39 @@
     },
     {
       "id": "check",
-      "back": {"to": "research", "when": {"en": "A quote is not in the book", "zh": "引文书里找不到"}},
       "do": {
         "en": "Compare the script with the notes. Remove any claim with no source, any passage that follows the book's wording closely, and any opinion of yours presented as the author's.",
         "zh": "把稿子和资料笔记对一遍。没有出处的说法、贴着原书行文走的段落、把自己的看法说成作者观点的地方，都删掉或改掉。"
+      },
+      "needs": [],
+      "back": {
+        "to": "research",
+        "when": {
+          "en": "A quote is not in the book",
+          "zh": "引文书里找不到"
+        }
+      }
+    },
+    {
+      "id": "card",
+      "do": {
+        "en": "Write the one-page knowledge card: the book's question, its answer in two sentences, three ideas with one example each, and one thing to try this week. `kit.py page --in card.md --out card.html`.",
+        "zh": "写一页知识卡片：这本书的问题、两句话的答案、三个观点各配一个例子、本周可以试的一件事。用 `kit.py page --in card.md --out card.html`。"
       },
       "needs": []
     },
     {
       "id": "voice",
+      "after": [
+        "check"
+      ],
       "do": {
-        "en": "`kit.py tts --in script.md --out digest.mp3`, then `kit.py page --in card.md --out card.html --audio digest.mp3` for the knowledge card with the player on top.",
-        "zh": "`kit.py tts --in script.md --out digest.mp3` 配音，再用 `kit.py page --in card.md --out card.html --audio digest.mp3` 出知识卡，播放器放在最上面。"
+        "en": "`kit.py tts --in script.md --out digest.mp3` records the digest.",
+        "zh": "`kit.py tts --in script.md --out digest.mp3` 给解读配音。"
       },
-      "needs": ["tts"],
+      "needs": [
+        "tts"
+      ],
       "fallback": {
         "tts": {
           "en": "Deliver the script and the card as one page with `kit.py page`, and say no voice engine is installed on this machine.",
@@ -101,36 +183,99 @@
     },
     {
       "id": "deliver",
+      "after": [
+        "voice",
+        "card"
+      ],
       "do": {
         "en": "Send the audio and the card with one line on why this book now. `app.py log` it with `--tag field=...`, then ask for a 1-5 rating and whether to go deeper on this book or move on.",
         "zh": "发出音频和知识卡，用一句话说明为什么现在听这一本。`app.py log` 记录时带上 `--tag field=...`，再请用户打 1 到 5 分，问一句这本要不要再深挖一期。"
       },
       "needs": []
+    },
+    {
+      "id": "next",
+      "gate": {
+        "kind": "taste",
+        "ask": {
+          "en": "Read this one next?",
+          "zh": "下一本读这个？"
+        }
+      },
+      "do": {
+        "en": "Name the next book: one that the person queued, or one this book argues with or builds on. Add it with `app.py queue add` and say in one line why it follows.",
+        "zh": "定下一本书：用户排过的，或者和这本书观点相反、或在它基础上往前走的。用 `app.py queue add` 加进去，一句话说明为什么接着读它。"
+      },
+      "needs": []
     }
   ],
-  "caps": {"required": ["write"], "preferred": ["web", "tts"]},
-  "state": {
-    "profile": {"per_day": 1, "rhythm": "weekdays 07:30"},
-    "arms": ["field", "style"]
+  "caps": {
+    "required": [
+      "write"
+    ],
+    "preferred": [
+      "web",
+      "tts"
+    ]
   },
-  "rhythm": {"trigger": "schedule", "default": {"en": "weekdays 07:30", "zh": "工作日 07:30"}},
+  "state": {
+    "profile": {
+      "per_day": 1,
+      "rhythm": "weekdays 07:30"
+    },
+    "arms": [
+      "field",
+      "style"
+    ]
+  },
+  "rhythm": {
+    "trigger": "schedule",
+    "default": {
+      "en": "weekdays 07:30",
+      "zh": "工作日 07:30"
+    }
+  },
   "feedback": {
     "signal": {
       "en": "A 1-5 rating per digest, plus words such as too shallow, too long, or one more on this book.",
       "zh": "每期 1 到 5 分，加上「太浅」「太长」「这本再来一期」这类一句话。"
     },
     "tunes": [
-      {"en": "which fields the next books come from", "zh": "接下来的书从哪些领域挑"},
-      {"en": "digest length", "zh": "每期时长"},
-      {"en": "depth", "zh": "讲多深"},
-      {"en": "whether a book gets a second digest", "zh": "一本书要不要做第二期"}
+      {
+        "en": "which fields the next books come from",
+        "zh": "接下来的书从哪些领域挑"
+      },
+      {
+        "en": "digest length",
+        "zh": "每期时长"
+      },
+      {
+        "en": "depth",
+        "zh": "讲多深"
+      },
+      {
+        "en": "whether a book gets a second digest",
+        "zh": "一本书要不要做第二期"
+      }
     ]
   },
   "checks": [
-    {"en": "Every claim attributed to the author traces to a noted source, and the card lists the sources.", "zh": "归到作者名下的每个观点都能对上记下的出处，知识卡里列出来源。"},
-    {"en": "No run of more than two sentences follows the book's own wording; quotations are short and marked.", "zh": "没有连续两句以上照着原书行文走；引用很短，并且标明是引用。"},
-    {"en": "The script runs within 15 percent of the length in the brief.", "zh": "稿子长度和任务单要求相差不超过 15%。"},
-    {"en": "The card fits on one page and names one thing the person can do this week.", "zh": "知识卡不超过一页，并且写了一件这周就能做的事。"}
+    {
+      "en": "Every claim attributed to the author traces to a noted source, and the card lists the sources.",
+      "zh": "归到作者名下的每个观点都能对上记下的出处，知识卡里列出来源。"
+    },
+    {
+      "en": "No run of more than two sentences follows the book's own wording; quotations are short and marked.",
+      "zh": "没有连续两句以上照着原书行文走；引用很短，并且标明是引用。"
+    },
+    {
+      "en": "The script runs within 15 percent of the length in the brief.",
+      "zh": "稿子长度和任务单要求相差不超过 15%。"
+    },
+    {
+      "en": "The card fits on one page and names one thing the person can do this week.",
+      "zh": "知识卡不超过一页，并且写了一件这周就能做的事。"
+    }
   ],
   "stays_in_app": {
     "en": "Dedao's paid courses, its own book digests and its e-books. The agent writes a new digest from the book and public sources; it never copies or re-voices a Dedao lesson.",

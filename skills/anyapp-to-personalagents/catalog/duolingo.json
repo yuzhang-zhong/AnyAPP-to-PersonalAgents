@@ -22,6 +22,23 @@
   },
   "verdict": "rebuild",
   "loop": "coach",
+  "native": {
+    "name": {
+      "en": "Half-life regression",
+      "zh": "半衰期回归"
+    },
+    "does": {
+      "en": "Duolingo predicts how long you will remember each word and practises the ones about to fade.",
+      "zh": "多邻国预测每个词你能记多久，先练快要忘的。"
+    },
+    "here": {
+      "en": "Every answer trains the model; a phrase missed twice sends the plan back for an easier step.",
+      "zh": "每次回答都在训练模型；一个短语错两次，计划就退回去加一个更简单的步骤。"
+    },
+    "settings": {
+      "target_recall": 0.85
+    }
+  },
   "job": {
     "en": "Keep a language moving forward in a few minutes a day.",
     "zh": "每天花几分钟，让一门外语一直在进步。"
@@ -82,7 +99,13 @@
     },
     {
       "id": "verify",
-      "gate": {"kind": "taste", "ask": {"en": "Are the trip details and phrases right?", "zh": "行程细节和要练的句子对吗？"}},
+      "gate": {
+        "kind": "taste",
+        "ask": {
+          "en": "Are the trip details and phrases right?",
+          "zh": "行程细节和要练的句子对吗？"
+        }
+      },
       "do": {
         "en": "Confirm spelling, gender, tone marks and register of new cards against a dictionary or grammar reference.",
         "zh": "对照词典或语法参考，核对新卡片的拼写、词性、声调符号和正式程度。"
@@ -107,15 +130,32 @@
     },
     {
       "id": "session",
-      "back": {"to": "plan", "when": {"en": "A phrase missed twice", "zh": "同一句错两次"}},
+      "repeat": {
+        "until": {
+          "en": "Three right in a row",
+          "zh": "连续答对三次"
+        },
+        "max": 3
+      },
       "do": {
         "en": "One item at a time, mix four exercise types: translate, fill the gap, put the words in order, answer a short question in the target language. Wait for each answer. Correct in one line, then `app.py grade CARD again|hard|good|easy`.",
         "zh": "一次只出一题，四种题型混着来：翻译、填空、排词成句、用目标语言回答一个短问题。等用户回答，用一句话纠正，然后 `app.py grade 卡片 again|hard|good|easy` 记录。"
       },
-      "needs": []
+      "needs": [],
+      "back": {
+        "to": "plan",
+        "when": {
+          "en": "A phrase missed twice",
+          "zh": "同一句错两次"
+        }
+      }
     },
     {
       "id": "speak",
+      "when": {
+        "en": "A voice engine is installed",
+        "zh": "装了语音引擎"
+      },
       "do": {
         "en": "For three items, play the sentence with `kit.py tts` and ask the person to repeat or to answer aloud in writing what they heard.",
         "zh": "挑三题用 `kit.py tts` 把句子读出来，让用户跟读，或者把听到的内容写下来。"

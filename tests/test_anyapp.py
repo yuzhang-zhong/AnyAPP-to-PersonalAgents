@@ -177,7 +177,7 @@ class Validate(Base):
         self.broken(lambda bp: bp.update(verdict="network-bound"), "verdict: one of")
         self.broken(lambda bp: bp["unit"].update(format="hologram"), "unit.format: one of")
         self.broken(lambda bp: bp["caps"].update(required=[]), "caps.required: must include write")
-        self.broken(lambda bp: bp.update(stages=bp["stages"][:2]), "stages: 3 to 8")
+        self.broken(lambda bp: bp.update(stages=bp["stages"][:2]), "stages: 3 to 10")
         self.broken(lambda bp: bp.update(id="Not A Slug"), "id: lowercase words joined by hyphens")
         self.broken(lambda bp: bp["app"].update(checked="yesterday"), "app.checked: YYYY-MM-DD")
 
