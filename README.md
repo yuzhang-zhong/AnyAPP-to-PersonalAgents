@@ -6,7 +6,7 @@
 Name an app, and your agent rebuilds what it is for, for you alone: it researches, writes, voices, remembers and delivers on a rhythm. 30 worked examples from China and the United States, from Ximalaya to Duolingo.
 
 [![Agent Skill](https://img.shields.io/badge/Agent_Skill-SKILL.md-1c1917?style=flat-square)](skills/anyapp-to-personalagents/SKILL.md)
-[![Release](https://img.shields.io/github/v/release/yuzhang-zhong/AnyAPP-to-PersonalAgents?style=flat-square&color=3451b2&label=release)](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/releases/latest)
+[![Version 2.21.0](https://img.shields.io/badge/version-2.21.0-3451b2?style=flat-square)](CHANGELOG.md)
 [![Tests](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/actions/workflows/test.yml/badge.svg)](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/actions/workflows/test.yml)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B,_no_dependencies-2f6f4f?style=flat-square)](#use-it-without-an-agent)
 [![MIT license](https://img.shields.io/badge/License-MIT-78716c?style=flat-square)](LICENSE)

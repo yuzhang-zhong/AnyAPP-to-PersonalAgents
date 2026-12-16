@@ -6,7 +6,7 @@
 说出一个 App，agent 就只为你一个人把它的用处重建出来：查资料、写稿、配音、记住你、按节奏交付。附 30 个中美高使用量 App 的完整例子，从喜马拉雅到多邻国。
 
 [![Agent Skill](https://img.shields.io/badge/Agent_Skill-SKILL.md-1c1917?style=flat-square)](skills/anyapp-to-personalagents/SKILL.md)
-[![Release](https://img.shields.io/github/v/release/yuzhang-zhong/AnyAPP-to-PersonalAgents?style=flat-square&color=3451b2&label=release)](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/releases/latest)
+[![Version 2.21.0](https://img.shields.io/badge/version-2.21.0-3451b2?style=flat-square)](CHANGELOG.zh-CN.md)
 [![Tests](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/actions/workflows/test.yml/badge.svg)](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/actions/workflows/test.yml)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B,_no_dependencies-2f6f4f?style=flat-square)](#不用-agent-也能用)
 [![MIT license](https://img.shields.io/badge/License-MIT-78716c?style=flat-square)](LICENSE)

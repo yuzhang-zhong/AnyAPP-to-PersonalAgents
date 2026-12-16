@@ -8,7 +8,6 @@ What changed in each version of AnyApp to Personal Agents. [简体中文](CHANGE
 - New diagram style for the overview, the 30 workflow diagrams and the new cards in `docs/cards/`: editorial type, hairlines, numbered steps and one quiet colour per loop, instead of coloured boxes and gradients.
 - The project page has a proper first screen (headline, core goal, Install and GitHub buttons, the overview), a searchable card grid and a folded FAQ.
 - `docs/llms-full.txt` holds the site map and all 30 app pages in English and Chinese, so a model can read the whole catalog in one fetch.
-- Releases are tagged on GitHub from this version on.
 
 ## 2.20.0 · 16 December 2026
 
