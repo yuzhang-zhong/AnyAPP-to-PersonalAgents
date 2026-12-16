@@ -2,6 +2,14 @@
 
 What changed in each version of AnyApp to Personal Agents. [简体中文](CHANGELOG.zh-CN.md). How each fix was found and checked is in [docs/field-test.md](docs/field-test.md).
 
+## 2.24.0 · 16 December 2026
+
+- When to ask is now set by simulation. `tools/simulate.py` runs simulated people through all 30 workflows with the real runtime, 30,000 rounds per rule, and the rules below come from it. Method, assumptions and results: [docs/simulation.md](docs/simulation.md).
+- A taste check now asks while you still change it: `plan` estimates how often you change the proposal from your recent answers and skips the question once at least 3 answers put it at 25% or below. 2.23 stopped after 3 approvals in a row, which in the simulation sent 22.4% of units out wrong; 2.24 sends 6.5%, and takes 42% less of your time per unit than 2.23 and a third less than asking every time.
+- A skipped check is shown: the agent says in the delivery what it chose. A correction afterwards is recorded with the new answer `app.py gate STAGE missed`, counts double and brings the question back. Every tenth run asks anyway.
+- Lessons are counted in runs, not days: a send-back that happens twice in the last 30 runs becomes a lesson and stays while it keeps happening now and then. Weekly and on-demand skills now learn, and send-backs fall by a third.
+- The brief shows `change_chance` for each taste check.
+
 ## 2.23.0 · 16 December 2026
 
 - Every workflow now has places where the person confirms and places where the work goes back. A blueprint stage can carry a `gate` (a `taste` check, which stops asking after three approvals in a row and asks again after an edit, or a `consent` check, which asks every time) and a `back` edge to an earlier stage with the condition that triggers it. All 30 blueprints have both, and `validate` requires them.

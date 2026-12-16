@@ -8,7 +8,7 @@ Core goal: Any personal agent that installs this one skill can take an app a per
 
 ## Key facts
 
-- Version 2.23.0, MIT licence, Python 3.9 or later with the standard library only
+- Version 2.24.0, MIT licence, Python 3.9 or later with the standard library only
 - 30 blueprints: 15 from China, 15 from the United States and the rest of the world
 - 39 apps left out with a reason and a source: network-bound ones such as WeChat, and apps with an official MCP server or connector
 - Loaded on OpenClaw 2026.12.12 and Hermes Agent 0.19.0; follows the Claude Code and Codex skill layouts
@@ -21,6 +21,7 @@ Core goal: Any personal agent that installs this one skill can take an app a per
 - [Blueprint reference](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/main/skills/anyapp-to-personalagents/references/blueprint.md): the schema, capabilities and renderers
 - [Hosts](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/main/skills/anyapp-to-personalagents/references/hosts.md): install paths and what was tested on each host
 - [Field test](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/main/docs/field-test.md): ten requests run by fresh agent sessions, what went wrong and how it was fixed
+- [Simulation](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/main/docs/simulation.md): 30,000 simulated rounds per rule that set when the agent asks you to confirm and when a send-back becomes a lesson
 - [How the 30 apps were chosen](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/main/docs/selection.md): usage figures with sources, and the apps left out
 - [README in Simplified Chinese](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/main/README.zh-CN.md)
 - [Changelog](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/main/CHANGELOG.md): what changed in each version

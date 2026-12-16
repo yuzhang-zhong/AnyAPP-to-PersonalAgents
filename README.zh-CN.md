@@ -6,7 +6,7 @@
 说出一个 App，agent 就只为你一个人把它的用处重建出来：查资料、写稿、配音、记住你、按节奏交付。附 30 个中美高使用量 App 的完整例子，从喜马拉雅到多邻国。
 
 [![Agent Skill](https://img.shields.io/badge/Agent_Skill-SKILL.md-1c1917?style=flat-square)](skills/anyapp-to-personalagents/SKILL.md)
-[![Version 2.23.0](https://img.shields.io/badge/version-2.23.0-3451b2?style=flat-square)](CHANGELOG.zh-CN.md)
+[![Version 2.24.0](https://img.shields.io/badge/version-2.24.0-3451b2?style=flat-square)](CHANGELOG.zh-CN.md)
 [![Tests](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/actions/workflows/test.yml/badge.svg)](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/actions/workflows/test.yml)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B,_no_dependencies-2f6f4f?style=flat-square)](#不用-agent-也能用)
 [![MIT license](https://img.shields.io/badge/License-MIT-78716c?style=flat-square)](LICENSE)
@@ -119,7 +119,7 @@ Agent 找到喜马拉雅的蓝图，只问一次四个问题（讲哪些领域�
    | 账本 | 按商户算稳健 z 分数，提醒价格变动和趋势 | 银行和记账 App |
    | 向导 | 带硬性限制的加权标准，权重从你的选择里学 | Airbnb、Booking 搜索 |
 
-5. **你始终在环里**。每条工作流都有一个圆环，是 agent 继续之前要你确认的地方，比如系列提纲、投哪些职位。口味类确认连续通过三次后就不再问，你一改又会重新问；涉及同意的确认（发送、分享、退订）每次都问。每条工作流还有一条虚线，是后面的步骤把活退回前面重做，比如核对时发现某个说法没有出处，就退回查资料。`app.py back` 会记下来，一个月里同样的退回出现两次，就会变成下一份任务单里的经验，让前面那一步一次做对。
+5. **你始终在环里**。每条工作流都有一个圆环，是 agent 继续之前要你确认的地方，比如系列提纲、投哪些职位。口味类确认在你很少改动之后就不再问，改成交付时说明它是怎么选的，你一纠正又会重新问；涉及同意的确认（发送、分享、退订）每次都问。每条工作流还有一条虚线，是后面的步骤把活退回前面重做，比如核对时发现某个说法没有出处，就退回查资料。`app.py back` 会记下来，最近 30 次里同样的退回出现两次，就会变成下一份任务单里的经验，让前面那一步一次做对。这两条规则都是用 [3 万轮模拟](docs/simulation.zh-CN.md) 调出来的。
 6. **你自己的 Skill**。`anyapp.py scaffold` 写出一个独立的 Skill，带两个脚本。`app.py` 管记忆和引擎：你的偏好、系列提纲、间隔复习、周期回顾，以及 `rank`、`pick`、`engine`、`gate`、`back`、`graph`。`kit.py` 是工作台：语音、页面、卡片、视频、Anki 卡组、日历、播客订阅和 PDF，交付前还会做检查（事实对照来源、数字要对得上、你的文件按顺序处理）。
 
 数据都在你电脑的 `~/.anyapp/<id>/` 里。`app.py export` 能看到全部，`app.py reset --yes` 全部删除。
@@ -180,7 +180,7 @@ python3 scripts/anyapp.py scaffold ximalaya --out ~/skills --lang zh  # 写出�
 <details>
 <summary><b>支持哪些 personal agent？实测过吗？</b></summary>
 
-任何能加载 Agent Skills 文件夹的 agent。已在 OpenClaw 2026.12.12 和 Hermes Agent 0.19.0 上装好并加载，目录结构符合 Claude Code 和 Codex 的规范。每次改动都在 Python 3.9 和 3.13 上跑 136 项测试；只拿到 Skill 文件夹的全新 agent 会话处理了十个请求，过程见[实测记录](docs/field-test.zh-CN.md)。
+任何能加载 Agent Skills 文件夹的 agent。已在 OpenClaw 2026.12.12 和 Hermes Agent 0.19.0 上装好并加载，目录结构符合 Claude Code 和 Codex 的规范。每次改动都在 Python 3.9 和 3.13 上跑 161 项测试；只拿到 Skill 文件夹的全新 agent 会话处理了十个请求，过程见[实测记录](docs/field-test.zh-CN.md)。
 </details>
 
 <details>
@@ -193,13 +193,14 @@ Python 3.9 或更高。语音引擎、ffmpeg、Pillow 都是可选项，缺了�
 
 ```
 skills/anyapp-to-personalagents/   Skill 本体：SKILL.md、catalog/（30 个蓝图）、references/、scripts/
-tests/                             136 项测试，只用标准库
+tests/                             161 项测试，只用标准库
 docs/                              项目主页、每个 App 的页面、工作流图和卡片、llms.txt、llms-full.txt
 tools/build_site.py                从目录生成图和页面
+tools/simulate.py                  让模拟的人跑 30 条工作流（docs/simulation.zh-CN.md）
 ```
 
 ## 引用和许可
 
-用 [`CITATION.cff`](CITATION.cff) 引用，或：Zhong, Y. (2026). *AnyApp to Personal Agents* (version 2.23.0). https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
+用 [`CITATION.cff`](CITATION.cff) 引用，或：Zhong, Y. (2026). *AnyApp to Personal Agents* (version 2.24.0). https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
 
 MIT 许可。App 名称和图标是各自所有者的商标，这里只用来说明每个蓝图重建的是哪件事。本项目与它们都没有关联。图标来自 [Simple Icons](https://simpleicons.org/)（CC0），没有收录的 App 用字母方块代替。

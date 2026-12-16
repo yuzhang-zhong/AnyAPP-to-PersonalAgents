@@ -1263,6 +1263,8 @@ def llms_txt(bps):
         "install paths and what was tested on each host".format(REPO),
         "- [Field test]({}/blob/main/docs/field-test.md): ten requests run by fresh agent sessions, "
         "what went wrong and how it was fixed".format(REPO),
+        "- [Simulation]({}/blob/main/docs/simulation.md): 30,000 simulated rounds per rule that set when the agent "
+        "asks you to confirm and when a send-back becomes a lesson".format(REPO),
         "- [How the 30 apps were chosen]({}/blob/main/docs/selection.md): usage figures with sources, "
         "and the apps left out".format(REPO),
         "- [README in Simplified Chinese]({}/blob/main/README.zh-CN.md)".format(REPO),

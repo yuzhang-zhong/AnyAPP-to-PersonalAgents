@@ -73,14 +73,21 @@ Every blueprint has at least one gate and at least one back edge:
 
 - `gate`: where the person confirms before the work goes on. `{"kind": "taste" | "consent", "ask": text}`.
   A `taste` gate is for a matter of judgement (the series outline, which photos to keep, which roles to apply
-  for). It stops asking after 3 approvals in a row and asks again after the next `edit` or `no`. A `consent`
-  gate is for anything that reaches other people or cannot be undone (sending, sharing, cancelling) and asks
-  every time. The agent records the answer with `app.py gate STAGE ok|edit|no --note TEXT`; `plan` puts each
-  gate in the brief with `ask: true|false`, the reason it is skipped, and the person's recent edits.
+  for). It asks until the person rarely changes the proposal: `plan` estimates that chance from their recent
+  answers (newer answers count more) and skips the question once at least 3 answers put it at 25% or below.
+  A skipped gate is still shown: the agent says in the delivery what it chose, and when the person corrects it
+  afterwards it records `app.py gate STAGE missed`, which counts double and brings the question back. Every
+  tenth run it asks anyway. A `consent` gate is for anything that reaches other people or cannot be undone
+  (sending, sharing, cancelling) and asks every time. The agent records the answer with
+  `app.py gate STAGE ok|edit|no|missed --note TEXT`; `plan` puts each gate in the brief with `ask: true|false`,
+  `change_chance`, the reason it is skipped, and the person's recent edits. These numbers come from
+  30,000 simulated rounds; see [docs/simulation.md](../../../docs/simulation.md).
 - `back`: where a later stage sends work back to an earlier one. `{"to": EARLIER_STAGE_ID, "when": text}`.
   `to` must name a stage that comes before this one. The agent records a send-back with
-  `app.py back FROM TO --reason TEXT`. When the same send-back happens twice within 30 days, `plan` returns it
-  under `lessons`, so the earlier stage can avoid it on the first pass.
+  `app.py back FROM TO --reason TEXT`. When the same send-back happens twice within the last 30 runs, `plan`
+  returns it under `lessons`, so the earlier stage can avoid it on the first pass. Runs, not days, so a weekly
+  skill learns as fast as a daily one. A lesson stays while the same edge sent anything back in the last 30 runs
+  (and counts the last 60), because a lesson that works makes its send-backs rare.
 
 ## The five loops
 
