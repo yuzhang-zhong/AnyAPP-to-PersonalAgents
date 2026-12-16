@@ -44,4 +44,5 @@ function auto(){const out=$('auto');out.textContent=T.running;setTimeout(()=>{co
       if(d.ask){q++;rows[g.id].push({a:change?'edit':'ok',run})}else if(change){miss++;if(R()<0.8)rows[g.id].push({a:'missed',run})}})}}
   res[rule]={q:q/units,m:miss/units}});
   out.innerHTML='<table><tr><th>'+T.rule+'</th><th>'+T.qPer+'</th><th>'+T.mPer+'</th></tr>'+[['adaptive',T.ruleAdaptive],['streak3',T.ruleStreak],['always',T.ruleAlways]].map(([k,n])=>'<tr'+(k==='adaptive'?' class="me"':'')+'><td>'+esc(n)+'</td><td>'+res[k].q.toFixed(2)+'</td><td>'+(res[k].m*100).toFixed(1)+'%</td></tr>').join('')+'</table><p class="tw">'+esc(T.autoNote)+'</p>'},30)}
-$('app').onchange=reset;$('rule').onchange=reset;$('go').onclick=auto;reset();
+{const h=decodeURIComponent(location.hash.slice(1));if(h&&D.apps[h])$('app').value=h}
+$('app').onchange=()=>{history.replaceState(null,'','#'+$('app').value);reset()};$('rule').onchange=reset;$('go').onclick=auto;reset();

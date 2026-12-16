@@ -1192,6 +1192,7 @@ def page_shell(lang, title, description, canonical, alternate, body, jsonld=None
     up = "../" * depth
     home = up if lang == "en" else up + "zh/"
     trylink = up + ("zh/try.html" if lang == "zh" else "try.html")
+    guidelink = up + ("zh/guide.html" if lang == "zh" else "guide.html")
     other = "English" if lang == "zh" else "简体中文"
     ld = '<script type="application/ld+json">{}</script>'.format(json.dumps(jsonld, ensure_ascii=False)) if jsonld else ""
     return """<!doctype html>
@@ -1215,7 +1216,7 @@ def page_shell(lang, title, description, canonical, alternate, body, jsonld=None
 <body>
 <header>
 <a class="brand" href="{home}">AnyApp to Personal Agents</a>
-<span class="nav"><a href="{home}">{home_label}</a><a href="{trylink}">{try_label}</a><a href="{repo}">GitHub</a><a href="{alternate}">{other}</a></span>
+<span class="nav"><a href="{home}">{home_label}</a><a href="{guidelink}">{guide_label}</a><a href="{trylink}">{try_label}</a><a href="{repo}">GitHub</a><a href="{alternate}">{other}</a></span>
 </header>
 <main>
 {body}
@@ -1225,7 +1226,7 @@ def page_shell(lang, title, description, canonical, alternate, body, jsonld=None
 </html>
 """.format(hl="zh-CN" if lang == "zh" else "en", ohl="en" if lang == "zh" else "zh-CN", title=esc(title),
            desc=esc(description), canonical=canonical, alternate=alternate, css=CSS, ld=ld, home=home or "./", trylink=trylink, try_label="体验" if lang == "zh" else "Try it",
-           home_label="全部 30 个 App" if lang == "zh" else "All 30 apps", repo=REPO, other=other, body=body,
+           home_label="浏览 30 个 App" if lang == "zh" else "Explore 30 apps", guidelink=guidelink, guide_label="指南" if lang == "zh" else "Guide", repo=REPO, other=other, body=body,
            foot=("AnyApp to Personal Agents 是 MIT 许可的开源项目，与文中任何 App 或公司无关联，App 名称只用来说明它重建的是哪件事。"
                  if lang == "zh" else
                  "AnyApp to Personal Agents is open source under the MIT license. It is not affiliated with any app or company named here; app names only say which job is being rebuilt."))
@@ -1486,13 +1487,14 @@ def faq_items(bps):
     ]
 
 
-def index_page(bps, lang, today):
+def guide_page(bps, lang, today):
+    """The long page: what the skill is, all 30 cards, the engines, the simulation, install and FAQ."""
     zh = lang == "zh"
     L = (lambda en, cn: cn if zh else en)
-    canonical = "{}/{}".format(BASE, "zh/" if zh else "")
-    alternate = "{}/{}".format(BASE, "" if zh else "zh/")
-    title = L("AnyApp to Personal Agents: 30 apps as components of your personal agent",
-              "AnyApp to Personal Agents：把 30 个 App 变成 personal agent 的组件")
+    canonical = "{}/{}guide.html".format(BASE, "zh/" if zh else "")
+    alternate = "{}/{}guide.html".format(BASE, "" if zh else "zh/")
+    title = L("Guide to AnyApp to Personal Agents: how 30 apps become components of your personal agent",
+              "AnyApp to Personal Agents 指南：30 个 App 怎样变成 personal agent 的组件")
     desc = L("An open-source agent skill that turns any app into a component of your personal agent. 30 worked examples with workflow diagrams: Ximalaya, Duolingo, Bilibili, Kindle, Keep and more.",
              "开源 Agent Skill，把任何 App 变成你的 personal agent 的一个组件。30 个带工作流图的例子：喜马拉雅、多邻国、哔哩哔哩、Kindle、Keep 等。")
     pre = "../" if zh else ""
@@ -1603,6 +1605,219 @@ def index_page(bps, lang, today):
     return page_shell(lang, title, desc, canonical, alternate, "\n".join(b), ld, depth=1 if zh else 0)
 
 
+# -------------------------------------------------------------------- explorer
+# The front page works like a tool: pick an app on the right, its workflow graph
+# fills the canvas. Every app is rendered into the HTML, so it reads with no script.
+
+X_CSS = """
+:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#625e56;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea;--side:340px}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;font-family:FONT;color:var(--ink);background:var(--bg);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column}
+a{color:var(--ink);text-decoration:underline;text-decoration-color:#b9b2a5;text-underline-offset:3px}a:hover{text-decoration-color:var(--ink)}
+.serif{font-family:SERIF;font-weight:500;letter-spacing:-.012em}
+.bar{display:flex;align-items:center;gap:18px;padding:14px 24px;border-bottom:1px solid var(--line);background:var(--bg);flex:none}
+.bar h1{font-family:SERIF;font-weight:500;font-size:1.22rem;margin:0;white-space:nowrap}
+.bar .tagline{margin:0;color:var(--mute);font-size:.9rem;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar nav{display:flex;gap:6px;flex:none}
+.bar nav a{font-size:.86rem;text-decoration:none;color:var(--ink2);padding:6px 12px;border-radius:999px;border:1px solid transparent}
+.bar nav a:hover{border-color:var(--line)}.bar nav a.gh{border-color:var(--ink)}
+.wrap{flex:1;display:flex;min-height:0}
+.stage{flex:1;overflow:auto;min-width:0}
+.side{width:var(--side);flex:none;border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;background:var(--bg)}
+.app{display:none;max-width:1060px;margin:0 auto;padding:26px 32px 56px}
+.app.on{display:block}.stage:has(.app:target) .app.on:not(:target){display:none}.app:target{display:block}
+.head{display:flex;gap:16px;align-items:center}
+.head img{border-radius:12px;flex:none}
+.kicker{margin:0;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);font-weight:600}
+.kicker i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:1px;font-style:normal}
+.head h2{font-family:SERIF;font-weight:500;font-size:2rem;line-height:1.1;margin:2px 0 0;letter-spacing:-.012em}
+.head h2 span{color:var(--mute);font-size:1.2rem;margin-left:10px}
+.what{font-size:1.08rem;color:var(--ink2);margin:16px 0 0;max-width:760px}
+.canvas{margin:22px 0 0;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.canvas img{display:block;width:100%;height:auto}
+.cols{display:grid;grid-template-columns:1.1fr 1fr;gap:12px 40px;margin-top:30px}
+.cols h3{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);font-weight:600;margin:0 0 10px}
+.cols section+section{margin-top:26px}
+ol.st{margin:0;padding:0;list-style:none;counter-reset:s}
+ol.st li{counter-increment:s;padding:9px 0 9px 34px;border-top:1px solid var(--line);position:relative}
+ol.st li:last-child{border-bottom:1px solid var(--line)}
+ol.st li::before{content:counter(s);position:absolute;left:0;top:9px;width:22px;height:22px;border-radius:50%;background:var(--paper);font-size:.76rem;text-align:center;line-height:22px;color:var(--ink2)}
+ol.st li.gate::before{background:transparent;box-shadow:inset 0 0 0 1.5px var(--ink)}
+ol.st b{font-weight:600}ol.st small{display:block;color:var(--mute);font-size:.84rem;line-height:1.5;margin-top:2px}
+.algo b{font-family:SERIF;font-weight:500;font-size:1.15rem}.algo p{margin:.35em 0;color:var(--ink2)}
+.knobs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.knobs span{font-size:.78rem;background:var(--paper);border-radius:6px;padding:2px 8px;color:var(--ink2)}
+.say p{margin:.3em 0;color:var(--ink2)}.say strong{color:var(--ink)}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
+.btn{display:inline-block;padding:9px 18px;border-radius:999px;border:1px solid var(--ink);color:var(--ink);font-size:.88rem;text-decoration:none}
+.btn.dark{background:var(--ink);color:var(--bg)}.btn:hover{background:var(--ink);color:var(--bg)}
+.find{padding:16px 18px 10px;border-bottom:1px solid var(--line);flex:none}
+.find input{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;outline:none}
+.find input:focus{border-color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:3px 11px;cursor:pointer;font:inherit;font-size:.8rem;color:var(--ink2)}
+.chip:hover{border-color:var(--ink)}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.count{font-size:.78rem;color:var(--mute);margin:8px 0 0}
+.list{flex:1;overflow:auto;margin:0;padding:6px 8px 10px;list-style:none}
+.pick{display:flex;gap:12px;align-items:center;padding:8px 10px;border-radius:10px;text-decoration:none;color:var(--ink)}
+.pick:hover{background:var(--paper)}.pick[aria-current=true]{background:var(--paper);box-shadow:inset 3px 0 0 var(--ink)}
+.pick img{border-radius:8px;flex:none}.pick span{min-width:0}
+.pick b{display:block;font-weight:500;font-size:.93rem;line-height:1.3}
+.pick small{display:block;color:var(--mute);font-size:.78rem;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.legend{flex:none;border-top:1px solid var(--line);padding:12px 18px 14px;font-size:.78rem;color:var(--mute);line-height:1.55}
+.legend p{margin:0}.legend p+p{margin-top:6px}
+.hidden{display:none}
+@media (max-width:900px){body{height:auto;display:block}.bar{flex-wrap:wrap}.bar .tagline{flex-basis:100%;order:3;white-space:normal}
+.wrap{flex-direction:column-reverse}.side{width:auto;border-left:0;border-bottom:1px solid var(--line)}.list{max-height:46vh}
+.app{padding:22px 18px 44px}.cols{grid-template-columns:1fr}.head h2{font-size:1.6rem}}
+""".replace("FONT", FONT).replace("SERIF", SERIF)
+
+X_JS = """
+const S=document.querySelector('.stage'),A={},P=[...document.querySelectorAll('.pick')],q=document.getElementById('q'),C=[...document.querySelectorAll('.chip')];
+document.querySelectorAll('.app').forEach(s=>A[s.id]=s);const first=Object.keys(A)[0],base=document.title;let loop='all';
+function show(id,mark){if(!A[id])id=first;for(const k in A)A[k].classList.toggle('on',k===id);
+P.forEach(a=>a.setAttribute('aria-current',a.dataset.id===id?'true':'false'));
+document.title=A[id].dataset.name+' · '+base;if(mark&&location.hash!=='#'+id)history.replaceState(null,'','#'+id);S.scrollTop=0;
+const cur=P.find(a=>a.dataset.id===id);if(cur)cur.scrollIntoView({block:'nearest'})}
+P.forEach(a=>a.addEventListener('click',e=>{e.preventDefault();show(a.dataset.id,true)}));
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+function filt(){const t=q.value.trim().toLowerCase();let n=0;P.forEach(a=>{const ok=(loop==='all'||a.dataset.loop===loop)&&(!t||a.dataset.text.includes(t));a.parentNode.classList.toggle('hidden',!ok);if(ok)n++});document.getElementById('n').textContent=n}
+q.addEventListener('input',filt);
+q.addEventListener('keydown',e=>{if(e.key==='Enter'){const v=P.find(a=>!a.parentNode.classList.contains('hidden'));if(v)show(v.dataset.id,true)}});
+C.forEach(b=>b.addEventListener('click',()=>{loop=b.dataset.loop;C.forEach(x=>x.setAttribute('aria-pressed',x===b));filt()}));
+addEventListener('keydown',e=>{if(e.target===q||!(e.key==='ArrowDown'||e.key==='ArrowUp'))return;const v=P.filter(a=>!a.parentNode.classList.contains('hidden'));
+const i=v.findIndex(a=>a.getAttribute('aria-current')==='true');const j=e.key==='ArrowDown'?Math.min(v.length-1,i+1):Math.max(0,i-1);if(v[j]){e.preventDefault();show(v[j].dataset.id,true)}});
+show(location.hash.slice(1),false);
+"""
+
+
+def explorer_page(bps, lang, today):
+    zh = lang == "zh"
+    L = (lambda en, cn: cn if zh else en)
+    pre = "../" if zh else ""
+    sx = ".zh" if zh else ""
+    canonical = "{}/{}".format(BASE, "zh/" if zh else "")
+    alternate = "{}/{}".format(BASE, "" if zh else "zh/")
+    title = L("AnyApp to Personal Agents: turn any app into a component of your personal agent",
+              "AnyApp to Personal Agents：把任何 App 变成你的 personal agent 的一个组件")
+    desc = L("Pick an app and see the workflow your personal agent runs instead: the steps, where it asks you, where it goes back, and the app's own recommendation algorithm cut down to one person. 30 apps, open source.",
+             "选一个 App，看你的 personal agent 替它跑的工作流：分哪几步、在哪里问你、什么时候退回重做，以及按这个 App 自己的推荐算法调好的引擎。30 个 App，开源。")
+    order = [bp for key in ORDER for bp in bps if bp["loop"] == key]
+    sections, picks = [], []
+    for n, bp in enumerate(order):
+        main, second = names(bp, lang)
+        loop = LOOPS[bp["loop"]]
+        native = bp.get("native") or {}
+        eng = engine_of(bp, lang)
+        steps = []
+        for stage in bp["stages"]:
+            marks = []
+            gate = stage.get("gate")
+            if gate:
+                marks.append(L("You confirm", "你来确认") if gate["kind"] == "taste" else L("Asks you every time", "每次先问你"))
+            if stage.get("when"):
+                marks.append(L("only sometimes", "有时才做"))
+            if stage.get("repeat"):
+                marks.append(L("repeats", "会重复"))
+            for back in RUNTIME.stage_backs(stage):
+                to = next((s for s in bp["stages"] if s["id"] == back["to"]), None)
+                marks.append(L("can go back to {}", "可退回「{}」").format(stage_label(to, lang) if to else back["to"]))
+            steps.append('<li{}><b>{}</b>{}</li>'.format(
+                ' class="gate"' if gate else "", esc(stage_label(stage, lang)),
+                "<small>{}</small>".format(esc(L(" · ", " · ").join(marks))) if marks else ""))
+        knobs = "".join("<span>{} {}</span>".format(esc(k.replace("_", " ")), esc(v)) for k, v in (native.get("settings") or {}).items())
+        algo = ""
+        if native:
+            algo = ('<section class="algo"><h3>{}</h3><b>{}</b><p>{}</p><p>{}</p><div class="knobs">{}</div></section>'
+                    .format(L("The app's own algorithm", "App 自己的算法"), esc(tx(native["name"], lang)),
+                            esc(clean(tx(native["does"], lang)) + L(".", "。")), esc(clean(tx(native["here"], lang)) + L(".", "。")), knobs))
+        algo += ('<section class="algo"><h3>{}</h3><b>{}</b><p>{}</p></section>'
+                 .format(L("Engine", "引擎"), esc(eng["name"]), esc(L("The same method as {}, cut down to one person.", "和{}是同一种方法，只是缩小到一个人。").format(eng["from"]))))
+        say = ('<section class="say"><h3>{}</h3><p><strong>{}</strong> {}</p><p><strong>{}</strong> {}</p></section>'
+               .format(L("In practice", "实际用起来"), L("You say:", "你说："), esc(clean(tx(bp["example"]["ask"], lang))),
+                       L("You get:", "你拿到："), esc(clean(tx(bp["example"]["result"], lang)))))
+        sections.append(
+            '<article class="app{on}" id="{id}" data-name="{name}">'
+            '<div class="head"><img src="{pre}icons/{id}.svg" alt="" width="52" height="52">'
+            '<div><p class="kicker"><i style="background:{color}"></i>{loop} · {region} · {unit}</p><h2>{full}</h2></div></div>'
+            '<p class="what">{behavior}</p>'
+            '<figure class="canvas"><img src="{pre}flows/{id}{sx}.svg" alt="{alt}" width="1000" loading="{lazy}"></figure>'
+            '<div class="cols"><div><section><h3>{steps_t}</h3><ol class="st">{steps}</ol></section></div><div>{algo}{say}</div></div>'
+            '<p class="links"><a class="btn dark" href="apps/{id}.html">{open}</a><a class="btn" href="try.html#{id}">{try_}</a>'
+            '<a class="btn" href="{repo}/blob/main/skills/anyapp-to-personalagents/catalog/{id}.json">{json}</a></p></article>'
+            .format(on=" on" if n == 0 else "", id=bp["id"], name=esc(main), pre=pre, color=loop["color"],
+                    loop=esc(loop[lang] + L(" loop", "循环")), region=esc(REGION[bp["app"]["region"]][lang]), unit=esc(unit_line(bp, lang)),
+                    full=esc(main) + (" <span>{}</span>".format(esc(second)) if second else ""),
+                    behavior=esc(clean(tx(bp["behavior"], lang)) + L(".", "。")), sx=sx, lazy="eager" if n == 0 else "lazy",
+                    alt=esc(L("Workflow graph for {}: ", "{} 的工作流图：").format(main) + " → ".join(stage_label(s, lang) for s in bp["stages"])),
+                    steps_t=L("Steps", "步骤"), steps="".join(steps), algo=algo, say=say,
+                    open=L("Full page", "完整页面"), try_=L("Try this one", "体验这一个"), repo=REPO, json=L("Blueprint JSON", "蓝图 JSON")))
+        app = bp["app"]
+        hay = " ".join([app["name"], app.get("name_local") or "", " ".join(app.get("aliases") or []), app.get("category", ""),
+                        tx(bp["behavior"], "en"), tx(bp["behavior"], "zh"), tx(bp["unit"]["name"], "en"), tx(bp["unit"]["name"], "zh"),
+                        bp["loop"], LOOPS[bp["loop"]]["zh"]]).lower()
+        picks.append('<li><a class="pick" href="#{id}" data-id="{id}" data-loop="{loop}" data-text="{hay}" aria-current="{cur}">'
+                     '<img src="{pre}icons/{id}.svg" alt="" width="34" height="34" loading="lazy"><span><b>{name}</b><small>{unit}</small></span></a></li>'
+                     .format(id=bp["id"], loop=bp["loop"], hay=esc(hay), cur="true" if n == 0 else "false", pre=pre,
+                             name=esc(main), unit=esc(clean(tx(bp["unit"]["name"], lang)))))
+    chips = ['<button class="chip" data-loop="all" aria-pressed="true">{}</button>'.format(L("All", "全部"))]
+    chips += ['<button class="chip" data-loop="{}" aria-pressed="false"><i style="background:{}"></i>{}</button>'.format(
+        k, LOOPS[k]["color"], esc(LOOPS[k][lang])) for k in ORDER]
+    nav = ('<a href="guide.html">{}</a><a href="try.html">{}</a><a href="{}">{}</a><a class="gh" href="{}">GitHub</a>'
+           .format(L("Guide", "指南"), L("Try it", "体验"), alternate, L("中文", "English"), REPO))
+    legend = L("Ring: you confirm. Hollow dot: runs only sometimes. Curled arrow: repeats. Dashed arc: sends work back to an earlier step.",
+               "圆环：你来确认。空心点：有时才做。回转箭头：会重复。虚线弧：退回前面的步骤重做。")
+    install = L('Install: <code>git clone</code> the repo and copy <code>skills/anyapp-to-personalagents</code> into your agent\'s skills folder. <a href="guide.html">Read the guide</a>.',
+                '安装：<code>git clone</code> 仓库，把 <code>skills/anyapp-to-personalagents</code> 放进 agent 的 skills 目录。<a href="guide.html">看指南</a>。')
+    ld = {"@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": "AnyApp to Personal Agents",
+          "alternateName": "AnyAPP-to-PersonalAgents", "description": desc, "codeRepository": REPO, "programmingLanguage": "Python",
+          "dateModified": today, "softwareVersion": version(), "license": "https://opensource.org/licenses/MIT",
+          "author": {"@type": "Person", "name": "Yuzhang Zhong", "url": "https://github.com/yuzhang-zhong"},
+          "inLanguage": "zh-CN" if zh else "en", "url": canonical,
+          "hasPart": [{"@type": "TechArticle", "name": names(bp, lang)[0], "url": "{}/{}apps/{}.html".format(BASE, "zh/" if zh else "", bp["id"])} for bp in order]}
+    return """<!doctype html>
+<html lang="{hl}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{title}</title>
+<meta name="description" content="{desc}">
+<link rel="canonical" href="{canonical}">
+<link rel="alternate" hreflang="{ohl}" href="{alternate}">
+<link rel="alternate" hreflang="{hl}" href="{canonical}">
+<link rel="icon" href="{pre}icons/ximalaya.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{desc}">
+<meta property="og:url" content="{canonical}">
+<meta name="twitter:card" content="summary">
+<style>{css}</style>
+<script type="application/ld+json">{ld}</script>
+</head>
+<body>
+<header class="bar"><h1>AnyApp to Personal Agents</h1><p class="tagline">{tagline}</p><nav>{nav}</nav></header>
+<div class="wrap">
+<main class="stage">
+{sections}
+</main>
+<aside class="side" aria-label="{side}">
+<div class="find"><input id="q" type="search" placeholder="{ph}" aria-label="{ph}"><div class="chips">{chips}</div><p class="count"><span id="n">{count}</span> {apps}</p></div>
+<ul class="list">{picks}</ul>
+<div class="legend"><p>{legend}</p><p>{install}</p></div>
+</aside>
+</div>
+<script>{js}</script>
+</body>
+</html>
+""".format(hl="zh-CN" if zh else "en", ohl="en" if zh else "zh-CN", title=esc(title), desc=esc(desc), canonical=canonical,
+           alternate=alternate, pre=pre, css=X_CSS, ld=json.dumps(ld, ensure_ascii=False),
+           tagline=esc(L("Turn any app into a component of your personal agent.", "把任何 App 变成你的 personal agent 的一个组件。")),
+           nav=nav, sections="\n".join(sections), side=L("Apps", "App 列表"), ph=L("Search 30 apps", "搜索 30 个 App"),
+           chips="".join(chips), count=len(order), apps=L("apps", "个 App"), picks="".join(picks), legend=esc(legend),
+           install=install, js=X_JS)
+
+
 def llms_txt(bps):
     """A plain-text map of the site for language models, in the llms.txt layout."""
     out = [
@@ -1632,6 +1847,7 @@ def llms_txt(bps):
         "official MCP server or connector".format(excluded_count()),
         "- Loaded on OpenClaw 2026.12.12 and Hermes Agent 0.19.0; follows the Claude Code and Codex skill layouts",
         "- Site: {}/ (English) and {}/zh/ (Simplified Chinese)".format(BASE, BASE),
+        "- Guide: {}/guide.html (English) and {}/zh/guide.html (Simplified Chinese): what the skill is, the engines, the simulation, install and FAQ".format(BASE, BASE),
         "",
         "## Start here",
         "",
@@ -1722,8 +1938,11 @@ def main():
             urls.append(rel)
         (DOCS / "overview{}.svg".format(suffix)).write_text(overview_svg(bps, lang), encoding="utf-8")
         rel = "zh/index.html" if lang == "zh" else "index.html"
-        (DOCS / rel).write_text(index_page(bps, lang, args.date), encoding="utf-8")
+        (DOCS / rel).write_text(explorer_page(bps, lang, args.date), encoding="utf-8")
         urls.append("zh/" if lang == "zh" else "")
+        rel = "zh/guide.html" if lang == "zh" else "guide.html"
+        (DOCS / rel).write_text(guide_page(bps, lang, args.date), encoding="utf-8")
+        urls.append(rel)
         rel = "zh/try.html" if lang == "zh" else "try.html"
         (DOCS / rel).write_text(try_html(bps, lang), encoding="utf-8")
         urls.append(rel)
