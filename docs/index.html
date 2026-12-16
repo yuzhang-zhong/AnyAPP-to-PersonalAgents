@@ -30,7 +30,7 @@ a{color:var(--ink);text-decoration:underline;text-decoration-color:#b9b2a5;text-
 .stage{flex:1;overflow:auto;min-width:0}
 .side{width:var(--side);flex:none;border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;background:var(--bg)}
 .app{display:none;max-width:1060px;margin:0 auto;padding:26px 32px 56px}
-.app.on{display:block}.stage:has(.app:target) .app.on:not(:target){display:none}.app:target{display:block}
+.app.on{display:block}html:not(.js) .stage:has(.app:target) .app.on:not(:target){display:none}html:not(.js) .app:target{display:block}
 .head{display:flex;gap:16px;align-items:center}
 .head img{border-radius:12px;flex:none}
 .kicker{margin:0;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);font-weight:600}
@@ -121,6 +121,7 @@ ol.st b{font-weight:600}ol.st small{display:block;color:var(--mute);font-size:.8
 </aside>
 </div>
 <script>
+document.documentElement.classList.add('js');
 const S=document.querySelector('.stage'),A={},P=[...document.querySelectorAll('.pick')],q=document.getElementById('q'),C=[...document.querySelectorAll('.chip')];
 document.querySelectorAll('.app').forEach(s=>A[s.id]=s);const first=Object.keys(A)[0],base=document.title;let loop='all';
 function show(id,mark){if(!A[id])id=first;for(const k in A)A[k].classList.toggle('on',k===id);
@@ -133,8 +134,8 @@ function filt(){const t=q.value.trim().toLowerCase();let n=0;P.forEach(a=>{const
 q.addEventListener('input',filt);
 q.addEventListener('keydown',e=>{if(e.key==='Enter'){const v=P.find(a=>!a.parentNode.classList.contains('hidden'));if(v)show(v.dataset.id,true)}});
 C.forEach(b=>b.addEventListener('click',()=>{loop=b.dataset.loop;C.forEach(x=>x.setAttribute('aria-pressed',x===b));filt()}));
-addEventListener('keydown',e=>{if(e.target===q||!(e.key==='ArrowDown'||e.key==='ArrowUp'))return;const v=P.filter(a=>!a.parentNode.classList.contains('hidden'));
-const i=v.findIndex(a=>a.getAttribute('aria-current')==='true');const j=e.key==='ArrowDown'?Math.min(v.length-1,i+1):Math.max(0,i-1);if(v[j]){e.preventDefault();show(v[j].dataset.id,true)}});
+document.querySelector('.list').addEventListener('keydown',e=>{if(!(e.key==='ArrowDown'||e.key==='ArrowUp'))return;const v=P.filter(a=>!a.parentNode.classList.contains('hidden'));
+const i=v.findIndex(a=>a.getAttribute('aria-current')==='true');const j=e.key==='ArrowDown'?Math.min(v.length-1,i+1):Math.max(0,i-1);if(v[j]){e.preventDefault();show(v[j].dataset.id,true);v[j].focus()}});
 show(location.hash.slice(1),false);
 </script>
 </body>
