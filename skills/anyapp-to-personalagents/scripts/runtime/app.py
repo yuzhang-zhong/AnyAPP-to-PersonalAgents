@@ -58,6 +58,7 @@ Global flags (before or after the command): --blueprint PATH --home DIR
 --lang en|zh --date YYYY-MM-DD --seed N (the last two make runs repeatable).
 """
 import argparse
+import bisect
 import copy
 import hashlib
 import json
@@ -426,8 +427,19 @@ def resolve_stages(ctx):
     return out
 
 
-TRUST_AFTER = 3          # a taste gate stops asking after this many approvals in a row, until the next edit
+TRUST_AFTER = 3          # streak policy only: approvals in a row before a taste gate stops asking
 BACK_WINDOW_DAYS = 30
+
+# When a taste gate may stop asking. The defaults come from tools/simulate.py (30,000 simulated rounds):
+# a gate is skipped only while the recency-weighted chance that the person would change something is low,
+# a skipped gate is still shown (the agent states what it assumed), and every few runs it asks anyway so a
+# change of taste is caught. "streak" is the 2.23 rule, kept for comparison.
+GATE_POLICY = {"mode": "adaptive", "decay": 0.85, "prior": 1.0, "max_off": 0.25, "min_answers": 3, "spot_every": 10,
+               "trust_after": TRUST_AFTER}
+# When repeated send-backs become a lesson, and how long a lesson lasts. Counted in runs, not days, so a skill
+# used once a week learns as well as one used daily; a lesson stays while it keeps working.
+LESSON_POLICY = {"window": "runs", "runs": 30, "keep_runs": 60, "days": BACK_WINDOW_DAYS, "min": 2}
+ANSWERS = ("ok", "edit", "no", "missed")
 
 
 def gate_rows(ctx, stage_id=None):
@@ -435,22 +447,62 @@ def gate_rows(ctx, stage_id=None):
     return [r for r in rows if stage_id is None or r.get("stage") == stage_id]
 
 
+def off_chance(rows, decay, prior=1.0, prior_off=0.5):
+    """Recency-weighted chance that the person changes what the agent proposes here (Beta prior)."""
+    off = seen = 0.0
+    weight = 1.0
+    for row in reversed([r for r in rows if r.get("answer") in ANSWERS]):
+        answer = row.get("answer")
+        hit = {"ok": 0.0, "edit": 1.0, "no": 1.0, "missed": 2.0}[answer]
+        off += weight * hit
+        seen += weight * (2.0 if answer == "missed" else 1.0)
+        weight *= decay
+    return (off + prior * prior_off) / (seen + prior), seen
+
+
+def runs_since_asked(ctx, rows):
+    """Units delivered since the person last answered at this gate."""
+    last = str(rows[-1].get("at", "")) if rows else ""
+    return sum(1 for h in ctx.history() if str(h.get("logged_at") or h.get("date") or "") > last)
+
+
 def gate_brief(ctx, stage):
     """What the person is asked at this stage, and whether they still need to be asked."""
     gate = stage["gate"]
     kind = gate.get("kind", "taste")
     rows = gate_rows(ctx, stage.get("id"))
+    policy = GATE_POLICY
     streak = 0
     for row in reversed(rows):
         if row.get("answer") != "ok":
             break
         streak += 1
-    out = {"kind": kind, "ask_text": ctx.t(gate.get("ask")), "ok_in_a_row": streak,
-           "ask": kind == "consent" or streak < TRUST_AFTER}
-    if not out["ask"]:
-        out["why_not"] = ctx.say(f"approved {streak} times in a row; ask again after any change",
-                                 f"已经连续 {streak} 次直接通过；有改动时再问")
-    changed = [r["note"] for r in rows if r.get("answer") in ("edit", "no") and r.get("note")][-3:]
+    out = {"kind": kind, "ask_text": ctx.t(gate.get("ask")), "ok_in_a_row": streak}
+    if kind == "consent":
+        out["ask"] = True
+    elif policy.get("mode") == "streak":
+        out["ask"] = streak < policy.get("trust_after", TRUST_AFTER)
+        if not out["ask"]:
+            out["why_not"] = ctx.say(f"approved {streak} times in a row; ask again after any change",
+                                     f"已经连续 {streak} 次直接通过；有改动时再问")
+    else:
+        chance, seen = off_chance(rows, policy["decay"], policy.get("prior", 1.0))
+        answered = len(rows)
+        out["change_chance"] = round(chance, 3)
+        trusted = answered >= policy["min_answers"] and chance <= policy["max_off"]
+        spot = trusted and runs_since_asked(ctx, rows) + 1 >= policy["spot_every"]
+        out["ask"] = not trusted or spot
+        if spot:
+            out["why"] = ctx.say("trusted, but this is the regular spot check",
+                                 "已经信任，但这次是定期抽查")
+        elif not out["ask"]:
+            out["show"] = True
+            out["why_not"] = ctx.say(
+                f"they change this about {round(chance * 100)}% of the time; go on without asking, say in the "
+                f"delivery what you assumed here, and if they correct it run `gate {stage.get('id')} missed`",
+                f"对方改动的概率约 {round(chance * 100)}%；这次不用停下来问，但交付时要说明这里你按什么做的；"
+                f"对方事后纠正就运行 `gate {stage.get('id')} missed`")
+    changed = [r["note"] for r in rows if r.get("answer") in ("edit", "no", "missed") and r.get("note")][-3:]
     if changed:
         out["they_changed"] = changed
     return out
@@ -461,30 +513,57 @@ def lessons(ctx):
     rows = read_jsonl(ctx.path("backs.jsonl"))
     if not rows:
         return []
-    since = ctx.today - timedelta(days=BACK_WINDOW_DAYS)
+    policy = LESSON_POLICY
+    if policy.get("window") == "days":
+        since = ctx.today - timedelta(days=policy["days"])
+        recent = [r for r in rows if (parse_date(str(r.get("at", ""))[:10]) or date.min) >= since]
+        span = ctx.say(f"in {policy['days']} days", f"最近 {policy['days']} 天里")
+        runs = max(1, sum(1 for h in ctx.history()
+                          if (parse_date(str(h.get("date") or h.get("logged_at") or "")[:10]) or ctx.today) >= since))
+    else:
+        # Counted in runs, so a weekly skill learns as fast as a daily one. A lesson forms after `min`
+        # send-backs in the last `runs` runs and then stays while the same edge sent anything back in the last
+        # `keep_runs`: a lesson that works makes its send-backs rare, and dropping it then brings them back.
+        history = ctx.history()
+        order = [str(h.get("logged_at") or h.get("date") or "") for h in history]
+        units = {h.get("unit_id"): i for i, h in enumerate(history)}
+        short_from = len(history) - policy["runs"]
+        long_from = len(history) - policy.get("keep_runs", policy["runs"])
+        recent, short = [], {}
+        for r in rows:
+            # a back belongs to its unit's run, else to the first run logged after it (or the run under way)
+            pos = units.get(r.get("unit_id"))
+            if pos is None:
+                pos = bisect.bisect_left(order, str(r.get("at", "")))
+            if pos >= long_from:
+                recent.append(r)
+            if pos >= short_from:
+                key = (r.get("from"), r.get("to"))
+                short[key] = short.get(key, 0) + 1
+        runs = max(1, min(len(history) + 1, policy.get("keep_runs", policy["runs"])))
+        span = ctx.say(f"in the last {runs} runs" if runs > 1 else "in this run",
+                       f"最近 {runs} 次里" if runs > 1 else "这一次里")
     edges = {}
-    for row in rows:
-        day = parse_date(str(row.get("at", ""))[:10])
-        if day is None or day < since:
-            continue
+    for row in recent:
         cell = edges.setdefault((row.get("from"), row.get("to")), {"n": 0, "reasons": [], "topics": {}})
         cell["n"] += 1
         if row.get("reason") and row["reason"] not in cell["reasons"]:
             cell["reasons"].append(row["reason"])
         if row.get("topic"):
             cell["topics"][row["topic"]] = cell["topics"].get(row["topic"], 0) + 1
-    runs = max(1, sum(1 for h in ctx.history()
-                      if (parse_date(str(h.get("date") or h.get("logged_at") or "")[:10]) or ctx.today) >= since))
+    if policy.get("window") != "days":
+        edges = {k: v for k, v in edges.items() if short.get(k, 0) >= policy["min"]
+                 or (v["n"] >= policy["min"] and short.get(k, 0) >= 1)}
     out = []
     for (frm, to), cell in sorted(edges.items(), key=lambda kv: -kv[1]["n"]):
-        if cell["n"] < 2:
+        if cell["n"] < policy["min"]:
             continue
         reasons = cell["reasons"][-3:]
         out.append({"from": frm, "to": to, "times": cell["n"], "per_run": round(cell["n"] / runs, 2),
                     "reasons": reasons, "topics": cell["topics"],
-                    "do": ctx.say(f"`{frm}` sent work back to `{to}` {cell['n']} times in {BACK_WINDOW_DAYS} days "
+                    "do": ctx.say(f"`{frm}` sent work back to `{to}` {cell['n']} times {span} "
                                   f"({'; '.join(reasons)}). Do more at `{to}` the first time.",
-                                  f"最近 {BACK_WINDOW_DAYS} 天里 `{frm}` 把活退回 `{to}` {cell['n']} 次"
+                                  f"{span} `{frm}` 把活退回 `{to}` {cell['n']} 次"
                                   f"（{'；'.join(reasons)}）。在 `{to}` 这一步一次做足。")})
     return out
 
@@ -1421,6 +1500,10 @@ def cmd_gate(ctx, args):
     if args.answer == "no":
         out["next"] = ctx.say("stop here and redo the stage with what they said",
                               "停在这里，按用户说的重做这一步")
+    elif args.answer == "missed":
+        out["next"] = ctx.say("fix this unit with what they said, without a long apology; this gate asks again "
+                              "until they stop changing it", "按对方说的把这一份改好，不用长篇道歉；这个确认点会重新开始问，"
+                              "直到对方不再改")
     return out
 
 
@@ -3050,7 +3133,8 @@ def build_parser():
     sp = add(sub, "gate", cmd_gate, "record the person's answer at a confirmation point: ok, edit or no. "
              "A taste gate stops asking after three ok in a row; a consent gate always asks")
     sp.add_argument("stage")
-    sp.add_argument("answer", choices=("ok", "edit", "no"))
+    sp.add_argument("answer", choices=ANSWERS,
+                    help="missed: a gate that was not asked, and the person corrected the assumption afterwards")
     sp.add_argument("--note", help="what they changed or said")
     sp.add_argument("--unit", metavar="UNIT_ID")
     sp = add(sub, "back", cmd_back, "record that a stage sent work back to an earlier one. Repeated backtracks "

@@ -9,6 +9,7 @@ import os
 import re
 import shutil
 import subprocess
+from datetime import date, timedelta
 import sys
 import tempfile
 import unittest
@@ -962,6 +963,28 @@ class Engine(Base):
         self.assertEqual(gates["research"]["they_changed"], ["fewer blogs"])
         self.assertIn("no gate", self.fails(APP, "gate", "script", "ok")["error"])
 
+    def test_a_skipped_gate_is_shown_and_a_correction_brings_the_question_back(self):
+        self.gated()
+        for _ in range(3):
+            self.app("gate", "research", "ok")
+        gate = {g["stage"]: g for g in self.app("plan")["gates"]}["research"]
+        self.assertFalse(gate["ask"])
+        self.assertTrue(gate["show"], "the agent says what it assumed")
+        self.assertIn("gate research missed", gate["why_not"])
+        missed = self.app("gate", "research", "missed", "--note", "wanted primary sources")
+        self.assertTrue(missed["ask_next_time"], "one correction after the fact is enough to ask again")
+        self.assertIn("next", missed)
+        gate = {g["stage"]: g for g in self.app("plan")["gates"]}["research"]
+        self.assertEqual(gate["they_changed"], ["wanted primary sources"])
+
+    def test_a_gate_they_often_change_keeps_asking(self):
+        self.gated()
+        for answer in ("ok", "edit", "ok", "ok", "edit", "ok", "ok"):
+            self.app("gate", "research", answer, "--note", "x")
+        gate = {g["stage"]: g for g in self.app("plan")["gates"]}["research"]
+        self.assertTrue(gate["ask"], "changed 2 of the last 7 times: still worth a question")
+        self.assertGreater(gate["change_chance"], 0.25)
+
     def test_back_edges_that_repeat_become_lessons(self):
         self.gated()
         first = self.app("back", "script", "research", "--reason", "no source for the 1971 date")
@@ -971,8 +994,27 @@ class Engine(Base):
         self.assertEqual(second["lesson"]["to"], "research")
         self.assertTrue(self.app("plan")["lessons"])
         self.assertIn("earlier", self.fails(APP, "back", "research", "script", "--reason", "x")["error"])
-        old = self.app("plan", date="2026-05-30")
-        self.assertNotIn("lessons", old, "lessons fade after the window")
+
+    def runs(self, start, n):
+        day = date.fromisoformat(start)
+        for i in range(n):
+            self.app("log", "r{}".format(day.isoformat()), "--title", "run", date=day.isoformat())
+            day += timedelta(days=7)
+        return day.isoformat()
+
+    def test_lessons_are_counted_in_runs_and_stay_while_they_work(self):
+        self.gated()
+        self.app("back", "script", "research", "--reason", "no source", date="2026-01-05")
+        self.app("back", "script", "research", "--reason", "quote not traced", date="2026-01-05")
+        # weekly runs: a days window would have dropped the lesson months ago
+        later = self.runs("2026-01-12", 25)
+        self.assertTrue(self.app("plan", date=later)["lessons"], "25 weekly runs later the lesson is still there")
+        self.app("back", "script", "research", "--reason", "date wrong again", date=later)
+        later = self.runs(later, 10)
+        kept = self.app("plan", date=later)["lessons"][0]
+        self.assertEqual(kept["times"], 3, "one more send-back keeps a working lesson alive")
+        later = self.runs(later, 31)
+        self.assertNotIn("lessons", self.app("plan", date=later), "it fades once nothing goes back for 30 runs")
 
     def test_graph_draws_gates_and_back_edges(self):
         self.gated()

@@ -7,7 +7,7 @@ Agent Skills folders with a `SKILL.md` at the root, so every host below can load
 - Skill folder in the repository: `skills/anyapp-to-personalagents`
 
 Commands on this page come from each host's own documentation. The local installs marked
-"tested" were run with this version (2.23) on OpenClaw 2026.12.12 and Hermes Agent 0.19.0 on
+"tested" were run with this version (2.24) on OpenClaw 2026.12.12 and Hermes Agent 0.19.0 on
 2026-12-16: OpenClaw lists the skill and a generated Chinese Zhihu skill as
 ready and visible to the model, and Hermes lists both as enabled. Versions 2.1 to 2.21
 were loaded the same way. No full agent turn was run on those two hosts.

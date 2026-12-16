@@ -1,0 +1,1607 @@
+{
+  "rounds_per_policy": 30000,
+  "per_person": 100,
+  "seed": 2026,
+  "results": [
+    {
+      "policy": "current",
+      "rounds": 30000,
+      "people": 449,
+      "questions_per_unit": 0.731,
+      "skipped_per_unit": 0.33,
+      "miss_rate": 0.0652,
+      "stamped_rate": 0.0092,
+      "sendbacks_per_unit": 0.107,
+      "flaw_rate": 0.0004,
+      "attention_per_unit": 0.934,
+      "waiting_per_unit": 0.043,
+      "stars": 4.314,
+      "late_stars": 4.312,
+      "left_share": 0.572,
+      "cost_per_unit": 0.977,
+      "seconds": 56.0,
+      "by_app": {
+        "anki": {
+          "questions": 0.64,
+          "miss_rate": 0.066,
+          "sendbacks": 0.13,
+          "cost": 0.99
+        },
+        "baicizhan": {
+          "questions": 0.63,
+          "miss_rate": 0.075,
+          "sendbacks": 0.126,
+          "cost": 0.98
+        },
+        "bilibili": {
+          "questions": 0.62,
+          "miss_rate": 0.079,
+          "sendbacks": 0.1,
+          "cost": 0.98
+        },
+        "calm": {
+          "questions": 0.59,
+          "miss_rate": 0.064,
+          "sendbacks": 0.103,
+          "cost": 0.91
+        },
+        "camscanner": {
+          "questions": 1.0,
+          "miss_rate": 0.0,
+          "sendbacks": 0.111,
+          "cost": 0.54
+        },
+        "dedao": {
+          "questions": 0.57,
+          "miss_rate": 0.07,
+          "sendbacks": 0.11,
+          "cost": 0.9
+        },
+        "duolingo": {
+          "questions": 0.66,
+          "miss_rate": 0.079,
+          "sendbacks": 0.098,
+          "cost": 1.04
+        },
+        "fanqie": {
+          "questions": 0.71,
+          "miss_rate": 0.08,
+          "sendbacks": 0.101,
+          "cost": 1.13
+        },
+        "goodreads": {
+          "questions": 0.58,
+          "miss_rate": 0.064,
+          "sendbacks": 0.105,
+          "cost": 0.86
+        },
+        "google-news": {
+          "questions": 0.65,
+          "miss_rate": 0.066,
+          "sendbacks": 0.107,
+          "cost": 0.96
+        },
+        "google-photos": {
+          "questions": 1.61,
+          "miss_rate": 0.065,
+          "sendbacks": 0.122,
+          "cost": 1.43
+        },
+        "google-translate": {
+          "questions": 0.63,
+          "miss_rate": 0.062,
+          "sendbacks": 0.106,
+          "cost": 0.96
+        },
+        "grammarly": {
+          "questions": 0.66,
+          "miss_rate": 0.074,
+          "sendbacks": 0.113,
+          "cost": 1.05
+        },
+        "jiakaobaodian": {
+          "questions": 0.69,
+          "miss_rate": 0.076,
+          "sendbacks": 0.084,
+          "cost": 1.06
+        },
+        "jianying": {
+          "questions": 0.73,
+          "miss_rate": 0.066,
+          "sendbacks": 0.101,
+          "cost": 1.1
+        },
+        "keep": {
+          "questions": 0.59,
+          "miss_rate": 0.082,
+          "sendbacks": 0.123,
+          "cost": 0.96
+        },
+        "kindle": {
+          "questions": 0.62,
+          "miss_rate": 0.074,
+          "sendbacks": 0.105,
+          "cost": 0.98
+        },
+        "linkedin": {
+          "questions": 1.71,
+          "miss_rate": 0.07,
+          "sendbacks": 0.09,
+          "cost": 1.54
+        },
+        "moji-weather": {
+          "questions": 0.71,
+          "miss_rate": 0.077,
+          "sendbacks": 0.125,
+          "cost": 1.11
+        },
+        "netflix": {
+          "questions": 0.63,
+          "miss_rate": 0.07,
+          "sendbacks": 0.113,
+          "cost": 0.98
+        },
+        "nike-run-club": {
+          "questions": 0.62,
+          "miss_rate": 0.066,
+          "sendbacks": 0.13,
+          "cost": 0.96
+        },
+        "nyt-games": {
+          "questions": 0.62,
+          "miss_rate": 0.062,
+          "sendbacks": 0.103,
+          "cost": 0.94
+        },
+        "rocket-money": {
+          "questions": 1.0,
+          "miss_rate": 0.0,
+          "sendbacks": 0.09,
+          "cost": 0.54
+        },
+        "toutiao": {
+          "questions": 0.65,
+          "miss_rate": 0.074,
+          "sendbacks": 0.107,
+          "cost": 0.98
+        },
+        "xiachufang": {
+          "questions": 0.6,
+          "miss_rate": 0.081,
+          "sendbacks": 0.123,
+          "cost": 0.95
+        },
+        "xiaohongshu": {
+          "questions": 0.69,
+          "miss_rate": 0.073,
+          "sendbacks": 0.089,
+          "cost": 1.01
+        },
+        "ximalaya": {
+          "questions": 0.65,
+          "miss_rate": 0.072,
+          "sendbacks": 0.093,
+          "cost": 0.98
+        },
+        "youtube": {
+          "questions": 0.6,
+          "miss_rate": 0.08,
+          "sendbacks": 0.113,
+          "cost": 0.96
+        },
+        "zhihu": {
+          "questions": 0.64,
+          "miss_rate": 0.068,
+          "sendbacks": 0.087,
+          "cost": 0.96
+        },
+        "zuoyebang": {
+          "questions": 0.61,
+          "miss_rate": 0.059,
+          "sendbacks": 0.093,
+          "cost": 0.92
+        }
+      }
+    },
+    {
+      "policy": "streak3",
+      "rounds": 30000,
+      "people": 759,
+      "questions_per_unit": 0.359,
+      "skipped_per_unit": 0.705,
+      "miss_rate": 0.2239,
+      "stamped_rate": 0.0017,
+      "sendbacks_per_unit": 0.177,
+      "flaw_rate": 0.002,
+      "attention_per_unit": 1.599,
+      "waiting_per_unit": 0.071,
+      "stars": 3.816,
+      "late_stars": 3.828,
+      "left_share": 0.9,
+      "cost_per_unit": 1.67,
+      "seconds": 45.8,
+      "by_app": {
+        "anki": {
+          "questions": 0.14,
+          "miss_rate": 0.305,
+          "sendbacks": 0.131,
+          "cost": 2.03
+        },
+        "baicizhan": {
+          "questions": 0.17,
+          "miss_rate": 0.252,
+          "sendbacks": 0.127,
+          "cost": 1.74
+        },
+        "bilibili": {
+          "questions": 0.17,
+          "miss_rate": 0.26,
+          "sendbacks": 0.158,
+          "cost": 1.8
+        },
+        "calm": {
+          "questions": 0.16,
+          "miss_rate": 0.245,
+          "sendbacks": 0.133,
+          "cost": 1.7
+        },
+        "camscanner": {
+          "questions": 1.0,
+          "miss_rate": 0.0,
+          "sendbacks": 0.196,
+          "cost": 0.58
+        },
+        "dedao": {
+          "questions": 0.16,
+          "miss_rate": 0.253,
+          "sendbacks": 0.13,
+          "cost": 1.73
+        },
+        "duolingo": {
+          "questions": 0.11,
+          "miss_rate": 0.308,
+          "sendbacks": 0.137,
+          "cost": 2.01
+        },
+        "fanqie": {
+          "questions": 0.16,
+          "miss_rate": 0.245,
+          "sendbacks": 0.132,
+          "cost": 1.69
+        },
+        "goodreads": {
+          "questions": 0.16,
+          "miss_rate": 0.241,
+          "sendbacks": 0.281,
+          "cost": 1.72
+        },
+        "google-news": {
+          "questions": 0.2,
+          "miss_rate": 0.261,
+          "sendbacks": 0.144,
+          "cost": 1.84
+        },
+        "google-photos": {
+          "questions": 1.21,
+          "miss_rate": 0.264,
+          "sendbacks": 0.214,
+          "cost": 2.4
+        },
+        "google-translate": {
+          "questions": 0.27,
+          "miss_rate": 0.213,
+          "sendbacks": 0.216,
+          "cost": 1.66
+        },
+        "grammarly": {
+          "questions": 0.15,
+          "miss_rate": 0.317,
+          "sendbacks": 0.203,
+          "cost": 2.13
+        },
+        "jiakaobaodian": {
+          "questions": 0.22,
+          "miss_rate": 0.239,
+          "sendbacks": 0.106,
+          "cost": 1.72
+        },
+        "jianying": {
+          "questions": 0.14,
+          "miss_rate": 0.27,
+          "sendbacks": 0.201,
+          "cost": 1.84
+        },
+        "keep": {
+          "questions": 0.16,
+          "miss_rate": 0.281,
+          "sendbacks": 0.237,
+          "cost": 1.94
+        },
+        "kindle": {
+          "questions": 0.13,
+          "miss_rate": 0.279,
+          "sendbacks": 0.113,
+          "cost": 1.84
+        },
+        "linkedin": {
+          "questions": 1.15,
+          "miss_rate": 0.269,
+          "sendbacks": 0.196,
+          "cost": 2.35
+        },
+        "moji-weather": {
+          "questions": 0.28,
+          "miss_rate": 0.246,
+          "sendbacks": 0.176,
+          "cost": 1.84
+        },
+        "netflix": {
+          "questions": 0.16,
+          "miss_rate": 0.299,
+          "sendbacks": 0.226,
+          "cost": 2.05
+        },
+        "nike-run-club": {
+          "questions": 0.19,
+          "miss_rate": 0.245,
+          "sendbacks": 0.167,
+          "cost": 1.74
+        },
+        "nyt-games": {
+          "questions": 0.18,
+          "miss_rate": 0.262,
+          "sendbacks": 0.105,
+          "cost": 1.82
+        },
+        "rocket-money": {
+          "questions": 1.0,
+          "miss_rate": 0.0,
+          "sendbacks": 0.255,
+          "cost": 0.6
+        },
+        "toutiao": {
+          "questions": 0.16,
+          "miss_rate": 0.289,
+          "sendbacks": 0.134,
+          "cost": 1.95
+        },
+        "xiachufang": {
+          "questions": 0.12,
+          "miss_rate": 0.264,
+          "sendbacks": 0.236,
+          "cost": 1.79
+        },
+        "xiaohongshu": {
+          "questions": 0.22,
+          "miss_rate": 0.264,
+          "sendbacks": 0.186,
+          "cost": 1.88
+        },
+        "ximalaya": {
+          "questions": 0.18,
+          "miss_rate": 0.26,
+          "sendbacks": 0.133,
+          "cost": 1.8
+        },
+        "youtube": {
+          "questions": 0.17,
+          "miss_rate": 0.251,
+          "sendbacks": 0.2,
+          "cost": 1.77
+        },
+        "zhihu": {
+          "questions": 0.16,
+          "miss_rate": 0.242,
+          "sendbacks": 0.173,
+          "cost": 1.69
+        },
+        "zuoyebang": {
+          "questions": 0.18,
+          "miss_rate": 0.236,
+          "sendbacks": 0.113,
+          "cost": 1.63
+        }
+      }
+    },
+    {
+      "policy": "always",
+      "rounds": 30000,
+      "people": 411,
+      "questions_per_unit": 1.062,
+      "skipped_per_unit": 0.0,
+      "miss_rate": 0.0372,
+      "stamped_rate": 0.0372,
+      "sendbacks_per_unit": 0.107,
+      "flaw_rate": 0.0005,
+      "attention_per_unit": 1.409,
+      "waiting_per_unit": 0.043,
+      "stars": 4.352,
+      "late_stars": 4.34,
+      "left_share": 0.518,
+      "cost_per_unit": 1.451,
+      "seconds": 60.2,
+      "by_app": {
+        "anki": {
+          "questions": 1.0,
+          "miss_rate": 0.039,
+          "sendbacks": 0.122,
+          "cost": 1.51
+        },
+        "baicizhan": {
+          "questions": 1.0,
+          "miss_rate": 0.047,
+          "sendbacks": 0.121,
+          "cost": 1.54
+        },
+        "bilibili": {
+          "questions": 1.0,
+          "miss_rate": 0.039,
+          "sendbacks": 0.102,
+          "cost": 1.48
+        },
+        "calm": {
+          "questions": 1.0,
+          "miss_rate": 0.039,
+          "sendbacks": 0.112,
+          "cost": 1.51
+        },
+        "camscanner": {
+          "questions": 1.0,
+          "miss_rate": 0.0,
+          "sendbacks": 0.109,
+          "cost": 0.54
+        },
+        "dedao": {
+          "questions": 1.0,
+          "miss_rate": 0.041,
+          "sendbacks": 0.121,
+          "cost": 1.49
+        },
+        "duolingo": {
+          "questions": 1.0,
+          "miss_rate": 0.039,
+          "sendbacks": 0.108,
+          "cost": 1.46
+        },
+        "fanqie": {
+          "questions": 1.0,
+          "miss_rate": 0.041,
+          "sendbacks": 0.092,
+          "cost": 1.46
+        },
+        "goodreads": {
+          "questions": 1.0,
+          "miss_rate": 0.042,
+          "sendbacks": 0.102,
+          "cost": 1.49
+        },
+        "google-news": {
+          "questions": 1.0,
+          "miss_rate": 0.043,
+          "sendbacks": 0.106,
+          "cost": 1.52
+        },
+        "google-photos": {
+          "questions": 2.0,
+          "miss_rate": 0.04,
+          "sendbacks": 0.1,
+          "cost": 2.01
+        },
+        "google-translate": {
+          "questions": 1.0,
+          "miss_rate": 0.044,
+          "sendbacks": 0.102,
+          "cost": 1.54
+        },
+        "grammarly": {
+          "questions": 1.0,
+          "miss_rate": 0.038,
+          "sendbacks": 0.111,
+          "cost": 1.47
+        },
+        "jiakaobaodian": {
+          "questions": 1.0,
+          "miss_rate": 0.042,
+          "sendbacks": 0.084,
+          "cost": 1.48
+        },
+        "jianying": {
+          "questions": 1.0,
+          "miss_rate": 0.043,
+          "sendbacks": 0.109,
+          "cost": 1.51
+        },
+        "keep": {
+          "questions": 1.0,
+          "miss_rate": 0.041,
+          "sendbacks": 0.113,
+          "cost": 1.5
+        },
+        "kindle": {
+          "questions": 1.0,
+          "miss_rate": 0.043,
+          "sendbacks": 0.104,
+          "cost": 1.54
+        },
+        "linkedin": {
+          "questions": 2.0,
+          "miss_rate": 0.041,
+          "sendbacks": 0.086,
+          "cost": 1.97
+        },
+        "moji-weather": {
+          "questions": 1.0,
+          "miss_rate": 0.044,
+          "sendbacks": 0.133,
+          "cost": 1.51
+        },
+        "netflix": {
+          "questions": 1.0,
+          "miss_rate": 0.043,
+          "sendbacks": 0.096,
+          "cost": 1.49
+        },
+        "nike-run-club": {
+          "questions": 1.0,
+          "miss_rate": 0.027,
+          "sendbacks": 0.123,
+          "cost": 1.44
+        },
+        "nyt-games": {
+          "questions": 1.0,
+          "miss_rate": 0.033,
+          "sendbacks": 0.1,
+          "cost": 1.47
+        },
+        "rocket-money": {
+          "questions": 1.0,
+          "miss_rate": 0.0,
+          "sendbacks": 0.097,
+          "cost": 0.54
+        },
+        "toutiao": {
+          "questions": 1.0,
+          "miss_rate": 0.027,
+          "sendbacks": 0.102,
+          "cost": 1.39
+        },
+        "xiachufang": {
+          "questions": 1.0,
+          "miss_rate": 0.041,
+          "sendbacks": 0.153,
+          "cost": 1.5
+        },
+        "xiaohongshu": {
+          "questions": 1.0,
+          "miss_rate": 0.043,
+          "sendbacks": 0.096,
+          "cost": 1.49
+        },
+        "ximalaya": {
+          "questions": 1.0,
+          "miss_rate": 0.038,
+          "sendbacks": 0.104,
+          "cost": 1.45
+        },
+        "youtube": {
+          "questions": 1.0,
+          "miss_rate": 0.049,
+          "sendbacks": 0.107,
+          "cost": 1.56
+        },
+        "zhihu": {
+          "questions": 1.0,
+          "miss_rate": 0.046,
+          "sendbacks": 0.097,
+          "cost": 1.55
+        },
+        "zuoyebang": {
+          "questions": 1.0,
+          "miss_rate": 0.034,
+          "sendbacks": 0.096,
+          "cost": 1.47
+        }
+      }
+    },
+    {
+      "policy": "no-show",
+      "rounds": 30000,
+      "people": 441,
+      "questions_per_unit": 0.727,
+      "skipped_per_unit": 0.336,
+      "miss_rate": 0.0645,
+      "stamped_rate": 0.0095,
+      "sendbacks_per_unit": 0.107,
+      "flaw_rate": 0.0004,
+      "attention_per_unit": 1.024,
+      "waiting_per_unit": 0.043,
+      "stars": 4.289,
+      "late_stars": 4.297,
+      "left_share": 0.562,
+      "cost_per_unit": 1.067,
+      "seconds": 57.6,
+      "by_app": {
+        "anki": {
+          "questions": 0.71,
+          "miss_rate": 0.069,
+          "sendbacks": 0.126,
+          "cost": 1.21
+        },
+        "baicizhan": {
+          "questions": 0.62,
+          "miss_rate": 0.068,
+          "sendbacks": 0.124,
+          "cost": 1.06
+        },
+        "bilibili": {
+          "questions": 0.6,
+          "miss_rate": 0.077,
+          "sendbacks": 0.1,
+          "cost": 1.05
+        },
+        "calm": {
+          "questions": 0.59,
+          "miss_rate": 0.075,
+          "sendbacks": 0.112,
+          "cost": 1.05
+        },
+        "camscanner": {
+          "questions": 1.0,
+          "miss_rate": 0.0,
+          "sendbacks": 0.111,
+          "cost": 0.54
+        },
+        "dedao": {
+          "questions": 0.62,
+          "miss_rate": 0.066,
+          "sendbacks": 0.114,
+          "cost": 1.05
+        },
+        "duolingo": {
+          "questions": 0.62,
+          "miss_rate": 0.063,
+          "sendbacks": 0.115,
+          "cost": 1.03
+        },
+        "fanqie": {
+          "questions": 0.61,
+          "miss_rate": 0.071,
+          "sendbacks": 0.117,
+          "cost": 1.06
+        },
+        "goodreads": {
+          "questions": 0.58,
+          "miss_rate": 0.073,
+          "sendbacks": 0.108,
+          "cost": 1.0
+        },
+        "google-news": {
+          "questions": 0.66,
+          "miss_rate": 0.068,
+          "sendbacks": 0.115,
+          "cost": 1.1
+        },
+        "google-photos": {
+          "questions": 1.61,
+          "miss_rate": 0.068,
+          "sendbacks": 0.114,
+          "cost": 1.55
+        },
+        "google-translate": {
+          "questions": 0.68,
+          "miss_rate": 0.065,
+          "sendbacks": 0.088,
+          "cost": 1.12
+        },
+        "grammarly": {
+          "questions": 0.6,
+          "miss_rate": 0.077,
+          "sendbacks": 0.109,
+          "cost": 1.06
+        },
+        "jiakaobaodian": {
+          "questions": 0.65,
+          "miss_rate": 0.07,
+          "sendbacks": 0.085,
+          "cost": 1.1
+        },
+        "jianying": {
+          "questions": 0.68,
+          "miss_rate": 0.077,
+          "sendbacks": 0.091,
+          "cost": 1.18
+        },
+        "keep": {
+          "questions": 0.67,
+          "miss_rate": 0.072,
+          "sendbacks": 0.112,
+          "cost": 1.13
+        },
+        "kindle": {
+          "questions": 0.61,
+          "miss_rate": 0.064,
+          "sendbacks": 0.095,
+          "cost": 1.02
+        },
+        "linkedin": {
+          "questions": 1.75,
+          "miss_rate": 0.073,
+          "sendbacks": 0.081,
+          "cost": 1.73
+        },
+        "moji-weather": {
+          "questions": 0.74,
+          "miss_rate": 0.069,
+          "sendbacks": 0.139,
+          "cost": 1.24
+        },
+        "netflix": {
+          "questions": 0.63,
+          "miss_rate": 0.074,
+          "sendbacks": 0.112,
+          "cost": 1.11
+        },
+        "nike-run-club": {
+          "questions": 0.62,
+          "miss_rate": 0.065,
+          "sendbacks": 0.119,
+          "cost": 1.04
+        },
+        "nyt-games": {
+          "questions": 0.7,
+          "miss_rate": 0.071,
+          "sendbacks": 0.09,
+          "cost": 1.16
+        },
+        "rocket-money": {
+          "questions": 1.0,
+          "miss_rate": 0.0,
+          "sendbacks": 0.094,
+          "cost": 0.54
+        },
+        "toutiao": {
+          "questions": 0.64,
+          "miss_rate": 0.072,
+          "sendbacks": 0.104,
+          "cost": 1.09
+        },
+        "xiachufang": {
+          "questions": 0.55,
+          "miss_rate": 0.075,
+          "sendbacks": 0.132,
+          "cost": 1.0
+        },
+        "xiaohongshu": {
+          "questions": 0.64,
+          "miss_rate": 0.08,
+          "sendbacks": 0.079,
+          "cost": 1.11
+        },
+        "ximalaya": {
+          "questions": 0.64,
+          "miss_rate": 0.063,
+          "sendbacks": 0.126,
+          "cost": 1.06
+        },
+        "youtube": {
+          "questions": 0.56,
+          "miss_rate": 0.065,
+          "sendbacks": 0.117,
+          "cost": 0.97
+        },
+        "zhihu": {
+          "questions": 0.62,
+          "miss_rate": 0.065,
+          "sendbacks": 0.092,
+          "cost": 1.02
+        },
+        "zuoyebang": {
+          "questions": 0.62,
+          "miss_rate": 0.072,
+          "sendbacks": 0.089,
+          "cost": 1.05
+        }
+      }
+    },
+    {
+      "policy": "no-missed",
+      "rounds": 30000,
+      "people": 544,
+      "questions_per_unit": 0.476,
+      "skipped_per_unit": 0.592,
+      "miss_rate": 0.1668,
+      "stamped_rate": 0.0046,
+      "sendbacks_per_unit": 0.111,
+      "flaw_rate": 0.0006,
+      "attention_per_unit": 1.103,
+      "waiting_per_unit": 0.044,
+      "stars": 4.069,
+      "late_stars": 4.05,
+      "left_share": 0.785,
+      "cost_per_unit": 1.148,
+      "seconds": 51.3,
+      "by_app": {
+        "anki": {
+          "questions": 0.33,
+          "miss_rate": 0.195,
+          "sendbacks": 0.136,
+          "cost": 1.24
+        },
+        "baicizhan": {
+          "questions": 0.37,
+          "miss_rate": 0.186,
+          "sendbacks": 0.122,
+          "cost": 1.22
+        },
+        "bilibili": {
+          "questions": 0.32,
+          "miss_rate": 0.199,
+          "sendbacks": 0.092,
+          "cost": 1.17
+        },
+        "calm": {
+          "questions": 0.35,
+          "miss_rate": 0.167,
+          "sendbacks": 0.12,
+          "cost": 1.13
+        },
+        "camscanner": {
+          "questions": 1.0,
+          "miss_rate": 0.0,
+          "sendbacks": 0.108,
+          "cost": 0.54
+        },
+        "dedao": {
+          "questions": 0.29,
+          "miss_rate": 0.181,
+          "sendbacks": 0.126,
+          "cost": 1.07
+        },
+        "duolingo": {
+          "questions": 0.27,
+          "miss_rate": 0.204,
+          "sendbacks": 0.111,
+          "cost": 1.16
+        },
+        "fanqie": {
+          "questions": 0.3,
+          "miss_rate": 0.189,
+          "sendbacks": 0.106,
+          "cost": 1.15
+        },
+        "goodreads": {
+          "questions": 0.33,
+          "miss_rate": 0.163,
+          "sendbacks": 0.118,
+          "cost": 1.05
+        },
+        "google-news": {
+          "questions": 0.34,
+          "miss_rate": 0.19,
+          "sendbacks": 0.114,
+          "cost": 1.18
+        },
+        "google-photos": {
+          "questions": 1.33,
+          "miss_rate": 0.182,
+          "sendbacks": 0.118,
+          "cost": 1.66
+        },
+        "google-translate": {
+          "questions": 0.33,
+          "miss_rate": 0.179,
+          "sendbacks": 0.111,
+          "cost": 1.12
+        },
+        "grammarly": {
+          "questions": 0.38,
+          "miss_rate": 0.178,
+          "sendbacks": 0.127,
+          "cost": 1.19
+        },
+        "jiakaobaodian": {
+          "questions": 0.39,
+          "miss_rate": 0.15,
+          "sendbacks": 0.099,
+          "cost": 1.08
+        },
+        "jianying": {
+          "questions": 0.35,
+          "miss_rate": 0.173,
+          "sendbacks": 0.094,
+          "cost": 1.17
+        },
+        "keep": {
+          "questions": 0.31,
+          "miss_rate": 0.169,
+          "sendbacks": 0.109,
+          "cost": 1.03
+        },
+        "kindle": {
+          "questions": 0.31,
+          "miss_rate": 0.215,
+          "sendbacks": 0.117,
+          "cost": 1.3
+        },
+        "linkedin": {
+          "questions": 1.38,
+          "miss_rate": 0.194,
+          "sendbacks": 0.097,
+          "cost": 1.77
+        },
+        "moji-weather": {
+          "questions": 0.42,
+          "miss_rate": 0.189,
+          "sendbacks": 0.136,
+          "cost": 1.29
+        },
+        "netflix": {
+          "questions": 0.35,
+          "miss_rate": 0.199,
+          "sendbacks": 0.112,
+          "cost": 1.26
+        },
+        "nike-run-club": {
+          "questions": 0.37,
+          "miss_rate": 0.201,
+          "sendbacks": 0.109,
+          "cost": 1.32
+        },
+        "nyt-games": {
+          "questions": 0.45,
+          "miss_rate": 0.157,
+          "sendbacks": 0.114,
+          "cost": 1.21
+        },
+        "rocket-money": {
+          "questions": 1.0,
+          "miss_rate": 0.0,
+          "sendbacks": 0.091,
+          "cost": 0.54
+        },
+        "toutiao": {
+          "questions": 0.3,
+          "miss_rate": 0.205,
+          "sendbacks": 0.121,
+          "cost": 1.21
+        },
+        "xiachufang": {
+          "questions": 0.29,
+          "miss_rate": 0.228,
+          "sendbacks": 0.122,
+          "cost": 1.27
+        },
+        "xiaohongshu": {
+          "questions": 0.32,
+          "miss_rate": 0.221,
+          "sendbacks": 0.112,
+          "cost": 1.33
+        },
+        "ximalaya": {
+          "questions": 0.37,
+          "miss_rate": 0.166,
+          "sendbacks": 0.101,
+          "cost": 1.13
+        },
+        "youtube": {
+          "questions": 0.34,
+          "miss_rate": 0.176,
+          "sendbacks": 0.116,
+          "cost": 1.14
+        },
+        "zhihu": {
+          "questions": 0.3,
+          "miss_rate": 0.174,
+          "sendbacks": 0.102,
+          "cost": 1.07
+        },
+        "zuoyebang": {
+          "questions": 0.32,
+          "miss_rate": 0.193,
+          "sendbacks": 0.091,
+          "cost": 1.18
+        }
+      }
+    },
+    {
+      "policy": "adaptive-no-spot",
+      "rounds": 30000,
+      "people": 448,
+      "questions_per_unit": 0.722,
+      "skipped_per_unit": 0.338,
+      "miss_rate": 0.066,
+      "stamped_rate": 0.0092,
+      "sendbacks_per_unit": 0.107,
+      "flaw_rate": 0.0004,
+      "attention_per_unit": 0.928,
+      "waiting_per_unit": 0.043,
+      "stars": 4.312,
+      "late_stars": 4.308,
+      "left_share": 0.567,
+      "cost_per_unit": 0.97,
+      "seconds": 59.0,
+      "by_app": {
+        "anki": {
+          "questions": 0.64,
+          "miss_rate": 0.065,
+          "sendbacks": 0.131,
+          "cost": 0.96
+        },
+        "baicizhan": {
+          "questions": 0.62,
+          "miss_rate": 0.076,
+          "sendbacks": 0.126,
+          "cost": 0.97
+        },
+        "bilibili": {
+          "questions": 0.61,
+          "miss_rate": 0.079,
+          "sendbacks": 0.1,
+          "cost": 0.97
+        },
+        "calm": {
+          "questions": 0.56,
+          "miss_rate": 0.063,
+          "sendbacks": 0.105,
+          "cost": 0.88
+        },
+        "camscanner": {
+          "questions": 1.0,
+          "miss_rate": 0.0,
+          "sendbacks": 0.111,
+          "cost": 0.54
+        },
+        "dedao": {
+          "questions": 0.56,
+          "miss_rate": 0.069,
+          "sendbacks": 0.11,
+          "cost": 0.88
+        },
+        "duolingo": {
+          "questions": 0.66,
+          "miss_rate": 0.078,
+          "sendbacks": 0.098,
+          "cost": 1.02
+        },
+        "fanqie": {
+          "questions": 0.71,
+          "miss_rate": 0.082,
+          "sendbacks": 0.101,
+          "cost": 1.13
+        },
+        "goodreads": {
+          "questions": 0.57,
+          "miss_rate": 0.067,
+          "sendbacks": 0.105,
+          "cost": 0.87
+        },
+        "google-news": {
+          "questions": 0.64,
+          "miss_rate": 0.068,
+          "sendbacks": 0.107,
+          "cost": 0.96
+        },
+        "google-photos": {
+          "questions": 1.59,
+          "miss_rate": 0.067,
+          "sendbacks": 0.122,
+          "cost": 1.42
+        },
+        "google-translate": {
+          "questions": 0.62,
+          "miss_rate": 0.06,
+          "sendbacks": 0.106,
+          "cost": 0.93
+        },
+        "grammarly": {
+          "questions": 0.64,
+          "miss_rate": 0.075,
+          "sendbacks": 0.115,
+          "cost": 1.03
+        },
+        "jiakaobaodian": {
+          "questions": 0.68,
+          "miss_rate": 0.081,
+          "sendbacks": 0.082,
+          "cost": 1.07
+        },
+        "jianying": {
+          "questions": 0.71,
+          "miss_rate": 0.069,
+          "sendbacks": 0.101,
+          "cost": 1.11
+        },
+        "keep": {
+          "questions": 0.58,
+          "miss_rate": 0.082,
+          "sendbacks": 0.123,
+          "cost": 0.95
+        },
+        "kindle": {
+          "questions": 0.62,
+          "miss_rate": 0.075,
+          "sendbacks": 0.105,
+          "cost": 0.98
+        },
+        "linkedin": {
+          "questions": 1.7,
+          "miss_rate": 0.072,
+          "sendbacks": 0.09,
+          "cost": 1.54
+        },
+        "moji-weather": {
+          "questions": 0.7,
+          "miss_rate": 0.077,
+          "sendbacks": 0.125,
+          "cost": 1.1
+        },
+        "netflix": {
+          "questions": 0.62,
+          "miss_rate": 0.072,
+          "sendbacks": 0.113,
+          "cost": 0.98
+        },
+        "nike-run-club": {
+          "questions": 0.61,
+          "miss_rate": 0.066,
+          "sendbacks": 0.13,
+          "cost": 0.95
+        },
+        "nyt-games": {
+          "questions": 0.62,
+          "miss_rate": 0.064,
+          "sendbacks": 0.103,
+          "cost": 0.94
+        },
+        "rocket-money": {
+          "questions": 1.0,
+          "miss_rate": 0.0,
+          "sendbacks": 0.09,
+          "cost": 0.54
+        },
+        "toutiao": {
+          "questions": 0.65,
+          "miss_rate": 0.074,
+          "sendbacks": 0.107,
+          "cost": 0.97
+        },
+        "xiachufang": {
+          "questions": 0.59,
+          "miss_rate": 0.081,
+          "sendbacks": 0.123,
+          "cost": 0.94
+        },
+        "xiaohongshu": {
+          "questions": 0.68,
+          "miss_rate": 0.074,
+          "sendbacks": 0.089,
+          "cost": 1.01
+        },
+        "ximalaya": {
+          "questions": 0.64,
+          "miss_rate": 0.073,
+          "sendbacks": 0.093,
+          "cost": 0.98
+        },
+        "youtube": {
+          "questions": 0.6,
+          "miss_rate": 0.08,
+          "sendbacks": 0.11,
+          "cost": 0.96
+        },
+        "zhihu": {
+          "questions": 0.63,
+          "miss_rate": 0.068,
+          "sendbacks": 0.086,
+          "cost": 0.96
+        },
+        "zuoyebang": {
+          "questions": 0.61,
+          "miss_rate": 0.063,
+          "sendbacks": 0.095,
+          "cost": 0.93
+        }
+      }
+    },
+    {
+      "policy": "lesson-days",
+      "rounds": 30000,
+      "people": 443,
+      "questions_per_unit": 0.744,
+      "skipped_per_unit": 0.324,
+      "miss_rate": 0.0664,
+      "stamped_rate": 0.0095,
+      "sendbacks_per_unit": 0.159,
+      "flaw_rate": 0.0015,
+      "attention_per_unit": 0.947,
+      "waiting_per_unit": 0.064,
+      "stars": 4.315,
+      "late_stars": 4.316,
+      "left_share": 0.558,
+      "cost_per_unit": 1.01,
+      "seconds": 57.5,
+      "by_app": {
+        "anki": {
+          "questions": 0.66,
+          "miss_rate": 0.069,
+          "sendbacks": 0.137,
+          "cost": 1.01
+        },
+        "baicizhan": {
+          "questions": 0.63,
+          "miss_rate": 0.075,
+          "sendbacks": 0.13,
+          "cost": 0.99
+        },
+        "bilibili": {
+          "questions": 0.62,
+          "miss_rate": 0.084,
+          "sendbacks": 0.132,
+          "cost": 1.0
+        },
+        "calm": {
+          "questions": 0.6,
+          "miss_rate": 0.066,
+          "sendbacks": 0.113,
+          "cost": 0.93
+        },
+        "camscanner": {
+          "questions": 1.0,
+          "miss_rate": 0.0,
+          "sendbacks": 0.207,
+          "cost": 0.58
+        },
+        "dedao": {
+          "questions": 0.56,
+          "miss_rate": 0.065,
+          "sendbacks": 0.123,
+          "cost": 0.88
+        },
+        "duolingo": {
+          "questions": 0.67,
+          "miss_rate": 0.074,
+          "sendbacks": 0.113,
+          "cost": 1.05
+        },
+        "fanqie": {
+          "questions": 0.73,
+          "miss_rate": 0.08,
+          "sendbacks": 0.109,
+          "cost": 1.17
+        },
+        "goodreads": {
+          "questions": 0.56,
+          "miss_rate": 0.063,
+          "sendbacks": 0.264,
+          "cost": 0.89
+        },
+        "google-news": {
+          "questions": 0.66,
+          "miss_rate": 0.069,
+          "sendbacks": 0.114,
+          "cost": 0.98
+        },
+        "google-photos": {
+          "questions": 1.69,
+          "miss_rate": 0.067,
+          "sendbacks": 0.184,
+          "cost": 1.55
+        },
+        "google-translate": {
+          "questions": 0.68,
+          "miss_rate": 0.081,
+          "sendbacks": 0.177,
+          "cost": 1.08
+        },
+        "grammarly": {
+          "questions": 0.64,
+          "miss_rate": 0.085,
+          "sendbacks": 0.217,
+          "cost": 1.09
+        },
+        "jiakaobaodian": {
+          "questions": 0.66,
+          "miss_rate": 0.071,
+          "sendbacks": 0.088,
+          "cost": 1.01
+        },
+        "jianying": {
+          "questions": 0.72,
+          "miss_rate": 0.077,
+          "sendbacks": 0.192,
+          "cost": 1.15
+        },
+        "keep": {
+          "questions": 0.63,
+          "miss_rate": 0.07,
+          "sendbacks": 0.229,
+          "cost": 1.04
+        },
+        "kindle": {
+          "questions": 0.64,
+          "miss_rate": 0.073,
+          "sendbacks": 0.109,
+          "cost": 0.98
+        },
+        "linkedin": {
+          "questions": 1.68,
+          "miss_rate": 0.068,
+          "sendbacks": 0.185,
+          "cost": 1.54
+        },
+        "moji-weather": {
+          "questions": 0.71,
+          "miss_rate": 0.074,
+          "sendbacks": 0.125,
+          "cost": 1.11
+        },
+        "netflix": {
+          "questions": 0.59,
+          "miss_rate": 0.076,
+          "sendbacks": 0.194,
+          "cost": 0.96
+        },
+        "nike-run-club": {
+          "questions": 0.67,
+          "miss_rate": 0.07,
+          "sendbacks": 0.17,
+          "cost": 1.07
+        },
+        "nyt-games": {
+          "questions": 0.62,
+          "miss_rate": 0.066,
+          "sendbacks": 0.109,
+          "cost": 0.95
+        },
+        "rocket-money": {
+          "questions": 1.0,
+          "miss_rate": 0.0,
+          "sendbacks": 0.255,
+          "cost": 0.6
+        },
+        "toutiao": {
+          "questions": 0.66,
+          "miss_rate": 0.074,
+          "sendbacks": 0.117,
+          "cost": 1.0
+        },
+        "xiachufang": {
+          "questions": 0.58,
+          "miss_rate": 0.081,
+          "sendbacks": 0.247,
+          "cost": 0.98
+        },
+        "xiaohongshu": {
+          "questions": 0.66,
+          "miss_rate": 0.077,
+          "sendbacks": 0.147,
+          "cost": 1.02
+        },
+        "ximalaya": {
+          "questions": 0.69,
+          "miss_rate": 0.073,
+          "sendbacks": 0.105,
+          "cost": 1.03
+        },
+        "youtube": {
+          "questions": 0.61,
+          "miss_rate": 0.071,
+          "sendbacks": 0.179,
+          "cost": 1.0
+        },
+        "zhihu": {
+          "questions": 0.65,
+          "miss_rate": 0.068,
+          "sendbacks": 0.146,
+          "cost": 1.01
+        },
+        "zuoyebang": {
+          "questions": 0.61,
+          "miss_rate": 0.06,
+          "sendbacks": 0.098,
+          "cost": 0.92
+        }
+      }
+    },
+    {
+      "policy": "lesson-none",
+      "rounds": 30000,
+      "people": 416,
+      "questions_per_unit": 0.732,
+      "skipped_per_unit": 0.333,
+      "miss_rate": 0.0648,
+      "stamped_rate": 0.009,
+      "sendbacks_per_unit": 0.281,
+      "flaw_rate": 0.004,
+      "attention_per_unit": 0.929,
+      "waiting_per_unit": 0.112,
+      "stars": 4.312,
+      "late_stars": 4.313,
+      "left_share": 0.502,
+      "cost_per_unit": 1.041,
+      "seconds": 62.5,
+      "by_app": {
+        "anki": {
+          "questions": 0.6,
+          "miss_rate": 0.058,
+          "sendbacks": 0.315,
+          "cost": 0.96
+        },
+        "baicizhan": {
+          "questions": 0.63,
+          "miss_rate": 0.072,
+          "sendbacks": 0.334,
+          "cost": 1.06
+        },
+        "bilibili": {
+          "questions": 0.64,
+          "miss_rate": 0.082,
+          "sendbacks": 0.261,
+          "cost": 1.07
+        },
+        "calm": {
+          "questions": 0.58,
+          "miss_rate": 0.077,
+          "sendbacks": 0.314,
+          "cost": 1.03
+        },
+        "camscanner": {
+          "questions": 1.0,
+          "miss_rate": 0.0,
+          "sendbacks": 0.311,
+          "cost": 0.62
+        },
+        "dedao": {
+          "questions": 0.62,
+          "miss_rate": 0.063,
+          "sendbacks": 0.29,
+          "cost": 1.0
+        },
+        "duolingo": {
+          "questions": 0.62,
+          "miss_rate": 0.067,
+          "sendbacks": 0.298,
+          "cost": 1.02
+        },
+        "fanqie": {
+          "questions": 0.65,
+          "miss_rate": 0.075,
+          "sendbacks": 0.282,
+          "cost": 1.08
+        },
+        "goodreads": {
+          "questions": 0.59,
+          "miss_rate": 0.067,
+          "sendbacks": 0.268,
+          "cost": 0.95
+        },
+        "google-news": {
+          "questions": 0.67,
+          "miss_rate": 0.071,
+          "sendbacks": 0.33,
+          "cost": 1.1
+        },
+        "google-photos": {
+          "questions": 1.61,
+          "miss_rate": 0.064,
+          "sendbacks": 0.292,
+          "cost": 1.49
+        },
+        "google-translate": {
+          "questions": 0.69,
+          "miss_rate": 0.084,
+          "sendbacks": 0.265,
+          "cost": 1.18
+        },
+        "grammarly": {
+          "questions": 0.66,
+          "miss_rate": 0.08,
+          "sendbacks": 0.256,
+          "cost": 1.1
+        },
+        "jiakaobaodian": {
+          "questions": 0.65,
+          "miss_rate": 0.073,
+          "sendbacks": 0.196,
+          "cost": 1.03
+        },
+        "jianying": {
+          "questions": 0.7,
+          "miss_rate": 0.071,
+          "sendbacks": 0.263,
+          "cost": 1.12
+        },
+        "keep": {
+          "questions": 0.67,
+          "miss_rate": 0.071,
+          "sendbacks": 0.285,
+          "cost": 1.13
+        },
+        "kindle": {
+          "questions": 0.64,
+          "miss_rate": 0.071,
+          "sendbacks": 0.288,
+          "cost": 1.05
+        },
+        "linkedin": {
+          "questions": 1.65,
+          "miss_rate": 0.064,
+          "sendbacks": 0.237,
+          "cost": 1.54
+        },
+        "moji-weather": {
+          "questions": 0.72,
+          "miss_rate": 0.067,
+          "sendbacks": 0.348,
+          "cost": 1.14
+        },
+        "netflix": {
+          "questions": 0.62,
+          "miss_rate": 0.075,
+          "sendbacks": 0.258,
+          "cost": 1.06
+        },
+        "nike-run-club": {
+          "questions": 0.65,
+          "miss_rate": 0.07,
+          "sendbacks": 0.366,
+          "cost": 1.09
+        },
+        "nyt-games": {
+          "questions": 0.69,
+          "miss_rate": 0.07,
+          "sendbacks": 0.266,
+          "cost": 1.1
+        },
+        "rocket-money": {
+          "questions": 1.0,
+          "miss_rate": 0.0,
+          "sendbacks": 0.261,
+          "cost": 0.6
+        },
+        "toutiao": {
+          "questions": 0.58,
+          "miss_rate": 0.065,
+          "sendbacks": 0.289,
+          "cost": 0.93
+        },
+        "xiachufang": {
+          "questions": 0.59,
+          "miss_rate": 0.08,
+          "sendbacks": 0.336,
+          "cost": 1.03
+        },
+        "xiaohongshu": {
+          "questions": 0.65,
+          "miss_rate": 0.078,
+          "sendbacks": 0.219,
+          "cost": 1.02
+        },
+        "ximalaya": {
+          "questions": 0.62,
+          "miss_rate": 0.069,
+          "sendbacks": 0.268,
+          "cost": 1.02
+        },
+        "youtube": {
+          "questions": 0.59,
+          "miss_rate": 0.059,
+          "sendbacks": 0.292,
+          "cost": 0.96
+        },
+        "zhihu": {
+          "questions": 0.6,
+          "miss_rate": 0.065,
+          "sendbacks": 0.178,
+          "cost": 0.95
+        },
+        "zuoyebang": {
+          "questions": 0.68,
+          "miss_rate": 0.074,
+          "sendbacks": 0.249,
+          "cost": 1.11
+        }
+      }
+    }
+  ]
+}

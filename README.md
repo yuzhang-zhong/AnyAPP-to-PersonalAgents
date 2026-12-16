@@ -6,7 +6,7 @@
 Name an app, and your agent rebuilds what it is for, for you alone: it researches, writes, voices, remembers and delivers on a rhythm. 30 worked examples from China and the United States, from Ximalaya to Duolingo.
 
 [![Agent Skill](https://img.shields.io/badge/Agent_Skill-SKILL.md-1c1917?style=flat-square)](skills/anyapp-to-personalagents/SKILL.md)
-[![Version 2.23.0](https://img.shields.io/badge/version-2.23.0-3451b2?style=flat-square)](CHANGELOG.md)
+[![Version 2.24.0](https://img.shields.io/badge/version-2.24.0-3451b2?style=flat-square)](CHANGELOG.md)
 [![Tests](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/actions/workflows/test.yml/badge.svg)](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/actions/workflows/test.yml)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B,_no_dependencies-2f6f4f?style=flat-square)](#use-it-without-an-agent)
 [![MIT license](https://img.shields.io/badge/License-MIT-78716c?style=flat-square)](LICENSE)
@@ -119,7 +119,7 @@ Then ask: *"Turn Duolingo into a course for my Osaka trip"*, or *"把喜马拉�
    | Ledger | Robust z-scores per merchant, price-change and trend alerts | Bank and budgeting apps |
    | Guide | Weighted criteria with hard limits; weights learned from what you pick | Airbnb and Booking search |
 
-5. **You stay in the loop.** Each workflow has a ring where you confirm before the agent goes on, such as the series outline or which roles to apply for. A taste check stops asking after three approvals in a row and asks again after your next edit; a consent check (sending, sharing, cancelling) asks every time. Each workflow also has a dashed arc where a later step sends work back to an earlier one, like a check that finds a claim with no source sending the episode back to research. `app.py back` records it, and a send-back that happens twice in a month becomes a lesson in the next brief, so the earlier step gets it right first time.
+5. **You stay in the loop.** Each workflow has a ring where you confirm before the agent goes on, such as the series outline or which roles to apply for. A taste check stops asking once you rarely change it, says what it assumed instead, and asks again the moment you correct it; a consent check (sending, sharing, cancelling) asks every time. Each workflow also has a dashed arc where a later step sends work back to an earlier one, like a check that finds a claim with no source sending the episode back to research. `app.py back` records it, and a send-back that happens twice in 30 runs becomes a lesson in the next brief, so the earlier step gets it right first time. Both rules were tuned on [30,000 simulated rounds](docs/simulation.md).
 6. **Your own skill.** `anyapp.py scaffold` writes a standalone skill with two scripts. `app.py` is the memory and the engine: your profile, series outlines, spaced review, period reviews, and `rank`, `pick`, `engine`, `gate`, `back` and `graph`. `kit.py` is the workshop: speech, pages, cards, video, Anki decks, calendars, feeds and PDFs, plus checks that run before anything is delivered (facts against sources, numbers that must add up, your own files in order).
 
 State lives in `~/.anyapp/<id>/` on your machine. `app.py export` shows all of it and `app.py reset --yes` deletes it.
@@ -180,7 +180,7 @@ WeChat's value is the people on it, and an agent cannot rebuild a network. The s
 <details>
 <summary><b>Which personal agents does it work with, and has it been tested?</b></summary>
 
-Any agent that loads Agent Skills folders. It loads on OpenClaw 2026.12.12 and Hermes Agent 0.19.0 and follows the Claude Code and Codex layouts. 136 tests run on Python 3.9 and 3.13 on every change, and fresh agent sessions given only the skill folder handled ten requests, as written up in the [field test](docs/field-test.md).
+Any agent that loads Agent Skills folders. It loads on OpenClaw 2026.12.12 and Hermes Agent 0.19.0 and follows the Claude Code and Codex layouts. 161 tests run on Python 3.9 and 3.13 on every change, and fresh agent sessions given only the skill folder handled ten requests, as written up in the [field test](docs/field-test.md).
 </details>
 
 <details>
@@ -193,13 +193,14 @@ Python 3.9 or later. A speech engine, ffmpeg and Pillow are optional; without th
 
 ```
 skills/anyapp-to-personalagents/   the skill: SKILL.md, catalog/ (30 blueprints), references/, scripts/
-tests/                             136 tests, standard library only
+tests/                             161 tests, standard library only
 docs/                              project page, per-app pages, diagrams and cards, llms.txt, llms-full.txt
 tools/build_site.py                draws the diagrams and pages from the catalog
+tools/simulate.py                  runs simulated people through the 30 workflows (docs/simulation.md)
 ```
 
 ## Cite and license
 
-Cite with [`CITATION.cff`](CITATION.cff), or: Zhong, Y. (2026). *AnyApp to Personal Agents* (version 2.23.0). https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
+Cite with [`CITATION.cff`](CITATION.cff), or: Zhong, Y. (2026). *AnyApp to Personal Agents* (version 2.24.0). https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
 
 MIT. App names and icons are trademarks of their owners and are used only to say which job each blueprint rebuilds. This project is not affiliated with any of them. Icons come from [Simple Icons](https://simpleicons.org/) (CC0); apps it does not cover get a lettered tile.

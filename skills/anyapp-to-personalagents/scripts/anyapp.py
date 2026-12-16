@@ -1059,10 +1059,13 @@ def skill_md(bp, lang, name):
             else:
                 out.append(say(f"   - **Show the person and let them confirm:** {t(g['ask'], lang)}. Record the answer "
                                f"with `python3 scripts/app.py gate {stage['id']} ok|edit|no --note \"...\"`. "
-                               f"Skip the question only when the brief's `gates` says `ask: false`.",
+                               f"When the brief's `gates` says `ask: false`, go on without asking, but say in the "
+                               f"delivery what you chose here; if they correct it afterwards, run "
+                               f"`python3 scripts/app.py gate {stage['id']} missed --note \"...\"`.",
                                f"   - **给用户看，请用户确认：**{t(g['ask'], lang)}。把回答记下来："
                                f"`python3 scripts/app.py gate {stage['id']} ok|edit|no --note \"...\"`。"
-                               f"只有任务单里 `gates` 写着 `ask: false` 时才可以不问。"))
+                               f"任务单里 `gates` 写着 `ask: false` 时可以不停下来问，但交付时要说明这一步你是怎么选的；"
+                               f"对方事后纠正，就运行 `python3 scripts/app.py gate {stage['id']} missed --note \"...\"`。"))
         if stage.get("back"):
             b = stage["back"]
             out.append(say(f"   - **Go back to `{b['to']}`** when: {t(b['when'], lang)}. Redo from there and record it with "
@@ -1156,7 +1159,12 @@ def skill_md(bp, lang, name):
                 "at the stage it names the first time.",
                 "- 开始各步骤之前先读任务单里的 `lessons`：每一条都是反复发生的退回，在它点名的那一步一次做足。"),
             say("- A consent gate is asked every time, however often the person has said yes before.",
-                "- 「每次都先问」的确认点，不管用户以前同意过多少次，每次都要问。")]
+                "- 「每次都先问」的确认点，不管用户以前同意过多少次，每次都要问。"),
+            say("- A taste gate stops asking once the person rarely changes what you propose there, and asks again "
+                "after any change, any correction (`missed`) and every tenth run. Do not ask more than the brief says: "
+                "a question they always wave through gets waved through unread.",
+                "- 口味类确认点在用户很少改动之后会不再问；用户一改、事后纠正（`missed`）、或每到第十次，都会重新问。"
+                "不要比任务单问得更多：每次都直接点通过的问题，用户最后会不看就点。")]
     if "tts" in commands:
         out.append(say(
             "- `kit.py tts` uses the first speech engine it finds. `edge-tts` sends the text to Microsoft's speech "
