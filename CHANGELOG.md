@@ -2,6 +2,15 @@
 
 What changed in each version of AnyApp to Personal Agents. [简体中文](CHANGELOG.zh-CN.md). How each fix was found and checked is in [docs/field-test.md](docs/field-test.md).
 
+## 2.22.0 · 16 December 2026
+
+- One quiet palette for every diagram: warm paper, black ink and grey, with app names in a book serif. The five loop colours are gone; the loop name says which loop it is.
+- Cards show the app's other name next to its region, so the title never collides with it, and steps spread across the whole card.
+- The project page uses the same paper, ink and serif headings, with outlined buttons, a plain search line and folding FAQ answers.
+- Every workflow is now modelled as a graph: rhythm and sources feed an engine, the engine drives the stages, the stages make the unit, the person reacts, and the reaction goes through memory back to the engine. `anyapp.py graph APP` and the generated skill's `app.py graph` print it as JSON, Mermaid or DOT, with the steps to feedback and any preferred capability that has no fallback.
+- Every generated skill carries a ranking engine borrowed from a large platform and cut down to one person: a recommender for feeds (Thompson sampling, freshness, length fit, series continuation and an MMR re-rank for variety), half-life regression for practice, a style bandit for studios, robust anomaly alerts and price-change checks for ledgers, and learning to rank with hard limits for guides. New commands `rank`, `pick` and `engine`; `grade` now trains the recall model and `pick` trains the feed, studio and guide rankers.
+- The flow diagrams draw the loop as a graph with the engine box and the feedback arc, and name the method and where it comes from. Cards show the engine in their top line and the feedback arc above the steps. App pages and the home page have a section on the algorithm behind each loop.
+
 ## 2.21.0 · 16 December 2026
 
 - The README is about a third of its old length. It opens with badges and links, shows one example, then all 30 apps as a gallery of small workflow cards grouped by loop; install, how it works and the FAQ follow, with the FAQ folded.

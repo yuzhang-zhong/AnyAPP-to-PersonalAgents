@@ -12,6 +12,8 @@ otherwise. Nothing here goes online or drives an app.
   new ID --name NAME --loop L [--out FILE]        a blueprint skeleton to fill in
   validate [ID|FILE ...]                          schema check (default: whole catalog)
   check ID|FILE [--have web,schedule,...]         which stages degrade on this machine
+  graph ID|FILE [--format json|mermaid|dot]       the loop as a graph: inputs, engine, stages, unit, you,
+                                                  signal, memory, and the cycle that closes it
   scaffold ID|FILE --out DIR [--lang en|zh] [--name SKILL]   write a standalone skill
   build                                           regenerate catalog/_index.json and the catalog pages
 """
@@ -164,6 +166,39 @@ def load(ref):
     if path.exists():
         return read(path), path
     raise Fail(f"no blueprint called {ref!r}; try `anyapp.py find {ref}` or pass a .json file")
+
+
+def runtime():
+    """The runtime engine module, for the graph and the engine descriptions it owns."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("anyapp_runtime", RUNTIME / "app.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+ENGINE_USE = {
+    "feed": {
+        "en": "When there is more than one thing it could make today (stories found this morning, several episode ideas), write them to a JSON file, `[{\"id\", \"title\", \"topic\", \"published\", \"size\"}]`, and run `python3 scripts/app.py rank FILE --n N`. Make the top ones; `parts` says why each scored as it did. When the person chooses one from a list you showed, run `python3 scripts/app.py pick ID`.",
+        "zh": "今天能做的不止一样时（早上找到的几条新闻、几个选题），把它们写进一个 JSON 文件 `[{\"id\", \"title\", \"topic\", \"published\", \"size\"}]`，运行 `python3 scripts/app.py rank FILE --n N`，做排在前面的；`parts` 说明每一项为什么得这个分。用户从你给的列表里挑了一个时，运行 `python3 scripts/app.py pick ID`。",
+    },
+    "coach": {
+        "en": "`python3 scripts/app.py rank` orders reviewed cards by how likely the person is to have forgotten them. Start a session with the top ones, and in the wrap give `mastery` per tag in plain words. Every `grade` trains the model.",
+        "zh": "`python3 scripts/app.py rank` 按「多半已经忘了」的程度给复习过的卡片排序。练习先从排在前面的开始，收尾时用大白话说说每个标签的 `mastery`。每次 `grade` 都在训练这个模型。",
+    },
+    "studio": {
+        "en": "Log every unit with `--tag DIMENSION=VALUE` for the dimensions in `state.arms`, so stars can teach the engine. `python3 scripts/app.py rank` recommends a value per dimension for the next job; with a JSON file of presets `[{\"id\", \"title\", \"tags\"}]` it ranks them. `pick ID` records the person's choice.",
+        "zh": "记录每份成品时，按 `state.arms` 里的维度加上 `--tag 维度=取值`，星级才能教会引擎。`python3 scripts/app.py rank` 会给下一单的每个维度推荐一个取值；传入预设的 JSON 文件 `[{\"id\", \"title\", \"tags\"}]` 时给它们排序。`pick ID` 记下用户的选择。",
+    },
+    "ledger": {
+        "en": "`python3 scripts/app.py rank` lists entries far from the usual amount, fixed bills whose price changed, and weekly trends. Open the review with the alerts, each in one plain sentence.",
+        "zh": "`python3 scripts/app.py rank` 会列出和平时金额差得很远的记录、价格变了的固定账单，以及每周趋势。回顾开头先讲这些提醒，每条一句大白话。",
+    },
+    "guide": {
+        "en": "When the answer compares options, write them to a JSON file with a number per criterion, `{\"criteria\": {\"price\": {\"weight\": 0.5, \"better\": \"lower\", \"max\": 300}}, \"options\": [{\"id\", \"title\", \"features\": {...}}]}`, and run `python3 scripts/app.py rank FILE`. Lasting criteria go in the profile: `profile --set criteria.NAME=...`. Show what each criterion contributed and what was left out and why. When the person chooses, run `python3 scripts/app.py pick ID`: the weights move toward what they really care about.",
+        "zh": "答案要比较几个选项时，把它们写进 JSON 文件，每个标准一个数字：`{\"criteria\": {\"price\": {\"weight\": 0.5, \"better\": \"lower\", \"max\": 300}}, \"options\": [{\"id\", \"title\", \"features\": {...}}]}`，运行 `python3 scripts/app.py rank FILE`。长期有效的标准存进设置：`profile --set criteria.NAME=...`。给出每个标准各贡献了多少、哪些被去掉以及原因。用户选定后运行 `python3 scripts/app.py pick ID`，权重会移向用户真正在意的东西。",
+    },
+}
 
 
 def emit(data):
@@ -1019,6 +1054,16 @@ def skill_md(bp, lang, name):
              say("Ask for the rating when a stage above says to. Whatever the person says comes back in `recent_notes` "
                  "next time and is yours to act on.",
                  "上面的步骤说什么时候请用户评价，就什么时候问。用户说的话下次会出现在 `recent_notes` 里，由你来落实。")),
+            "", say("## Engine", "## 引擎"), ""]
+    engine = runtime().describe_engine(loop, lang)
+    out += [say(f"**{engine['name']}.** The same method as {engine['from']}, cut down to one person:",
+                f"**{engine['name']}。** 和{engine['from']}是同一种方法，只是缩小到一个人：")]
+    out += [f"- {step['text']}" for step in engine["steps"]]
+    out += ["", say(f"It learns from: {engine['learns']}", f"学习来源：{engine['learns']}"), "", ENGINE_USE[loop][lang], "",
+            say("`python3 scripts/app.py engine` shows what it has learned; `python3 scripts/app.py graph --format mermaid` "
+                "draws this whole loop as a graph, from inputs to the person and back.",
+                "`python3 scripts/app.py engine` 显示它学到了什么；`python3 scripts/app.py graph --format mermaid` "
+                "把整个循环画成一张图，从输入到用户，再绕回来。"),
             "", say("## Rhythm", "## 节奏"), ""]
     rhythm = bp["rhythm"]
     if rhythm["trigger"] == "schedule":
@@ -1054,6 +1099,18 @@ def skill_md(bp, lang, name):
     out += [say("- `python3 scripts/app.py --help` and `python3 scripts/kit.py --help` list every command.",
                 "- `python3 scripts/app.py --help` 和 `python3 scripts/kit.py --help` 会列出所有命令。"), ""]
     return "\n".join(out)
+
+
+def cmd_graph(args):
+    bp, _ = load(args.ref)
+    engine = runtime()
+    graph = engine.loop_graph(bp, args.lang)
+    if args.format == "mermaid":
+        sys.stdout.write(engine.graph_mermaid(graph))
+    elif args.format == "dot":
+        sys.stdout.write(engine.graph_dot(graph))
+    else:
+        emit(graph)
 
 
 def cmd_scaffold(args):
@@ -1152,6 +1209,9 @@ def main(argv=None):
     p = sub.add_parser("validate"); p.add_argument("refs", nargs="*"); p.set_defaults(fn=cmd_validate)
     p = sub.add_parser("check"); p.add_argument("ref"); p.add_argument("--have", default="")
     p.add_argument("--lang", choices=("en", "zh"), default="en"); p.set_defaults(fn=cmd_check)
+    p = sub.add_parser("graph", help="the blueprint as a graph with its feedback cycle and engine")
+    p.add_argument("ref"); p.add_argument("--format", choices=("json", "mermaid", "dot"), default="json")
+    p.add_argument("--lang", choices=("en", "zh"), default="en"); p.set_defaults(fn=cmd_graph)
     p = sub.add_parser("scaffold"); p.add_argument("ref"); p.add_argument("--out", required=True)
     p.add_argument("--lang", choices=("en", "zh"), help="default: the blueprint's own `lang`, else en")
     p.add_argument("--name")

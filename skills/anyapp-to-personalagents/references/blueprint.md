@@ -113,6 +113,26 @@ Notes on the engine:
 - `job new` records a checksum of every input, and `job done` reports any input that changed. With `--index FILE.csv` it also checks that every input appears exactly once in the index's original-file column (`original file`, `原文件`, or the one named with `--column`) and that no new name repeats.
 - `today` says what is due and which commands to run next. A scheduler should call it first.
 
+### The ranking engine and the graph
+
+Every loop also has `rank`, `pick`, `engine` and `graph`. Each loop borrows one method from a large
+platform and cuts it down to one person. `engine` prints the method in plain words.
+
+| Loop | Method | `rank` orders | `pick` and `grade` teach it |
+|---|---|---|---|
+| `feed` | recommender: recall, then score by a Thompson sample of the topic's ratings, freshness (half-life `rank.half_life_days`, 3), length fit and series continuation, then an MMR re-rank (`rank.diversity`, 0.3) so one topic cannot fill the list | the candidates in a JSON or CSV file (`rank FILE`), or the person's topics | `pick ID` counts a click as half a good rating for that topic |
+| `coach` | half-life regression, as in spaced-repetition apps: each card's chance of recall is 2^(-days/h), with h learned from right and wrong answers | cards by the risk of forgetting, with mastery per tag | every `grade` updates the model weights |
+| `studio` | a Thompson bandit over the values of each tag in `state.arms` | the next style to try for each tag | `pick` adds a click to that value |
+| `ledger` | robust z-scores against the median and MAD per kind and merchant (`rank.z`, 3.5), price changes for steady charges, and a weekly trend for kinds with four or more active weeks out of eight | alerts in the window (`--since`, 30 days) | nothing; it reads the entries |
+| `guide` | learning to rank: hard limits from `criteria` (`min`, `max`), direction-aware normalisation, then a weighted sum | the options in `rank FILE` | `pick ID` moves the weights toward what the chosen option is good at |
+
+`rank --dry-run` leaves no trace. `graph --format json|mermaid|dot` prints the loop as a graph:
+rhythm and sources feed the engine, the engine drives the stages, the stages make the unit, the
+person reacts, the reaction goes to memory, and memory steers the next run. `anyapp.py graph APP`
+prints the same graph from a blueprint, with `steps_to_feedback`, `stages_by_capability` and
+`unguarded` (preferred capabilities with no fallback) to show where a workflow can be shortened or
+made safer.
+
 Profile keys the engine reads from `state.profile`: `per_day` (feed and guide, default 1),
 `new_per_day` (coach, default 10), `review_period` (`week`, `month` or `year`), `goals` (ledger,
 keyed by entry kind: a number is a daily minimum, or `{"target": N, "per": "day|week|total|entry",

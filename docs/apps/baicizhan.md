@@ -36,6 +36,17 @@ Each word is graded again, hard, good or easy, and the words the person strikes 
 
 It tunes: when each word returns, how many new words a day, how hard a word must be to get picked, which kind of memory hook is used.
 
+## Which algorithm runs the loop?
+
+**Knowledge tracing**. The same method as Duolingo's half-life regression (Settles and Meeder, 2016) on top of Anki-style spaced review, cut down to one person.
+
+1. Features per card: how often it was right and how often it was missed
+2. Half-life h = 2^(θ·x) days
+3. Recall now p = 2^(−days since last review / h)
+4. Order: weakest first; mastery per tag is the mean of p
+
+It learns from: Every `grade` moves θ one gradient step toward what really happened.
+
 ## What does it check before delivering?
 
 - Every card's word comes from a text the person supplied, and the card quotes the sentence it appeared in.

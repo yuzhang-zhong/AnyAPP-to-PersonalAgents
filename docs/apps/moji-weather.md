@@ -38,6 +38,17 @@ A 1-5 rating per brief, and words such as I was cold, I did not need the raincoa
 
 It tunes: how warm the clothing advice runs, the chance of rain at which rain gear is advised, which decisions appear every day, how many lines the brief has.
 
+## Which algorithm runs the loop?
+
+**Recommender**. The same method as the recall, ranking and re-ranking pipeline behind the YouTube, TikTok and Toutiao feeds, cut down to one person.
+
+1. Recall: queued requests, series in progress, interests and any candidates passed in
+2. Score: affinity × freshness × length fit × series boost
+3. Explore: Thompson sampling on each topic's Beta posterior, so untried topics still get turns
+4. Re-rank: maximal marginal relevance, so one topic does not fill the whole day
+
+It learns from: Stars per unit, notes such as "too long", and every `pick`.
+
 ## What does it check before delivering?
 
 - Every temperature, percentage, wind level and air quality value in the brief matches the forecast notes for that place and hour.

@@ -38,6 +38,16 @@ A 1-5 rating when the guide arrives, and what actually worked once the person ha
 
 It tunes: budget level assumed, how packed a day is planned, what goes on the skip list, how many cards a guide has.
 
+## Which algorithm runs the loop?
+
+**Learning to rank**. The same method as the pairwise learning to rank behind Airbnb and Booking search results, cut down to one person.
+
+1. Filter: an option that breaks a hard limit is left out, with the reason
+2. Normalise: each criterion to 0–1, in the direction that is better
+3. Score: weighted sum, with what each criterion contributed
+
+It learns from: Every `pick` moves weight toward the criteria on which the chosen option beat the ones ranked above it.
+
 ## What does it check before delivering?
 
 - Every price and opening time carries the date it was seen and a source, or is marked unchecked.

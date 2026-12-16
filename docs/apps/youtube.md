@@ -37,6 +37,16 @@ A 1-5 rating per plan, words such as too long, too thin or the quiz was too easy
 
 It tunes: the target length, how much background is kept, how many notes there are, how hard the quiz is.
 
+## Which algorithm runs the loop?
+
+**Creative bandit**. The same method as the template and creative testing of CapCut and ad platforms, where each style choice is an arm, cut down to one person.
+
+1. Arms: every value of every style dimension the blueprint tracks
+2. Sample: Thompson sampling on stars for that value
+3. Recommend: the best value per dimension, or the best of the presets passed in
+
+It learns from: Stars on units logged with those tags, and every `pick`.
+
 ## What does it check before delivering?
 
 - Every start and end time in the cut list exists in the transcript; the cuts are in order and do not overlap.

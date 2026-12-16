@@ -40,6 +40,16 @@ The person moves, trims or drops a shot, rewrites a caption, or rates the cut fr
 
 It tunes: how fast the cuts come, how the video opens, caption length and line breaks, how many title cards and what they say.
 
+## Which algorithm runs the loop?
+
+**Creative bandit**. The same method as the template and creative testing of CapCut and ad platforms, where each style choice is an arm, cut down to one person.
+
+1. Arms: every value of every style dimension the blueprint tracks
+2. Sample: Thompson sampling on stars for that value
+3. Recommend: the best value per dimension, or the best of the presets passed in
+
+It learns from: Stars on units logged with those tags, and every `pick`.
+
 ## What does it check before delivering?
 
 - No original clip was changed or moved: `app.py job done` reports originals_intact true.

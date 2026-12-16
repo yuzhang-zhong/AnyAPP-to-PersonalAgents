@@ -6,7 +6,7 @@
 Name an app, and your agent rebuilds what it is for, for you alone: it researches, writes, voices, remembers and delivers on a rhythm. 30 worked examples from China and the United States, from Ximalaya to Duolingo.
 
 [![Agent Skill](https://img.shields.io/badge/Agent_Skill-SKILL.md-1c1917?style=flat-square)](skills/anyapp-to-personalagents/SKILL.md)
-[![Version 2.21.0](https://img.shields.io/badge/version-2.21.0-3451b2?style=flat-square)](CHANGELOG.md)
+[![Version 2.22.0](https://img.shields.io/badge/version-2.22.0-3451b2?style=flat-square)](CHANGELOG.md)
 [![Tests](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/actions/workflows/test.yml/badge.svg)](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/actions/workflows/test.yml)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B,_no_dependencies-2f6f4f?style=flat-square)](#use-it-without-an-agent)
 [![MIT license](https://img.shields.io/badge/License-MIT-78716c?style=flat-square)](LICENSE)
@@ -108,7 +108,18 @@ Then ask: *"Turn Duolingo into a course for my Osaka trip"*, or *"把喜马拉�
 
 1. **Fit gate.** One question decides: what would you miss if the app were gone? Content, practice or a decision means `rebuild`. Work on your own files or records means `companion`. Other people, stock or payments means `network-bound`, and the skill says no.
 2. **Blueprint.** One JSON file per app answers seven questions: the job, the unit, the sources, the stages, the memory, the rhythm and the feedback. It also says what stays in the app. Every optional tool has a written fallback, so a missing voice engine means a read-aloud page, not a failure.
-3. **Your own skill.** `anyapp.py scaffold` writes a standalone skill with two scripts. `app.py` is the memory: your profile, topics picked by Thompson sampling over your ratings, series outlines, spaced review at 1, 2, 4, 7, 15 and 30 days, and period reviews. `kit.py` is the workshop: speech, pages, cards, video, Anki decks, calendars, feeds and PDFs, plus checks that run before anything is delivered (facts against sources, numbers that must add up, your own files in order).
+3. **A graph with one loop.** Sources feed an engine, the engine writes a brief, the stages make one unit, you react, and your reaction updates the memory that steers the engine next time. `anyapp.py graph ximalaya --format mermaid` draws it.
+4. **An engine borrowed from a large platform.** Each loop runs the algorithm that a big platform uses for the same kind of loop, cut down to one person:
+
+   | Loop | Engine | Borrowed from |
+   |---|---|---|
+   | Feed | Recall, score, explore, re-rank (Thompson sampling, freshness decay, MMR) | YouTube, TikTok, Toutiao |
+   | Coach | Half-life regression on every card, trained by each grade | Duolingo, Anki |
+   | Studio | A bandit over style choices, trained by your stars | CapCut templates, ad creative tests |
+   | Ledger | Robust z-scores per merchant, price-change and trend alerts | Bank and budgeting apps |
+   | Guide | Weighted criteria with hard limits; weights learned from what you pick | Airbnb and Booking search |
+
+5. **Your own skill.** `anyapp.py scaffold` writes a standalone skill with two scripts. `app.py` is the memory and the engine: your profile, series outlines, spaced review, period reviews, and `rank`, `pick`, `engine` and `graph`. `kit.py` is the workshop: speech, pages, cards, video, Anki decks, calendars, feeds and PDFs, plus checks that run before anything is delivered (facts against sources, numbers that must add up, your own files in order).
 
 State lives in `~/.anyapp/<id>/` on your machine. `app.py export` shows all of it and `app.py reset --yes` deletes it.
 
@@ -127,6 +138,7 @@ cd skills/anyapp-to-personalagents
 python3 scripts/anyapp.py list                              # the 30 blueprints
 python3 scripts/anyapp.py find "微信"                        # excluded, with the reason
 python3 scripts/anyapp.py check ximalaya --have web         # which stages degrade here
+python3 scripts/anyapp.py graph ximalaya --format mermaid   # the loop as a graph
 python3 scripts/anyapp.py scaffold ximalaya --out ~/skills  # write the standalone skill
 ```
 
@@ -187,6 +199,6 @@ tools/build_site.py                draws the diagrams and pages from the catalog
 
 ## Cite and license
 
-Cite with [`CITATION.cff`](CITATION.cff), or: Zhong, Y. (2026). *AnyApp to Personal Agents* (version 2.21.0). https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
+Cite with [`CITATION.cff`](CITATION.cff), or: Zhong, Y. (2026). *AnyApp to Personal Agents* (version 2.22.0). https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
 
 MIT. App names are trademarks of their owners and are used only to say which job each blueprint rebuilds. This project is not affiliated with any of them.

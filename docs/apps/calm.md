@@ -38,6 +38,17 @@ A 1-5 rating the next day, and words such as too long, too much happening, or I 
 
 It tunes: which settings come back, session length, the balance of story and breathing, how much happens in a story.
 
+## Which algorithm runs the loop?
+
+**Recommender**. The same method as the recall, ranking and re-ranking pipeline behind the YouTube, TikTok and Toutiao feeds, cut down to one person.
+
+1. Recall: queued requests, series in progress, interests and any candidates passed in
+2. Score: affinity × freshness × length fit × series boost
+3. Explore: Thompson sampling on each topic's Beta posterior, so untried topics still get turns
+4. Re-rank: maximal marginal relevance, so one topic does not fill the whole day
+
+It learns from: Stars per unit, notes such as "too long", and every `pick`.
+
 ## What does it check before delivering?
 
 - The script holds no suspense, danger, loud event, deadline or question the listener must answer.

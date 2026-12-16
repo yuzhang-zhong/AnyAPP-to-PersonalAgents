@@ -39,6 +39,17 @@ A 1-5 rating per episode, plus words such as too long, too shallow or more of th
 
 It tunes: which subjects come up more often, episode length, depth, which series continue.
 
+## Which algorithm runs the loop?
+
+**Recommender**. The same method as the recall, ranking and re-ranking pipeline behind the YouTube, TikTok and Toutiao feeds, cut down to one person.
+
+1. Recall: queued requests, series in progress, interests and any candidates passed in
+2. Score: affinity × freshness × length fit × series boost
+3. Explore: Thompson sampling on each topic's Beta posterior, so untried topics still get turns
+4. Re-rank: maximal marginal relevance, so one topic does not fill the whole day
+
+It learns from: Stars per unit, notes such as "too long", and every `pick`.
+
 ## What does it check before delivering?
 
 - Every factual claim traces to a noted source, and the show notes list them.

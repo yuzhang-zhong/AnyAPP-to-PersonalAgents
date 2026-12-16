@@ -8,7 +8,7 @@ Core goal: Any personal agent that installs this one skill can take an app a per
 
 ## Key facts
 
-- Version 2.21.0, MIT licence, Python 3.9 or later with the standard library only
+- Version 2.22.0, MIT licence, Python 3.9 or later with the standard library only
 - 30 blueprints: 15 from China, 15 from the United States and the rest of the world
 - 39 apps left out with a reason and a source: network-bound ones such as WeChat, and apps with an official MCP server or connector
 - Loaded on OpenClaw 2026.12.12 and Hermes Agent 0.19.0; follows the Claude Code and Codex skill layouts
@@ -152,6 +152,17 @@ A 1-5 rating per lesson, whether the exercise was solved, and words such as too 
 
 It tunes: lesson length, how big a step each lesson takes, which series continue, how much text goes on a card.
 
+## Which algorithm runs the loop?
+
+**Recommender**. The same method as the recall, ranking and re-ranking pipeline behind the YouTube, TikTok and Toutiao feeds, cut down to one person.
+
+1. Recall: queued requests, series in progress, interests and any candidates passed in
+2. Score: affinity × freshness × length fit × series boost
+3. Explore: Thompson sampling on each topic's Beta posterior, so untried topics still get turns
+4. Re-rank: maximal marginal relevance, so one topic does not fill the whole day
+
+It learns from: Stars per unit, notes such as "too long", and every `pick`.
+
 ## What does it check before delivering?
 
 - The lesson has exactly one learning goal, and the closing exercise tests it.
@@ -231,6 +242,17 @@ Full blueprint: [`catalog/bilibili.json`](../../skills/anyapp-to-personalagents/
 
 会调整：每节多长、每节往前迈多大一步、哪些系列继续做、一张卡片上放多少字。
 
+## 循环背后是什么算法
+
+**推荐系统**。和YouTube、抖音、今日头条信息流背后的「召回 → 排序 → 重排」流水线是同一种方法，只是缩小到一个人。
+
+1. 召回：点名的要求、在讲的系列、兴趣，以及传进来的候选
+2. 排序：兴趣匹配 × 新鲜度 × 长度匹配 × 系列加成
+3. 探索：对每个主题的 Beta 后验做汤普森采样，没试过的主题也有机会
+4. 重排：最大边际相关（MMR），不让一个主题占满一天
+
+学习来源：每份的星级、「太长」这类评价，以及每次 `pick`。
+
 ## 交付前它核对什么
 
 - 这节课只有一个学习目标，结尾的练习考的就是它。
@@ -307,6 +329,17 @@ Get the core of a serious book in the time of one commute, and keep something fr
 A 1-5 rating per digest, plus words such as too shallow, too long, or one more on this book.
 
 It tunes: which fields the next books come from, digest length, depth, whether a book gets a second digest.
+
+## Which algorithm runs the loop?
+
+**Recommender**. The same method as the recall, ranking and re-ranking pipeline behind the YouTube, TikTok and Toutiao feeds, cut down to one person.
+
+1. Recall: queued requests, series in progress, interests and any candidates passed in
+2. Score: affinity × freshness × length fit × series boost
+3. Explore: Thompson sampling on each topic's Beta posterior, so untried topics still get turns
+4. Re-rank: maximal marginal relevance, so one topic does not fill the whole day
+
+It learns from: Stars per unit, notes such as "too long", and every `pick`.
 
 ## What does it check before delivering?
 
@@ -385,6 +418,17 @@ Full blueprint: [`catalog/dedao.json`](../../skills/anyapp-to-personalagents/cat
 
 会调整：接下来的书从哪些领域挑、每期时长、讲多深、一本书要不要做第二期。
 
+## 循环背后是什么算法
+
+**推荐系统**。和YouTube、抖音、今日头条信息流背后的「召回 → 排序 → 重排」流水线是同一种方法，只是缩小到一个人。
+
+1. 召回：点名的要求、在讲的系列、兴趣，以及传进来的候选
+2. 排序：兴趣匹配 × 新鲜度 × 长度匹配 × 系列加成
+3. 探索：对每个主题的 Beta 后验做汤普森采样，没试过的主题也有机会
+4. 重排：最大边际相关（MMR），不让一个主题占满一天
+
+学习来源：每份的星级、「太长」这类评价，以及每次 `pick`。
+
 ## 交付前它核对什么
 
 - 归到作者名下的每个观点都能对上记下的出处，知识卡里列出来源。
@@ -460,6 +504,17 @@ Have a next chapter waiting every night, without hunting for a book worth follow
 A 1-5 rating per chapter, words such as too long or too slow, and the one-line requests the reader queues for the next chapter.
 
 It tunes: what happens in the next chapter, chapter length, pace and tone, which threads and characters get more room.
+
+## Which algorithm runs the loop?
+
+**Recommender**. The same method as the recall, ranking and re-ranking pipeline behind the YouTube, TikTok and Toutiao feeds, cut down to one person.
+
+1. Recall: queued requests, series in progress, interests and any candidates passed in
+2. Score: affinity × freshness × length fit × series boost
+3. Explore: Thompson sampling on each topic's Beta posterior, so untried topics still get turns
+4. Re-rank: maximal marginal relevance, so one topic does not fill the whole day
+
+It learns from: Stars per unit, notes such as "too long", and every `pick`.
 
 ## What does it check before delivering?
 
@@ -538,6 +593,17 @@ Full blueprint: [`catalog/fanqie.json`](../../skills/anyapp-to-personalagents/ca
 
 会调整：下一章写什么、每章多长、节奏和调子、哪条线、哪个人物多写一些。
 
+## 循环背后是什么算法
+
+**推荐系统**。和YouTube、抖音、今日头条信息流背后的「召回 → 排序 → 重排」流水线是同一种方法，只是缩小到一个人。
+
+1. 召回：点名的要求、在讲的系列、兴趣，以及传进来的候选
+2. 排序：兴趣匹配 × 新鲜度 × 长度匹配 × 系列加成
+3. 探索：对每个主题的 Beta 后验做汤普森采样，没试过的主题也有机会
+4. 重排：最大边际相关（MMR），不让一个主题占满一天
+
+学习来源：每份的星级、「太长」这类评价，以及每次 `pick`。
+
 ## 交付前它核对什么
 
 - 这一章里的姓名、年龄、人物关系、世界规则和日期，没有一处和 `canon.md` 矛盾。
@@ -614,6 +680,17 @@ Know what today's weather means for what I am about to do.
 A 1-5 rating per brief, and words such as I was cold, I did not need the raincoat, or too many lines.
 
 It tunes: how warm the clothing advice runs, the chance of rain at which rain gear is advised, which decisions appear every day, how many lines the brief has.
+
+## Which algorithm runs the loop?
+
+**Recommender**. The same method as the recall, ranking and re-ranking pipeline behind the YouTube, TikTok and Toutiao feeds, cut down to one person.
+
+1. Recall: queued requests, series in progress, interests and any candidates passed in
+2. Score: affinity × freshness × length fit × series boost
+3. Explore: Thompson sampling on each topic's Beta posterior, so untried topics still get turns
+4. Re-rank: maximal marginal relevance, so one topic does not fill the whole day
+
+It learns from: Stars per unit, notes such as "too long", and every `pick`.
 
 ## What does it check before delivering?
 
@@ -692,6 +769,17 @@ Full blueprint: [`catalog/moji-weather.json`](../../skills/anyapp-to-personalage
 
 会调整：穿衣建议偏厚还是偏薄、降水概率到多少才建议带雨具、哪些决定每天都要说、简报写几行。
 
+## 循环背后是什么算法
+
+**推荐系统**。和YouTube、抖音、今日头条信息流背后的「召回 → 排序 → 重排」流水线是同一种方法，只是缩小到一个人。
+
+1. 召回：点名的要求、在讲的系列、兴趣，以及传进来的候选
+2. 排序：兴趣匹配 × 新鲜度 × 长度匹配 × 系列加成
+3. 探索：对每个主题的 Beta 后验做汤普森采样，没试过的主题也有机会
+4. 重排：最大边际相关（MMR），不让一个主题占满一天
+
+学习来源：每份的星级、「太长」这类评价，以及每次 `pick`。
+
 ## 交付前它核对什么
 
 - 简报里的每个气温、概率、风力和空气质量数值，都和记下的那个地点、那个钟点的预报一致。
@@ -769,6 +857,17 @@ A 1-5 rating per edition, which story the person found most useful, and words su
 
 It tunes: which beats get more stories, how many stories per edition, how much background each story carries, which outlets are preferred.
 
+## Which algorithm runs the loop?
+
+**Recommender**. The same method as the recall, ranking and re-ranking pipeline behind the YouTube, TikTok and Toutiao feeds, cut down to one person.
+
+1. Recall: queued requests, series in progress, interests and any candidates passed in
+2. Score: affinity × freshness × length fit × series boost
+3. Explore: Thompson sampling on each topic's Beta posterior, so untried topics still get turns
+4. Re-rank: maximal marginal relevance, so one topic does not fill the whole day
+
+It learns from: Stars per unit, notes such as "too long", and every `pick`.
+
 ## What does it check before delivering?
 
 - Every story names its source and the time of the report, and the report is from the last 24 hours or is marked as an update.
@@ -844,6 +943,17 @@ Full blueprint: [`catalog/toutiao.json`](../../skills/anyapp-to-personalagents/c
 每期 1 到 5 分，用户说哪条最有用，以及「太多了」「这类少来点」这样的一句话。
 
 会调整：哪些方向多给几条、每期几条、每条带多少背景、优先用哪些媒体。
+
+## 循环背后是什么算法
+
+**推荐系统**。和YouTube、抖音、今日头条信息流背后的「召回 → 排序 → 重排」流水线是同一种方法，只是缩小到一个人。
+
+1. 召回：点名的要求、在讲的系列、兴趣，以及传进来的候选
+2. 排序：兴趣匹配 × 新鲜度 × 长度匹配 × 系列加成
+3. 探索：对每个主题的 Beta 后验做汤普森采样，没试过的主题也有机会
+4. 重排：最大边际相关（MMR），不让一个主题占满一天
+
+学习来源：每份的星级、「太长」这类评价，以及每次 `pick`。
 
 ## 交付前它核对什么
 
@@ -921,6 +1031,17 @@ A 1-5 rating per week or per dish, plus words such as too much work, make it aga
 
 It tunes: which cuisines and dishes return, how much effort a weeknight dish may take, how many dinners a week, portion sizes.
 
+## Which algorithm runs the loop?
+
+**Recommender**. The same method as the recall, ranking and re-ranking pipeline behind the YouTube, TikTok and Toutiao feeds, cut down to one person.
+
+1. Recall: queued requests, series in progress, interests and any candidates passed in
+2. Score: affinity × freshness × length fit × series boost
+3. Explore: Thompson sampling on each topic's Beta posterior, so untried topics still get turns
+4. Re-rank: maximal marginal relevance, so one topic does not fill the whole day
+
+It learns from: Stars per unit, notes such as "too long", and every `pick`.
+
 ## What does it check before delivering?
 
 - No dish contains an allergen or forbidden food the person named, checked ingredient by ingredient.
@@ -996,6 +1117,17 @@ Full blueprint: [`catalog/xiachufang.json`](../../skills/anyapp-to-personalagent
 每周或每道菜 1 到 5 分，加上「太费事」「下次还做」「孩子不吃」这类一句话。
 
 会调整：哪些菜系和菜会再排、工作日的菜可以多费事、一周排几顿、每道菜的分量。
+
+## 循环背后是什么算法
+
+**推荐系统**。和YouTube、抖音、今日头条信息流背后的「召回 → 排序 → 重排」流水线是同一种方法，只是缩小到一个人。
+
+1. 召回：点名的要求、在讲的系列、兴趣，以及传进来的候选
+2. 排序：兴趣匹配 × 新鲜度 × 长度匹配 × 系列加成
+3. 探索：对每个主题的 Beta 后验做汤普森采样，没试过的主题也有机会
+4. 重排：最大边际相关（MMR），不让一个主题占满一天
+
+学习来源：每份的星级、「太长」这类评价，以及每次 `pick`。
 
 ## 交付前它核对什么
 
@@ -1074,6 +1206,17 @@ A 1-5 rating per episode, plus words such as too long, too shallow or more of th
 
 It tunes: which subjects come up more often, episode length, depth, which series continue.
 
+## Which algorithm runs the loop?
+
+**Recommender**. The same method as the recall, ranking and re-ranking pipeline behind the YouTube, TikTok and Toutiao feeds, cut down to one person.
+
+1. Recall: queued requests, series in progress, interests and any candidates passed in
+2. Score: affinity × freshness × length fit × series boost
+3. Explore: Thompson sampling on each topic's Beta posterior, so untried topics still get turns
+4. Re-rank: maximal marginal relevance, so one topic does not fill the whole day
+
+It learns from: Stars per unit, notes such as "too long", and every `pick`.
+
 ## What does it check before delivering?
 
 - Every factual claim traces to a noted source, and the show notes list them.
@@ -1151,6 +1294,17 @@ Full blueprint: [`catalog/ximalaya.json`](../../skills/anyapp-to-personalagents/
 
 会调整：哪些领域出现得更多、每集时长、讲多深、哪些系列继续做。
 
+## 循环背后是什么算法
+
+**推荐系统**。和YouTube、抖音、今日头条信息流背后的「召回 → 排序 → 重排」流水线是同一种方法，只是缩小到一个人。
+
+1. 召回：点名的要求、在讲的系列、兴趣，以及传进来的候选
+2. 排序：兴趣匹配 × 新鲜度 × 长度匹配 × 系列加成
+3. 探索：对每个主题的 Beta 后验做汤普森采样，没试过的主题也有机会
+4. 重排：最大边际相关（MMR），不让一个主题占满一天
+
+学习来源：每份的星级、「太长」这类评价，以及每次 `pick`。
+
 ## 交付前它核对什么
 
 - 每个事实都能对上记下的出处，节目笔记里列出来源。
@@ -1226,6 +1380,17 @@ Switch off at the end of the day and drift toward sleep with something calm in m
 A 1-5 rating the next day, and words such as too long, too much happening, or I was asleep before the end.
 
 It tunes: which settings come back, session length, the balance of story and breathing, how much happens in a story.
+
+## Which algorithm runs the loop?
+
+**Recommender**. The same method as the recall, ranking and re-ranking pipeline behind the YouTube, TikTok and Toutiao feeds, cut down to one person.
+
+1. Recall: queued requests, series in progress, interests and any candidates passed in
+2. Score: affinity × freshness × length fit × series boost
+3. Explore: Thompson sampling on each topic's Beta posterior, so untried topics still get turns
+4. Re-rank: maximal marginal relevance, so one topic does not fill the whole day
+
+It learns from: Stars per unit, notes such as "too long", and every `pick`.
 
 ## What does it check before delivering?
 
@@ -1305,6 +1470,17 @@ Full blueprint: [`catalog/calm.json`](../../skills/anyapp-to-personalagents/cata
 
 会调整：哪些场景会再出现、每段多长、故事和呼吸各占多少、故事里发生多少事。
 
+## 循环背后是什么算法
+
+**推荐系统**。和YouTube、抖音、今日头条信息流背后的「召回 → 排序 → 重排」流水线是同一种方法，只是缩小到一个人。
+
+1. 召回：点名的要求、在讲的系列、兴趣，以及传进来的候选
+2. 排序：兴趣匹配 × 新鲜度 × 长度匹配 × 系列加成
+3. 探索：对每个主题的 Beta 后验做汤普森采样，没试过的主题也有机会
+4. 重排：最大边际相关（MMR），不让一个主题占满一天
+
+学习来源：每份的星级、「太长」这类评价，以及每次 `pick`。
+
 ## 交付前它核对什么
 
 - 稿子里没有悬念、危险、突然的响动、时间上的催促，也没有需要听的人回答的问题。
@@ -1383,6 +1559,17 @@ A 1-5 rating per update, plus words such as not worth a message, too long, or st
 
 It tunes: how large a change must be to earn a message, update length, which stories stay on the list, which outlets are consulted first.
 
+## Which algorithm runs the loop?
+
+**Recommender**. The same method as the recall, ranking and re-ranking pipeline behind the YouTube, TikTok and Toutiao feeds, cut down to one person.
+
+1. Recall: queued requests, series in progress, interests and any candidates passed in
+2. Score: affinity × freshness × length fit × series boost
+3. Explore: Thompson sampling on each topic's Beta posterior, so untried topics still get turns
+4. Re-rank: maximal marginal relevance, so one topic does not fill the whole day
+
+It learns from: Stars per unit, notes such as "too long", and every `pick`.
+
 ## What does it check before delivering?
 
 - Every line under "what changed" is new since the last check date written in the dossier.
@@ -1460,6 +1647,17 @@ Full blueprint: [`catalog/google-news.json`](../../skills/anyapp-to-personalagen
 每次更新 1 到 5 分，加上「这点事不用告诉我」「太长」「这件不用跟了」这类一句话。
 
 会调整：多大的变化才值得发消息、每次更新写多长、哪些事继续跟、优先看哪些媒体。
+
+## 循环背后是什么算法
+
+**推荐系统**。和YouTube、抖音、今日头条信息流背后的「召回 → 排序 → 重排」流水线是同一种方法，只是缩小到一个人。
+
+1. 召回：点名的要求、在讲的系列、兴趣，以及传进来的候选
+2. 排序：兴趣匹配 × 新鲜度 × 长度匹配 × 系列加成
+3. 探索：对每个主题的 Beta 后验做汤普森采样，没试过的主题也有机会
+4. 重排：最大边际相关（MMR），不让一个主题占满一天
+
+学习来源：每份的星级、「太长」这类评价，以及每次 `pick`。
 
 ## 交付前它核对什么
 
@@ -1541,6 +1739,17 @@ The person's report after each run (minutes, effort from 1 to 10, anything that 
 
 It tunes: session length, how hard the intervals are, the mix of easy, interval and long runs, how much the voice talks, and in what tone.
 
+## Which algorithm runs the loop?
+
+**Recommender**. The same method as the recall, ranking and re-ranking pipeline behind the YouTube, TikTok and Toutiao feeds, cut down to one person.
+
+1. Recall: queued requests, series in progress, interests and any candidates passed in
+2. Score: affinity × freshness × length fit × series boost
+3. Explore: Thompson sampling on each topic's Beta posterior, so untried topics still get turns
+4. Re-rank: maximal marginal relevance, so one topic does not fill the whole day
+
+It learns from: Stars per unit, notes such as "too long", and every `pick`.
+
 ## What does it check before delivering?
 
 - Every cue has a clock time, the times are in order, and the last cue ends at the planned length.
@@ -1620,6 +1829,17 @@ Full blueprint: [`catalog/nike-run-club.json`](../../skills/anyapp-to-personalag
 
 会调整：每次跑多久、间歇的强度、轻松跑、间歇跑和长距离的搭配、声音说多少话、用什么语气。
 
+## 循环背后是什么算法
+
+**推荐系统**。和YouTube、抖音、今日头条信息流背后的「召回 → 排序 → 重排」流水线是同一种方法，只是缩小到一个人。
+
+1. 召回：点名的要求、在讲的系列、兴趣，以及传进来的候选
+2. 排序：兴趣匹配 × 新鲜度 × 长度匹配 × 系列加成
+3. 探索：对每个主题的 Beta 后验做汤普森采样，没试过的主题也有机会
+4. 重排：最大边际相关（MMR），不让一个主题占满一天
+
+学习来源：每份的星级、「太长」这类评价，以及每次 `pick`。
+
 ## 交付前它核对什么
 
 - 每条口令都有时间点，时间按顺序排列，最后一条结束在计划的时长上。
@@ -1695,6 +1915,17 @@ A small daily puzzle, hard enough to be satisfying and short enough to finish ov
 The solve time against the target, a 1-5 rating, and words such as too easy, too hard or more like this.
 
 It tunes: how hard the words and clues are, the target solve time, which puzzle types appear more, which interests the themes come from.
+
+## Which algorithm runs the loop?
+
+**Recommender**. The same method as the recall, ranking and re-ranking pipeline behind the YouTube, TikTok and Toutiao feeds, cut down to one person.
+
+1. Recall: queued requests, series in progress, interests and any candidates passed in
+2. Score: affinity × freshness × length fit × series boost
+3. Explore: Thompson sampling on each topic's Beta posterior, so untried topics still get turns
+4. Re-rank: maximal marginal relevance, so one topic does not fill the whole day
+
+It learns from: Stars per unit, notes such as "too long", and every `pick`.
 
 ## What does it check before delivering?
 
@@ -1772,6 +2003,17 @@ Full blueprint: [`catalog/nyt-games.json`](../../skills/anyapp-to-personalagents
 
 会调整：用词和提示的难度、目标用时、哪种题型多出、主题多从哪个兴趣里取。
 
+## 循环背后是什么算法
+
+**推荐系统**。和YouTube、抖音、今日头条信息流背后的「召回 → 排序 → 重排」流水线是同一种方法，只是缩小到一个人。
+
+1. 召回：点名的要求、在讲的系列、兴趣，以及传进来的候选
+2. 排序：兴趣匹配 × 新鲜度 × 长度匹配 × 系列加成
+3. 探索：对每个主题的 Beta 后验做汤普森采样，没试过的主题也有机会
+4. 重排：最大边际相关（MMR），不让一个主题占满一天
+
+学习来源：每份的星级、「太长」这类评价，以及每次 `pick`。
+
 ## 交付前它核对什么
 
 - 谜题恰好只有一个解，页面上给的答案能解开它。
@@ -1847,6 +2089,17 @@ Each word is graded again, hard, good or easy, and the words the person strikes 
 
 It tunes: when each word returns, how many new words a day, how hard a word must be to get picked, which kind of memory hook is used.
 
+## Which algorithm runs the loop?
+
+**Knowledge tracing**. The same method as Duolingo's half-life regression (Settles and Meeder, 2016) on top of Anki-style spaced review, cut down to one person.
+
+1. Features per card: how often it was right and how often it was missed
+2. Half-life h = 2^(θ·x) days
+3. Recall now p = 2^(−days since last review / h)
+4. Order: weakest first; mastery per tag is the mean of p
+
+It learns from: Every `grade` moves θ one gradient step toward what really happened.
+
 ## What does it check before delivering?
 
 - Every card's word comes from a text the person supplied, and the card quotes the sentence it appeared in.
@@ -1920,6 +2173,17 @@ Full blueprint: [`catalog/baicizhan.json`](../../skills/anyapp-to-personalagents
 每个词记为 again、hard、good 或 easy；用户从候选词表里划掉哪些词，也反映出用户的真实水平。
 
 会调整：每个词什么时候再出现、每天新学几个词、多难的词才会被挑出来、用哪种助记方式。
+
+## 循环背后是什么算法
+
+**掌握度追踪**。和多邻国的半衰期回归（Settles 和 Meeder，2016），叠在 Anki 式间隔复习之上是同一种方法，只是缩小到一个人。
+
+1. 每张卡的特征：答对几次、答错几次
+2. 半衰期 h = 2^(θ·x) 天
+3. 当前记得的概率 p = 2^(−距上次复习天数 / h)
+4. 排序：最容易忘的先练；每个标签的掌握度是 p 的平均
+
+学习来源：每次 `grade` 都让 θ 朝实际结果走一步梯度。
 
 ## 交付前它核对什么
 
@@ -1997,6 +2261,17 @@ Pass a multiple-choice exam on the first try by drilling until the weak spots ar
 Each answer, right or wrong; each card graded again, hard, good or easy; and the score of every set.
 
 It tunes: when each missed question returns, which sections get more questions, how many questions a day, the readiness estimate.
+
+## Which algorithm runs the loop?
+
+**Knowledge tracing**. The same method as Duolingo's half-life regression (Settles and Meeder, 2016) on top of Anki-style spaced review, cut down to one person.
+
+1. Features per card: how often it was right and how often it was missed
+2. Half-life h = 2^(θ·x) days
+3. Recall now p = 2^(−days since last review / h)
+4. Order: weakest first; mastery per tag is the mean of p
+
+It learns from: Every `grade` moves θ one gradient step toward what really happened.
 
 ## What does it check before delivering?
 
@@ -2076,6 +2351,17 @@ Full blueprint: [`catalog/jiakaobaodian.json`](../../skills/anyapp-to-personalag
 
 会调整：每道错题什么时候再出现、哪些部分多出题、每天做多少道、对考试把握的估计。
 
+## 循环背后是什么算法
+
+**掌握度追踪**。和多邻国的半衰期回归（Settles 和 Meeder，2016），叠在 Anki 式间隔复习之上是同一种方法，只是缩小到一个人。
+
+1. 每张卡的特征：答对几次、答错几次
+2. 半衰期 h = 2^(θ·x) 天
+3. 当前记得的概率 p = 2^(−距上次复习天数 / h)
+4. 排序：最容易忘的先练；每个标签的掌握度是 p 的平均
+
+学习来源：每次 `grade` 都让 θ 朝实际结果走一步梯度。
+
 ## 交付前它核对什么
 
 - 没有一道题来自驾考宝典或其他 App 的题库：每道题要么出自用户自己的文件，要么是根据注明出处的规则新出的。
@@ -2152,6 +2438,17 @@ How many hints the student needed, and each variant graded again, hard, good or 
 
 It tunes: when each variant returns, how much each hint gives away, which ideas get extra practice, how long a review lasts.
 
+## Which algorithm runs the loop?
+
+**Knowledge tracing**. The same method as Duolingo's half-life regression (Settles and Meeder, 2016) on top of Anki-style spaced review, cut down to one person.
+
+1. Features per card: how often it was right and how often it was missed
+2. Half-life h = 2^(θ·x) days
+3. Recall now p = 2^(−days since last review / h)
+4. Order: weakest first; mastery per tag is the mean of p
+
+It learns from: Every `grade` moves θ one gradient step toward what really happened.
+
 ## What does it check before delivering?
 
 - The full solution was never shown before the student answered or explicitly asked for it.
@@ -2226,6 +2523,17 @@ Full blueprint: [`catalog/zuoyebang.json`](../../skills/anyapp-to-personalagents
 学生用了几步提示，以及每道变式题记为 again、hard、good 还是 easy。
 
 会调整：每道变式题什么时候再出现、每步提示透露多少、哪些知识点多练、每次复习多长。
+
+## 循环背后是什么算法
+
+**掌握度追踪**。和多邻国的半衰期回归（Settles 和 Meeder，2016），叠在 Anki 式间隔复习之上是同一种方法，只是缩小到一个人。
+
+1. 每张卡的特征：答对几次、答错几次
+2. 半衰期 h = 2^(θ·x) 天
+3. 当前记得的概率 p = 2^(−距上次复习天数 / h)
+4. 排序：最容易忘的先练；每个标签的掌握度是 p 的平均
+
+学习来源：每次 `grade` 都让 θ 朝实际结果走一步梯度。
 
 ## 交付前它核对什么
 
@@ -2303,6 +2611,17 @@ Each answer is graded again, hard, good or easy, and the person can say too easy
 
 It tunes: when each card returns, how many new cards a day, session length, which exercise types appear more.
 
+## Which algorithm runs the loop?
+
+**Knowledge tracing**. The same method as Duolingo's half-life regression (Settles and Meeder, 2016) on top of Anki-style spaced review, cut down to one person.
+
+1. Features per card: how often it was right and how often it was missed
+2. Half-life h = 2^(θ·x) days
+3. Recall now p = 2^(−days since last review / h)
+4. Order: weakest first; mastery per tag is the mean of p
+
+It learns from: Every `grade` moves θ one gradient step toward what really happened.
+
 ## What does it check before delivering?
 
 - Every new word or pattern comes from the person's goal or material, not from a generic list.
@@ -2378,6 +2697,17 @@ Full blueprint: [`catalog/duolingo.json`](../../skills/anyapp-to-personalagents/
 
 会调整：每张卡片什么时候再出现、每天学几张新卡、每次练多久、哪种题型多出。
 
+## 循环背后是什么算法
+
+**掌握度追踪**。和多邻国的半衰期回归（Settles 和 Meeder，2016），叠在 Anki 式间隔复习之上是同一种方法，只是缩小到一个人。
+
+1. 每张卡的特征：答对几次、答错几次
+2. 半衰期 h = 2^(θ·x) 天
+3. 当前记得的概率 p = 2^(−距上次复习天数 / h)
+4. 排序：最容易忘的先练；每个标签的掌握度是 p 的平均
+
+学习来源：每次 `grade` 都让 θ 朝实际结果走一步梯度。
+
 ## 交付前它核对什么
 
 - 每个新词或句型都来自用户的目标或材料，不是通用词表。
@@ -2450,6 +2780,17 @@ Still have the ideas you highlighted a year after you closed the book.
 Each card is graded again, hard, good or easy, and the person can say a card is not worth keeping or an idea is missing.
 
 It tunes: when each card returns, how many new cards a day, how many cards a book gets, which kinds of ideas become cards.
+
+## Which algorithm runs the loop?
+
+**Knowledge tracing**. The same method as Duolingo's half-life regression (Settles and Meeder, 2016) on top of Anki-style spaced review, cut down to one person.
+
+1. Features per card: how often it was right and how often it was missed
+2. Half-life h = 2^(θ·x) days
+3. Recall now p = 2^(−days since last review / h)
+4. Order: weakest first; mastery per tag is the mean of p
+
+It learns from: Every `grade` moves θ one gradient step toward what really happened.
 
 ## What does it check before delivering?
 
@@ -2524,6 +2865,17 @@ Full blueprint: [`catalog/kindle.json`](../../skills/anyapp-to-personalagents/ca
 每张卡记为 again、hard、good 或 easy；用户也可以直接说哪张卡不值得留，或者漏了哪个想法。
 
 会调整：每张卡片什么时候再出现、每天学几张新卡、一本书做几张卡、哪类想法会做成卡片。
+
+## 循环背后是什么算法
+
+**掌握度追踪**。和多邻国的半衰期回归（Settles 和 Meeder，2016），叠在 Anki 式间隔复习之上是同一种方法，只是缩小到一个人。
+
+1. 每张卡的特征：答对几次、答错几次
+2. 半衰期 h = 2^(θ·x) 天
+3. 当前记得的概率 p = 2^(−距上次复习天数 / h)
+4. 排序：最容易忘的先练；每个标签的掌握度是 p 的平均
+
+学习来源：每次 `grade` 都让 θ 朝实际结果走一步梯度。
 
 ## 交付前它核对什么
 
@@ -2600,6 +2952,17 @@ Remember what you studied for months, not days.
 Each card is graded again, hard, good or easy, and the person can also say a card is confusing, too easy or not worth keeping.
 
 It tunes: when each card returns, how many new cards a day, which cards are reworded, split or retired, session length.
+
+## Which algorithm runs the loop?
+
+**Knowledge tracing**. The same method as Duolingo's half-life regression (Settles and Meeder, 2016) on top of Anki-style spaced review, cut down to one person.
+
+1. Features per card: how often it was right and how often it was missed
+2. Half-life h = 2^(θ·x) days
+3. Recall now p = 2^(−days since last review / h)
+4. Order: weakest first; mastery per tag is the mean of p
+
+It learns from: Every `grade` moves θ one gradient step toward what really happened.
 
 ## What does it check before delivering?
 
@@ -2678,6 +3041,17 @@ Full blueprint: [`catalog/anki.json`](../../skills/anyapp-to-personalagents/cata
 
 会调整：每张卡什么时候再出现、每天学几张新卡、哪些卡要改写、拆开或者拿掉、每次复习多久。
 
+## 循环背后是什么算法
+
+**掌握度追踪**。和多邻国的半衰期回归（Settles 和 Meeder，2016），叠在 Anki 式间隔复习之上是同一种方法，只是缩小到一个人。
+
+1. 每张卡的特征：答对几次、答错几次
+2. 半衰期 h = 2^(θ·x) 天
+3. 当前记得的概率 p = 2^(−距上次复习天数 / h)
+4. 排序：最容易忘的先练；每个标签的掌握度是 p 的平均
+
+学习来源：每次 `grade` 都让 θ 朝实际结果走一步梯度。
+
 ## 交付前它核对什么
 
 - 一章做出来的卡片在 20 到 40 张之间，除非用户另有要求。
@@ -2754,6 +3128,16 @@ The person renames or moves a file, or says a field is wrong.
 
 It tunes: the naming rule, the category list, which fields the index carries.
 
+## Which algorithm runs the loop?
+
+**Creative bandit**. The same method as the template and creative testing of CapCut and ad platforms, where each style choice is an arm, cut down to one person.
+
+1. Arms: every value of every style dimension the blueprint tracks
+2. Sample: Thompson sampling on stars for that value
+3. Recommend: the best value per dimension, or the best of the presets passed in
+
+It learns from: Stars on units logged with those tags, and every `pick`.
+
 ## What does it check before delivering?
 
 - Input count equals index rows, and no original was changed (checksums match).
@@ -2827,6 +3211,16 @@ Full blueprint: [`catalog/camscanner.json`](../../skills/anyapp-to-personalagent
 用户改了某个文件名、挪了位置，或者指出某个字段不对。
 
 会调整：命名规则、分类列表、索引里放哪些字段。
+
+## 循环背后是什么算法
+
+**创意多臂老虎机**。和剪映模板和广告平台的创意测试：每种风格选择都是一只「臂」是同一种方法，只是缩小到一个人。
+
+1. 臂：蓝图记录的每个风格维度上的每个取值
+2. 采样：按这个取值得到的星级做汤普森采样
+3. 推荐：每个维度取最好的值，或在传进来的预设里排出最好的
+
+学习来源：带这些标签记录的成品得到的星级，以及每次 `pick`。
 
 ## 交付前它核对什么
 
@@ -2904,6 +3298,16 @@ Turn a pile of raw clips into a video worth posting without spending the evening
 The person moves, trims or drops a shot, rewrites a caption, or rates the cut from 1 to 5.
 
 It tunes: how fast the cuts come, how the video opens, caption length and line breaks, how many title cards and what they say.
+
+## Which algorithm runs the loop?
+
+**Creative bandit**. The same method as the template and creative testing of CapCut and ad platforms, where each style choice is an arm, cut down to one person.
+
+1. Arms: every value of every style dimension the blueprint tracks
+2. Sample: Thompson sampling on stars for that value
+3. Recommend: the best value per dimension, or the best of the presets passed in
+
+It learns from: Stars on units logged with those tags, and every `pick`.
 
 ## What does it check before delivering?
 
@@ -2983,6 +3387,16 @@ Full blueprint: [`catalog/jianying.json`](../../skills/anyapp-to-personalagents/
 
 会调整：镜头切得多快、开头怎么起、字幕的长短和断句、标题卡用几张、写什么。
 
+## 循环背后是什么算法
+
+**创意多臂老虎机**。和剪映模板和广告平台的创意测试：每种风格选择都是一只「臂」是同一种方法，只是缩小到一个人。
+
+1. 臂：蓝图记录的每个风格维度上的每个取值
+2. 采样：按这个取值得到的星级做汤普森采样
+3. 推荐：每个维度取最好的值，或在传进来的预设里排出最好的
+
+学习来源：带这些标签记录的成品得到的星级，以及每次 `pick`。
+
 ## 交付前它核对什么
 
 - 原素材没有被改动或挪走：`app.py job done` 的结果里 originals_intact 为 true。
@@ -3059,6 +3473,16 @@ Turn a camera roll nobody looks at into something worth showing people.
 The person swaps photos in or out, rewrites a caption, or rates the album from 1 to 5.
 
 It tunes: what counts as a keeper: people, scenery or food, how many photos an album holds, caption length and tone.
+
+## Which algorithm runs the loop?
+
+**Creative bandit**. The same method as the template and creative testing of CapCut and ad platforms, where each style choice is an arm, cut down to one person.
+
+1. Arms: every value of every style dimension the blueprint tracks
+2. Sample: Thompson sampling on stars for that value
+3. Recommend: the best value per dimension, or the best of the presets passed in
+
+It learns from: Stars on units logged with those tags, and every `pick`.
 
 ## What does it check before delivering?
 
@@ -3137,6 +3561,16 @@ Full blueprint: [`catalog/google-photos.json`](../../skills/anyapp-to-personalag
 
 会调整：什么样的照片算好：人、风景还是吃的、一本相册放多少张、说明的长短和语气。
 
+## 循环背后是什么算法
+
+**创意多臂老虎机**。和剪映模板和广告平台的创意测试：每种风格选择都是一只「臂」是同一种方法，只是缩小到一个人。
+
+1. 臂：蓝图记录的每个风格维度上的每个取值
+2. 采样：按这个取值得到的星级做汤普森采样
+3. 推荐：每个维度取最好的值，或在传进来的预设里排出最好的
+
+学习来源：带这些标签记录的成品得到的星级，以及每次 `pick`。
+
 ## 交付前它核对什么
 
 - 原片没有被改动或挪走：`app.py job done` 的结果里 originals_intact 为 true。
@@ -3212,6 +3646,16 @@ Get a document into another language so that its reader can act on it.
 The person corrects a term, rewrites a sentence, or says a passage reads like a translation.
 
 It tunes: the glossary, how freely sentences are restructured, the register for each kind of reader, which choices are worth listing.
+
+## Which algorithm runs the loop?
+
+**Creative bandit**. The same method as the template and creative testing of CapCut and ad platforms, where each style choice is an arm, cut down to one person.
+
+1. Arms: every value of every style dimension the blueprint tracks
+2. Sample: Thompson sampling on stars for that value
+3. Recommend: the best value per dimension, or the best of the presets passed in
+
+It learns from: Stars on units logged with those tags, and every `pick`.
 
 ## What does it check before delivering?
 
@@ -3290,6 +3734,16 @@ Full blueprint: [`catalog/google-translate.json`](../../skills/anyapp-to-persona
 
 会调整：术语表、句子可以调整到什么程度、面对不同读者时的语气、哪些取舍值得列出来。
 
+## 循环背后是什么算法
+
+**创意多臂老虎机**。和剪映模板和广告平台的创意测试：每种风格选择都是一只「臂」是同一种方法，只是缩小到一个人。
+
+1. 臂：蓝图记录的每个风格维度上的每个取值
+2. 采样：按这个取值得到的星级做汤普森采样
+3. 推荐：每个维度取最好的值，或在传进来的预设里排出最好的
+
+学习来源：带这些标签记录的成品得到的星级，以及每次 `pick`。
+
 ## 交付前它核对什么
 
 - 原文的每一节在译文里都有对应，数字、日期、人名和单位都和原文一致。
@@ -3367,6 +3821,16 @@ Which changes the person accepts, which they reject, and a 1-5 rating of the edi
 
 It tunes: the style sheet: words to use and words to avoid, how heavy the edits are, how formal each kind of writing is, which changes are explained.
 
+## Which algorithm runs the loop?
+
+**Creative bandit**. The same method as the template and creative testing of CapCut and ad platforms, where each style choice is an arm, cut down to one person.
+
+1. Arms: every value of every style dimension the blueprint tracks
+2. Sample: Thompson sampling on stars for that value
+3. Recommend: the best value per dimension, or the best of the presets passed in
+
+It learns from: Stars on units logged with those tags, and every `pick`.
+
 ## What does it check before delivering?
 
 - No fact, number, name, date or commitment differs from the original unless it is listed as a flag.
@@ -3443,6 +3907,16 @@ Full blueprint: [`catalog/grammarly.json`](../../skills/anyapp-to-personalagents
 
 会调整：文风表：常用词和禁用词、改动的力度、每类文字的正式程度、哪些修改需要解释。
 
+## 循环背后是什么算法
+
+**创意多臂老虎机**。和剪映模板和广告平台的创意测试：每种风格选择都是一只「臂」是同一种方法，只是缩小到一个人。
+
+1. 臂：蓝图记录的每个风格维度上的每个取值
+2. 采样：按这个取值得到的星级做汤普森采样
+3. 推荐：每个维度取最好的值，或在传进来的预设里排出最好的
+
+学习来源：带这些标签记录的成品得到的星级，以及每次 `pick`。
+
 ## 交付前它核对什么
 
 - 事实、数字、人名、日期和承诺都和原稿一致，有出入的都列在提醒里。
@@ -3518,6 +3992,16 @@ Apply for a job with a CV and a note that fit that posting, and walk into the in
 The person edits the CV or the note, says a line overstates or undersells, and later reports whether the application led to an interview.
 
 It tunes: which achievements lead the CV, the tone and length of the cover note, words the person never uses, which kinds of questions to prepare.
+
+## Which algorithm runs the loop?
+
+**Creative bandit**. The same method as the template and creative testing of CapCut and ad platforms, where each style choice is an arm, cut down to one person.
+
+1. Arms: every value of every style dimension the blueprint tracks
+2. Sample: Thompson sampling on stars for that value
+3. Recommend: the best value per dimension, or the best of the presets passed in
+
+It learns from: Stars on units logged with those tags, and every `pick`.
 
 ## What does it check before delivering?
 
@@ -3596,6 +4080,16 @@ Full blueprint: [`catalog/linkedin.json`](../../skills/anyapp-to-personalagents/
 
 会调整：简历里哪些成绩放在最前面、附信的语气和长短、用户从来不用的词、该准备哪类面试题。
 
+## 循环背后是什么算法
+
+**创意多臂老虎机**。和剪映模板和广告平台的创意测试：每种风格选择都是一只「臂」是同一种方法，只是缩小到一个人。
+
+1. 臂：蓝图记录的每个风格维度上的每个取值
+2. 采样：按这个取值得到的星级做汤普森采样
+3. 推荐：每个维度取最好的值，或在传进来的预设里排出最好的
+
+学习来源：带这些标签记录的成品得到的星级，以及每次 `pick`。
+
 ## 交付前它核对什么
 
 - 改好的简历里，每个雇主、头衔、时间、学位和数字都和原始文件完全一致。
@@ -3672,6 +4166,16 @@ A 1-5 rating per plan, words such as too long, too thin or the quiz was too easy
 
 It tunes: the target length, how much background is kept, how many notes there are, how hard the quiz is.
 
+## Which algorithm runs the loop?
+
+**Creative bandit**. The same method as the template and creative testing of CapCut and ad platforms, where each style choice is an arm, cut down to one person.
+
+1. Arms: every value of every style dimension the blueprint tracks
+2. Sample: Thompson sampling on stars for that value
+3. Recommend: the best value per dimension, or the best of the presets passed in
+
+It learns from: Stars on units logged with those tags, and every `pick`.
+
 ## What does it check before delivering?
 
 - Every start and end time in the cut list exists in the transcript; the cuts are in order and do not overlap.
@@ -3747,6 +4251,16 @@ Full blueprint: [`catalog/youtube.json`](../../skills/anyapp-to-personalagents/c
 每份计划 1 到 5 分，加上「太长」「太单薄」「题太简单」这类一句话，以及用户说自己跳过了哪几段。
 
 会调整：目标时长、保留多少背景铺垫、笔记写几条、小测题的难度。
+
+## 循环背后是什么算法
+
+**创意多臂老虎机**。和剪映模板和广告平台的创意测试：每种风格选择都是一只「臂」是同一种方法，只是缩小到一个人。
+
+1. 臂：蓝图记录的每个风格维度上的每个取值
+2. 采样：按这个取值得到的星级做汤普森采样
+3. 推荐：每个维度取最好的值，或在传进来的预设里排出最好的
+
+学习来源：带这些标签记录的成品得到的星级，以及每次 `pick`。
 
 ## 交付前它核对什么
 
@@ -3825,6 +4339,17 @@ The effort the person reports after each session, sessions done against sessions
 
 It tunes: next week's total minutes, how hard each session is, the mix of training kinds, which days sessions fall on.
 
+## Which algorithm runs the loop?
+
+**Anomaly and trend detection**. The same method as the unusual-charge alerts and spending insights of banking and budgeting apps, cut down to one person.
+
+1. Baseline: median and MAD per kind and per merchant
+2. Score: robust z = 0.6745 (x − median) / MAD; a fixed amount that changes is a price change
+3. Flag: |z| ≥ 3.5 (Iglewicz and Hoaglin)
+4. Trend: this week against the exponentially weighted weeks before
+
+It learns from: Every entry moves the baseline.
+
 ## What does it check before delivering?
 
 - Every number in the review comes from `app.py review`; nothing is estimated.
@@ -3900,6 +4425,17 @@ Full blueprint: [`catalog/keep.json`](../../skills/anyapp-to-personalagents/cata
 每次练完报的吃力程度、实际完成和计划次数的对比，以及给每份周计划打的 1 到 5 分。
 
 会调整：下周的总时长、每次训练的强度、各类训练的搭配、训练排在哪几天。
+
+## 循环背后是什么算法
+
+**异常和趋势检测**。和银行和记账 App 的异常扣款提醒与消费洞察是同一种方法，只是缩小到一个人。
+
+1. 基线：每个类别、每个商户的中位数和 MAD
+2. 打分：稳健 z = 0.6745 (x − 中位数) / MAD；固定金额变了算价格变动
+3. 标记：|z| ≥ 3.5（Iglewicz 和 Hoaglin 的阈值）
+4. 趋势：本周和此前各周的指数加权平均相比
+
+学习来源：每记一笔，基线都会跟着变。
 
 ## 交付前它核对什么
 
@@ -3977,6 +4513,17 @@ Know what you have read, what it gave you and what to read next.
 A 1-5 rating of each review's picks, which of the three books the person reads next, and the stars they give it afterwards.
 
 It tunes: which genres and authors the picks lean toward, how long the picked books are, how much of the review is numbers and how much is reflection, the monthly goal.
+
+## Which algorithm runs the loop?
+
+**Anomaly and trend detection**. The same method as the unusual-charge alerts and spending insights of banking and budgeting apps, cut down to one person.
+
+1. Baseline: median and MAD per kind and per merchant
+2. Score: robust z = 0.6745 (x − median) / MAD; a fixed amount that changes is a price change
+3. Flag: |z| ≥ 3.5 (Iglewicz and Hoaglin)
+4. Trend: this week against the exponentially weighted weeks before
+
+It learns from: Every entry moves the baseline.
 
 ## What does it check before delivering?
 
@@ -4056,6 +4603,17 @@ Full blueprint: [`catalog/goodreads.json`](../../skills/anyapp-to-personalagents
 
 会调整：推荐偏向哪些类型和作者、推荐的书有多厚、回顾里数字和感想各占多少、每月的目标。
 
+## 循环背后是什么算法
+
+**异常和趋势检测**。和银行和记账 App 的异常扣款提醒与消费洞察是同一种方法，只是缩小到一个人。
+
+1. 基线：每个类别、每个商户的中位数和 MAD
+2. 打分：稳健 z = 0.6745 (x − 中位数) / MAD；固定金额变了算价格变动
+3. 标记：|z| ≥ 3.5（Iglewicz 和 Hoaglin 的阈值）
+4. 趋势：本周和此前各周的指数加权平均相比
+
+学习来源：每记一笔，基线都会跟着变。
+
 ## 交付前它核对什么
 
 - 回顾里的每个数字都来自 `app.py review` 或 `app.py export` 里的记录，没有估算。
@@ -4132,6 +4690,17 @@ The person corrects a category, marks a subscription as keep or cancel, or rates
 
 It tunes: which category each merchant belongs to, the monthly limits, which subscriptions are flagged, how long the review is.
 
+## Which algorithm runs the loop?
+
+**Anomaly and trend detection**. The same method as the unusual-charge alerts and spending insights of banking and budgeting apps, cut down to one person.
+
+1. Baseline: median and MAD per kind and per merchant
+2. Score: robust z = 0.6745 (x − median) / MAD; a fixed amount that changes is a price change
+3. Flag: |z| ≥ 3.5 (Iglewicz and Hoaglin)
+4. Trend: this week against the exponentially weighted weeks before
+
+It learns from: Every entry moves the baseline.
+
 ## What does it check before delivering?
 
 - The sum of the entries added equals the sum of the CSV rows read, minus the rows skipped and listed.
@@ -4206,6 +4775,17 @@ Full blueprint: [`catalog/rocket-money.json`](../../skills/anyapp-to-personalage
 用户改正某笔的类别、把某项订阅标成保留或取消，或者给回顾打分。
 
 会调整：每个商家归到哪一类、各类的每月上限、哪些订阅会被点出来、回顾写多长。
+
+## 循环背后是什么算法
+
+**异常和趋势检测**。和银行和记账 App 的异常扣款提醒与消费洞察是同一种方法，只是缩小到一个人。
+
+1. 基线：每个类别、每个商户的中位数和 MAD
+2. 打分：稳健 z = 0.6745 (x − 中位数) / MAD；固定金额变了算价格变动
+3. 标记：|z| ≥ 3.5（Iglewicz 和 Hoaglin 的阈值）
+4. 趋势：本周和此前各周的指数加权平均相比
+
+学习来源：每记一笔，基线都会跟着变。
 
 ## 交付前它核对什么
 
@@ -4283,6 +4863,16 @@ A 1-5 rating when the guide arrives, and what actually worked once the person ha
 
 It tunes: budget level assumed, how packed a day is planned, what goes on the skip list, how many cards a guide has.
 
+## Which algorithm runs the loop?
+
+**Learning to rank**. The same method as the pairwise learning to rank behind Airbnb and Booking search results, cut down to one person.
+
+1. Filter: an option that breaks a hard limit is left out, with the reason
+2. Normalise: each criterion to 0–1, in the direction that is better
+3. Score: weighted sum, with what each criterion contributed
+
+It learns from: Every `pick` moves weight toward the criteria on which the chosen option beat the ones ranked above it.
+
 ## What does it check before delivering?
 
 - Every price and opening time carries the date it was seen and a source, or is marked unchecked.
@@ -4359,6 +4949,16 @@ Full blueprint: [`catalog/xiaohongshu.json`](../../skills/anyapp-to-personalagen
 
 会调整：默认按哪一档预算、一天排得多满、哪些直接列进避雷、一份攻略出几张卡片。
 
+## 循环背后是什么算法
+
+**排序学习**。和Airbnb、Booking 搜索结果背后的成对排序学习是同一种方法，只是缩小到一个人。
+
+1. 过滤：超出硬性限制的选项去掉，并写明原因
+2. 归一：每个标准换算到 0–1，按「越高越好」或「越低越好」
+3. 打分：加权求和，并列出每个标准各贡献多少
+
+学习来源：每次 `pick`，权重会移向「被选中的那个胜过排在它前面的」那些标准。
+
 ## 交付前它核对什么
 
 - 每个价格和营业时间都带查询日期和来源，否则标明未核实。
@@ -4433,6 +5033,16 @@ A 1-5 rating per answer, plus words such as too long, too basic, or just tell me
 
 It tunes: answer length, starting level, whether a recommendation is included, which kinds of sources lead.
 
+## Which algorithm runs the loop?
+
+**Learning to rank**. The same method as the pairwise learning to rank behind Airbnb and Booking search results, cut down to one person.
+
+1. Filter: an option that breaks a hard limit is left out, with the reason
+2. Normalise: each criterion to 0–1, in the direction that is better
+3. Score: weighted sum, with what each criterion contributed
+
+It learns from: Every `pick` moves weight toward the criteria on which the chosen option beat the ones ranked above it.
+
 ## What does it check before delivering?
 
 - At least three positions are presented, each with a named holder or school and at least one source that was opened.
@@ -4506,6 +5116,16 @@ Full blueprint: [`catalog/zhihu.json`](../../skills/anyapp-to-personalagents/cat
 每份回答 1 到 5 分，加上「太长」「太基础」「直接说你会怎么选」这类一句话。
 
 会调整：回答多长、从多深讲起、要不要给建议、优先用哪类来源。
+
+## 循环背后是什么算法
+
+**排序学习**。和Airbnb、Booking 搜索结果背后的成对排序学习是同一种方法，只是缩小到一个人。
+
+1. 过滤：超出硬性限制的选项去掉，并写明原因
+2. 归一：每个标准换算到 0–1，按「越高越好」或「越低越好」
+3. 打分：加权求和，并列出每个标准各贡献多少
+
+学习来源：每次 `pick`，权重会移向「被选中的那个胜过排在它前面的」那些标准。
 
 ## 交付前它核对什么
 
@@ -4584,6 +5204,16 @@ Which of the three was picked, whether it was finished, a 1-5 rating, and words 
 
 It tunes: which kinds of titles are offered for which company, how far the stretch pick strays from the usual, the runtime that suits a weeknight, what is never suggested again.
 
+## Which algorithm runs the loop?
+
+**Learning to rank**. The same method as the pairwise learning to rank behind Airbnb and Booking search results, cut down to one person.
+
+1. Filter: an option that breaks a hard limit is left out, with the reason
+2. Normalise: each criterion to 0–1, in the direction that is better
+3. Score: weighted sum, with what each criterion contributed
+
+It learns from: Every `pick` moves weight toward the criteria on which the chosen option beat the ones ranked above it.
+
 ## What does it check before delivering?
 
 - The shortlist has the number of picks asked for, three by default, and none of them is in the viewing history unless a rewatch was requested.
@@ -4661,6 +5291,16 @@ Full blueprint: [`catalog/netflix.json`](../../skills/anyapp-to-personalagents/c
 三个里选了哪个、有没有看完、1 到 5 分的评分，加上「太慢」「太压抑」「多来点这种」这类一句话。
 
 会调整：和不同的人一起看时推荐哪类片、出圈的那个备选离平时的口味有多远、工作日晚上合适的片长、哪些以后不再推荐。
+
+## 循环背后是什么算法
+
+**排序学习**。和Airbnb、Booking 搜索结果背后的成对排序学习是同一种方法，只是缩小到一个人。
+
+1. 过滤：超出硬性限制的选项去掉，并写明原因
+2. 归一：每个标准换算到 0–1，按「越高越好」或「越低越好」
+3. 打分：加权求和，并列出每个标准各贡献多少
+
+学习来源：每次 `pick`，权重会移向「被选中的那个胜过排在它前面的」那些标准。
 
 ## 交付前它核对什么
 

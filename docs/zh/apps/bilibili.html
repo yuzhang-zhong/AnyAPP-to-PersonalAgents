@@ -14,37 +14,40 @@
 <meta property="og:url" content="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/bilibili.html">
 <meta name="twitter:card" content="summary">
 <style>
-:root{--ink:#1c1917;--ink2:#44403c;--mute:#78716c;--faint:#a8a29e;--line:#e7e5e4;--bg:#fafaf9;--accent:#3451b2}
+:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#77736a;--faint:#a29d92;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
-body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.65;font-size:16px}
-a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
-header,main,footer{max-width:1120px;margin:0 auto;padding:0 24px}
-header{padding-top:22px;display:flex;justify-content:space-between;align-items:center;font-size:.92rem}
-header .brand{font-weight:600;color:var(--ink);letter-spacing:-.01em}.nav a{margin-left:18px;color:var(--mute)}
-.eyebrow{font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:600;margin:56px 0 10px}
-h1{font-size:clamp(2rem,4.6vw,3.1rem);line-height:1.12;letter-spacing:-.025em;font-weight:600;margin:0 0 16px;max-width:900px}
-h2{font-size:1.45rem;letter-spacing:-.015em;font-weight:600;margin:64px 0 14px}h3{font-weight:600;letter-spacing:-.01em}
-.lead{font-size:1.15rem;color:var(--ink2);max-width:760px}.goal{color:var(--ink2);max-width:760px;border-left:2px solid var(--ink);padding-left:14px}
-.cta{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 8px}
-.btn{display:inline-block;padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:600;font-size:.95rem}
-.btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}.btn:hover{text-decoration:none;border-color:var(--ink)}
-.hero{width:100%;height:auto;display:block;margin:36px 0 8px;border-radius:14px}
-.controls{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px;align-items:center}
-.controls input{flex:1 1 260px;padding:11px 14px;border:1px solid var(--line);border-radius:10px;font-size:1rem;background:#fff}
-.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:.86rem;color:var(--ink2)}
-.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
-.count{font-size:.85rem;color:var(--mute)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;margin-top:18px}
-.card{display:flex;flex-direction:column;background:transparent}
-.card img{width:100%;height:auto;display:block;border-radius:14px;transition:transform .15s ease}
-.card a:hover img{transform:translateY(-2px)}.card p{margin:10px 2px 0;color:var(--ink2);font-size:.92rem;line-height:1.55}
-.flow{width:100%;height:auto;display:block;border-radius:14px;margin:18px 0}
-.tag{display:inline-block;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-right:12px}
-ol.steps li{margin:.5em 0}code{background:#f0eeec;padding:1px 6px;border-radius:5px;font-size:.9em}
-pre{background:var(--ink);color:#fafaf9;padding:16px 18px;border-radius:12px;overflow:auto;font-size:.9rem}pre code{background:none;color:inherit}
-table{border-collapse:collapse;width:100%;font-size:.95rem}td,th{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top}
-details{border-bottom:1px solid var(--line);padding:14px 0}summary{cursor:pointer;font-weight:600}details p{color:var(--ink2);margin:.6em 0 0}
-footer{color:var(--mute);font-size:.86rem;padding:56px 24px 48px;border-top:1px solid var(--line);margin-top:72px}.hidden{display:none}
+body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;font-size:16px;-webkit-font-smoothing:antialiased}
+a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px}a:hover{text-decoration-color:var(--ink)}
+header,main,footer{max-width:1080px;margin:0 auto;padding:0 28px}
+header{padding-top:26px;padding-bottom:18px;display:flex;justify-content:space-between;align-items:baseline;font-size:.9rem;border-bottom:1px solid var(--line)}
+header .brand{font-family:'Iowan Old Style',Charter,'Source Serif 4','Source Serif Pro',Georgia,Caladea,'Times New Roman',serif;font-size:1.12rem;color:var(--ink);text-decoration:none}.nav a{margin-left:22px;color:var(--mute);text-decoration:none}.nav a:hover{color:var(--ink)}
+.eyebrow{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ink2);font-weight:600;margin:72px 0 18px}
+h1,h2,.serif{font-family:'Iowan Old Style',Charter,'Source Serif 4','Source Serif Pro',Georgia,Caladea,'Times New Roman',serif;font-weight:500;letter-spacing:-.012em}
+h1{font-size:clamp(2.3rem,5.4vw,3.7rem);line-height:1.06;margin:0 0 22px;max-width:880px}
+h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{font-weight:600}
+.lead{font-size:1.18rem;color:var(--ink2);max-width:720px;line-height:1.6}.goal{color:var(--mute);max-width:720px;font-size:.98rem}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin:30px 0 8px}
+.btn{display:inline-block;padding:11px 20px;border-radius:999px;border:1px solid var(--ink);background:transparent;color:var(--ink);font-weight:500;font-size:.94rem;text-decoration:none}
+.btn.dark{background:var(--ink);color:var(--bg)}.btn:hover{background:var(--ink);color:var(--bg)}
+.hero{width:100%;height:auto;display:block;margin:52px 0 0;border-radius:16px}
+.section-note{color:var(--mute);max-width:720px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 8px;align-items:center}
+.controls input{flex:1 1 100%;padding:12px 2px;border:0;border-bottom:1px solid var(--ink);font-size:1.05rem;background:transparent;margin-bottom:10px;outline:none;font-family:inherit}
+.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 13px;cursor:pointer;font-size:.84rem;color:var(--ink2);font-family:inherit}
+.chip:hover{border-color:var(--ink)}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.count{font-size:.84rem;color:var(--mute);margin:6px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px 20px;margin-top:22px}
+.card a{text-decoration:none}.card img{width:100%;height:auto;display:block;border-radius:16px;transition:transform .2s ease,box-shadow .2s ease}
+.card a:hover img{transform:translateY(-3px);box-shadow:0 10px 30px -18px rgba(27,26,23,.45)}.card p{margin:12px 4px 0;color:var(--mute);font-size:.9rem;line-height:1.55}
+.flow{width:100%;height:auto;display:block;border-radius:16px;margin:26px 0}
+.tag{display:inline-block;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-right:16px;font-weight:600}
+ol.steps li{margin:.55em 0}code{background:var(--paper);padding:1px 6px;border-radius:5px;font-size:.88em}
+pre{background:var(--ink);color:#f4f1ea;padding:18px 20px;border-radius:14px;overflow:auto;font-size:.88rem;line-height:1.6}pre code{background:none;color:inherit}
+table{border-collapse:collapse;width:100%;font-size:.95rem}td,th{border-bottom:1px solid var(--line);padding:12px 8px;text-align:left;vertical-align:top}
+details{border-top:1px solid var(--line);padding:18px 0}details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-family:'Iowan Old Style',Charter,'Source Serif 4','Source Serif Pro',Georgia,Caladea,'Times New Roman',serif;font-size:1.15rem;list-style:none}summary::-webkit-details-marker{display:none}
+summary::after{content:"+";float:right;color:var(--mute)}details[open] summary::after{content:"\2212"}details p{color:var(--ink2);margin:.7em 0 0;max-width:760px}
+footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px solid var(--line);margin-top:96px}.hidden{display:none}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "把哔哩哔哩变成 personal agent 的 Skill：步骤和工作流", "description": "哔哩哔哩：只为你一个人做讲解视频课：每节课写稿、画卡片、配音、合成一条短视频，从你已经会的地方讲起，连成一个系列。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。", "inLanguage": "zh-CN", "dateModified": "2026-12-16", "mainEntityOfPage": "https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/bilibili.html", "about": {"@type": "SoftwareSourceCode", "name": "AnyApp to Personal Agents", "codeRepository": "https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents", "license": "https://opensource.org/licenses/MIT", "programmingLanguage": "Python"}}</script>
 </head>
@@ -56,7 +59,7 @@ footer{color:var(--mute);font-size:.86rem;padding:56px 24px 48px;border-top:1px 
 <main>
 <h1>把哔哩哔哩 (Bilibili)变成 personal agent 自己跑的 Skill</h1>
 <p class="lead"><strong>用开源的 AnyApp to Personal Agents，agent 不去操作哔哩哔哩，而是把它的用处重建出来：</strong> 只为你一个人做讲解视频课：每节课写稿、画卡片、配音、合成一条短视频，从你已经会的地方讲起，连成一个系列。</p>
-<p><span class="tag" style="color:#3451b2">信息流循环</span><span class="tag">中国</span><span class="tag">video</span></p>
+<p><span class="tag">信息流循环</span><span class="tag">中国</span><span class="tag">video</span></p>
 <img class="flow" src="../../flows/bilibili.zh.svg" alt="哔哩哔哩 的工作流图" width="1000">
 <h2>它替你做的是哪件事</h2>
 <p>靠一条接一条讲得清楚的短视频，把一门东西学下来。</p>
@@ -73,6 +76,7 @@ footer{color:var(--mute);font-size:.86rem;padding:56px 24px 48px;border-top:1px 
 </ol>
 <h2>它只问一次的问题</h2><ul><li>想学什么？学完要能做到什么？</li><li>现在已经懂多少？一两句话说说就行。</li><li>一周几节？每节多长？</li><li>竖屏给手机看，还是横屏给大屏幕看？</li></ul>
 <h2>它怎么越用越懂你</h2><p>每节 1 到 5 分，练习做没做出来，以及「太快」「太简单」这样的一句话。</p><p>会调整：每节多长、每节往前迈多大一步、哪些系列继续做、一张卡片上放多少字。</p>
+<h2>循环背后是什么算法</h2><p><strong>推荐系统</strong>。和YouTube、抖音、今日头条信息流背后的「召回 → 排序 → 重排」流水线是同一种方法，只是缩小到一个人。</p><ol><li>召回：点名的要求、在讲的系列、兴趣，以及传进来的候选</li><li>排序：兴趣匹配 × 新鲜度 × 长度匹配 × 系列加成</li><li>探索：对每个主题的 Beta 后验做汤普森采样，没试过的主题也有机会</li><li>重排：最大边际相关（MMR），不让一个主题占满一天</li></ol><p>学习来源：每份的星级、「太长」这类评价，以及每次 <code>pick</code>。</p>
 <h2>交付前它核对什么</h2><ul><li>这节课只有一个学习目标，结尾的练习考的就是它。</li><li>每个事实都能对上记下的出处，课程笔记里列出来源。</li><li>没有哪张卡片超过三行，视频时长和任务单要求相差不超过 15%。</li><li>视频能从头播到尾，旁白和卡片的顺序对得上。</li></ul>
 <h2>哪些事还得用哔哩哔哩</h2><p>UP 主和他们的视频、番剧、弹幕、直播和社区都留在 B 站。智能体根据资料做新的课，不下载、不剪辑、不重配任何人的视频。</p>
 <h2>agent 需要什么能力</h2><p>必需： <code>write</code>. 有了更好： <code>web, image, tts, ffmpeg</code>. 缺少可选能力时，按上面写的替代办法做，并且会告诉你。</p>

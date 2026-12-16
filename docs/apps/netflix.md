@@ -39,6 +39,16 @@ Which of the three was picked, whether it was finished, a 1-5 rating, and words 
 
 It tunes: which kinds of titles are offered for which company, how far the stretch pick strays from the usual, the runtime that suits a weeknight, what is never suggested again.
 
+## Which algorithm runs the loop?
+
+**Learning to rank**. The same method as the pairwise learning to rank behind Airbnb and Booking search results, cut down to one person.
+
+1. Filter: an option that breaks a hard limit is left out, with the reason
+2. Normalise: each criterion to 0–1, in the direction that is better
+3. Score: weighted sum, with what each criterion contributed
+
+It learns from: Every `pick` moves weight toward the criteria on which the chosen option beat the ones ranked above it.
+
 ## What does it check before delivering?
 
 - The shortlist has the number of picks asked for, three by default, and none of them is in the viewing history unless a rewatch was requested.

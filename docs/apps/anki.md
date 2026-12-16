@@ -38,6 +38,17 @@ Each card is graded again, hard, good or easy, and the person can also say a car
 
 It tunes: when each card returns, how many new cards a day, which cards are reworded, split or retired, session length.
 
+## Which algorithm runs the loop?
+
+**Knowledge tracing**. The same method as Duolingo's half-life regression (Settles and Meeder, 2016) on top of Anki-style spaced review, cut down to one person.
+
+1. Features per card: how often it was right and how often it was missed
+2. Half-life h = 2^(θ·x) days
+3. Recall now p = 2^(−days since last review / h)
+4. Order: weakest first; mastery per tag is the mean of p
+
+It learns from: Every `grade` moves θ one gradient step toward what really happened.
+
 ## What does it check before delivering?
 
 - A deck made from one chapter has between 20 and 40 cards, unless the person asked for a different number.

@@ -37,6 +37,16 @@ The person renames or moves a file, or says a field is wrong.
 
 It tunes: the naming rule, the category list, which fields the index carries.
 
+## Which algorithm runs the loop?
+
+**Creative bandit**. The same method as the template and creative testing of CapCut and ad platforms, where each style choice is an arm, cut down to one person.
+
+1. Arms: every value of every style dimension the blueprint tracks
+2. Sample: Thompson sampling on stars for that value
+3. Recommend: the best value per dimension, or the best of the presets passed in
+
+It learns from: Stars on units logged with those tags, and every `pick`.
+
 ## What does it check before delivering?
 
 - Input count equals index rows, and no original was changed (checksums match).

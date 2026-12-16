@@ -38,6 +38,16 @@ Which changes the person accepts, which they reject, and a 1-5 rating of the edi
 
 It tunes: the style sheet: words to use and words to avoid, how heavy the edits are, how formal each kind of writing is, which changes are explained.
 
+## Which algorithm runs the loop?
+
+**Creative bandit**. The same method as the template and creative testing of CapCut and ad platforms, where each style choice is an arm, cut down to one person.
+
+1. Arms: every value of every style dimension the blueprint tracks
+2. Sample: Thompson sampling on stars for that value
+3. Recommend: the best value per dimension, or the best of the presets passed in
+
+It learns from: Stars on units logged with those tags, and every `pick`.
+
 ## What does it check before delivering?
 
 - No fact, number, name, date or commitment differs from the original unless it is listed as a flag.

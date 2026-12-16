@@ -38,6 +38,17 @@ The effort the person reports after each session, sessions done against sessions
 
 It tunes: next week's total minutes, how hard each session is, the mix of training kinds, which days sessions fall on.
 
+## Which algorithm runs the loop?
+
+**Anomaly and trend detection**. The same method as the unusual-charge alerts and spending insights of banking and budgeting apps, cut down to one person.
+
+1. Baseline: median and MAD per kind and per merchant
+2. Score: robust z = 0.6745 (x − median) / MAD; a fixed amount that changes is a price change
+3. Flag: |z| ≥ 3.5 (Iglewicz and Hoaglin)
+4. Trend: this week against the exponentially weighted weeks before
+
+It learns from: Every entry moves the baseline.
+
 ## What does it check before delivering?
 
 - Every number in the review comes from `app.py review`; nothing is estimated.

@@ -36,6 +36,17 @@ Each card is graded again, hard, good or easy, and the person can say a card is 
 
 It tunes: when each card returns, how many new cards a day, how many cards a book gets, which kinds of ideas become cards.
 
+## Which algorithm runs the loop?
+
+**Knowledge tracing**. The same method as Duolingo's half-life regression (Settles and Meeder, 2016) on top of Anki-style spaced review, cut down to one person.
+
+1. Features per card: how often it was right and how often it was missed
+2. Half-life h = 2^(θ·x) days
+3. Recall now p = 2^(−days since last review / h)
+4. Order: weakest first; mastery per tag is the mean of p
+
+It learns from: Every `grade` moves θ one gradient step toward what really happened.
+
 ## What does it check before delivering?
 
 - Every card and every line of the notes traces to a highlight or note in the file, with its location.

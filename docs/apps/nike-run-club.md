@@ -40,6 +40,17 @@ The person's report after each run (minutes, effort from 1 to 10, anything that 
 
 It tunes: session length, how hard the intervals are, the mix of easy, interval and long runs, how much the voice talks, and in what tone.
 
+## Which algorithm runs the loop?
+
+**Recommender**. The same method as the recall, ranking and re-ranking pipeline behind the YouTube, TikTok and Toutiao feeds, cut down to one person.
+
+1. Recall: queued requests, series in progress, interests and any candidates passed in
+2. Score: affinity × freshness × length fit × series boost
+3. Explore: Thompson sampling on each topic's Beta posterior, so untried topics still get turns
+4. Re-rank: maximal marginal relevance, so one topic does not fill the whole day
+
+It learns from: Stars per unit, notes such as "too long", and every `pick`.
+
 ## What does it check before delivering?
 
 - Every cue has a clock time, the times are in order, and the last cue ends at the planned length.

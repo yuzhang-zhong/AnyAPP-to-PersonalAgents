@@ -495,6 +495,30 @@ class Scaffold(Base):
             self.assertNotIn(char, description, f"{where}: {char!r} breaks the quoted YAML string")
         return name
 
+    def test_every_skill_carries_its_engine_and_graph(self):
+        for app, name_en, name_zh in (("ximalaya", "Recommender", "推荐系统"), ("anki", "Knowledge tracing", "掌握度追踪"),
+                                      ("rocket-money", "Anomaly and trend detection", "异常和趋势检测")):
+            self.out("scaffold", app, "--out", self.tmp / "en", "--name", app + "-en")
+            self.out("scaffold", app, "--out", self.tmp / "zh", "--lang", "zh", "--name", app + "-zh")
+            en = (self.tmp / "en" / (app + "-en") / "SKILL.md").read_text(encoding="utf-8")
+            zh = (self.tmp / "zh" / (app + "-zh") / "SKILL.md").read_text(encoding="utf-8")
+            self.assertIn("## Engine", en)
+            self.assertIn(f"**{name_en}.**", en)
+            self.assertIn("## 引擎", zh)
+            self.assertIn(f"**{name_zh}。**", zh)
+            for text in (en, zh):
+                self.assertIn("scripts/app.py rank", text)
+                self.assertIn("graph --format mermaid", text)
+
+    def test_graph_command(self):
+        graph = self.out("graph", "zhihu")
+        self.assertEqual(graph["loop"], "guide")
+        self.assertEqual(graph["analysis"]["engine"], "Learning to rank")
+        self.assertEqual(graph["cycle"][0], "engine")
+        mermaid = self.cli("graph", "zhihu", "--format", "mermaid", "--lang", "zh").stdout
+        self.assertTrue(mermaid.startswith("flowchart LR"))
+        self.assertIn("排序学习", mermaid)
+
     def test_writes_a_standalone_skill(self):
         made = self.out("scaffold", "ximalaya", "--out", self.tmp / "skills")
         root = self.tmp / "skills" / "my-ximalaya"
