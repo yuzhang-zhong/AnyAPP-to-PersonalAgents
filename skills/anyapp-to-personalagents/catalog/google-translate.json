@@ -56,6 +56,7 @@
     },
     {
       "id": "terms",
+      "gate": {"kind": "taste", "ask": {"en": "Approve the glossary", "zh": "确认术语表"}},
       "do": {
         "en": "Read `glossary.md`, then scan the document for names, titles, product names and terms that recur. Use the glossary wherever it applies, propose a rendering for each new term, and ask the person about no more than five that matter most. Each settled term is one line in `glossary.md`, written `source = target`.",
         "zh": "先读 `glossary.md`，再把文件扫一遍，找出人名、头衔、产品名和反复出现的术语。术语表里有的照用，新术语各拟一个译法，其中最要紧的拿去问用户，最多问五个。定下来的术语在 `glossary.md` 里各占一行，写成「原词 = 译法」。"
@@ -86,6 +87,7 @@
     },
     {
       "id": "check",
+      "back": {"to": "translate", "when": {"en": "A number or term drifted", "zh": "数字或术语变了"}},
       "do": {
         "en": "Run `kit.py compare --source SOURCE --result TRANSLATION --terms GLOSSARY --structure` on the two as text files, with `glossary.md` from the state folder as GLOSSARY. It lists each number that is in one text and not in the other, each glossary term whose agreed rendering appears less often than the term, and a difference in the number of headings or paragraphs. Settle every item: correct it, or explain it in `choices.md`. Then compare source and translation section by section for what counting cannot see: nothing dropped, nothing added, every name and unit identical. Last, read the translation on its own and rewrite any sentence that still follows the word order of the source.",
         "zh": "把原文和译文都存成文本文件，运行 `kit.py compare --source 原文 --result 译文 --terms GLOSSARY --structure`，GLOSSARY 是状态文件夹里的 `glossary.md`。它会列出只在一边出现的数字、约定译法出现次数比原词少的术语，以及标题或段落数目对不上的地方。列出的每一项都要处理：改正，或者在 `choices.md` 里说明。再把原文和译文一节一节对照，看计数看不出来的：没有漏译，没有添加，人名和单位完全一致。最后丢开原文单读译文，还带着原文语序的句子重写。"

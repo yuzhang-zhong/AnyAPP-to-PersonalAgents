@@ -14,7 +14,7 @@
 <meta property="og:url" content="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/anki.html">
 <meta name="twitter:card" content="summary">
 <style>
-:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#77736a;--faint:#a29d92;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
+:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#625e56;--faint:#6b675f;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;font-size:16px;-webkit-font-smoothing:antialiased}
 a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px}a:hover{text-decoration-color:var(--ink)}
@@ -33,6 +33,7 @@ h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{fon
 .section-note{color:var(--mute);max-width:720px}
 .controls{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 8px;align-items:center}
 .controls input{flex:1 1 100%;padding:12px 2px;border:0;border-bottom:1px solid var(--ink);font-size:1.05rem;background:transparent;margin-bottom:10px;outline:none;font-family:inherit}
+.controls input:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
 .chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 13px;cursor:pointer;font-size:.84rem;color:var(--ink2);font-family:inherit}
 .chip:hover{border-color:var(--ink)}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .count{font-size:.84rem;color:var(--mute);margin:6px 0 0}
@@ -40,6 +41,8 @@ h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{fon
 .card a{text-decoration:none}.card img{width:100%;height:auto;display:block;border-radius:16px;transition:transform .2s ease,box-shadow .2s ease}
 .card a:hover img{transform:translateY(-3px);box-shadow:0 10px 30px -18px rgba(27,26,23,.45)}.card p{margin:12px 4px 0;color:var(--mute);font-size:.9rem;line-height:1.55}
 .flow{width:100%;height:auto;display:block;border-radius:16px;margin:26px 0}
+.app-icon{display:block;border-radius:13px;margin:8px 0 18px}
+.steps small.mark{color:var(--ink2)}
 .tag{display:inline-block;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-right:16px;font-weight:600}
 ol.steps li{margin:.55em 0}code{background:var(--paper);padding:1px 6px;border-radius:5px;font-size:.88em}
 pre{background:var(--ink);color:#f4f1ea;padding:18px 20px;border-radius:14px;overflow:auto;font-size:.88rem;line-height:1.6}pre code{background:none;color:inherit}
@@ -57,6 +60,7 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <span class="nav"><a href="../../">全部 30 个 App</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/anki.html">English</a></span>
 </header>
 <main>
+<img class="app-icon" src="../../icons/anki.svg" alt="" width="56" height="56">
 <h1>把Anki变成 personal agent 自己跑的 Skill</h1>
 <p class="lead"><strong>用开源的 AnyApp to Personal Agents，agent 不去操作Anki，而是把它的用处重建出来：</strong> 把任何一份资料变成一副你真能背完的卡片：从一章书或一个 PDF 里做出 20 到 40 张一卡一个知识点的卡片，每张都对照原文核对过，每天在对话里复习，还能导出成 Anki 可以导入的文件。用 Anki 的人把卡片导进去；不用的人，由智能体陪你复习。</p>
 <p><span class="tag">教练循环</span><span class="tag">全球</span><span class="tag">text</span></p>
@@ -67,9 +71,9 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <p><strong>你说：</strong> 这是我统计学课本第 6 章的 PDF，1 月 18 日考试。帮我做一副我真能背完的 Anki 卡片。</p><p><strong>你拿到：</strong> 从第 6 章做出 31 张卡，每张带页码，比如「95% 置信区间里的 95% 描述的是什么？」（第 214 页）。每晚 20:00 在对话里复习，每天学 8 张新卡，四天学完整副；答错的卡在 1、2、4、7、15、30 天后再出现。另附可以导入 Anki 的 ch6-inference.tsv 和一份可打印的卡片表。</p>
 <h2>具体分哪几步</h2>
 <ol class="steps">
-<li><strong>列提纲</strong> <small>(files)</small> 读完资料，按用户的目的列出 20 到 40 个值得记住的事实、定义、步骤和容易混淆的区别，每条注明页码或小节。把清单给用户看，请用户划掉已经会的。<br><small>没有 <code>files</code>: 请用户把正文一节一节贴进对话，出处用小节标题代替页码。</small></li>
+<li><strong>列提纲</strong> <small>(files)</small> 读完资料，按用户的目的列出 20 到 40 个值得记住的事实、定义、步骤和容易混淆的区别，每条注明页码或小节。把清单给用户看，请用户划掉已经会的。<br><small>没有 <code>files</code>: 请用户把正文一节一节贴进对话，出处用小节标题代替页码。</small><br><small class="mark"><strong>你来确认</strong>：这副卡片的范围对吗？</small></li>
 <li><strong>做卡片</strong> 每条写成一张卡：正面的问题只有一个答案，背面不超过 40 个汉字或 25 个英文词，超过三项的列表拆成几张。存成 <code>new-cards.json</code>，里面是一个列表，每项有 front、back、tag（这副卡片的名称）和 source（书名、小节和页码），用 <code>app.py card import new-cards.json --max-words 25</code> 导入，它会列出重复的卡、缺正面或背面的行，以及背面太长的卡；开始复习前把这些缩短或拆开；之后要补单张卡片，用 <code>app.py card add --front &quot;...&quot; --back &quot;...&quot; --tag 名称 --source &quot;书名 第12页&quot;</code>。</li>
-<li><strong>查证</strong> 把每张卡放回它出自的那段原文旁边再读一遍。答案在原文里找不到的、问题有两种答法的、和别的卡重复的，改掉或删掉。</li>
+<li><strong>查证</strong> 把每张卡放回它出自的那段原文旁边再读一遍。答案在原文里找不到的、问题有两种答法的、和别的卡重复的，改掉或删掉。<br><small class="mark"><strong>退回「做卡片」</strong>：卡片和原文对不上</small></li>
 <li><strong>练一轮</strong> <code>app.py plan</code> 给出今天到期的卡和可以新学的卡。一次只出一张的正面，等用户回答，再给背面，用 <code>app.py grade 卡片号 again|hard|good|easy</code> 记录；同一张卡错了两次，就先改写或拆开，再让它回来。</li>
 <li><strong>导出</strong> 用 Anki 的人：从状态文件夹的 <code>cards.json</code> 里把这副卡片（带它的标签的那些）抄到 <code>名称.json</code>，运行 <code>kit.py deck --in 名称.json --out 名称</code>，得到可以在 Anki 里用「文件 &gt; 导入」导入的 <code>名称.tsv</code> 和一份可打印的 <code>名称.html</code>。导入之后问清楚以后在 Anki 里复习还是继续在对话里复习，免得同一张卡两边都背。</li>
 <li><strong>收尾</strong> 说清楚今天复习了几张、错了哪几张、明天有几张到期、这副卡片还有几张没学过。用 <code>app.py log</code> 记录这次复习，带上 <code>--tag deck=名称</code>。</li>

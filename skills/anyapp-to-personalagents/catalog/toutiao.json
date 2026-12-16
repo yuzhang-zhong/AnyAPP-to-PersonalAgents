@@ -69,6 +69,7 @@
     },
     {
       "id": "select",
+      "gate": {"kind": "taste", "ask": {"en": "Approve today's lineup", "zh": "确认今天的版面"}},
       "do": {
         "en": "Keep the stories that change something for this reader. Drop duplicates, reposts without a source and anything older than a day unless it is a real update to a running story.",
         "zh": "只留对这位读者确实有影响的。重复的、没有来源的转载、超过一天的旧闻都去掉，除非是持续事件的实质进展。"
@@ -85,6 +86,7 @@
     },
     {
       "id": "check",
+      "back": {"to": "gather", "when": {"en": "A story is older than a day", "zh": "新闻超过一天"}},
       "do": {
         "en": "Reread every number, name and date against the source page. Reword any headline that promises more than the story says, starting with the ones `kit.py paper` lists under `review_headlines`.",
         "zh": "把每个数字、人名、日期对着来源页面再核一遍。标题说得比正文多的，改回去，先看 `kit.py paper` 在 `review_headlines` 里列出的那几条。"

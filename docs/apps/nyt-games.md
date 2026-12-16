@@ -1,3 +1,5 @@
+<img src="../icons/nyt-games.svg" alt="" width="56" height="56">
+
 # Turn NYT Games into a skill your personal agent runs
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate NYT Games. It rebuilds what the app is for:** Sets you a personal puzzle every day: a mini crossword, a word ladder or a groups-of-four grid written from your own interests at your vocabulary level, delivered as one page with the solution at the end and tuned by how long you took.
@@ -18,10 +20,12 @@ A small daily puzzle, hard enough to be satisfying and short enough to finish ov
 ## What are the steps?
 
 1. **Plan** Take the brief from `app.py plan`: the interest to draw on, the target solve time and the difficulty. Pick the type, rotating between mini crossword, word ladder and groups of four unless the ratings favor one.
+   - **You confirm**: Difficulty and theme
 2. **Build** Write the puzzle from scratch: a 5 by 5 crossword in which every across and down entry is a real word with a clue of your own, a ladder of four to seven steps that changes one letter at a time, or 16 entries that sort into four groups of four with one tempting overlap. Take at least a third of the answers from the person's interest.
 3. **Verify** (`web`) Confirm the spelling and meaning of every answer in a dictionary, and every fact used in a clue in a reference source.
    - Without `web`: Use only common words and facts you are sure of, and replace any clue that rests on a fact you cannot confirm.
 4. **Solve** Solve the puzzle cold from what the solver will see: every crossing letter agrees, every ladder step is a real word, and the 16 entries sort into the four groups in only one way. Rebuild until there is exactly one solution, and confirm that no grid, clue or word group is taken from a published puzzle.
+   - **Goes back to Build**: More than one solution
 5. **Render** Write `puzzle.json` with the grid as lines of text, the clues as lists and the solution as a flip card at the end, then run `kit.py page --in puzzle.json --out puzzle.html`.
 6. **Deliver** Send the page with one line on today's theme and `app.py log` it with `--tag type=crossword` or the type it was. Ask for the solve time and a 1-5 rating, then `app.py rate last STARS --note "6 min, too easy"`.
 

@@ -54,6 +54,7 @@
     },
     {
       "id": "notes",
+      "gate": {"kind": "taste", "ask": {"en": "Which highlights become cards?", "zh": "哪些划线做成卡片？"}},
       "do": {
         "en": "For the chosen book, group the highlights into three to six themes and write the notes: each theme in one sentence of your own, then the highlights that carry it with their locations and any note the person wrote. `kit.py page --in notes.md --out notes.html` renders them.",
         "zh": "针对选定的那本书，把划线归成三到六个主题并写成笔记：每个主题先用自己的话写一句，再列出支撑它的划线、位置和用户写过的批注。用 `kit.py page --in notes.md --out notes.html` 出成页面。"
@@ -78,6 +79,7 @@
     },
     {
       "id": "session",
+      "back": {"to": "cards", "when": {"en": "A card is ambiguous", "zh": "卡片有歧义"}},
       "do": {
         "en": "Ask one card at a time and wait for the answer in the person's own words. Show the back, say in one line what was missing, then `app.py grade CARD again|hard|good|easy`.",
         "zh": "一次只问一张卡，等用户用自己的话回答。亮出背面，用一句话指出漏了什么，然后 `app.py grade 卡片 again|hard|good|easy` 记录。"

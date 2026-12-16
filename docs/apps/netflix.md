@@ -1,4 +1,6 @@
-# Turn Netflix (网飞) into a skill your personal agent runs
+<img src="../icons/netflix.svg" alt="" width="56" height="56">
+
+# Turn Netflix into a skill your personal agent runs
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Netflix. It rebuilds what the app is for:** Answers "what do we watch tonight": from the viewing history you downloaded, who is on the couch and how long you have, it gives a shortlist of three, each with one honest reason and where it streams as checked that day, and it learns from what you picked.
 
@@ -20,10 +22,12 @@ Decide what to watch tonight without scrolling for half an hour.
 1. **History** (`files`) When a new CSV arrives, read it using the columns it actually has. Note what was finished, what was dropped after an episode or two and what was watched twice, and write the pattern in about ten lines to `taste.md` in the state folder.
    - Without `files`: Ask the person to paste the rows of the CSV into the chat, or to name ten titles they finished and three they gave up on, and write `taste.md` from that.
 2. **Tonight** Take tonight's facts from the message and ask only for what is missing: who is on the couch, how many minutes, what mood. Then take the brief from `app.py plan --ask "TONIGHT IN ONE LINE"`. Titles saved earlier with `app.py queue add "TITLE"` come back in the result as `saved`; weigh them first, and when one is picked, `app.py queue drop ID` takes it off the list.
+   - **You confirm**: Mood and time for tonight
 3. **Candidates** (`web`) Draw up six to eight candidates that fit the taste notes, the company and the time, leaving out anything already in the history unless a rewatch was asked for. For each one, open a public page and confirm its runtime, its age rating and where it streams in the person's country today.
    - Without `web`: Choose from what you know, and write on every pick that availability was not checked today, so the person should search the title in their own app before settling on it.
 4. **Write** Cut the list to three: one safe pick, one stretch, and one that still fits if the evening runs short. For each give the title, year and runtime, one honest reason tied to something in their history, one honest drawback, and where it streams with today's date.
 5. **Check** Confirm that each pick fits the time and suits everyone watching, that no reason gives away the plot, and that every availability line carries today's date or says it was not checked.
+   - **Goes back to Candidates**: Not on your services
 6. **Deliver** Send the shortlist as one short message and record it with `app.py log UNIT_ID --title "..." --tag company=... --tag mood=...`. When the person says which one they chose and how it went, `app.py rate last STARS --note "..."` and add one line to `taste.md`.
 
 ## What does it ask you, once?

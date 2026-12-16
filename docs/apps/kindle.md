@@ -1,3 +1,5 @@
+<img src="../icons/kindle.svg" alt="" width="56" height="56">
+
 # Turn Kindle into a skill your personal agent runs
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Kindle. It rebuilds what the app is for:** Turns your Kindle highlights into book notes and a review habit: it sorts each book's highlights into themes, writes the notes, makes a card for every idea worth keeping and brings each card back at spaced intervals.
@@ -19,9 +21,11 @@ Still have the ideas you highlighted a year after you closed the book.
 
 1. **Intake** (`files`) Read `My Clippings.txt` or the saved export and split it into entries: book, author, location, date, text, and whether it is a highlight or the person's own note. Drop exact duplicates and the shorter of two overlapping highlights, and say how many entries each book has.
 2. **Notes** For the chosen book, group the highlights into three to six themes and write the notes: each theme in one sentence of your own, then the highlights that carry it with their locations and any note the person wrote. `kit.py page --in notes.md --out notes.html` renders them.
+   - **You confirm**: Which highlights become cards?
 3. **Cards** Pick the ideas worth keeping, at most `cards_per_book` from the profile, and write each as a question on the front and a two-sentence answer in your own words on the back, ending with the location and tagged with the book. Save them as `cards.tsv` (front, back, tag), run `app.py card import cards.tsv --max-words 40`, and fix any card it lists as a repeat, missing a side or too long, and `kit.py deck --in cards.tsv --out deck` if the person wants them in Anki.
 4. **Plan** `app.py plan` returns the cards due today and the new ones that fit. Put due cards first and mix the books, so two cards from the same book do not follow each other.
 5. **Session** Ask one card at a time and wait for the answer in the person's own words. Show the back, say in one line what was missing, then `app.py grade CARD again|hard|good|easy`.
+   - **Goes back to Cards**: A card is ambiguous
 6. **Wrap** Say how many cards were reviewed, which ideas slipped and how many are due tomorrow, then `app.py log` the session. When highlights from a new book arrive, start again from intake for that book.
 
 ## What does it ask you, once?

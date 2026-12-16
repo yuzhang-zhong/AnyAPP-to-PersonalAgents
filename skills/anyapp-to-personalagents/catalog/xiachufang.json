@@ -47,6 +47,7 @@
   "stages": [
     {
       "id": "plan",
+      "gate": {"kind": "taste", "ask": {"en": "Approve the week's menu", "zh": "确认这周的菜单"}},
       "do": {
         "en": "Take the brief from `app.py plan`: number of dinners, tastes that rated well and dishes from recent weeks to avoid. Choose the dishes so that perishable ingredients are shared across the week and the quick ones fall on busy nights.",
         "zh": "读 `app.py plan` 给的任务单：排几顿、哪些口味评分高、最近几周做过哪些菜要避开。选菜时让不耐放的食材在几道菜里共用，快手菜排在忙的那几天。"
@@ -77,6 +78,7 @@
     },
     {
       "id": "check",
+      "back": {"to": "research", "when": {"en": "An allergen slipped in", "zh": "混进了过敏原"}},
       "do": {
         "en": "`kit.py shopping` with `--avoid` searches every recipe for each allergen and forbidden food, one a line in `avoid.txt`; it must report none, and `unparsed` must be empty. Then read each recipe once more for what a word search misses, such as sauces and stock made with them, and confirm each dish fits the time and equipment given.",
         "zh": "`kit.py shopping` 带上 `--avoid` 会在每道菜里搜 `avoid.txt` 里的每个过敏原和忌口食材（一行一个），结果必须一个都没有，`unparsed` 也必须是空的。然后再把每道菜读一遍，找字面搜索漏掉的，比如用这些东西做的酱料和高汤；并确认每道菜都符合给定的时间和厨具。"

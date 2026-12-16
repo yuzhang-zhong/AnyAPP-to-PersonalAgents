@@ -1,4 +1,6 @@
-# Turn Bilibili (哔哩哔哩) into a skill your personal agent runs
+<img src="../icons/bilibili.svg" alt="" width="56" height="56">
+
+# Turn Bilibili into a skill your personal agent runs
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Bilibili. It rebuilds what the app is for:** Makes explainer video lessons for you alone: it scripts each lesson, draws the cards, records the voice and cuts them into a short video, as a series that starts from what you already know.
 
@@ -18,10 +20,12 @@ Learn a subject by watching short, clear explainer videos, one after another.
 ## What are the steps?
 
 1. **Plan** Take the brief from `app.py plan`. Lessons on a topic form a series. When the brief has no `series`, or `series.finished` is true, first write an outline of four to eight lessons that starts from what the person already knows and store it: `app.py series set "TOPIC" --title "SERIES TITLE" --episode "..." --episode "..."`; `app.py plan --show` then shows the brief with its place. Teach the lesson named in `series.this`, building on `so_far`, and write its one learning goal: after watching, the person can do one specific thing.
+   - **You confirm**: Approve the lesson outline
 2. **Research** (`web`) Find two or more reliable sources for the lesson and note the facts, the standard example and the common mistake, each with its source.
    - Without `web`: Teach only settled material you are sure of or that the person supplied, and say in the lesson notes that nothing was checked online.
 3. **Script** Write the lesson as 6 to 12 cards. Each card has a title of a few words, at most three short lines on screen, and the narration spoken over it, about 20 seconds per card. Open with a question, end with a recap and one exercise.
 4. **Check** Read the cards and narration against the notes. Fix any fact without a source, any card that cannot be read in five seconds, and any step that skips something the series has not taught.
+   - **Goes back to Research**: A claim has no source
 5. **Render** (`image`, `tts`, `ffmpeg`) `kit.py cards --in cards.json --out frames` draws the cards, `kit.py tts --in narration.md --out voice.mp3` records the voice, and `kit.py video --images frames/*.png --audio voice.mp3 --out lesson.mp4` cuts the lesson.
    - Without `image`: Skip the video. Deliver the lesson as a page with `kit.py page`, one section per card, with the audio attached if a voice engine exists.
    - Without `tts`: Make a silent video with the narration written on each card as a caption line, or a page if there is no ffmpeg either.

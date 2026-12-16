@@ -935,6 +935,103 @@ class Engine(Base):
         self.assertEqual(self.app("rank", opts)["ranked"][0]["id"], "good", "after two picks the weights follow")
         self.assertIn("criteria", self.fails(APP, "rank", self.write("n.json", [{"id": "a"}]))["error"])
 
+    def gated(self):
+        stages = [dict(s) for s in FEED["stages"]]
+        stages[0]["gate"] = {"kind": "taste", "ask": {"en": "Keep these sources?", "zh": "用这些资料？"}}
+        stages[1]["back"] = {"to": "research", "when": "A claim has no source"}
+        stages[2]["gate"] = {"kind": "consent", "ask": "Publish the episode?"}
+        self.use("feed", stages=stages)
+        self.app("init")
+
+    def test_taste_gates_stop_asking_once_trusted_consent_gates_never_do(self):
+        self.gated()
+        brief = self.app("plan")
+        gates = {g["stage"]: g for g in brief["gates"]}
+        self.assertTrue(gates["research"]["ask"])
+        self.assertEqual(gates["voice"]["kind"], "consent")
+        for _ in range(3):
+            last = self.app("gate", "research", "ok")
+            self.app("gate", "voice", "ok")
+        self.assertFalse(last["ask_next_time"], "three approvals in a row earn trust")
+        gates = {g["stage"]: g for g in self.app("plan")["gates"]}
+        self.assertFalse(gates["research"]["ask"])
+        self.assertIn("why_not", gates["research"])
+        self.assertTrue(gates["voice"]["ask"], "consent is asked every time")
+        self.assertTrue(self.app("gate", "research", "edit", "--note", "fewer blogs")["ask_next_time"])
+        gates = {g["stage"]: g for g in self.app("plan")["gates"]}
+        self.assertEqual(gates["research"]["they_changed"], ["fewer blogs"])
+        self.assertIn("no gate", self.fails(APP, "gate", "script", "ok")["error"])
+
+    def test_back_edges_that_repeat_become_lessons(self):
+        self.gated()
+        first = self.app("back", "script", "research", "--reason", "no source for the 1971 date")
+        self.assertEqual(first["redo_from"], "research")
+        self.assertNotIn("lesson", first)
+        second = self.app("back", "script", "research", "--reason", "quote not traced")
+        self.assertEqual(second["lesson"]["to"], "research")
+        self.assertTrue(self.app("plan")["lessons"])
+        self.assertIn("earlier", self.fails(APP, "back", "research", "script", "--reason", "x")["error"])
+        old = self.app("plan", date="2026-05-30")
+        self.assertNotIn("lessons", old, "lessons fade after the window")
+
+    def test_graph_draws_gates_and_back_edges(self):
+        self.gated()
+        graph = self.app("graph")
+        kinds = {(e["from"], e["to"], e.get("kind")) for e in graph["edges"]}
+        self.assertIn(("stage:script", "stage:research", "back"), kinds)
+        self.assertEqual(sorted(g["stage"] for g in graph["analysis"]["gates"]), ["research", "voice"])
+        self.assertTrue(graph["analysis"]["inner_loops"])
+
+    def test_guide_drops_learned_weights_when_the_stated_ones_change(self):
+        self.use("guide")
+        self.app("init")
+        opts = {"criteria": {"price": {"weight": 0.6, "better": "lower"}, "rating": {"weight": 0.4}},
+                "options": [{"id": "cheap", "features": {"price": 100, "rating": 3.5}},
+                            {"id": "good", "features": {"price": 250, "rating": 4.9}}]}
+        self.app("rank", self.write("o.json", opts))
+        self.app("pick", "good")
+        opts["criteria"]["price"]["weight"] = 0.9
+        opts["criteria"]["rating"]["weight"] = 0.1
+        out = self.app("rank", self.write("o2.json", opts))
+        weights = {k: v["weight"] for k, v in out["criteria"].items()}
+        self.assertAlmostEqual(weights["price"], 0.9, places=3)
+
+    def test_guide_leaves_out_options_missing_a_hard_limit(self):
+        self.use("guide")
+        self.app("init")
+        out = self.app("rank", self.write("o.json", {
+            "criteria": {"price": {"weight": 1, "better": "lower", "max": 300}},
+            "options": [{"id": "a", "features": {"price": 100}}, {"id": "b", "features": {}}]}))
+        self.assertEqual([x["id"] for x in out["ranked"]], ["a"])
+        self.assertIn("unknown", out["left_out"][0]["why"] if "why" in out["left_out"][0] else json.dumps(out["left_out"][0]))
+
+    def test_coach_ranks_only_due_cards(self):
+        self.use("coach")
+        self.app("init")
+        for i in range(2):
+            self.app("card", "add", "--front", f"w{i}", "--back", f"b{i}")
+        ids = [c["id"] for c in json.loads((self.state / "cards.json").read_text())["cards"]]
+        self.app("grade", ids[0], "easy", date="2026-03-01")
+        out = self.app("rank", date="2026-03-02")
+        self.assertNotIn(ids[0], [r["id"] for r in out["ranked"]])
+        self.assertEqual(out["not_due"], 1)
+
+    def test_ledger_keeps_units_apart(self):
+        self.use("ledger")
+        self.app("init")
+        for month in ("2025-11", "2025-12", "2026-01", "2026-02"):
+            self.app("add", "--kind", "bills", "--value", "15.99", "--unit", "USD", "--note", "Netflix", "--at", month + "-03")
+        self.app("add", "--kind", "bills", "--value", "98", "--unit", "CNY", "--note", "Netflix", "--at", "2026-03-01")
+        self.assertNotIn("Netflix", {a["note"] for a in self.app("rank")["alerts"]})
+
+    def test_export_carries_the_engine_and_the_gates(self):
+        self.gated()
+        self.app("gate", "research", "ok")
+        self.app("back", "script", "research", "--reason", "x")
+        out = self.app("export")
+        for key in ("engine", "gates", "backs"):
+            self.assertIn(key, out)
+
     def test_studio_recommends_the_styles_that_earned_stars(self):
         self.use("studio", state={"arms": ["pace"]})
         self.app("init")
@@ -960,7 +1057,7 @@ class Engine(Base):
         self.assertEqual(graph["analysis"]["stages_by_capability"]["web"], ["research"])
         mermaid = self.raw(APP, "graph", "--format", "mermaid").stdout
         self.assertTrue(mermaid.startswith("flowchart LR"))
-        self.assertIn("memory -.->|steers| engine", mermaid)
+        self.assertIn('memory -.->|"steers"| engine', mermaid)
         dot = self.raw(APP, "graph", "--format", "dot").stdout
         self.assertIn("digraph", dot)
 

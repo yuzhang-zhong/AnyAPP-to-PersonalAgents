@@ -6,7 +6,7 @@
 Name an app, and your agent rebuilds what it is for, for you alone: it researches, writes, voices, remembers and delivers on a rhythm. 30 worked examples from China and the United States, from Ximalaya to Duolingo.
 
 [![Agent Skill](https://img.shields.io/badge/Agent_Skill-SKILL.md-1c1917?style=flat-square)](skills/anyapp-to-personalagents/SKILL.md)
-[![Version 2.22.0](https://img.shields.io/badge/version-2.22.0-3451b2?style=flat-square)](CHANGELOG.md)
+[![Version 2.23.0](https://img.shields.io/badge/version-2.23.0-3451b2?style=flat-square)](CHANGELOG.md)
 [![Tests](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/actions/workflows/test.yml/badge.svg)](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/actions/workflows/test.yml)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B,_no_dependencies-2f6f4f?style=flat-square)](#use-it-without-an-agent)
 [![MIT license](https://img.shields.io/badge/License-MIT-78716c?style=flat-square)](LICENSE)
@@ -17,7 +17,7 @@ Name an app, and your agent rebuilds what it is for, for you alone: it researche
 
 </div>
 
-<p align="center"><img src="docs/overview.svg" width="100%" alt="AnyApp to Personal Agents: name an app, pass the fit gate, get a blueprint, your own skill and a first unit in the same turn. All 30 apps grouped into five loops: feed, coach, studio, ledger and guide."></p>
+<p align="center"><img src="docs/overview.svg" width="100%" alt="AnyApp to Personal Agents: name an app, get a blueprint and your own skill; you confirm where your taste matters, and every redo becomes a lesson. All 30 apps grouped into five loops: feed, coach, studio, ledger and guide."></p>
 
 **Core goal:** any personal agent that installs this one skill can take an app a person names and deliver what that app is for, rebuilt for that person, in the same turn, without signing in to, scraping or automating the app.
 
@@ -30,7 +30,7 @@ Your agent finds the Ximalaya blueprint, asks four questions once (subjects, whe
 ## 30 apps, 30 workflows
 
 <!-- flows:start -->
-Each card is one app turned into a workflow; the numbers are the steps your agent runs. Click a card for the full picture: what you say, what you get and what it learns from.
+Each card is one app as an agent workflow. A ring marks where you confirm; a dashed arc marks where the agent goes back and redoes. Click a card for the full graph.
 
 **Feed loop** · something new, made for you, on a rhythm · 11 apps
 
@@ -119,7 +119,8 @@ Then ask: *"Turn Duolingo into a course for my Osaka trip"*, or *"把喜马拉�
    | Ledger | Robust z-scores per merchant, price-change and trend alerts | Bank and budgeting apps |
    | Guide | Weighted criteria with hard limits; weights learned from what you pick | Airbnb and Booking search |
 
-5. **Your own skill.** `anyapp.py scaffold` writes a standalone skill with two scripts. `app.py` is the memory and the engine: your profile, series outlines, spaced review, period reviews, and `rank`, `pick`, `engine` and `graph`. `kit.py` is the workshop: speech, pages, cards, video, Anki decks, calendars, feeds and PDFs, plus checks that run before anything is delivered (facts against sources, numbers that must add up, your own files in order).
+5. **You stay in the loop.** Each workflow has a ring where you confirm before the agent goes on, such as the series outline or which roles to apply for. A taste check stops asking after three approvals in a row and asks again after your next edit; a consent check (sending, sharing, cancelling) asks every time. Each workflow also has a dashed arc where a later step sends work back to an earlier one, like a check that finds a claim with no source sending the episode back to research. `app.py back` records it, and a send-back that happens twice in a month becomes a lesson in the next brief, so the earlier step gets it right first time.
+6. **Your own skill.** `anyapp.py scaffold` writes a standalone skill with two scripts. `app.py` is the memory and the engine: your profile, series outlines, spaced review, period reviews, and `rank`, `pick`, `engine`, `gate`, `back` and `graph`. `kit.py` is the workshop: speech, pages, cards, video, Anki decks, calendars, feeds and PDFs, plus checks that run before anything is delivered (facts against sources, numbers that must add up, your own files in order).
 
 State lives in `~/.anyapp/<id>/` on your machine. `app.py export` shows all of it and `app.py reset --yes` deletes it.
 
@@ -199,6 +200,6 @@ tools/build_site.py                draws the diagrams and pages from the catalog
 
 ## Cite and license
 
-Cite with [`CITATION.cff`](CITATION.cff), or: Zhong, Y. (2026). *AnyApp to Personal Agents* (version 2.22.0). https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
+Cite with [`CITATION.cff`](CITATION.cff), or: Zhong, Y. (2026). *AnyApp to Personal Agents* (version 2.23.0). https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
 
-MIT. App names are trademarks of their owners and are used only to say which job each blueprint rebuilds. This project is not affiliated with any of them.
+MIT. App names and icons are trademarks of their owners and are used only to say which job each blueprint rebuilds. This project is not affiliated with any of them. Icons come from [Simple Icons](https://simpleicons.org/) (CC0); apps it does not cover get a lettered tile.

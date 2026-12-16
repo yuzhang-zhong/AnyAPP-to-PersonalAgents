@@ -90,6 +90,7 @@
     },
     {
       "id": "plan",
+      "gate": {"kind": "taste", "ask": {"en": "Tonight's theme and length", "zh": "今晚的主题和时长"}},
       "do": {
         "en": "Take the brief from `app.py plan`; a queued request for tonight comes first. Choose story or breathing, the setting, and one slow line of movement through it, such as a train crossing a valley as the lights go out.",
         "zh": "读 `app.py plan` 给的任务单；队列里有对今晚的要求就先照办。定下今晚是故事还是呼吸、用哪个场景，再想好一条缓慢往前走的线，比如一列火车穿过山谷，车厢里的灯一盏一盏暗下去。"
@@ -106,6 +107,7 @@
     },
     {
       "id": "check",
+      "back": {"to": "write", "when": {"en": "Too stimulating for bedtime", "zh": "不够助眠"}},
       "do": {
         "en": "Read the script once as a tired listener. Cut anything that wakes the mind: surprise, danger, bright light, work, phones, clocks, questions to answer. Cut any claim that the session treats insomnia, anxiety or any condition, and anything on the person's leave-out list.",
         "zh": "把自己当成一个很困的听众，把稿子读一遍。会让人清醒的内容都删掉：意外、危险、强光、工作、手机、钟表、需要回答的问题。任何暗示能治失眠、焦虑或其他疾病的说法也删掉，用户说过不要的内容同样删掉。"

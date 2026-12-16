@@ -1,3 +1,5 @@
+<img src="../icons/rocket-money.svg" alt="" width="56" height="56">
+
 # Turn Rocket Money into a skill your personal agent runs
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Rocket Money. It rebuilds what the app is for:** Reads the bank or card CSV you export, finds every recurring charge, lists your subscriptions with the next charge date and the yearly cost, and writes a monthly review of spending against your goals.
@@ -20,9 +22,11 @@ Know where the money goes each month and stop paying for things you forgot about
 1. **Capture** (`files`) Read the CSV's header and first rows, then `app.py import FILE.csv --unit USD --skip "TRANSFER_WORDS" --dry-run` (name a column with `--at-column`, `--value-column`, `--kind-column` or `--note-column` when the header is not recognised, and add `--negate` if spending is written as negative). Check the `skipped` rows are transfers between the person's own accounts, then run it again without `--dry-run`. Rows already in the ledger are left out by themselves, and every row it could not read is listed under `unreadable`.
 2. **Recurring** `app.py recurring --out subscriptions.csv` finds charges from the same merchant at a steady interval and a similar amount, with the amount, the interval, the next expected date, the cost per year, any price change and whether a charge is overdue. Open the entries behind each row before you trust it, and look through the entries for a new or yearly subscription charged fewer than three times, which it cannot see; add those to the file by hand and say which they are.
 3. **Review** When `app.py plan` says a review is due, `app.py review --period month` returns totals by category, the change from last month and progress against goals.
+   - **Goes back to Recurring**: A merchant has no label
 4. **Write** Write the review from those numbers only: three things that changed, the subscriptions table sorted by yearly cost, and one thing worth doing. `kit.py page` renders it and `kit.py ics` adds the next charge dates as calendar events.
 5. **Cancel notes** (`web`) For each subscription the person wants gone, look up how that merchant takes cancellations and draft the note or list the steps. Do not send anything.
    - Without `web`: Draft a plain cancellation note with the charge date and amount, and say that the merchant's own cancellation steps could not be checked.
+   - **Asks you first, every time**: You cancel; I only draft the steps
 6. **Deliver** Send the review and the drafts, say which rows could not be categorised, then `app.py log` and ask for a 1-5 rating.
 
 ## What does it ask you, once?

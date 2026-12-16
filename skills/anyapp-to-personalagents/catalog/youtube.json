@@ -68,6 +68,7 @@
     },
     {
       "id": "map",
+      "gate": {"kind": "taste", "ask": {"en": "Which parts are worth watching", "zh": "哪些部分值得看"}},
       "do": {
         "en": "Split the transcript into segments where the subject changes, each with a start time, an end time and one line on what is said. Mark each segment as core, supporting or skippable for what the person wants from the video.",
         "zh": "在话题转换的地方把字幕切成若干段，每段记下开始时间、结束时间和一句话的内容概括。再按用户想从视频里得到的东西，把每段标成核心、辅助或可跳过。"
@@ -84,6 +85,7 @@
     },
     {
       "id": "notes",
+      "back": {"to": "cut", "when": {"en": "A timestamp misses the transcript", "zh": "时间点和字幕对不上"}},
       "do": {
         "en": "Write six to ten notes in your own words, each with the timestamp where it is said and at most one short quoted sentence. Then write five quiz questions that can be answered from the chosen cuts alone, each with its answer and timestamp.",
         "zh": "用自己的话写六到十条笔记，每条标出对应的时间戳，原话最多引一个短句。再出五道只看选中片段就能答的小测题，每题附答案和时间戳。"

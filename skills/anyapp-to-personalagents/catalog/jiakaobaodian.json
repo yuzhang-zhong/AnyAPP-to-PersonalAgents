@@ -61,6 +61,7 @@
     },
     {
       "id": "syllabus",
+      "gate": {"kind": "taste", "ask": {"en": "Right licence type and region?", "zh": "驾照类型和地区对吗？"}},
       "do": {
         "en": "Find the current official syllabus and the rule text behind it. Outline the sections with the share of the exam each carries, and note the article or section number of every rule you will cite.",
         "zh": "找到现行的官方大纲和对应的法规原文。列出各部分以及它们在考试里各占多少，后面要引用的每条规则都记下是第几条、哪一节。"
@@ -83,6 +84,7 @@
     },
     {
       "id": "mock",
+      "back": {"to": "plan", "when": {"en": "Weak topics show up", "zh": "暴露出薄弱题型"}},
       "do": {
         "en": "Ask one question at a time with its options and wait for the answer, with no hints. Say right or wrong and give the rule in one line with its source. For a card, record the result with `app.py grade CARD_ID again|hard|good|easy`.",
         "zh": "一次只出一道题，列出选项，等用户作答，不给提示。答完后说对错，用一句话讲出规则并注明出处。如果这道题是卡片，用 `app.py grade 卡片号 again|hard|good|easy` 记录结果。"

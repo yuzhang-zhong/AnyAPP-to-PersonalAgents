@@ -117,6 +117,7 @@
     },
     {
       "id": "write",
+      "back": {"to": "review", "when": {"en": "A number does not match the log", "zh": "数字和记录对不上"}},
       "do": {
         "en": "Write the review from those numbers only: books and pages, each book rated 4 or 5 with the person's own reason, and what the high ratings have in common. For a year in books, total the year's entries from `app.py export` and add the longest book, the five highest rated and the month with the most pages.",
         "zh": "只根据这些数字写回顾：读了几本、多少页，每本 4 星和 5 星的书配上用户自己说的理由，再写这些高分书有什么共同点。做「年度阅读」时，从 `app.py export` 里把全年的记录加总，再列出最厚的一本、评分最高的五本和读得最多的那个月。"
@@ -125,6 +126,7 @@
     },
     {
       "id": "next",
+      "gate": {"kind": "taste", "ask": {"en": "Pick from the next-book shortlist", "zh": "从下一本书的候选里挑"}},
       "do": {
         "en": "Choose the next three books, from the to-read shelf first, and give each one reason tied to a book the person rated high. Confirm each title, author and page count, and that it is not already in the log.",
         "zh": "挑出接下来的三本书，优先从「想读」书架里选，每本给一个理由，并且要和用户打过高分的某本书挂上钩。核对每本的书名、作者和页数，确认它不在已读记录里。"

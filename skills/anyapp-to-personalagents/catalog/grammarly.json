@@ -90,6 +90,7 @@
     },
     {
       "id": "edit",
+      "gate": {"kind": "taste", "ask": {"en": "Accept or reject each change", "zh": "逐条接受或拒绝修改"}},
       "do": {
         "en": "Read `style.md` in the state folder, then edit at the agreed weight: fix errors, cut filler, untangle long sentences, and keep the person's own words wherever they work.",
         "zh": "先读状态文件夹里的 `style.md`，再按约定的力度改：改错、删废话、拆开绕的长句；用户自己的说法只要通顺就保留。"
@@ -114,6 +115,7 @@
     },
     {
       "id": "check",
+      "back": {"to": "edit", "when": {"en": "The meaning changed", "zh": "意思被改了"}},
       "do": {
         "en": "Run `kit.py compare --source draft.md --result edited.md --no-longer`, and add `--avoid` with `avoid.txt` from the state folder once that file exists (leave `--no-longer` out when the person asked for more). A number it lists as missing or added, or a word to avoid that it finds, is put right or becomes a flag. Then compare the edit with the original sentence by sentence: where an edit would change the meaning, a name or a commitment, restore the original and flag it instead.",
         "zh": "运行 `kit.py compare --source draft.md --result edited.md --no-longer`；状态文件夹里有了 `avoid.txt` 之后再加上 `--avoid`（用户要求扩写时去掉 `--no-longer`）。它列出的少了或多了的数字、查到的禁用词，要么改回来，要么写进提醒。再把改稿和原稿逐句对一遍：凡是会改变意思、人名或承诺的修改，都恢复原文，改成提醒。"

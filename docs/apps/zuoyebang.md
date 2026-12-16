@@ -1,4 +1,6 @@
-# Turn Zuoyebang (作业帮) into a skill your personal agent runs
+<img src="../icons/zuoyebang.svg" alt="" width="56" height="56">
+
+# Turn Zuoyebang into a skill your personal agent runs
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Zuoyebang. It rebuilds what the app is for:** Tutors without giving the answer first: for each problem it offers three hints, one step at a time, then the full solution, and files every mistake in a wrong-answer book that returns it later as a fresh variant.
 
@@ -21,7 +23,9 @@ Get unstuck on a homework problem and understand how it is solved.
    - Without `vision`: Ask the student to type the problem, and to describe any figure in words.
 2. **Solve** Solve the problem yourself first, without showing it, using only methods from this grade. Check the result a second way: substitute back, estimate, or use another method.
 3. **Hints** Ask what the student has tried. Then give hint 1 (what the problem is really asking), wait; hint 2 (which idea or formula applies), wait; hint 3 (the first step, worked). Stop as soon as they can continue on their own.
+   - **You confirm**: Try with a hint before the full answer
 4. **Explain** After the student answers or asks for it, show the full solution in numbered steps with the reason for each, and name the exact step where their attempt went wrong.
+   - **Goes back to Hints**: Still stuck after the explanation
 5. **File** For a mistake, `app.py card add --front "variant problem" --back "solution and the trap" --tag SUBJECT --source "original problem"`: the front is a new problem that tests the same idea with different numbers.
 6. **Review** `app.py plan` returns the variants due today. The student works each one, then `app.py grade CARD_ID again|hard|good|easy`. Close with `app.py log` and say which idea still needs work.
 

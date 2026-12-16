@@ -69,6 +69,19 @@ Each stage is an object:
 
 A fallback says what to do without the tool and what to tell the person. It must still produce a unit.
 
+Every blueprint has at least one gate and at least one back edge:
+
+- `gate`: where the person confirms before the work goes on. `{"kind": "taste" | "consent", "ask": text}`.
+  A `taste` gate is for a matter of judgement (the series outline, which photos to keep, which roles to apply
+  for). It stops asking after 3 approvals in a row and asks again after the next `edit` or `no`. A `consent`
+  gate is for anything that reaches other people or cannot be undone (sending, sharing, cancelling) and asks
+  every time. The agent records the answer with `app.py gate STAGE ok|edit|no --note TEXT`; `plan` puts each
+  gate in the brief with `ask: true|false`, the reason it is skipped, and the person's recent edits.
+- `back`: where a later stage sends work back to an earlier one. `{"to": EARLIER_STAGE_ID, "when": text}`.
+  `to` must name a stage that comes before this one. The agent records a send-back with
+  `app.py back FROM TO --reason TEXT`. When the same send-back happens twice within 30 days, `plan` returns it
+  under `lessons`, so the earlier stage can avoid it on the first pass.
+
 ## The five loops
 
 Every loop has `init`, `profile`, `interest`, `queue`, `plan`, `log`, `rate`, `stats`, `today`,

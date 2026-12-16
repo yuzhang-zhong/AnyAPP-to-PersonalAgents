@@ -14,7 +14,7 @@
 <meta property="og:url" content="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/grammarly.html">
 <meta name="twitter:card" content="summary">
 <style>
-:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#77736a;--faint:#a29d92;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
+:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#625e56;--faint:#6b675f;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;font-size:16px;-webkit-font-smoothing:antialiased}
 a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px}a:hover{text-decoration-color:var(--ink)}
@@ -33,6 +33,7 @@ h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{fon
 .section-note{color:var(--mute);max-width:720px}
 .controls{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 8px;align-items:center}
 .controls input{flex:1 1 100%;padding:12px 2px;border:0;border-bottom:1px solid var(--ink);font-size:1.05rem;background:transparent;margin-bottom:10px;outline:none;font-family:inherit}
+.controls input:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
 .chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 13px;cursor:pointer;font-size:.84rem;color:var(--ink2);font-family:inherit}
 .chip:hover{border-color:var(--ink)}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .count{font-size:.84rem;color:var(--mute);margin:6px 0 0}
@@ -40,6 +41,8 @@ h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{fon
 .card a{text-decoration:none}.card img{width:100%;height:auto;display:block;border-radius:16px;transition:transform .2s ease,box-shadow .2s ease}
 .card a:hover img{transform:translateY(-3px);box-shadow:0 10px 30px -18px rgba(27,26,23,.45)}.card p{margin:12px 4px 0;color:var(--mute);font-size:.9rem;line-height:1.55}
 .flow{width:100%;height:auto;display:block;border-radius:16px;margin:26px 0}
+.app-icon{display:block;border-radius:13px;margin:8px 0 18px}
+.steps small.mark{color:var(--ink2)}
 .tag{display:inline-block;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-right:16px;font-weight:600}
 ol.steps li{margin:.55em 0}code{background:var(--paper);padding:1px 6px;border-radius:5px;font-size:.88em}
 pre{background:var(--ink);color:#f4f1ea;padding:18px 20px;border-radius:14px;overflow:auto;font-size:.88rem;line-height:1.6}pre code{background:none;color:inherit}
@@ -57,6 +60,7 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <span class="nav"><a href="../">All 30 apps</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/grammarly.html">简体中文</a></span>
 </header>
 <main>
+<img class="app-icon" src="../icons/grammarly.svg" alt="" width="56" height="56">
 <h1>Turn Grammarly into a skill your personal agent runs</h1>
 <p class="lead"><strong>With the open-source AnyApp to Personal Agents skill, your agent does not operate Grammarly. It rebuilds what the app is for:</strong> Edits a draft in your own voice: returns a clean version and a short list of changes with reasons, and keeps a style sheet of the words you use and avoid that grows with every edit you accept or reject.</p>
 <p><span class="tag">Studio loop</span><span class="tag">United States</span><span class="tag">text</span></p>
@@ -68,9 +72,9 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <h2>What are the steps?</h2>
 <ol class="steps">
 <li><strong>Intake</strong> <small>(files)</small> Save the draft as a file and open a job with <code>app.py job new --input draft.md</code>. Note who it is for and what it must achieve.</li>
-<li><strong>Edit</strong> Read <code>style.md</code> in the state folder, then edit at the agreed weight: fix errors, cut filler, untangle long sentences, and keep the person&#x27;s own words wherever they work.</li>
+<li><strong>Edit</strong> Read <code>style.md</code> in the state folder, then edit at the agreed weight: fix errors, cut filler, untangle long sentences, and keep the person&#x27;s own words wherever they work.<br><small class="mark"><strong>You confirm</strong>: Accept or reject each change</small></li>
 <li><strong>Verify</strong> <small>(web)</small> For any usage, spelling or fact you are unsure of, look it up before changing it.<br><small>Without <code>web</code>: Leave the doubtful passage as written and list it under &quot;not checked&quot; so the person can decide.</small></li>
-<li><strong>Check</strong> Run <code>kit.py compare --source draft.md --result edited.md --no-longer</code>, and add <code>--avoid</code> with <code>avoid.txt</code> from the state folder once that file exists (leave <code>--no-longer</code> out when the person asked for more). A number it lists as missing or added, or a word to avoid that it finds, is put right or becomes a flag. Then compare the edit with the original sentence by sentence: where an edit would change the meaning, a name or a commitment, restore the original and flag it instead.</li>
+<li><strong>Check</strong> Run <code>kit.py compare --source draft.md --result edited.md --no-longer</code>, and add <code>--avoid</code> with <code>avoid.txt</code> from the state folder once that file exists (leave <code>--no-longer</code> out when the person asked for more). A number it lists as missing or added, or a word to avoid that it finds, is put right or becomes a flag. Then compare the edit with the original sentence by sentence: where an edit would change the meaning, a name or a commitment, restore the original and flag it instead.<br><small class="mark"><strong>Goes back to Edit</strong>: The meaning changed</small></li>
 <li><strong>Deliver</strong> Return the clean version first, then up to eight changes with a one-line reason each, then the flags. <code>app.py job done JOB --output edited.md</code> and <code>app.py log</code>.</li>
 <li><strong>Learn</strong> When the person accepts or rejects a change, add one line to <code>style.md</code>: a word they keep, a word they never use, or a habit to respect. A word they never use also goes on a line of its own in <code>avoid.txt</code> beside it, which <code>kit.py compare --avoid</code> reads. <code>app.py rate last STARS --note</code> records how the edit landed.</li>
 </ol>

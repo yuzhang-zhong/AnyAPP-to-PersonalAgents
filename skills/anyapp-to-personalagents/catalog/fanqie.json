@@ -47,6 +47,7 @@
   "stages": [
     {
       "id": "plan",
+      "gate": {"kind": "taste", "ask": {"en": "Approve the chapter beats", "zh": "确认这一章的情节点"}},
       "do": {
         "en": "Take the brief from `app.py plan`; a queued request is the reader's steer for tonight and comes first. Read `canon.md` and the end of the last chapter, then outline three to five beats that move one open thread forward and end on a reason to come back.",
         "zh": "读 `app.py plan` 给的任务单；队列里的要求就是读者给今晚这一章指的方向，优先照办。读一遍 `canon.md` 和上一章的结尾，列出三到五个情节点，把一条还没收的线往前推，结尾留一个明天想接着看的理由。"
@@ -63,6 +64,7 @@
     },
     {
       "id": "check",
+      "back": {"to": "write", "when": {"en": "Breaks the canon", "zh": "和设定冲突"}},
       "do": {
         "en": "Read the chapter against `canon.md`: names, ages, relationships, world rules, the timeline and who knows what. Fix every contradiction, and cut anything on the reader's never list and anything that echoes a published novel.",
         "zh": "对着 `canon.md` 把这一章读一遍：姓名、年龄、人物关系、世界规则、时间线、谁知道什么。有矛盾的地方都改掉；读者说过不要的内容，以及和已发表小说雷同的地方，一律删掉。"

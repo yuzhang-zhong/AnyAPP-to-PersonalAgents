@@ -14,7 +14,7 @@
 <meta property="og:url" content="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/toutiao.html">
 <meta name="twitter:card" content="summary">
 <style>
-:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#77736a;--faint:#a29d92;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
+:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#625e56;--faint:#6b675f;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;font-size:16px;-webkit-font-smoothing:antialiased}
 a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px}a:hover{text-decoration-color:var(--ink)}
@@ -33,6 +33,7 @@ h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{fon
 .section-note{color:var(--mute);max-width:720px}
 .controls{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 8px;align-items:center}
 .controls input{flex:1 1 100%;padding:12px 2px;border:0;border-bottom:1px solid var(--ink);font-size:1.05rem;background:transparent;margin-bottom:10px;outline:none;font-family:inherit}
+.controls input:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
 .chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 13px;cursor:pointer;font-size:.84rem;color:var(--ink2);font-family:inherit}
 .chip:hover{border-color:var(--ink)}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .count{font-size:.84rem;color:var(--mute);margin:6px 0 0}
@@ -40,6 +41,8 @@ h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{fon
 .card a{text-decoration:none}.card img{width:100%;height:auto;display:block;border-radius:16px;transition:transform .2s ease,box-shadow .2s ease}
 .card a:hover img{transform:translateY(-3px);box-shadow:0 10px 30px -18px rgba(27,26,23,.45)}.card p{margin:12px 4px 0;color:var(--mute);font-size:.9rem;line-height:1.55}
 .flow{width:100%;height:auto;display:block;border-radius:16px;margin:26px 0}
+.app-icon{display:block;border-radius:13px;margin:8px 0 18px}
+.steps small.mark{color:var(--ink2)}
 .tag{display:inline-block;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-right:16px;font-weight:600}
 ol.steps li{margin:.55em 0}code{background:var(--paper);padding:1px 6px;border-radius:5px;font-size:.88em}
 pre{background:var(--ink);color:#f4f1ea;padding:18px 20px;border-radius:14px;overflow:auto;font-size:.88rem;line-height:1.6}pre code{background:none;color:inherit}
@@ -57,6 +60,7 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <span class="nav"><a href="../../">全部 30 个 App</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/toutiao.html">English</a></span>
 </header>
 <main>
+<img class="app-icon" src="../../icons/toutiao.svg" alt="" width="56" height="56">
 <h1>把今日头条 (Toutiao)变成 personal agent 自己跑的 Skill</h1>
 <p class="lead"><strong>用开源的 AnyApp to Personal Agents，agent 不去操作今日头条，而是把它的用处重建出来：</strong> 为你一个人编一份晨报：六到八条你关注领域的新闻，每条写清发生了什么、和你有什么关系、消息从哪来，没能核实的地方直接说明。</p>
 <p><span class="tag">信息流循环</span><span class="tag">中国</span><span class="tag">page</span></p>
@@ -69,9 +73,9 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <ol class="steps">
 <li><strong>规划</strong> 读 <code>app.py plan</code> 给的任务单：今天盯哪些方向、出几条、最近几期写过的标题有哪些，别重复。</li>
 <li><strong>收集</strong> <small>(web)</small> 每个方向查过去 24 小时有什么变化。每条候选新闻都打开原始报道，记下时间、媒体，以及有没有第二个来源能印证。<br><small>没有 <code>web</code>: 直接说明没有联网就做不了当天新闻，改成就某个关注方向写一篇背景解读，并标明这不是新闻。</small></li>
-<li><strong>筛选</strong> 只留对这位读者确实有影响的。重复的、没有来源的转载、超过一天的旧闻都去掉，除非是持续事件的实质进展。</li>
+<li><strong>筛选</strong> 只留对这位读者确实有影响的。重复的、没有来源的转载、超过一天的旧闻都去掉，除非是持续事件的实质进展。<br><small class="mark"><strong>你来确认</strong>：确认今天的版面</small></li>
 <li><strong>写稿</strong> 每条写一个直接陈述事实的标题、两三句话交代发生了什么、一句话说明和这位读者的关系，并附来源和时间。全篇最后列出没能核实的内容。把每条写进 <code>stories.json</code>（<code>headline</code>、<code>what</code>、<code>why</code>、<code>sources</code> 里写 <code>outlet</code>、<code>time</code>、<code>url</code>，后续报道加 <code>update</code>，另有一份 <code>unconfirmed</code> 列表），任务单里最近几期的标题一行一个存成 <code>recent.txt</code>，然后运行 <code>kit.py paper --in stories.json --now 现在时间 --max 条数 --recent recent.txt --need-unconfirmed --out paper.md</code>。它会给单一来源的新闻标上「单一来源」、写出 <code>paper.md</code>，并把这些列为问题：没有来源或没有报道时间、报道超过 24 小时又没标后续、同一篇报道用了两次、和最近几期标题重复、条数超出。逐条改好再跑一遍。</li>
-<li><strong>核对</strong> 把每个数字、人名、日期对着来源页面再核一遍。标题说得比正文多的，改回去，先看 <code>kit.py paper</code> 在 <code>review_headlines</code> 里列出的那几条。</li>
+<li><strong>核对</strong> 把每个数字、人名、日期对着来源页面再核一遍。标题说得比正文多的，改回去，先看 <code>kit.py paper</code> 在 <code>review_headlines</code> 里列出的那几条。<br><small class="mark"><strong>退回「收集」</strong>：新闻超过一天</small></li>
 <li><strong>交付</strong> <code>kit.py page --in paper.md --out paper.html</code> 出页面，发出时用一句话点出头条；<code>app.py log</code> 记录，并用 <code>--tag beat=...</code> 标上头条所属方向。问一句哪条最有用，请用户打 1 到 5 分。</li>
 </ol>
 <h2>它只问一次的问题</h2><ul><li>晨报盯哪几个方向？说三到六个：一个行业、一家公司、一座城市、某类政策、某项运动都行。</li><li>你做什么工作？看新闻主要是为了哪些决定？这决定「和你有什么关系」那一句怎么写。</li><li>几点送到？最多几条？</li><li>有没有最信得过的媒体？有没有完全不想看到的内容？</li></ul>

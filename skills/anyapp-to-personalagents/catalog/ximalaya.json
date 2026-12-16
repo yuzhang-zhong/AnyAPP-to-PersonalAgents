@@ -80,6 +80,7 @@
   "stages": [
     {
       "id": "plan",
+      "gate": {"kind": "taste", "ask": {"en": "Approve the series outline", "zh": "确认系列提纲"}},
       "do": {
         "en": "Take the brief from `app.py plan`. Every topic runs as a series. When a brief has no `series`, or `series.finished` is true, first write an outline of four to eight episodes that build on each other (episode 1 lays the map, each later one goes a layer deeper) and store it: `app.py series set \"TOPIC\" --title \"SERIES TITLE\" --episode \"...\" --episode \"...\"`; `app.py plan --show` then shows the brief with its place. Make the episode named in `series.this`; `so_far` lists what earlier episodes covered and `series.next` what to leave for the next one. Write a one-line promise for the episode.",
         "zh": "读 `app.py plan` 给的任务单。每个主题都按系列来讲。任务单里没有 `series`，或者 `series.finished` 为 true 时，先写一份四到八集的提纲，一集接一集往下讲（第 1 集画全景，后面每集往下挖一层），存起来：`app.py series set \"主题\" --title \"系列名\" --episode \"...\" --episode \"...\"`；再运行 `app.py plan --show`，任务单里就有这一集在系列里的位置。做 `series.this` 写的那一集；`so_far` 是前几集讲过的内容，`series.next` 是要留给下一集的。给这一集写一句话的承诺。"
@@ -112,6 +113,7 @@
     },
     {
       "id": "check",
+      "back": {"to": "research", "when": {"en": "A claim has no source", "zh": "有说法没有出处"}},
       "do": {
         "en": "Read the script against the notes. Cut any claim without a source, any sentence that needs a screen to follow, and anything already said in an earlier episode.",
         "zh": "对着资料笔记读一遍稿子。没有出处的说法、离了屏幕就听不懂的句子、前几集已经讲过的内容，都删掉。"

@@ -14,7 +14,7 @@
 <meta property="og:url" content="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/zuoyebang.html">
 <meta name="twitter:card" content="summary">
 <style>
-:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#77736a;--faint:#a29d92;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
+:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#625e56;--faint:#6b675f;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;font-size:16px;-webkit-font-smoothing:antialiased}
 a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px}a:hover{text-decoration-color:var(--ink)}
@@ -33,6 +33,7 @@ h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{fon
 .section-note{color:var(--mute);max-width:720px}
 .controls{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 8px;align-items:center}
 .controls input{flex:1 1 100%;padding:12px 2px;border:0;border-bottom:1px solid var(--ink);font-size:1.05rem;background:transparent;margin-bottom:10px;outline:none;font-family:inherit}
+.controls input:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
 .chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 13px;cursor:pointer;font-size:.84rem;color:var(--ink2);font-family:inherit}
 .chip:hover{border-color:var(--ink)}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .count{font-size:.84rem;color:var(--mute);margin:6px 0 0}
@@ -40,6 +41,8 @@ h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{fon
 .card a{text-decoration:none}.card img{width:100%;height:auto;display:block;border-radius:16px;transition:transform .2s ease,box-shadow .2s ease}
 .card a:hover img{transform:translateY(-3px);box-shadow:0 10px 30px -18px rgba(27,26,23,.45)}.card p{margin:12px 4px 0;color:var(--mute);font-size:.9rem;line-height:1.55}
 .flow{width:100%;height:auto;display:block;border-radius:16px;margin:26px 0}
+.app-icon{display:block;border-radius:13px;margin:8px 0 18px}
+.steps small.mark{color:var(--ink2)}
 .tag{display:inline-block;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-right:16px;font-weight:600}
 ol.steps li{margin:.55em 0}code{background:var(--paper);padding:1px 6px;border-radius:5px;font-size:.88em}
 pre{background:var(--ink);color:#f4f1ea;padding:18px 20px;border-radius:14px;overflow:auto;font-size:.88rem;line-height:1.6}pre code{background:none;color:inherit}
@@ -57,6 +60,7 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <span class="nav"><a href="../../">全部 30 个 App</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/zuoyebang.html">English</a></span>
 </header>
 <main>
+<img class="app-icon" src="../../icons/zuoyebang.svg" alt="" width="56" height="56">
 <h1>把作业帮 (Zuoyebang)变成 personal agent 自己跑的 Skill</h1>
 <p class="lead"><strong>用开源的 AnyApp to Personal Agents，agent 不去操作作业帮，而是把它的用处重建出来：</strong> 不先给答案的辅导：每道题分三步给提示，一次只推一步，最后才讲完整解法；做错的题收进错题本，过几天换个数字再考一遍。</p>
 <p><span class="tag">教练循环</span><span class="tag">中国</span><span class="tag">text</span></p>
@@ -69,8 +73,8 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <ol class="steps">
 <li><strong>读原文</strong> <small>(vision)</small> 从照片里读出题目，用文字复述一遍让学生确认，数字、单位和图上的标注一个都不能漏。<br><small>没有 <code>vision</code>: 请学生把题目打出来，有图的话用文字描述一下。</small></li>
 <li><strong>解题</strong> 自己先把题做一遍，先不给学生看，只用这个年级学过的方法。再换一种方式验算：代回去、估算，或者换个方法做。</li>
-<li><strong>给提示</strong> 先问学生试过什么。然后给提示一（这道题到底在问什么），等回应；提示二（该用哪个知识点或公式），等回应；提示三（把第一步做出来）。学生能自己往下做就停。</li>
-<li><strong>讲解</strong> 学生给出答案或者主动要看时，再分步写出完整解法，每步说明理由，并指出是在哪一步出的错。</li>
+<li><strong>给提示</strong> 先问学生试过什么。然后给提示一（这道题到底在问什么），等回应；提示二（该用哪个知识点或公式），等回应；提示三（把第一步做出来）。学生能自己往下做就停。<br><small class="mark"><strong>你来确认</strong>：先看提示自己试，再看完整解答</small></li>
+<li><strong>讲解</strong> 学生给出答案或者主动要看时，再分步写出完整解法，每步说明理由，并指出是在哪一步出的错。<br><small class="mark"><strong>退回「给提示」</strong>：讲完还是不会</small></li>
 <li><strong>归档</strong> 做错的题用 <code>app.py card add --front &quot;变式题&quot; --back &quot;解法和易错点&quot; --tag 科目 --source &quot;原题&quot;</code> 收进错题本：正面是考同一个知识点、换了数字的新题。</li>
 <li><strong>回顾</strong> <code>app.py plan</code> 给出今天到期的变式题。学生逐题做完后用 <code>app.py grade 卡片号 again|hard|good|easy</code> 记录。最后 <code>app.py log</code> 收尾，并说明哪个知识点还要再练。</li>
 </ol>

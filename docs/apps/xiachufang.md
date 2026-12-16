@@ -1,4 +1,6 @@
-# Turn Xiachufang (下厨房) into a skill your personal agent runs
+<img src="../icons/xiachufang.svg" alt="" width="56" height="56">
+
+# Turn Xiachufang into a skill your personal agent runs
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Xiachufang. It rebuilds what the app is for:** Plans the week's dinners for your household: a menu from what you like and what is in season, one shopping list merged and sorted by aisle, and a step-by-step cook page for each dish with the timings written in.
 
@@ -18,10 +20,12 @@ Decide what to cook, buy the right things once, and get dinner on the table with
 ## What are the steps?
 
 1. **Plan** Take the brief from `app.py plan`: number of dinners, tastes that rated well and dishes from recent weeks to avoid. Choose the dishes so that perishable ingredients are shared across the week and the quick ones fall on busy nights.
+   - **You confirm**: Approve the week's menu
 2. **Research** (`web`) For each dish, compare two or more established recipes and settle quantities for this household, cooking times and safe internal temperatures for meat, poultry and fish.
    - Without `web`: Use only dishes you know well, keep to standard home methods, and say the quantities and timings were not checked against a published recipe.
 3. **Write** Write a cook page per dish, `DISH.md`, with an `## Ingredients` list (one ingredient a line, with its amount) and numbered steps, each with its time and what to do while waiting. Then `kit.py shopping --recipes DISH.md ... --home pantry.txt --avoid avoid.txt --out list.md` merges the ingredients into one list with the amounts added up; round each to what a shop sells and group the list by aisle. Write the menu by day.
 4. **Check** `kit.py shopping` with `--avoid` searches every recipe for each allergen and forbidden food, one a line in `avoid.txt`; it must report none, and `unparsed` must be empty. Then read each recipe once more for what a word search misses, such as sauces and stock made with them, and confirm each dish fits the time and equipment given.
+   - **Goes back to Research**: An allergen slipped in
 5. **Render** `kit.py page --in menu.md --out menu.html` for the menu and shopping list as a checklist, and one `kit.py page` per dish for the cook pages.
 6. **Deliver** Send the menu and the list on shopping day with the estimated number of items. `app.py log` the week with `--tag cuisine=...`, and after each dinner ask for a 1-5 rating: `app.py rate last 4 --note "..."`.
 

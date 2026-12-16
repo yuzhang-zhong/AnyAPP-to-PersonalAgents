@@ -1,4 +1,6 @@
-# Turn Google Translate (谷歌翻译) into a skill your personal agent runs
+<img src="../icons/google-translate.svg" alt="" width="56" height="56">
+
+# Turn Google Translate into a skill your personal agent runs
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Google Translate. It rebuilds what the app is for:** Translates a document the way you write: it keeps a personal glossary of your job titles, product names and preferred terms, works through the file section by section, and returns the translation, a list of the choices it made and anything it is unsure about. It is not a sworn or legal translation, and it says so.
 
@@ -19,10 +21,12 @@ Get a document into another language so that its reader can act on it.
 
 1. **Intake** (`files`) `app.py job new --input FILE --preset zh-en` opens the job with the language pair as its preset. Note who will read the translation and why; if it is for a court, a visa, a notary or any other use that requires a sworn or certified translation, say at once that this cannot serve as one and that an accredited translator is needed.
 2. **Terms** Read `glossary.md`, then scan the document for names, titles, product names and terms that recur. Use the glossary wherever it applies, propose a rendering for each new term, and ask the person about no more than five that matter most. Each settled term is one line in `glossary.md`, written `source = target`.
+   - **You confirm**: Approve the glossary
 3. **Translate** Translate one section at a time into the job's work folder, keeping headings, lists, tables, numbers and formatting marks in place. Write the way the person writes, and note each real choice as you make it: a term, a tone, a sentence split or merged, a phrase left in the original.
 4. **Verify** (`web`) Look up the established translation of every official name in the document: organisations, laws, standards, published works and places.
    - Without `web`: Keep the original name in brackets after your rendering and put it on the unsure list, marked as not looked up.
 5. **Check** Run `kit.py compare --source SOURCE --result TRANSLATION --terms GLOSSARY --structure` on the two as text files, with `glossary.md` from the state folder as GLOSSARY. It lists each number that is in one text and not in the other, each glossary term whose agreed rendering appears less often than the term, and a difference in the number of headings or paragraphs. Settle every item: correct it, or explain it in `choices.md`. Then compare source and translation section by section for what counting cannot see: nothing dropped, nothing added, every name and unit identical. Last, read the translation on its own and rewrite any sentence that still follows the word order of the source.
+   - **Goes back to Translate**: A number or term drifted
 6. **Deliver** Return three files: the translation, `choices.md` with a one-line reason for each choice, and `unsure.md` with the source sentence and the alternatives for each doubt. `app.py job done JOB --output ...` and `app.py log`; when the person corrects a term, add it to `glossary.md` as a line `source = target` and record `app.py rate last STARS --note "..."`.
 
 ## What does it ask you, once?

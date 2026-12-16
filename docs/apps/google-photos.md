@@ -1,4 +1,6 @@
-# Turn Google Photos (谷歌相册) into a skill your personal agent runs
+<img src="../icons/google-photos.svg" alt="" width="56" height="56">
+
+# Turn Google Photos into a skill your personal agent runs
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Google Photos. It rebuilds what the app is for:** Takes a folder of trip photos and returns a chosen album: the best 30 with captions, a day-by-day page and a short recap video, with the originals left untouched.
 
@@ -20,11 +22,14 @@ Turn a camera roll nobody looks at into something worth showing people.
 1. **Intake** (`files`) `app.py job new --input PHOTOS...` opens the job and records a checksum of every photo. `kit.py photos --images PHOTOS... --out photos.json` puts them in the order they were taken, groups them by day, and marks each photo that is far less sharp than the rest (`soft`) or looks nearly the same as an earlier one (`like`).
 2. **Choose** (`vision`) Look at every photo, with the marks in `photos.json` as hints and never as the decision. Drop blurred shots, closed eyes and near-duplicates, then keep the best ones for each day up to the size in the profile, making sure the must-have people and moments are in.
    - Without `vision`: Pick by time alone: one photo from each burst and an even spread across each day. Show the list by file name and ask the person to swap in their favourites before going on.
+   - **You confirm**: Keep these picks?
 3. **Caption** Write one short caption per chosen photo: where, who, and the one detail worth remembering. Use only what the photo shows or the person told you.
 4. **Page** Copy the chosen photos into the album folder and write `album.md` there: a `## ` heading for each day, then one line `![caption](photo.jpg)` per photo, in order. `kit.py page --in album.md --out album.html` builds the page, and its result must show an empty `missing_images`. Add `--embed-images` when the person wants one file to send.
+   - **Goes back to Choose**: A wanted photo was dropped
 5. **Video** (`ffmpeg`) `kit.py video --images CHOSEN... --out recap.mp4 --seconds 2.5` makes the recap from the chosen photos in order.
    - Without `ffmpeg`: Skip the video, say that ffmpeg is not installed on this machine, and deliver the page alone.
 6. **Deliver** Say how many photos were chosen out of how many and which days are thin. `app.py job done JOB --output ...`, then `app.py log` and ask for a 1-5 rating.
+   - **Asks you first, every time**: Share only when you say so
 
 ## What does it ask you, once?
 

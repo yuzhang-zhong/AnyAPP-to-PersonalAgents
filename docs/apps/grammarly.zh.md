@@ -1,3 +1,5 @@
+<img src="../icons/grammarly.svg" alt="" width="56" height="56">
+
 # 把Grammarly变成 personal agent 自己跑的 Skill
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作Grammarly，而是把它的用处重建出来：** 按你自己的口吻改稿：给回一份干净的版本和一张简短的修改清单，每条都说明理由；同时维护一份文风表，记下你爱用和不用的词，每次你接受或退回修改，它都会更新。
@@ -19,9 +21,11 @@
 
 1. **收材料** (`files`) 把稿子存成文件，用 `app.py job new --input draft.md` 开一单。记下这篇写给谁、要达到什么目的。
 2. **修改** 先读状态文件夹里的 `style.md`，再按约定的力度改：改错、删废话、拆开绕的长句；用户自己的说法只要通顺就保留。
+   - **你来确认**：逐条接受或拒绝修改
 3. **查证** (`web`) 用法、拼写或事实拿不准的地方，先查清楚再改。
    - 没有 `web`： 拿不准的地方保持原样，列到「未核实」里，让用户自己决定。
 4. **核对** 运行 `kit.py compare --source draft.md --result edited.md --no-longer`；状态文件夹里有了 `avoid.txt` 之后再加上 `--avoid`（用户要求扩写时去掉 `--no-longer`）。它列出的少了或多了的数字、查到的禁用词，要么改回来，要么写进提醒。再把改稿和原稿逐句对一遍：凡是会改变意思、人名或承诺的修改，都恢复原文，改成提醒。
+   - **退回「修改」**：意思被改了
 5. **交付** 先给干净的版本，再列最多八条修改、每条一句理由，最后是提醒事项。`app.py job done 单号 --output edited.md`，再 `app.py log`。
 6. **学习** 用户接受或退回某条修改时，在 `style.md` 里加一行：用户保留的词、用户不用的词，或要尊重的写作习惯。不用的词同时在旁边的 `avoid.txt` 里单独写一行，`kit.py compare --avoid` 读的就是这个文件。用 `app.py rate last 分数 --note` 记下这次改得怎么样。
 

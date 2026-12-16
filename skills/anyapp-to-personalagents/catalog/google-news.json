@@ -47,6 +47,7 @@
   "stages": [
     {
       "id": "plan",
+      "gate": {"kind": "taste", "ask": {"en": "Which stories to follow", "zh": "跟哪几条新闻"}},
       "do": {
         "en": "Each tracked story is an interest, added with `app.py interest \"NAME\" 1`. Run `app.py plan --n N`, with N the number of tracked stories, to get the unit ids, then open every story's file under `dossiers/` in the state folder and note its last check date and watch list; check each story once, even if the briefs name one twice.",
         "zh": "每件要跟的事是一个兴趣项，用 `app.py interest \"名称\" 1` 添加。运行 `app.py plan --n N`（N 是在跟的事件数）拿到任务号，再打开状态文件夹 `dossiers/` 下每件事的档案，记下上次核对的日期和待观察事项；即使任务单里同一件事出现两次，每件事也只查一遍、都要查到。"
@@ -85,6 +86,7 @@
     },
     {
       "id": "check",
+      "back": {"to": "gather", "when": {"en": "Only one source", "zh": "只有一个来源"}},
       "do": {
         "en": "Reread every new line against the page it links to: names, numbers, dates, and quotes word for word. Attribute any claim that is disputed or rests on a single source, and remove any link you did not open.",
         "zh": "把每一行新内容和它链接的页面对一遍：人名、数字、日期，引语要一字不差。有争议的说法和只有单一来源的说法要写明是谁说的，没有真正打开过的链接删掉。"

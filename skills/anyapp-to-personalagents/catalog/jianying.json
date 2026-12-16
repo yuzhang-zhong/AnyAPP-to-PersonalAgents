@@ -83,6 +83,7 @@
     },
     {
       "id": "cut",
+      "gate": {"kind": "taste", "ask": {"en": "Approve the cut list before rendering", "zh": "渲染前确认剪辑表"}},
       "do": {
         "en": "Write `cutlist.csv` with the header `file,in,out,seconds,note`, one row per shot in order: the clip, the in and out time inside that clip, and in `note` why the shot is there. A title card is a row too: its image as `file` and how long it stays as `seconds`. Put the strongest moment in the first three seconds. `kit.py cut --in cutlist.csv --check --target SECONDS` checks every row against its clip and prints `timeline`, each shot's start and end in the cut; fix what `problems` lists. Then write `captions.srt` from the transcript, timed against that timeline, at most two short lines per caption, and run the check again with `--captions captions.srt`.",
         "zh": "写出 `cutlist.csv`，表头是 `file,in,out,seconds,note`，按顺序每个镜头一行：素材文件、在这段素材里的入点和出点，`note` 里写为什么用它。标题卡也占一行：`file` 写图片，`seconds` 写停留几秒。最抓人的画面放在前三秒。`kit.py cut --in cutlist.csv --check --target 目标秒数` 会对照素材检查每一行，并在 `timeline` 里给出每个镜头在成片里的起止时间；`problems` 里列出的问题都要改掉。再根据台词稿写 `captions.srt`，时间照这份 `timeline` 来算，每条字幕最多两行短句，然后加上 `--captions captions.srt` 再检查一遍。"
@@ -91,6 +92,7 @@
     },
     {
       "id": "assemble",
+      "back": {"to": "cut", "when": {"en": "A clip runs over", "zh": "片段超时"}},
       "do": {
         "en": "`kit.py cut --in cutlist.csv --out draft.mp4 --width W --height H` cuts every row out of its clip into a new file, holds the title cards as stills and joins everything in order at one size and frame rate. A shot of another shape gets black bars; add `--fill` to crop it to the frame. Check that `seconds` in the result matches `planned_seconds`. Keep `captions.srt` beside the video as a separate file.",
         "zh": "`kit.py cut --in cutlist.csv --out draft.mp4 --width 宽 --height 高` 会按剪辑表把每个镜头从素材里截成新文件，标题卡作为静帧停留，再按顺序拼起来，分辨率和帧率统一。横竖屏不一样的镜头会留黑边，加 `--fill` 就裁切成满屏。看一下结果里的 `seconds` 和 `planned_seconds` 是否一致。`captions.srt` 作为单独的文件放在视频旁边。"

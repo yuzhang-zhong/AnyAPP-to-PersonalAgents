@@ -14,7 +14,7 @@
 <meta property="og:url" content="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/grammarly.html">
 <meta name="twitter:card" content="summary">
 <style>
-:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#77736a;--faint:#a29d92;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
+:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#625e56;--faint:#6b675f;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;font-size:16px;-webkit-font-smoothing:antialiased}
 a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px}a:hover{text-decoration-color:var(--ink)}
@@ -33,6 +33,7 @@ h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{fon
 .section-note{color:var(--mute);max-width:720px}
 .controls{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 8px;align-items:center}
 .controls input{flex:1 1 100%;padding:12px 2px;border:0;border-bottom:1px solid var(--ink);font-size:1.05rem;background:transparent;margin-bottom:10px;outline:none;font-family:inherit}
+.controls input:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
 .chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 13px;cursor:pointer;font-size:.84rem;color:var(--ink2);font-family:inherit}
 .chip:hover{border-color:var(--ink)}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .count{font-size:.84rem;color:var(--mute);margin:6px 0 0}
@@ -40,6 +41,8 @@ h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{fon
 .card a{text-decoration:none}.card img{width:100%;height:auto;display:block;border-radius:16px;transition:transform .2s ease,box-shadow .2s ease}
 .card a:hover img{transform:translateY(-3px);box-shadow:0 10px 30px -18px rgba(27,26,23,.45)}.card p{margin:12px 4px 0;color:var(--mute);font-size:.9rem;line-height:1.55}
 .flow{width:100%;height:auto;display:block;border-radius:16px;margin:26px 0}
+.app-icon{display:block;border-radius:13px;margin:8px 0 18px}
+.steps small.mark{color:var(--ink2)}
 .tag{display:inline-block;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-right:16px;font-weight:600}
 ol.steps li{margin:.55em 0}code{background:var(--paper);padding:1px 6px;border-radius:5px;font-size:.88em}
 pre{background:var(--ink);color:#f4f1ea;padding:18px 20px;border-radius:14px;overflow:auto;font-size:.88rem;line-height:1.6}pre code{background:none;color:inherit}
@@ -57,6 +60,7 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <span class="nav"><a href="../../">全部 30 个 App</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/grammarly.html">English</a></span>
 </header>
 <main>
+<img class="app-icon" src="../../icons/grammarly.svg" alt="" width="56" height="56">
 <h1>把Grammarly变成 personal agent 自己跑的 Skill</h1>
 <p class="lead"><strong>用开源的 AnyApp to Personal Agents，agent 不去操作Grammarly，而是把它的用处重建出来：</strong> 按你自己的口吻改稿：给回一份干净的版本和一张简短的修改清单，每条都说明理由；同时维护一份文风表，记下你爱用和不用的词，每次你接受或退回修改，它都会更新。</p>
 <p><span class="tag">工作室循环</span><span class="tag">美国</span><span class="tag">text</span></p>
@@ -68,9 +72,9 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <h2>具体分哪几步</h2>
 <ol class="steps">
 <li><strong>收材料</strong> <small>(files)</small> 把稿子存成文件，用 <code>app.py job new --input draft.md</code> 开一单。记下这篇写给谁、要达到什么目的。</li>
-<li><strong>修改</strong> 先读状态文件夹里的 <code>style.md</code>，再按约定的力度改：改错、删废话、拆开绕的长句；用户自己的说法只要通顺就保留。</li>
+<li><strong>修改</strong> 先读状态文件夹里的 <code>style.md</code>，再按约定的力度改：改错、删废话、拆开绕的长句；用户自己的说法只要通顺就保留。<br><small class="mark"><strong>你来确认</strong>：逐条接受或拒绝修改</small></li>
 <li><strong>查证</strong> <small>(web)</small> 用法、拼写或事实拿不准的地方，先查清楚再改。<br><small>没有 <code>web</code>: 拿不准的地方保持原样，列到「未核实」里，让用户自己决定。</small></li>
-<li><strong>核对</strong> 运行 <code>kit.py compare --source draft.md --result edited.md --no-longer</code>；状态文件夹里有了 <code>avoid.txt</code> 之后再加上 <code>--avoid</code>（用户要求扩写时去掉 <code>--no-longer</code>）。它列出的少了或多了的数字、查到的禁用词，要么改回来，要么写进提醒。再把改稿和原稿逐句对一遍：凡是会改变意思、人名或承诺的修改，都恢复原文，改成提醒。</li>
+<li><strong>核对</strong> 运行 <code>kit.py compare --source draft.md --result edited.md --no-longer</code>；状态文件夹里有了 <code>avoid.txt</code> 之后再加上 <code>--avoid</code>（用户要求扩写时去掉 <code>--no-longer</code>）。它列出的少了或多了的数字、查到的禁用词，要么改回来，要么写进提醒。再把改稿和原稿逐句对一遍：凡是会改变意思、人名或承诺的修改，都恢复原文，改成提醒。<br><small class="mark"><strong>退回「修改」</strong>：意思被改了</small></li>
 <li><strong>交付</strong> 先给干净的版本，再列最多八条修改、每条一句理由，最后是提醒事项。<code>app.py job done 单号 --output edited.md</code>，再 <code>app.py log</code>。</li>
 <li><strong>学习</strong> 用户接受或退回某条修改时，在 <code>style.md</code> 里加一行：用户保留的词、用户不用的词，或要尊重的写作习惯。不用的词同时在旁边的 <code>avoid.txt</code> 里单独写一行，<code>kit.py compare --avoid</code> 读的就是这个文件。用 <code>app.py rate last 分数 --note</code> 记下这次改得怎么样。</li>
 </ol>

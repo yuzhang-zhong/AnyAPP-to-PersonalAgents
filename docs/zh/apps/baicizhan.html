@@ -14,7 +14,7 @@
 <meta property="og:url" content="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/baicizhan.html">
 <meta name="twitter:card" content="summary">
 <style>
-:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#77736a;--faint:#a29d92;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
+:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#625e56;--faint:#6b675f;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;font-size:16px;-webkit-font-smoothing:antialiased}
 a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px}a:hover{text-decoration-color:var(--ink)}
@@ -33,6 +33,7 @@ h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{fon
 .section-note{color:var(--mute);max-width:720px}
 .controls{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 8px;align-items:center}
 .controls input{flex:1 1 100%;padding:12px 2px;border:0;border-bottom:1px solid var(--ink);font-size:1.05rem;background:transparent;margin-bottom:10px;outline:none;font-family:inherit}
+.controls input:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
 .chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 13px;cursor:pointer;font-size:.84rem;color:var(--ink2);font-family:inherit}
 .chip:hover{border-color:var(--ink)}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .count{font-size:.84rem;color:var(--mute);margin:6px 0 0}
@@ -40,6 +41,8 @@ h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{fon
 .card a{text-decoration:none}.card img{width:100%;height:auto;display:block;border-radius:16px;transition:transform .2s ease,box-shadow .2s ease}
 .card a:hover img{transform:translateY(-3px);box-shadow:0 10px 30px -18px rgba(27,26,23,.45)}.card p{margin:12px 4px 0;color:var(--mute);font-size:.9rem;line-height:1.55}
 .flow{width:100%;height:auto;display:block;border-radius:16px;margin:26px 0}
+.app-icon{display:block;border-radius:13px;margin:8px 0 18px}
+.steps small.mark{color:var(--ink2)}
 .tag{display:inline-block;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-right:16px;font-weight:600}
 ol.steps li{margin:.55em 0}code{background:var(--paper);padding:1px 6px;border-radius:5px;font-size:.88em}
 pre{background:var(--ink);color:#f4f1ea;padding:18px 20px;border-radius:14px;overflow:auto;font-size:.88rem;line-height:1.6}pre code{background:none;color:inherit}
@@ -57,6 +60,7 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <span class="nav"><a href="../../">全部 30 个 App</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/baicizhan.html">English</a></span>
 </header>
 <main>
+<img class="app-icon" src="../../icons/baicizhan.svg" alt="" width="56" height="56">
 <h1>把百词斩 (Baicizhan)变成 personal agent 自己跑的 Skill</h1>
 <p class="lead"><strong>用开源的 AnyApp to Personal Agents，agent 不去操作百词斩，而是把它的用处重建出来：</strong> 从你真正在读的东西里给你攒词：贴一篇文章、论文或字幕，它挑出你多半不认识的词，每个做成一张卡，配一个助记和你遇到它的那句原文，再按间隔重复安排复习。</p>
 <p><span class="tag">教练循环</span><span class="tag">中国</span><span class="tag">text</span></p>
@@ -67,9 +71,9 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <p><strong>你说：</strong> 百词斩背的词我平时根本见不到。这是我周五要讲的那篇论文，从里面给我做词表。</p><p><strong>你拿到：</strong> 从论文里挑出 31 个候选词，你划掉 9 个，剩下 22 个做成卡片，比如「ablation：去掉模型的某一部分，看它起多大作用」，并附上第 4 节里的原句。每天 21:00 学 12 个新词，答错的第二天再出现。</p>
 <h2>具体分哪几步</h2>
 <ol class="steps">
-<li><strong>收材料</strong> 读用户给的文本，结合用户的水平和已有卡片，挑出用户多半不认识的词和短语。把词表给用户看，认识的请用户划掉。</li>
+<li><strong>收材料</strong> 读用户给的文本，结合用户的水平和已有卡片，挑出用户多半不认识的词和短语。把词表给用户看，认识的请用户划掉。<br><small class="mark"><strong>你来确认</strong>：这些词是你要背的吗？</small></li>
 <li><strong>做卡片</strong> 剩下的每个词用 <code>app.py card add --front 单词 --back &quot;...&quot; --example &quot;原文里的那句话&quot; --tag 主题 --source &quot;文本标题&quot;</code> 存成卡片。背面写这个语境下的意思和一个助记：词根、谐音或者一个画面。每天新学几个由设置里的 <code>new_per_day</code> 决定，多的排到后面。</li>
-<li><strong>查证</strong> <small>(web)</small> 对照学习型词典核对每张新卡的词义、词性和发音；助记如果用了错误的词源，改掉。<br><small>没有 <code>web</code>: 有把握的词义保留，没把握的在卡片上标「未核实」；所有词根类助记都注明只是帮助记忆，不代表真实词源。</small></li>
+<li><strong>查证</strong> <small>(web)</small> 对照学习型词典核对每张新卡的词义、词性和发音；助记如果用了错误的词源，改掉。<br><small>没有 <code>web</code>: 有把握的词义保留，没把握的在卡片上标「未核实」；所有词根类助记都注明只是帮助记忆，不代表真实词源。</small><br><small class="mark"><strong>退回「做卡片」</strong>：例句用错了词</small></li>
 <li><strong>练一轮</strong> <code>app.py plan</code> 给出今天到期的卡片和可以新学的卡片。每个词放回原句里出题，等用户说出意思，再亮出背面，并用 <code>app.py grade 卡片号 again|hard|good|easy</code> 记录。</li>
 <li><strong>收尾</strong> 说一下今天复习了多少词、错了哪些、明天有多少到期，然后用 <code>app.py log</code> 记录。用户需要时，先 <code>app.py export</code> 把卡片导出成文件，再用 <code>kit.py deck --in cards.json --out deck</code> 生成可以导入 Anki 的卡组。</li>
 </ol>

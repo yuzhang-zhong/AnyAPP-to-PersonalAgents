@@ -14,7 +14,7 @@
 <meta property="og:url" content="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/ximalaya.html">
 <meta name="twitter:card" content="summary">
 <style>
-:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#77736a;--faint:#a29d92;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
+:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#625e56;--faint:#6b675f;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;font-size:16px;-webkit-font-smoothing:antialiased}
 a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px}a:hover{text-decoration-color:var(--ink)}
@@ -33,6 +33,7 @@ h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{fon
 .section-note{color:var(--mute);max-width:720px}
 .controls{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 8px;align-items:center}
 .controls input{flex:1 1 100%;padding:12px 2px;border:0;border-bottom:1px solid var(--ink);font-size:1.05rem;background:transparent;margin-bottom:10px;outline:none;font-family:inherit}
+.controls input:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
 .chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 13px;cursor:pointer;font-size:.84rem;color:var(--ink2);font-family:inherit}
 .chip:hover{border-color:var(--ink)}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .count{font-size:.84rem;color:var(--mute);margin:6px 0 0}
@@ -40,6 +41,8 @@ h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{fon
 .card a{text-decoration:none}.card img{width:100%;height:auto;display:block;border-radius:16px;transition:transform .2s ease,box-shadow .2s ease}
 .card a:hover img{transform:translateY(-3px);box-shadow:0 10px 30px -18px rgba(27,26,23,.45)}.card p{margin:12px 4px 0;color:var(--mute);font-size:.9rem;line-height:1.55}
 .flow{width:100%;height:auto;display:block;border-radius:16px;margin:26px 0}
+.app-icon{display:block;border-radius:13px;margin:8px 0 18px}
+.steps small.mark{color:var(--ink2)}
 .tag{display:inline-block;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-right:16px;font-weight:600}
 ol.steps li{margin:.55em 0}code{background:var(--paper);padding:1px 6px;border-radius:5px;font-size:.88em}
 pre{background:var(--ink);color:#f4f1ea;padding:18px 20px;border-radius:14px;overflow:auto;font-size:.88rem;line-height:1.6}pre code{background:none;color:inherit}
@@ -57,6 +60,7 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <span class="nav"><a href="../../">全部 30 个 App</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/ximalaya.html">English</a></span>
 </header>
 <main>
+<img class="app-icon" src="../../icons/ximalaya.svg" alt="" width="56" height="56">
 <h1>把喜马拉雅 (Ximalaya)变成 personal agent 自己跑的 Skill</h1>
 <p class="lead"><strong>用开源的 AnyApp to Personal Agents，agent 不去操作喜马拉雅，而是把它的用处重建出来：</strong> 为你一个人开一个播客电台：每天早上就你关注的领域查资料、写稿、配音，出成连续的系列，一集接着一集往深里讲。</p>
 <p><span class="tag">信息流循环</span><span class="tag">中国</span><span class="tag">audio</span></p>
@@ -67,10 +71,10 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <p><strong>你说：</strong> 把喜马拉雅变成我自己的电台：每天早上 20 分钟，讲行为经济学和芯片是怎么造出来的。</p><p><strong>你拿到：</strong> 每天 07:00 两集各 10 分钟：「损失厌恶 第 3 集：禀赋效应」和「芯片 第 1 集：从沙子到晶圆」，每集带笔记和来源，播客 App 订阅后自动更新。</p>
 <h2>具体分哪几步</h2>
 <ol class="steps">
-<li><strong>规划</strong> 读 <code>app.py plan</code> 给的任务单。每个主题都按系列来讲。任务单里没有 <code>series</code>，或者 <code>series.finished</code> 为 true 时，先写一份四到八集的提纲，一集接一集往下讲（第 1 集画全景，后面每集往下挖一层），存起来：<code>app.py series set &quot;主题&quot; --title &quot;系列名&quot; --episode &quot;...&quot; --episode &quot;...&quot;</code>；再运行 <code>app.py plan --show</code>，任务单里就有这一集在系列里的位置。做 <code>series.this</code> 写的那一集；<code>so_far</code> 是前几集讲过的内容，<code>series.next</code> 是要留给下一集的。给这一集写一句话的承诺。</li>
+<li><strong>规划</strong> 读 <code>app.py plan</code> 给的任务单。每个主题都按系列来讲。任务单里没有 <code>series</code>，或者 <code>series.finished</code> 为 true 时，先写一份四到八集的提纲，一集接一集往下讲（第 1 集画全景，后面每集往下挖一层），存起来：<code>app.py series set &quot;主题&quot; --title &quot;系列名&quot; --episode &quot;...&quot; --episode &quot;...&quot;</code>；再运行 <code>app.py plan --show</code>，任务单里就有这一集在系列里的位置。做 <code>series.this</code> 写的那一集；<code>so_far</code> 是前几集讲过的内容，<code>series.next</code> 是要留给下一集的。给这一集写一句话的承诺。<br><small class="mark"><strong>你来确认</strong>：确认系列提纲</small></li>
 <li><strong>查资料</strong> <small>(web)</small> 为这一集找三个以上相互独立的来源，每个事实都记下出处。优先一手资料，少用二手总结。<br><small>没有 <code>web</code>: 只用已有知识和用户给的文件来写。开头说明这一集没有联网查证，只讲已有定论的内容。</small></li>
 <li><strong>写稿</strong> 写给耳朵听的稿子：句子短，一次只讲一件事，每两分钟一个具体例子，结尾回顾并预告下一集。按每分钟约 260 个汉字或 150 个英文词估算长度。</li>
-<li><strong>核对</strong> 对着资料笔记读一遍稿子。没有出处的说法、离了屏幕就听不懂的句子、前几集已经讲过的内容，都删掉。</li>
+<li><strong>核对</strong> 对着资料笔记读一遍稿子。没有出处的说法、离了屏幕就听不懂的句子、前几集已经讲过的内容，都删掉。<br><small class="mark"><strong>退回「查资料」</strong>：有说法没有出处</small></li>
 <li><strong>配音</strong> <small>(tts)</small> <code>kit.py tts --in script.md --out episode.mp3</code> 配音，每一行都会原样读出来。两个人对谈时，每一行都用 <code>A:</code> 或 <code>B:</code> 开头。单独一行的 <code>[pause 2]</code> 表示停顿。再用 <code>kit.py page --audio episode.mp3</code> 出带来源的节目笔记（音频和页面放在同一个文件夹），等这个文件夹有了网址，再用 <code>kit.py feed --base-url ...</code> 出订阅源，播客 App 就能订阅。<br><small>没有 <code>tts</code>: 把稿子做成可朗读的页面（<code>kit.py page</code>）交付，并说明这台机器没有装语音引擎；<code>pip install edge-tts</code> 可以装一个。</small></li>
 <li><strong>交付</strong> 发出音频、标题、一句话说明今天为什么是这一集，附上节目笔记。用 <code>app.py log</code> 记录，然后请用户打 1 到 5 分，顺便说一句长短或深浅合不合适。</li>
 </ol>

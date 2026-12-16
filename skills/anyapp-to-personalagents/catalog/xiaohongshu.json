@@ -46,6 +46,7 @@
   "stages": [
     {
       "id": "clarify",
+      "gate": {"kind": "taste", "ask": {"en": "Budget, dates and must-haves", "zh": "预算、日期和必须要有的"}},
       "do": {
         "en": "Restate the decision in one sentence with dates, people and budget. Ask only for a missing constraint that would change the picks. Then take the brief from `app.py plan --ask \"THE DECISION IN ONE LINE\"`.",
         "zh": "用一句话复述这个决定，带上日期、人数和预算。只有缺的条件会改变推荐时才追问。然后用 `app.py plan --ask \"这个决定，一句话\"` 取任务单。"
@@ -76,6 +77,7 @@
     },
     {
       "id": "check",
+      "back": {"to": "research", "when": {"en": "A place is closed or a price is stale", "zh": "店关了或价格过时"}},
       "do": {
         "en": "Confirm every pick is open on the person's dates and within budget, the times between stops are realistic, and the cost card adds up: `kit.py costs` must return ok, with no unpriced item, no mixed currencies and nothing over budget, and every price in `undated` is looked up again or marked as undated on its card.",
         "zh": "确认每个推荐在用户的日期当天营业、价格在预算内，各站之间的时间排得开，费用卡的合计算得对：`kit.py costs` 要返回 ok，没有缺价格的项、没有混用币种、没有超预算；`undated` 里的价格要重新查，或者在卡片上注明没有查询日期。"
