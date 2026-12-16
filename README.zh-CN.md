@@ -6,7 +6,7 @@
 说出一个 App，agent 就只为你一个人把它的用处重建出来：查资料、写稿、配音、记住你、按节奏交付。附 30 个中美高使用量 App 的完整例子，从喜马拉雅到多邻国。
 
 [![Agent Skill](https://img.shields.io/badge/Agent_Skill-SKILL.md-1c1917?style=flat-square)](skills/anyapp-to-personalagents/SKILL.md)
-[![Version 2.22.0](https://img.shields.io/badge/version-2.22.0-3451b2?style=flat-square)](CHANGELOG.zh-CN.md)
+[![Version 2.23.0](https://img.shields.io/badge/version-2.23.0-3451b2?style=flat-square)](CHANGELOG.zh-CN.md)
 [![Tests](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/actions/workflows/test.yml/badge.svg)](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/actions/workflows/test.yml)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B,_no_dependencies-2f6f4f?style=flat-square)](#不用-agent-也能用)
 [![MIT license](https://img.shields.io/badge/License-MIT-78716c?style=flat-square)](LICENSE)
@@ -17,7 +17,7 @@
 
 </div>
 
-<p align="center"><img src="docs/overview.zh.svg" width="100%" alt="AnyApp to Personal Agents：说一个 App，经过适配判断，得到行为蓝图、你自己的 Skill，当场交付第一份成品。30 个 App 按信息流、教练、工作室、账本、向导五种循环分组。"></p>
+<p align="center"><img src="docs/overview.zh.svg" width="100%" alt="AnyApp to Personal Agents：说一个 App，得到行为蓝图和你自己的 Skill；需要你判断的地方由你确认，每次返工都变成经验。30 个 App 按信息流、教练、工作室、账本、向导五种循环分组。"></p>
 
 **核心目标**：任何 personal agent 装上这一个 Skill，就能接过用户点名的 App，当场为这个人把这个 App 的用处重新做出来，不登录、不抓取、不操控原 App。
 
@@ -30,7 +30,7 @@ Agent 找到喜马拉雅的蓝图，只问一次四个问题（讲哪些领域�
 ## 30 个 App，30 条工作流
 
 <!-- flows:start -->
-每张卡片是一个 App 变成的工作流，编号是 agent 跑的步骤。点卡片看完整的图：你说什么、你得到什么、它从哪里学。
+每张卡片是一个 App 变成的工作流。圆环是你来确认的地方，虚线是 agent 退回重做的地方。点卡片看完整的图。
 
 **信息流循环** · 按节奏为你做新内容 · 11 个
 
@@ -119,7 +119,8 @@ Agent 找到喜马拉雅的蓝图，只问一次四个问题（讲哪些领域�
    | 账本 | 按商户算稳健 z 分数，提醒价格变动和趋势 | 银行和记账 App |
    | 向导 | 带硬性限制的加权标准，权重从你的选择里学 | Airbnb、Booking 搜索 |
 
-5. **你自己的 Skill**。`anyapp.py scaffold` 写出一个独立的 Skill，带两个脚本。`app.py` 管记忆和引擎：你的偏好、系列提纲、间隔复习、周期回顾，以及 `rank`、`pick`、`engine`、`graph`。`kit.py` 是工作台：语音、页面、卡片、视频、Anki 卡组、日历、播客订阅和 PDF，交付前还会做检查（事实对照来源、数字要对得上、你的文件按顺序处理）。
+5. **你始终在环里**。每条工作流都有一个圆环，是 agent 继续之前要你确认的地方，比如系列提纲、投哪些职位。口味类确认连续通过三次后就不再问，你一改又会重新问；涉及同意的确认（发送、分享、退订）每次都问。每条工作流还有一条虚线，是后面的步骤把活退回前面重做，比如核对时发现某个说法没有出处，就退回查资料。`app.py back` 会记下来，一个月里同样的退回出现两次，就会变成下一份任务单里的经验，让前面那一步一次做对。
+6. **你自己的 Skill**。`anyapp.py scaffold` 写出一个独立的 Skill，带两个脚本。`app.py` 管记忆和引擎：你的偏好、系列提纲、间隔复习、周期回顾，以及 `rank`、`pick`、`engine`、`gate`、`back`、`graph`。`kit.py` 是工作台：语音、页面、卡片、视频、Anki 卡组、日历、播客订阅和 PDF，交付前还会做检查（事实对照来源、数字要对得上、你的文件按顺序处理）。
 
 数据都在你电脑的 `~/.anyapp/<id>/` 里。`app.py export` 能看到全部，`app.py reset --yes` 全部删除。
 
@@ -199,6 +200,6 @@ tools/build_site.py                从目录生成图和页面
 
 ## 引用和许可
 
-用 [`CITATION.cff`](CITATION.cff) 引用，或：Zhong, Y. (2026). *AnyApp to Personal Agents* (version 2.22.0). https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
+用 [`CITATION.cff`](CITATION.cff) 引用，或：Zhong, Y. (2026). *AnyApp to Personal Agents* (version 2.23.0). https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
 
-MIT 许可。App 名称是各自所有者的商标，这里只用来说明每个蓝图重建的是哪件事。本项目与它们都没有关联。
+MIT 许可。App 名称和图标是各自所有者的商标，这里只用来说明每个蓝图重建的是哪件事。本项目与它们都没有关联。图标来自 [Simple Icons](https://simpleicons.org/)（CC0），没有收录的 App 用字母方块代替。

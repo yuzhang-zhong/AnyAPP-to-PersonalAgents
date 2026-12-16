@@ -21,18 +21,34 @@ class SiteTests(unittest.TestCase):
                 self.assertTrue((DOCS / (name % app)).is_file(), name % app)
 
     def test_diagrams_are_well_formed_and_name_every_stage(self):
+        dash = 'stroke-dasharray="3 2.5"'
         for app in IDS:
             stages = json.loads((CATALOG / (app + ".json")).read_text(encoding="utf-8"))["stages"]
+            gates = sum(1 for s in stages if s.get("gate"))
+            backs = sum(1 for s in stages if s.get("back"))
+            self.assertGreaterEqual(gates, 1, app)
+            self.assertGreaterEqual(backs, 1, app)
             text = (DOCS / "flows" / (app + ".svg")).read_text(encoding="utf-8")
             xml.dom.minidom.parseString(text.encode("utf-8"))
             xml.dom.minidom.parse(str(DOCS / "flows" / (app + ".zh.svg")))
-            # one dot per stage, plus the person who closes the feedback loop
-            self.assertEqual(text.count("<circle"), len(stages) + 1, app)
+            # a dot per stage, an inner dot per gate ring, the person, and the legend's ring
+            self.assertEqual(text.count("<circle"), len(stages) + gates + 1 + 2, app)
+            # one dashed arc per back edge, plus the legend's sample
+            self.assertEqual(text.count(dash), backs + 1, app)
             self.assertIn(">ENGINE<", text, app)
             for card in (app + ".svg", app + ".zh.svg"):
                 ctext = (DOCS / "cards" / card).read_text(encoding="utf-8")
                 xml.dom.minidom.parseString(ctext.encode("utf-8"))
-                self.assertEqual(ctext.count("<circle"), len(stages), card)
+                # a dot per stage, an inner dot per gate, and the ring beside the confirmation line
+                self.assertEqual(ctext.count("<circle"), len(stages) + gates + 2, card)
+                self.assertEqual(ctext.count(dash), backs, card)
+
+    def test_every_app_has_an_icon(self):
+        for app in IDS:
+            path = DOCS / "icons" / (app + ".svg")
+            self.assertTrue(path.is_file(), app)
+            xml.dom.minidom.parse(str(path))
+            self.assertIn('src="../icons/%s.svg"' % app, (DOCS / "apps" / (app + ".md")).read_text(encoding="utf-8"))
 
     def test_readmes_show_all_thirty_and_links_resolve(self):
         for name, suffix in (("README.md", ".svg"), ("README.zh-CN.md", ".zh.svg")):

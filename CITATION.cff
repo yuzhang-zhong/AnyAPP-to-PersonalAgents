@@ -6,7 +6,7 @@ type: software
 authors:
   - family-names: Zhong
     given-names: Yuzhang
-version: 2.22.0
+version: 2.23.0
 date-released: 2026-12-16
 license: MIT
 repository-code: "https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents"

@@ -1,4 +1,6 @@
-# Turn CamScanner (扫描全能王) into a skill your personal agent runs
+<img src="../icons/camscanner.svg" alt="" width="56" height="56">
+
+# Turn CamScanner into a skill your personal agent runs
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate CamScanner. It rebuilds what the app is for:** Takes a folder of scans and photos of paper and returns named, dated, searchable documents plus one table of what each contains: who sent it, the amount, the date that matters.
 
@@ -21,8 +23,10 @@ Get paper into the phone as clean, findable documents.
 2. **Read** (`vision`) Read each page: look at the image yourself, or run OCR. Record the document type, sender, date, amounts and any reference number, with the page each came from.
    - Without `vision`: Use local OCR (`tesseract`) if `kit.py caps` shows it. If there is neither, sort by file name and date only, and list the files that still need a human look.
 3. **File** Copy each document to the output folder under the agreed name, grouped by year and category. A document photographed as several pages becomes one PDF: `kit.py pdf --images PAGE1 PAGE2 ... --out NAME.pdf`, pages in reading order.
+   - **Asks you first, every time**: Approve the folder plan before anything is renamed or moved
 4. **Index** Write `index.csv` with one row per document: new name, type, sender, date, amount, reference, original file. Add a page with `kit.py page` that lists what needs action and by when.
 5. **Check** `app.py job done JOB --output ... --index index.csv` checks that every input appears exactly once in the index's original-file column and that no new name repeats; fix what it lists and run it again. Re-read three documents at random and compare each field with the page.
+   - **Goes back to Read**: A total does not add up
 6. **Deliver** Report how many were filed, which could not be read and what needs action soonest. Then `app.py log`.
 
 ## What does it ask you, once?

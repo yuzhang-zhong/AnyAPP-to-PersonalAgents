@@ -1,3 +1,5 @@
+<img src="../icons/bilibili.svg" alt="" width="56" height="56">
+
 # 把哔哩哔哩 (Bilibili)变成 personal agent 自己跑的 Skill
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作哔哩哔哩，而是把它的用处重建出来：** 只为你一个人做讲解视频课：每节课写稿、画卡片、配音、合成一条短视频，从你已经会的地方讲起，连成一个系列。
@@ -18,10 +20,12 @@
 ## 具体分哪几步
 
 1. **规划** 读 `app.py plan` 给的任务单。同一个主题的课组成一个系列。任务单里没有 `series`，或者 `series.finished` 为 true 时，先从用户已经会的地方起步，写一份四到八节课的提纲，存起来：`app.py series set "主题" --title "系列名" --episode "..." --episode "..."`；再运行 `app.py plan --show`，任务单里就有这节课在系列里的位置。讲 `series.this` 写的那一节，接着 `so_far` 往下讲，写下唯一的学习目标：看完以后用户能做到某一件具体的事。
+   - **你来确认**：确认这一课的提纲
 2. **查资料** (`web`) 为这节课找两个以上靠得住的来源，记下事实、常用例子和常见错误，每条注明出处。
    - 没有 `web`： 只讲有把握的定论或用户给的材料，并在课程笔记里说明这节课没有联网查证。
 3. **写脚本** 把这节课写成 6 到 12 张卡片。每张有几个字的标题、屏幕上最多三行短句，以及对应的旁白，每张约 20 秒。用一个问题开头，结尾回顾并留一道练习。
 4. **核对** 把卡片和旁白对着资料笔记读一遍。没有出处的事实、五秒内读不完的卡片、跳过了系列里还没讲的前置内容的地方，都改掉。
+   - **退回「查资料」**：有说法没有出处
 5. **渲染** (`image`, `tts`, `ffmpeg`) `kit.py cards --in cards.json --out frames` 画卡片，`kit.py tts --in narration.md --out voice.mp3` 配音，`kit.py video --images frames/*.png --audio voice.mp3 --out lesson.mp4` 合成视频。
    - 没有 `image`： 不做视频。用 `kit.py page` 把这节课做成一页，每张卡片一节；有语音引擎的话把音频附上。
    - 没有 `tts`： 做成无声视频，把旁白作为字幕写在每张卡片上；连 ffmpeg 也没有就出页面。

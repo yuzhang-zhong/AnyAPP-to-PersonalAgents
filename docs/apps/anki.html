@@ -14,7 +14,7 @@
 <meta property="og:url" content="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/anki.html">
 <meta name="twitter:card" content="summary">
 <style>
-:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#77736a;--faint:#a29d92;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
+:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#625e56;--faint:#6b675f;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;font-size:16px;-webkit-font-smoothing:antialiased}
 a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px}a:hover{text-decoration-color:var(--ink)}
@@ -33,6 +33,7 @@ h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{fon
 .section-note{color:var(--mute);max-width:720px}
 .controls{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 8px;align-items:center}
 .controls input{flex:1 1 100%;padding:12px 2px;border:0;border-bottom:1px solid var(--ink);font-size:1.05rem;background:transparent;margin-bottom:10px;outline:none;font-family:inherit}
+.controls input:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
 .chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 13px;cursor:pointer;font-size:.84rem;color:var(--ink2);font-family:inherit}
 .chip:hover{border-color:var(--ink)}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .count{font-size:.84rem;color:var(--mute);margin:6px 0 0}
@@ -40,6 +41,8 @@ h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{fon
 .card a{text-decoration:none}.card img{width:100%;height:auto;display:block;border-radius:16px;transition:transform .2s ease,box-shadow .2s ease}
 .card a:hover img{transform:translateY(-3px);box-shadow:0 10px 30px -18px rgba(27,26,23,.45)}.card p{margin:12px 4px 0;color:var(--mute);font-size:.9rem;line-height:1.55}
 .flow{width:100%;height:auto;display:block;border-radius:16px;margin:26px 0}
+.app-icon{display:block;border-radius:13px;margin:8px 0 18px}
+.steps small.mark{color:var(--ink2)}
 .tag{display:inline-block;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-right:16px;font-weight:600}
 ol.steps li{margin:.55em 0}code{background:var(--paper);padding:1px 6px;border-radius:5px;font-size:.88em}
 pre{background:var(--ink);color:#f4f1ea;padding:18px 20px;border-radius:14px;overflow:auto;font-size:.88rem;line-height:1.6}pre code{background:none;color:inherit}
@@ -57,6 +60,7 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <span class="nav"><a href="../">All 30 apps</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/anki.html">简体中文</a></span>
 </header>
 <main>
+<img class="app-icon" src="../icons/anki.svg" alt="" width="56" height="56">
 <h1>Turn Anki into a skill your personal agent runs</h1>
 <p class="lead"><strong>With the open-source AnyApp to Personal Agents skill, your agent does not operate Anki. It rebuilds what the app is for:</strong> Turns any document into a deck you will actually finish: 20 to 40 atomic cards from a chapter or PDF, each checked against the source, with a daily review in chat and an export that Anki imports. If you use Anki, the deck goes there; if you do not, the agent is the reviewer.</p>
 <p><span class="tag">Coach loop</span><span class="tag">Global</span><span class="tag">text</span></p>
@@ -67,9 +71,9 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <p><strong>You say:</strong> Here is chapter 6 of my statistics textbook as a PDF. The exam is on 18 January. Make me Anki cards I will actually get through.</p><p><strong>You get:</strong> 31 cards from chapter 6, each with its page number, such as &quot;What does the 95% in a 95% confidence interval describe?&quot; (p. 214). Eight new cards each evening at 20:00 with review in chat, so the whole deck is introduced in four days and missed cards return after 1, 2, 4, 7, 15 and 30 days. Plus ch6-inference.tsv to import into Anki and a printable sheet.</p>
 <h2>What are the steps?</h2>
 <ol class="steps">
-<li><strong>Outline</strong> <small>(files)</small> Read the document and list the 20 to 40 facts, definitions, steps and distinctions worth remembering for the person&#x27;s purpose, each with its page or section. Show the list and let them strike out what they already know.<br><small>Without <code>files</code>: Ask the person to paste the text one section at a time, and record section headings in place of page numbers.</small></li>
+<li><strong>Outline</strong> <small>(files)</small> Read the document and list the 20 to 40 facts, definitions, steps and distinctions worth remembering for the person&#x27;s purpose, each with its page or section. Show the list and let them strike out what they already know.<br><small>Without <code>files</code>: Ask the person to paste the text one section at a time, and record section headings in place of page numbers.</small><br><small class="mark"><strong>You confirm</strong>: Is this the right scope for the deck?</small></li>
 <li><strong>Cards</strong> Write one card per item: a front that has exactly one answer, a back of 25 words or fewer (about 40 Chinese characters), and any list longer than three items split into separate cards. Save them as <code>new-cards.json</code>, a list of objects with front, back, tag (the deck name) and source (title, section and page), and run <code>app.py card import new-cards.json --max-words 25</code>, which lists repeats, rows missing a side and backs that run long; shorten or split those before the session; add a single card later with <code>app.py card add --front &quot;...&quot; --back &quot;...&quot; --tag DECK --source &quot;title p.12&quot;</code>.</li>
-<li><strong>Verify</strong> Reread every card beside the passage it came from. Fix or delete any card whose answer the source does not state, whose question could be answered two ways, or which repeats another card.</li>
+<li><strong>Verify</strong> Reread every card beside the passage it came from. Fix or delete any card whose answer the source does not state, whose question could be answered two ways, or which repeats another card.<br><small class="mark"><strong>Goes back to Cards</strong>: A card does not match the source</small></li>
 <li><strong>Session</strong> <code>app.py plan</code> returns the cards due today and the new ones that fit. Show one front at a time, wait for the answer, show the back and record <code>app.py grade CARD_ID again|hard|good|easy</code>; a card missed twice is reworded or split before it comes back.</li>
 <li><strong>Export</strong> For people who use Anki, copy this deck&#x27;s cards (those with its tag) from <code>cards.json</code> in the state folder into <code>NAME.json</code> and run <code>kit.py deck --in NAME.json --out NAME</code>, which writes NAME.tsv for Anki&#x27;s File &gt; Import and NAME.html to print. After the import, ask whether reviews move to Anki or stay in chat, so that no card is reviewed in two places.</li>
 <li><strong>Wrap</strong> Say how many cards were reviewed, which were missed, how many are due tomorrow and how many of the deck have not been introduced yet. <code>app.py log</code> the session with <code>--tag deck=NAME</code>.</li>

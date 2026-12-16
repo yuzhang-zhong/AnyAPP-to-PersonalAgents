@@ -34,6 +34,7 @@ VERDICTS = ("rebuild", "companion")
 CAPS = ("write", "files", "web", "browser", "tts", "ffmpeg", "image", "vision", "ocr", "schedule", "message")
 FORMATS = ("audio", "video", "page", "cards", "deck", "text", "file", "image", "calendar", "table")
 TRIGGERS = ("schedule", "on-demand", "event")
+GATE_KINDS = ("taste", "consent")
 REGIONS = ("CN", "US", "GLOBAL")
 SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 
@@ -305,6 +306,22 @@ def validate(bp):
         for name, value in fallback.items():
             need(name in (stage.get("needs") or []), f"{where}.fallback: {name} is not in needs")
             text(f"{where}.fallback.{name}", value)
+        gate = stage.get("gate")
+        if gate is not None:
+            need(isinstance(gate, dict) and gate.get("kind") in GATE_KINDS,
+                 f"{where}.gate.kind: one of {', '.join(GATE_KINDS)}")
+            text(f"{where}.gate.ask", (gate or {}).get("ask") if isinstance(gate, dict) else None)
+        back = stage.get("back")
+        if back is not None:
+            earlier = [s.get("id") for s in stages[:i] if isinstance(s, dict)]
+            need(isinstance(back, dict) and back.get("to") in earlier,
+                 f"{where}.back.to: an earlier stage")
+            text(f"{where}.back.when", (back or {}).get("when") if isinstance(back, dict) else None)
+    if isinstance(stages, list):
+        need(any(isinstance(s, dict) and s.get("gate") for s in stages),
+             "stages: at least one gate where the person confirms")
+        need(any(isinstance(s, dict) and s.get("back") for s in stages),
+             "stages: at least one back edge, where a check sends work to an earlier stage")
     state = bp.get("state") or {}
     need(isinstance(state.get("profile", {}), dict), "state.profile: an object of defaults")
     for arm in state.get("arms") or []:
@@ -528,6 +545,12 @@ def render(bp, lang):
         lines.append(f"{n}. **{stage['id']}** ({'需要' if zh else 'needs'}: {needs}) {t(stage['do'], lang)}")
         for cap, text in (stage.get("fallback") or {}).items():
             lines.append(f"   - {'没有' if zh else 'without'} {cap}: {t(text, lang)}")
+        if stage.get("gate"):
+            g = stage["gate"]
+            lines.append(f"   - {'你来确认' if zh else 'you confirm'} ({g['kind']}): {t(g['ask'], lang)}")
+        if stage.get("back"):
+            b = stage["back"]
+            lines.append(f"   - {'退回' if zh else 'back to'} {b['to']}: {t(b['when'], lang)}")
     lines += [
         "",
         f"## {'交付前检查' if zh else 'Checks before delivery'}",
@@ -695,6 +718,16 @@ SKELETON_STAGES_ZH = {
 }
 
 
+# Where the skeleton puts its one confirmation and its one send-back: (gated stage, from, to).
+SKELETON_GATE_BACK = {
+    "feed": ("plan", "check", "research"),
+    "coach": ("intake", "session", "intake"),
+    "studio": ("check", "check", "make"),
+    "ledger": ("write", "review", "capture"),
+    "guide": ("clarify", "check", "research"),
+}
+
+
 def cmd_new(args):
     if not SLUG.match(args.id):
         raise Fail("id: lowercase words joined by hyphens")
@@ -709,6 +742,16 @@ def cmd_new(args):
         if needs == ["web"]:
             stage["fallback"] = {"web": offline[one] if one else dict(offline)}
         stages.append(stage)
+    gate_at, back_from, back_to = SKELETON_GATE_BACK[args.loop]
+    for stage in stages:
+        if stage["id"] == gate_at:
+            ask = {"en": "TODO: what the person confirms here before the work goes on.",
+                   "zh": "TODO：继续之前请对方确认什么。"}
+            stage["gate"] = {"kind": "taste", "ask": ask[one] if one else ask}
+        if stage["id"] == back_from:
+            when = {"en": "TODO: what sends the work back to an earlier stage.",
+                    "zh": "TODO：什么情况会把活退回前面的步骤。"}
+            stage["back"] = {"to": back_to, "when": when[one] if one else when}
     bp = {
         "schema": 2, "id": args.id,
         "app": {"name": args.name, "name_local": None, "aliases": [], "region": args.region,
@@ -1006,6 +1049,26 @@ def skill_md(bp, lang, name):
         out.append(head + say(": ", "：") + t(stage["do"], lang))
         for cap, text in (stage.get("fallback") or {}).items():
             out.append(say(f"   - Without `{cap}`: ", f"   - 没有 `{cap}` 时：") + t(text, lang))
+        if stage.get("gate"):
+            g = stage["gate"]
+            if g["kind"] == "consent":
+                out.append(say(f"   - **Ask first, every time:** {t(g['ask'], lang)}. Wait for a yes, then "
+                               f"`python3 scripts/app.py gate {stage['id']} ok`.",
+                               f"   - **每次都先问：**{t(g['ask'], lang)}。等用户同意，再运行 "
+                               f"`python3 scripts/app.py gate {stage['id']} ok`。"))
+            else:
+                out.append(say(f"   - **Show the person and let them confirm:** {t(g['ask'], lang)}. Record the answer "
+                               f"with `python3 scripts/app.py gate {stage['id']} ok|edit|no --note \"...\"`. "
+                               f"Skip the question only when the brief's `gates` says `ask: false`.",
+                               f"   - **给用户看，请用户确认：**{t(g['ask'], lang)}。把回答记下来："
+                               f"`python3 scripts/app.py gate {stage['id']} ok|edit|no --note \"...\"`。"
+                               f"只有任务单里 `gates` 写着 `ask: false` 时才可以不问。"))
+        if stage.get("back"):
+            b = stage["back"]
+            out.append(say(f"   - **Go back to `{b['to']}`** when: {t(b['when'], lang)}. Redo from there and record it with "
+                           f"`python3 scripts/app.py back {stage['id']} {b['to']} --reason \"...\"`.",
+                           f"   - **退回 `{b['to']}`**：{t(b['when'], lang)}。从那一步重做，并记下来："
+                           f"`python3 scripts/app.py back {stage['id']} {b['to']} --reason \"...\"`。"))
     commands = kit_commands(bp)
     if commands:
         out += ["", say("## Renderers", "## 渲染工具"), ""]
@@ -1088,7 +1151,12 @@ def skill_md(bp, lang, name):
                 f"- 状态存在 {home}（或 `$ANYAPP_HOME`）。`python3 scripts/app.py export` 可以看到全部内容，`reset --yes` "
                 f"会删掉它。第一次运行时告诉用户它在哪里。"),
             say("- If a tool is missing, use the fallback written on the stage and say what was different. Never fail silently.",
-                "- 缺工具时，用步骤里写好的替代做法，并说明哪里不一样。不要悄悄失败。")]
+                "- 缺工具时，用步骤里写好的替代做法，并说明哪里不一样。不要悄悄失败。"),
+            say("- Read `lessons` in the brief before the stages: each is a backtrack that keeps happening, so do more "
+                "at the stage it names the first time.",
+                "- 开始各步骤之前先读任务单里的 `lessons`：每一条都是反复发生的退回，在它点名的那一步一次做足。"),
+            say("- A consent gate is asked every time, however often the person has said yes before.",
+                "- 「每次都先问」的确认点，不管用户以前同意过多少次，每次都要问。")]
     if "tts" in commands:
         out.append(say(
             "- `kit.py tts` uses the first speech engine it finds. `edge-tts` sends the text to Microsoft's speech "

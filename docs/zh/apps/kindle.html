@@ -14,7 +14,7 @@
 <meta property="og:url" content="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/kindle.html">
 <meta name="twitter:card" content="summary">
 <style>
-:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#77736a;--faint:#a29d92;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
+:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#625e56;--faint:#6b675f;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;font-size:16px;-webkit-font-smoothing:antialiased}
 a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px}a:hover{text-decoration-color:var(--ink)}
@@ -33,6 +33,7 @@ h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{fon
 .section-note{color:var(--mute);max-width:720px}
 .controls{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 8px;align-items:center}
 .controls input{flex:1 1 100%;padding:12px 2px;border:0;border-bottom:1px solid var(--ink);font-size:1.05rem;background:transparent;margin-bottom:10px;outline:none;font-family:inherit}
+.controls input:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
 .chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 13px;cursor:pointer;font-size:.84rem;color:var(--ink2);font-family:inherit}
 .chip:hover{border-color:var(--ink)}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .count{font-size:.84rem;color:var(--mute);margin:6px 0 0}
@@ -40,6 +41,8 @@ h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{fon
 .card a{text-decoration:none}.card img{width:100%;height:auto;display:block;border-radius:16px;transition:transform .2s ease,box-shadow .2s ease}
 .card a:hover img{transform:translateY(-3px);box-shadow:0 10px 30px -18px rgba(27,26,23,.45)}.card p{margin:12px 4px 0;color:var(--mute);font-size:.9rem;line-height:1.55}
 .flow{width:100%;height:auto;display:block;border-radius:16px;margin:26px 0}
+.app-icon{display:block;border-radius:13px;margin:8px 0 18px}
+.steps small.mark{color:var(--ink2)}
 .tag{display:inline-block;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-right:16px;font-weight:600}
 ol.steps li{margin:.55em 0}code{background:var(--paper);padding:1px 6px;border-radius:5px;font-size:.88em}
 pre{background:var(--ink);color:#f4f1ea;padding:18px 20px;border-radius:14px;overflow:auto;font-size:.88rem;line-height:1.6}pre code{background:none;color:inherit}
@@ -57,6 +60,7 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <span class="nav"><a href="../../">全部 30 个 App</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/kindle.html">English</a></span>
 </header>
 <main>
+<img class="app-icon" src="../../icons/kindle.svg" alt="" width="56" height="56">
 <h1>把Kindle变成 personal agent 自己跑的 Skill</h1>
 <p class="lead"><strong>用开源的 AnyApp to Personal Agents，agent 不去操作Kindle，而是把它的用处重建出来：</strong> 把你的 Kindle 划线变成读书笔记和复习习惯：把每本书的划线按主题归好、写成笔记，值得记住的想法各做一张卡片，再按间隔重复让它们回到你面前。</p>
 <p><span class="tag">教练循环</span><span class="tag">美国</span><span class="tag">cards</span></p>
@@ -68,10 +72,10 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <h2>具体分哪几步</h2>
 <ol class="steps">
 <li><strong>收材料</strong> <small>(files)</small> 读 <code>My Clippings.txt</code> 或保存下来的导出文件，拆成一条条记录：书名、作者、位置、日期、内容，以及它是划线还是用户自己的批注。去掉完全重复的记录，两条划线有重叠时留长的那条，然后报告每本书各有多少条。</li>
-<li><strong>做笔记</strong> 针对选定的那本书，把划线归成三到六个主题并写成笔记：每个主题先用自己的话写一句，再列出支撑它的划线、位置和用户写过的批注。用 <code>kit.py page --in notes.md --out notes.html</code> 出成页面。</li>
+<li><strong>做笔记</strong> 针对选定的那本书，把划线归成三到六个主题并写成笔记：每个主题先用自己的话写一句，再列出支撑它的划线、位置和用户写过的批注。用 <code>kit.py page --in notes.md --out notes.html</code> 出成页面。<br><small class="mark"><strong>你来确认</strong>：哪些划线做成卡片？</small></li>
 <li><strong>做卡片</strong> 挑出值得记住的想法，数量不超过设置里的 <code>cards_per_book</code>。每个写成一张卡：正面是问题，背面用自己的话写两句答案并注明位置，标签写书名。存成 <code>cards.tsv</code>（正面、背面、标签三列），运行 <code>app.py card import cards.tsv --max-words 40</code>，它列出的重复卡、缺一面的行和太长的卡要改好；用户想放进 Anki 的话，再运行 <code>kit.py deck --in cards.tsv --out deck</code>。</li>
 <li><strong>规划</strong> <code>app.py plan</code> 给出今天到期的卡片和可以新学的卡片。先排到期的，不同的书穿插着来，别让同一本书的两张卡挨在一起。</li>
-<li><strong>练一轮</strong> 一次只问一张卡，等用户用自己的话回答。亮出背面，用一句话指出漏了什么，然后 <code>app.py grade 卡片 again|hard|good|easy</code> 记录。</li>
+<li><strong>练一轮</strong> 一次只问一张卡，等用户用自己的话回答。亮出背面，用一句话指出漏了什么，然后 <code>app.py grade 卡片 again|hard|good|easy</code> 记录。<br><small class="mark"><strong>退回「做卡片」</strong>：卡片有歧义</small></li>
 <li><strong>收尾</strong> 说一下今天复习了几张、哪些想法没记住、明天有几张到期，再用 <code>app.py log</code> 记录这次复习。有新书的划线进来时，从读取文件那一步开始再走一遍。</li>
 </ol>
 <h2>它只问一次的问题</h2><ul><li>划线文件在哪里：阅读器里的 My Clippings.txt，还是你另外导出保存、可以粘贴过来的内容？</li><li>先整理哪一本？想从里面留下什么？</li><li>每天学几张新卡，什么时候复习？</li></ul>

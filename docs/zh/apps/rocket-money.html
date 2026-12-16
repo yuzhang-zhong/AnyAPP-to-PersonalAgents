@@ -14,7 +14,7 @@
 <meta property="og:url" content="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/rocket-money.html">
 <meta name="twitter:card" content="summary">
 <style>
-:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#77736a;--faint:#a29d92;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
+:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#625e56;--faint:#6b675f;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;font-size:16px;-webkit-font-smoothing:antialiased}
 a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px}a:hover{text-decoration-color:var(--ink)}
@@ -33,6 +33,7 @@ h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{fon
 .section-note{color:var(--mute);max-width:720px}
 .controls{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 8px;align-items:center}
 .controls input{flex:1 1 100%;padding:12px 2px;border:0;border-bottom:1px solid var(--ink);font-size:1.05rem;background:transparent;margin-bottom:10px;outline:none;font-family:inherit}
+.controls input:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
 .chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 13px;cursor:pointer;font-size:.84rem;color:var(--ink2);font-family:inherit}
 .chip:hover{border-color:var(--ink)}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .count{font-size:.84rem;color:var(--mute);margin:6px 0 0}
@@ -40,6 +41,8 @@ h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{fon
 .card a{text-decoration:none}.card img{width:100%;height:auto;display:block;border-radius:16px;transition:transform .2s ease,box-shadow .2s ease}
 .card a:hover img{transform:translateY(-3px);box-shadow:0 10px 30px -18px rgba(27,26,23,.45)}.card p{margin:12px 4px 0;color:var(--mute);font-size:.9rem;line-height:1.55}
 .flow{width:100%;height:auto;display:block;border-radius:16px;margin:26px 0}
+.app-icon{display:block;border-radius:13px;margin:8px 0 18px}
+.steps small.mark{color:var(--ink2)}
 .tag{display:inline-block;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-right:16px;font-weight:600}
 ol.steps li{margin:.55em 0}code{background:var(--paper);padding:1px 6px;border-radius:5px;font-size:.88em}
 pre{background:var(--ink);color:#f4f1ea;padding:18px 20px;border-radius:14px;overflow:auto;font-size:.88rem;line-height:1.6}pre code{background:none;color:inherit}
@@ -57,6 +60,7 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <span class="nav"><a href="../../">全部 30 个 App</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/rocket-money.html">English</a></span>
 </header>
 <main>
+<img class="app-icon" src="../../icons/rocket-money.svg" alt="" width="56" height="56">
 <h1>把Rocket Money变成 personal agent 自己跑的 Skill</h1>
 <p class="lead"><strong>用开源的 AnyApp to Personal Agents，agent 不去操作Rocket Money，而是把它的用处重建出来：</strong> 读你自己导出的银行或信用卡 CSV，找出所有周期性扣款，列出每项订阅的下次扣款日和一年要花多少，每月再写一份对照目标的支出回顾。</p>
 <p><span class="tag">账本循环</span><span class="tag">美国</span><span class="tag">page</span></p>
@@ -69,9 +73,9 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <ol class="steps">
 <li><strong>记录</strong> <small>(files)</small> 先看 CSV 的表头和前几行，然后运行 <code>app.py import 文件.csv --unit USD --skip &quot;转账相关的词&quot; --dry-run</code>（表头认不出来时，用 <code>--at-column</code>、<code>--value-column</code>、<code>--kind-column</code>、<code>--note-column</code> 指明是哪一列；支出记成负数时加 <code>--negate</code>）。确认 <code>skipped</code> 里的都是自己账户之间的转账，再去掉 <code>--dry-run</code> 正式跑一遍。已经记过的行会自动跳过，读不出来的行都列在 <code>unreadable</code> 里。</li>
 <li><strong>找固定支出</strong> <code>app.py recurring --out subscriptions.csv</code> 找出同一商家、间隔稳定、金额相近的扣款，列出金额、周期、预计下次扣款日、一年的花费、有没有涨价、该扣没扣的。每一行都回到对应的记录里核对一遍再用；扣款不到三次的新订阅或年费它看不出来，要自己在记录里找，手动补进文件并说明是哪几项。</li>
-<li><strong>回顾</strong> <code>app.py plan</code> 提示该做回顾时，用 <code>app.py review --period month</code> 取出各类别合计、和上月相比的变化，以及目标完成情况。</li>
+<li><strong>回顾</strong> <code>app.py plan</code> 提示该做回顾时，用 <code>app.py review --period month</code> 取出各类别合计、和上月相比的变化，以及目标完成情况。<br><small class="mark"><strong>退回「找固定支出」</strong>：有商户没归类</small></li>
 <li><strong>写稿</strong> 只根据这些数字写回顾：三处变化、按年花费排序的订阅表、一件值得做的事。用 <code>kit.py page</code> 出成页面，用 <code>kit.py ics</code> 把下次扣款日做成日历事件。</li>
-<li><strong>退订指引</strong> <small>(web)</small> 用户想停掉的订阅，逐个查清商家接受哪种取消方式，起草取消信或列出步骤。什么都不要发出去。<br><small>没有 <code>web</code>: 起草一封写明扣款日期和金额的普通取消信，并说明没能核实该商家的具体取消步骤。</small></li>
+<li><strong>退订指引</strong> <small>(web)</small> 用户想停掉的订阅，逐个查清商家接受哪种取消方式，起草取消信或列出步骤。什么都不要发出去。<br><small>没有 <code>web</code>: 起草一封写明扣款日期和金额的普通取消信，并说明没能核实该商家的具体取消步骤。</small><br><small class="mark"><strong>每次先问你</strong>：退订由你来做，我只写步骤</small></li>
 <li><strong>交付</strong> 发出回顾和草稿，说明哪些行没能归类，再 <code>app.py log</code>，然后请用户打 1 到 5 分。</li>
 </ol>
 <h2>它只问一次的问题</h2><ul><li>你打算导出哪几个账户的流水？能导成 CSV 吗？</li><li>你想盯哪几类支出？有没有哪一类要设每月上限？</li><li>哪些订阅你已经确定要留着？</li></ul>

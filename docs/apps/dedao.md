@@ -1,4 +1,6 @@
-# Turn Dedao (得到) into a skill your personal agent runs
+<img src="../icons/dedao.svg" alt="" width="56" height="56">
+
+# Turn Dedao into a skill your personal agent runs
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Dedao. It rebuilds what the app is for:** Works through the books and big ideas you name: for each one it writes and voices a 20-minute digest and a one-page knowledge card, then picks the next from your list.
 
@@ -18,10 +20,12 @@ Get the core of a serious book in the time of one commute, and keep something fr
 ## What are the steps?
 
 1. **Plan** Take the brief from `app.py plan`; a book the person queued with `app.py queue add` comes first. Write the one question this digest will answer for them.
+   - **You confirm**: This book and this angle?
 2. **Research** (`web`) Read the supplied text, or gather at least three independent public sources on the book. Note the author's main claim, the three strongest arguments and the best objection, each with its source.
    - Without `web`: Work only from the text or notes the person supplied. If there are none, say this digest rests on recall alone, keep to what the book is well known for, and ask for the text.
 3. **Write** Write a script for the ear in your own words: the question, the claim, three arguments with one concrete case each, the objection, and what the person can do with it. Then write the knowledge card: the claim in one sentence, three key ideas, one action, sources.
 4. **Check** Compare the script with the notes. Remove any claim with no source, any passage that follows the book's wording closely, and any opinion of yours presented as the author's.
+   - **Goes back to Research**: A quote is not in the book
 5. **Voice** (`tts`) `kit.py tts --in script.md --out digest.mp3`, then `kit.py page --in card.md --out card.html --audio digest.mp3` for the knowledge card with the player on top.
    - Without `tts`: Deliver the script and the card as one page with `kit.py page`, and say no voice engine is installed on this machine.
 6. **Deliver** Send the audio and the card with one line on why this book now. `app.py log` it with `--tag field=...`, then ask for a 1-5 rating and whether to go deeper on this book or move on.

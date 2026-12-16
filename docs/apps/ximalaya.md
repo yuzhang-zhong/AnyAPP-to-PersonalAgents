@@ -1,4 +1,6 @@
-# Turn Ximalaya (喜马拉雅) into a skill your personal agent runs
+<img src="../icons/ximalaya.svg" alt="" width="56" height="56">
+
+# Turn Ximalaya into a skill your personal agent runs
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Ximalaya. It rebuilds what the app is for:** Runs a private podcast station: each morning it researches, writes and voices new episodes on the subjects you follow, as series that build on each other.
 
@@ -18,10 +20,12 @@ Fill commutes and chores with audio that teaches something, without choosing wha
 ## What are the steps?
 
 1. **Plan** Take the brief from `app.py plan`. Every topic runs as a series. When a brief has no `series`, or `series.finished` is true, first write an outline of four to eight episodes that build on each other (episode 1 lays the map, each later one goes a layer deeper) and store it: `app.py series set "TOPIC" --title "SERIES TITLE" --episode "..." --episode "..."`; `app.py plan --show` then shows the brief with its place. Make the episode named in `series.this`; `so_far` lists what earlier episodes covered and `series.next` what to leave for the next one. Write a one-line promise for the episode.
+   - **You confirm**: Approve the series outline
 2. **Research** (`web`) Find three or more independent sources for the episode. Note every fact with its source. Prefer primary sources over summaries.
    - Without `web`: Work from what you know and from files the person gave. Open the episode by saying it was made without fresh research, and keep to settled knowledge.
 3. **Write** Write a script for the ear: short sentences, one idea at a time, a concrete example every two minutes, a recap at the end and a hook for the next episode. About 150 English words or 260 Chinese characters per minute.
 4. **Check** Read the script against the notes. Cut any claim without a source, any sentence that needs a screen to follow, and anything already said in an earlier episode.
+   - **Goes back to Research**: A claim has no source
 5. **Voice** (`tts`) `kit.py tts --in script.md --out episode.mp3`. Every line is read exactly as written. For two hosts, start every line with `A:` or `B:`. `[pause 2]` on its own line is a silence. Then `kit.py page --audio episode.mp3` for show notes with sources (keep the audio beside the page), and `kit.py feed --base-url ...` once the folder is served somewhere, so a podcast app can subscribe.
    - Without `tts`: Deliver the script as a read-aloud page (`kit.py page`) and say that no voice engine is installed. `pip install edge-tts` adds one.
 6. **Deliver** Send the audio, the title, one line on why this episode today, and the show notes. `app.py log` it. Ask for a 1-5 rating and one word on length or depth.

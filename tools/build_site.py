@@ -75,6 +75,10 @@ UI = {
     "react": {"en": "you react", "zh": "你的反馈"}, "memory": {"en": "memory", "zh": "记忆"},
     "steers": {"en": "steers the next brief", "zh": "决定下一份"},
     "from": {"en": "Borrowed from", "zh": "借鉴自"},
+    "tunes_short": {"en": "Your rating tunes it", "zh": "你的评分会调整它"},
+    "legend_gate": {"en": "you confirm", "zh": "你来确认"},
+    "legend_back": {"en": "goes back and redoes", "zh": "退回重做"},
+    "legend_loop": {"en": "feedback to the engine", "zh": "反馈回到引擎"},
 }
 
 
@@ -210,7 +214,8 @@ def unit_line(bp, lang):
     return out
 
 
-INK, INK2, MUTE, FAINT = "#1b1a17", "#3d3a34", "#77736a", "#a29d92"
+INK, INK2, MUTE, FAINT = "#1b1a17", "#3d3a34", "#625e56", "#6b675f"   # text: every grey passes 4.5:1 on PAPER
+DECO = "#a29d92"                                                    # strokes only, never text
 LINE, RULE, PAPER = "#e3ddd1", "#cdc6b8", "#f4f1ea"
 SERIF = "'Iowan Old Style',Charter,'Source Serif 4','Source Serif Pro',Georgia,Caladea,'Times New Roman',serif"
 NEEDS = {"web": {"en": "web search", "zh": "联网搜索"}, "files": {"en": "your files", "zh": "你的文件"},
@@ -218,6 +223,41 @@ NEEDS = {"web": {"en": "web search", "zh": "联网搜索"}, "files": {"en": "you
          "vision": {"en": "reads images", "zh": "看图"}, "image": {"en": "draws images", "zh": "出图"}}
 FORMAT_ZH = {"audio": "音频", "video": "视频", "text": "文字", "page": "页面", "file": "文件", "cards": "卡片"}
 MONO = "ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace"
+
+
+ICONS = json.loads((Path(__file__).resolve().parent / "icons.json").read_text(encoding="utf-8"))
+
+
+def icon_mark(bp, lang):
+    """The letter on a monogram tile: the first character of the name the reader sees."""
+    main, _ = names(bp, lang)
+    return main[:1].upper()
+
+
+def icon_svg(bp, lang, x, y, size):
+    """The app's icon as a rounded tile: the Simple Icons mark where one exists, else a monogram in the brand colour."""
+    spec = ICONS[bp["id"]]
+    r = round(size * 0.23, 1)
+    out = ['<rect x="{}" y="{}" width="{}" height="{}" rx="{}" fill="#{}"/>'.format(x, y, size, size, r, spec["hex"])]
+    if spec.get("path"):
+        inner = size * 0.58
+        k = inner / 24
+        off = (size - inner) / 2
+        out.append('<path transform="translate({:.2f} {:.2f}) scale({:.4f})" d="{}" fill="#ffffff"/>'.format(
+            x + off, y + off, k, spec["path"]))
+    else:
+        mark = icon_mark(bp, lang)
+        cjk = wide(mark)
+        fs = round(size * (0.5 if cjk else 0.56), 1)
+        out.append('<text x="{:.1f}" y="{:.1f}" font-size="{}" font-weight="600" fill="#ffffff" text-anchor="middle"{}>{}</text>'.format(
+            x + size / 2, y + size / 2 + fs * 0.36, fs, "" if cjk else ' font-family="{}"'.format(SERIF), esc(mark)))
+    return "".join(out)
+
+
+def icon_file(bp, lang):
+    """A standalone 64 px icon for the pages."""
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" '
+            'aria-label="{}" font-family="{}">{}</svg>\n').format(esc(names(bp, lang)[0]), FONT, icon_svg(bp, lang, 0, 0, 64))
 
 
 def fit_size(text, size, width, floor):
@@ -255,22 +295,46 @@ def frame(W, H, title, desc, body, label="t d"):
                                      paper=PAPER, body=body)
 
 
-def track(parts, x0, x1, y, labels, notes, label_size=14, note_size=12, note_lines=3, numbers=True, floor=11):
-    """Steps on one hairline: an ink dot per step, the label below, an optional note under it."""
+def track(parts, x0, x1, y, labels, notes, label_size=14, note_size=12, note_lines=3, numbers=True, floor=11,
+          gates=(), backs=(), back_size=11.5, xs=None):
+    """Steps on one hairline: a dot per step (a ring where the person confirms), the label below, an optional
+    note under it, and dashed arcs above for the stages that send work back."""
     n = len(labels)
     cw = (x1 - x0) / n
     size = min(fit_size(label, label_size, cw - 16, floor) for label in labels)
     if n > 1:
         last = max(text_width(labels[-1], size), max((text_width(w, 12.5) for w in wrap(notes[-1], cw - 18, note_size, note_lines)), default=0) if notes and notes[-1] else 0)
         cw = (x1 - x0 - last) / (n - 1)
+    pos = [round(x0 + i * cw, 1) for i in range(n)]
+    if xs is not None:
+        xs.extend(p + 3.2 for p in pos)
     parts.append(hair(x0, round(x0 + (n - 1) * cw + 3, 1), y, RULE))
+    for k, (a, b, text) in enumerate(backs):
+        xa, xb = pos[a] + 3.2, pos[b] + 3.2
+        top = y - 22 - 6 * k
+        r = min(8, (xa - xb) / 4)
+        parts.append('<path d="M{xa} {y0} V{t1} Q{xa} {t} {xa1} {t} H{xb1} Q{xb} {t} {xb} {t1} V{y1}" fill="none" stroke="{c}" '
+                     'stroke-width="1.15" stroke-dasharray="3 2.5"/>'.format(
+                         xa=xa, y0=round(y - 7, 1), t1=round(top + r, 1), t=round(top, 1), xa1=round(xa - r, 1),
+                         xb1=round(xb + r, 1), xb=xb, y1=round(y - 9.5, 1), c=INK2))
+        parts.append(arrow_head(xb, round(y - 6.5, 1), "down", INK2, 3))
+        if text:
+            mid = (xa + xb) / 2
+            room = min(max(xa - xb + 140, 200), 2 * (mid - x0 + 6), 2 * (x1 - mid + 6))
+            line = (wrap(text, room, back_size, 1) or [text])[0]
+            parts.append('<text x="{:.1f}" y="{:.1f}" font-size="{}" font-style="italic" fill="{}" text-anchor="middle">{}</text>'.format(
+                (xa + xb) / 2, top - 6, back_size, INK2, esc(line)))
     bottom = y
     for i, label in enumerate(labels):
-        x = round(x0 + i * cw, 1)
+        x = pos[i]
         if numbers:
             parts.append('<text x="{x}" y="{y}" font-size="10.5" font-family="{mono}" fill="{c}" letter-spacing="0.6">{n:02d}</text>'
                          .format(x=x, y=round(y - 12, 1), mono=MONO, c=FAINT, n=i + 1))
-        parts.append('<circle cx="{x}" cy="{y}" r="3.2" fill="{c}"/>'.format(x=round(x + 3.2, 1), y=y, c=INK))
+        if i in gates:
+            parts.append('<circle cx="{x}" cy="{y}" r="6.2" fill="{p}" stroke="{c}" stroke-width="1.4"/>'
+                         '<circle cx="{x}" cy="{y}" r="2.4" fill="{c}"/>'.format(x=round(x + 3.2, 1), y=y, c=INK, p=PAPER))
+        else:
+            parts.append('<circle cx="{x}" cy="{y}" r="3.2" fill="{c}"/>'.format(x=round(x + 3.2, 1), y=y, c=INK))
         rows, own = [label], size
         if text_width(label, size) > cw - 7:
             if " " in label:
@@ -286,6 +350,46 @@ def track(parts, x0, x1, y, labels, notes, label_size=14, note_size=12, note_lin
             parts.append(text_block(lines, x, round(ly + note_size + 8, 1), note_size, MUTE, gap=1.4))
             bottom = max(bottom, ly + 8 + block_height(lines, note_size, 1.4) + note_size)
     return bottom
+
+
+def gate_back(bp, lang):
+    """Indexes of the stages where the person confirms, and the back edges as (from, to, when)."""
+    ids = [s["id"] for s in bp["stages"]]
+    gates = {i for i, s in enumerate(bp["stages"]) if s.get("gate")}
+    backs = [(i, ids.index(s["back"]["to"]), clean(tx(s["back"]["when"], lang)))
+             for i, s in enumerate(bp["stages"]) if s.get("back")]
+    return gates, backs
+
+
+def step_marks(stage, bp, lang, html_mode):
+    """The gate and back edge of one stage, as a line under its step."""
+    zh = lang == "zh"
+    labels = {s["id"]: stage_label(s, lang) for s in bp["stages"]}
+    bits = []
+    gate = stage.get("gate")
+    if gate:
+        kind = gate["kind"]
+        head = (("你来确认" if kind == "taste" else "每次先问你") if zh
+                else ("You confirm" if kind == "taste" else "Asks you first, every time"))
+        bits.append((head, clean(tx(gate["ask"], lang))))
+    back = stage.get("back")
+    if back:
+        head = ("退回「{}」" if zh else "Goes back to {}").format(labels[back["to"]])
+        bits.append((head, clean(tx(back["when"], lang))))
+    if not bits:
+        return ""
+    sep = "：" if zh else ": "
+    if html_mode:
+        return "".join('<br><small class="mark"><strong>{}</strong>{}{}</small>'.format(esc(h), sep, esc(t)) for h, t in bits)
+    return "\n".join("   - **{}**{}{}".format(h, sep, t) for h, t in bits)
+
+
+def gate_line(bp, lang):
+    zh = lang == "zh"
+    asks = [clean(tx(s["gate"]["ask"], lang)) for s in bp["stages"] if s.get("gate")]
+    if not zh:
+        asks = [a.rstrip(".;") for a in asks]
+    return ("　·　" if zh else "  ·  ").join(asks)
 
 
 def _seed(text):
@@ -382,62 +486,69 @@ def arrow_head(x, y, direction, color=INK, size=5):
 
 
 def loop_diagram(parts, bp, lang, x0, x1, y):
-    """The workflow as a graph: engine, stages, unit, you, and the feedback edge back to the engine."""
+    """The workflow as a graph: engine, stages with their gates and back edges, unit, you, and the feedback edge."""
     zh = lang == "zh"
     stages = bp["stages"]
-    ew, eh = 150, 58
+    ew, eh = 136, 52
     parts.append('<rect x="{}" y="{}" width="{}" height="{}" rx="10" fill="none" stroke="{}" stroke-width="1.3"/>'
                  .format(x0, round(y - eh / 2, 1), ew, eh, INK))
-    parts.append(caps(x0 + 14, round(y - 8, 1), UI["engine"][lang], MUTE, size=10))
+    parts.append(caps(x0 + 13, round(y - 7, 1), UI["engine"][lang], MUTE, size=9.5))
     name = ENGINE_SHORT[bp["loop"]][lang]
-    parts.append(title_text(x0 + 14, round(y + 15, 1), name, fit_size(name, 17, ew - 26, 12), zh))
-    ux = x1 - 150
-    sx0, sx1 = x0 + ew + 34, ux - 40
-    parts.append('<path d="M{} {} H{}" stroke="{}" stroke-width="1"/>'.format(x0 + ew, y, sx0, RULE))
-    parts.append(arrow_head(sx0 - 2, y, "right", RULE, 3.5))
-    notes = [("、" if zh else ", ").join(NEEDS.get(n, {}).get(lang, n) for n in s.get("needs") or []) for s in stages]
+    parts.append(title_text(x0 + 13, round(y + 15, 1), name, fit_size(name, 16, ew - 24, 11), zh))
+    ux = x1 - 140
+    sx0, sx1 = x0 + ew + 30, ux - 36
+    parts.append('<path d="M{} {} H{}" stroke="{}" stroke-width="1"/>'.format(x0 + ew, y, sx0 - 9, RULE))
+    parts.append(arrow_head(sx0 - 8, y, "right", DECO, 3.5))
+    gates, backs = gate_back(bp, lang)
+    notes = [clean(tx(s["gate"]["ask"], lang)) if s.get("gate") else "" for s in stages]
     bottom = track(parts, sx0, sx1, y, [stage_label(s, lang) for s in stages], notes, label_size=14, note_size=11.5,
-                   note_lines=3, floor=13)
-    last_x = round(sx0 + (sx1 - sx0) * 1.0, 1)
-    gw, gh = 74, 46
+                   note_lines=3, numbers=False, floor=12.5, gates=gates, backs=backs, back_size=11.5)
+    gw, gh = 68, 42
     gx = ux
-    parts.append('<path d="M{} {} H{}" stroke="{}" stroke-width="1"/>'.format(round(sx1 - 6, 1) if len(stages) < 2 else round(sx1 + 2, 1), y, gx - 8, RULE))
-    parts.append(arrow_head(gx - 6, y, "right", RULE, 3.5))
+    parts.append('<path d="M{} {} H{}" stroke="{}" stroke-width="1"/>'.format(round(sx1 + 2, 1), y, gx - 8, RULE))
+    parts.append(arrow_head(gx - 6, y, "right", DECO, 3.5))
     parts.append(glyph(bp["unit"]["format"], bp["id"], gx, round(y - gh / 2, 1), gw, gh))
     unit = tx(bp["unit"]["name"], lang)
-    for k, line in enumerate(wrap(unit, 112, 12.5, 2)):
+    for k, line in enumerate(wrap(unit, 104, 12.5, 2)):
         parts.append('<text x="{:.1f}" y="{:.1f}" font-size="12.5" font-weight="500" fill="{}" text-anchor="middle">{}</text>'.format(
-            gx + gw / 2, y + gh / 2 + 20 + k * 16, INK2, esc(line)))
+            gx + gw / 2, y + gh / 2 + 19 + k * 16, INK2, esc(line)))
     yx = x1 - 14
     parts.append('<path d="M{} {} H{}" stroke="{}" stroke-width="1"/>'.format(gx + gw + 6, y, yx - 20, RULE))
-    parts.append(arrow_head(yx - 17, y, "right", RULE, 3.5))
+    parts.append(arrow_head(yx - 17, y, "right", DECO, 3.5))
     parts.append('<circle cx="{}" cy="{}" r="14" fill="{}"/>'.format(yx, y, INK))
     parts.append('<text x="{}" y="{}" font-size="{}" font-weight="600" fill="{}" text-anchor="middle">{}</text>'.format(
         yx, round(y + 4.5, 1), 12 if zh else 11, PAPER, UI["you"][lang]))
-    bottom = max(bottom, y + gh / 2 + 20 + 16)
-    ay = round(bottom + 34, 1)
+    bottom = max(bottom, y + gh / 2 + 19 + 16)
+    ay = round(bottom + 30, 1)
     ex = x0 + ew / 2
     r = 12
     parts.append('<path d="M{yx} {a} V{b} Q{yx} {ay} {c} {ay} H{d} Q{ex} {ay} {ex} {e} V{f}" fill="none" stroke="{ink}" '
-                 'stroke-width="1.3" stroke-dasharray="1 0"/>'.format(
-                     yx=yx, a=y + 14, b=ay - r, ay=ay, c=yx - r, d=ex + r, ex=ex, e=ay - r, f=round(y + eh / 2 + 7, 1), ink=INK))
+                 'stroke-width="1.3"/>'.format(yx=yx, a=y + 14, b=ay - r, ay=ay, c=yx - r, d=ex + r, ex=ex, e=ay - r,
+                                              f=round(y + eh / 2 + 7, 1), ink=INK))
     parts.append(arrow_head(ex, round(y + eh / 2 + 1, 1), "up", INK, 4.2))
-    tunes = [clean(tx(t, lang)) for t in bp["feedback"].get("tunes") or []]
-    labels = [UI["react"][lang], "{}{}{}".format(UI["memory"][lang], "：" if zh else ": ", ("、" if zh else ", ").join(tunes)),
-              UI["steers"][lang]]
-    span = yx - ex
-    slots = [(yx - 18, "end"), (ex + span * 0.5, "middle"), (ex + 18, "start")]
-    widths = [span * 0.26, span * 0.44, span * 0.26]
-    for (lx, anchor), label, width in zip(slots, labels, widths):
-        line = wrap(label, width, 12, 1)[0] if wrap(label, width, 12, 1) else label
-        if line != label and not line.endswith("…"):
-            line = line.rstrip("，,、 ") + "…"
-        parts.append('<rect x="{:.1f}" y="{:.1f}" width="{:.1f}" height="18" fill="{}"/>'.format(
-            lx - (text_width(line, 12) + 16 if anchor == "end" else (text_width(line, 12) / 2 + 8 if anchor == "middle" else 8)),
-            ay - 9, text_width(line, 12) + 16, PAPER))
-        parts.append('<text x="{:.1f}" y="{:.1f}" font-size="12" fill="{}"{}>{}</text>'.format(
-            lx, ay + 4, MUTE, "" if anchor == "start" else ' text-anchor="{}"'.format(anchor), esc(line)))
-    return ay + 16
+    tunes = [clean(tx(t, lang)) for t in bp["feedback"].get("tunes") or []][:2]
+    label = "{}{}{}".format(UI["tunes_short"][lang], "：" if zh else ": ", ("、" if zh else ", ").join(tunes))
+    span = yx - ex - 60
+    line = (wrap(label, span, 12, 1) or [label])[0]
+    w = text_width(line, 12)
+    mid = ex + (yx - ex) / 2
+    parts.append('<rect x="{:.1f}" y="{:.1f}" width="{:.1f}" height="18" fill="{}"/>'.format(mid - w / 2 - 10, ay - 9, w + 20, PAPER))
+    parts.append('<text x="{:.1f}" y="{:.1f}" font-size="12" fill="{}" text-anchor="middle">{}</text>'.format(mid, ay + 4, INK2, esc(line)))
+    # legend
+    ly = ay + 34
+    lx = x0
+    parts.append('<circle cx="{}" cy="{}" r="5.2" fill="{}" stroke="{}" stroke-width="1.3"/><circle cx="{}" cy="{}" r="2" fill="{}"/>'.format(
+        lx + 5, ly - 4, PAPER, INK, lx + 5, ly - 4, INK))
+    t1 = UI["legend_gate"][lang]
+    parts.append('<text x="{}" y="{}" font-size="11.5" fill="{}">{}</text>'.format(lx + 17, ly, MUTE, esc(t1)))
+    lx2 = lx + 17 + text_width(t1, 11.5) + 26
+    parts.append('<path d="M{} {} h22" stroke="{}" stroke-width="1.15" stroke-dasharray="3 2.5"/>'.format(lx2, ly - 4, INK2))
+    t2 = UI["legend_back"][lang]
+    parts.append('<text x="{}" y="{}" font-size="11.5" fill="{}">{}</text>'.format(lx2 + 30, ly, MUTE, esc(t2)))
+    lx3 = lx2 + 30 + text_width(t2, 11.5) + 26
+    parts.append('<path d="M{} {} h22" stroke="{}" stroke-width="1.3"/>'.format(lx3, ly - 4, INK))
+    parts.append('<text x="{}" y="{}" font-size="11.5" fill="{}">{}</text>'.format(lx3 + 30, ly, MUTE, esc(UI["legend_loop"][lang])))
+    return ly + 6
 
 
 def engine_strip(parts, bp, lang, x0, x1, y):
@@ -476,100 +587,90 @@ def engine_strip(parts, bp, lang, x0, x1, y):
 
 
 def flow_svg(bp, lang):
-    """The full workflow for one app: what it becomes, the steps, what you say, get and teach it."""
-    loop = LOOPS[bp["loop"]]
+    """One app as a workflow graph: header with icon, the graph, then what you say, what you get and the engine."""
     zh = lang == "zh"
     W, pad = 1000, 48
     parts = []
     main, second = names(bp, lang)
-    fmt = bp["unit"]["format"]
-    sep = "  ·  "
-    parts.append(caps(pad, 58, sep.join([loop[lang] + ("" if zh else " loop"), FORMAT_ZH.get(fmt, fmt) if zh else fmt]), INK2))
-    parts.append(caps(W - pad, 58, "  ·  ".join(w for w in (second, REGION[bp["app"]["region"]][lang]) if w), FAINT, anchor="end", weight="500"))
-    parts.append(title_text(pad, 112, main, fit_size(main, 42, 860, 28), zh))
-    lines = wrap(clean(tx(bp["behavior"], lang)), 860, 16, 3)
-    parts.append(text_block(lines, pad, 150, 16, INK2, gap=1.55))
-    y = 150 + block_height(lines, 16, 1.55) + 30
+    parts.append(caps(pad, 56, "  ·  ".join([LOOPS[bp["loop"]][lang] + ("" if zh else " loop"), ENGINE_SHORT[bp["loop"]][lang]]), INK2))
+    tail = [REGION[bp["app"]["region"]][lang]]
+    if zh and second:
+        tail.insert(0, second)
+    parts.append(caps(W - pad, 56, "  ·  ".join(tail), FAINT, anchor="end", weight="500"))
+    parts.append(icon_svg(bp, lang, pad, 78, 56))
+    tx0 = pad + 74
+    parts.append(title_text(tx0, 112, main, fit_size(main, 38, 760, 26), zh))
+    line = "{}{}{}".format(unit_line(bp, lang), "　·　" if zh else "  ·  ", tx(bp["rhythm"]["default"], lang))
+    parts.append('<text x="{}" y="134" font-size="14" fill="{}">{}</text>'.format(tx0, MUTE, esc(line[:1].upper() + line[1:] if not zh else line)))
+    lines = wrap(clean(tx(bp["behavior"], lang)), W - 2 * pad, 16, 2)
+    parts.append(text_block(lines, pad, 178, 16, INK2, gap=1.5))
+    y = 178 + block_height(lines, 16, 1.5) + 18
     parts.append(hair(pad, W - pad, y))
-    y += 36
-    parts.append(caps(pad, round(y, 1), UI["does"][lang]))
-    stages = bp["stages"]
-    bottom = loop_diagram(parts, bp, lang, pad, W - pad, round(y + 62, 1))
-    y = bottom + 26
-    parts.append(hair(pad, W - pad, y))
-    y += 36
-    y = engine_strip(parts, bp, lang, pad, W - pad, y) + 30
+    gates, backs = gate_back(bp, lang)
+    y = loop_diagram(parts, bp, lang, pad, W - pad, round(y + 96, 1)) + 26
     parts.append(hair(pad, W - pad, y))
     y += 36
     gap = 36
     cw = (W - 2 * pad - 2 * gap) / 3
     ask = clean(tx(bp["example"]["ask"], lang))
     ask = ("「" + ask + "」") if zh else ("“" + ask + "”")
-    tunes = [clean(tx(t, lang)) for t in bp["feedback"].get("tunes") or []]
-    ask_lines = wrap(ask, cw, 16 if not zh else 15, 8)
+    eng = engine_of(bp, lang)
+    steps = " → ".join(st["text"].split("：", 1)[0] if "：" in st["text"] else st["text"].split(": ", 1)[0] for st in eng["steps"])
     cols = [
-        (UI["say"][lang], ask_lines, 16 if not zh else 15, INK, None, True),
-        (UI["get"][lang], wrap(clean(tx(bp["example"]["result"], lang)), cw, 14, 9), 14, INK2, None, False),
-        (UI["feedback"][lang], wrap(clean(tx(bp["feedback"]["signal"], lang)), cw, 14, 4), 14, INK2,
-         wrap("{}{}{}".format(UI["tunes"][lang], "：" if zh else ": ", ("、" if zh else ", ").join(tunes)), cw, 12.5, 4) if tunes else None, False),
+        (UI["say"][lang], wrap(ask, cw, 16 if not zh else 15, 6), 16 if not zh else 15, INK, None, True),
+        (UI["get"][lang], wrap(clean(tx(bp["example"]["result"], lang)), cw, 14, 7), 14, INK2, None, False),
+        (UI["engine"][lang], wrap(ENGINE_SHORT[bp["loop"]][lang], cw, 15, 1), 15, INK,
+         wrap(steps, cw, 12.5, 2) + [""] + wrap("{}{}{}".format(UI["from"][lang], "：" if zh else " ", eng["from"]), cw, 12, 4), False),
     ]
     tallest = 0
     for i, (head, body, size, fill, extra, serif) in enumerate(cols):
         x = round(pad + i * (cw + gap), 1)
         parts.append(caps(x, round(y, 1), head))
-        block = text_block(body, x, round(y + 30, 1), size, fill, gap=1.5)
+        block = text_block(body, x, round(y + 30, 1), size, fill, "600" if i == 2 else "400", gap=1.5)
         if serif and not zh:
-            block = block.replace("<text ", '<text font-family="{}" font-style="italic" '.format(SERIF), 1) if block.count("<text ") == 1 else \
-                '<g font-family="{}" font-style="italic">{}</g>'.format(SERIF, block)
+            block = '<g font-family="{}" font-style="italic">{}</g>'.format(SERIF, block)
         parts.append(block)
         h = 30 + block_height(body, size, 1.5)
         if extra:
-            parts.append(text_block(extra, x, round(y + h + 22, 1), 12.5, MUTE, gap=1.5))
-            h += 22 + block_height(extra, 12.5, 1.5)
+            parts.append(text_block(extra, x, round(y + h + 14, 1), 12.5, MUTE, gap=1.5))
+            h += 14 + block_height(extra, 12.5, 1.5)
         tallest = max(tallest, h)
-    y += tallest + 30
-    parts.append(hair(pad, W - pad, y))
-    sep = "　·　" if zh else "   ·   "
-    foot = "{}{}{}{}{}{}{}".format(UI["rhythm"][lang], "：" if zh else ": ", tx(bp["rhythm"]["default"], lang), sep,
-                                  UI["unit"][lang], "：" if zh else ": ", unit_line(bp, lang))
-    stay = wrap("{}{}{}".format(UI["stays"][lang], "：" if zh else ": ", clean(tx(bp["stays_in_app"], lang))), 900, 12, 2)
-    fy = y + 32
-    parts.append(text_block(wrap(foot, 900, 12.5, 1), pad, round(fy, 1), 12.5, INK2, "600"))
-    parts.append(text_block(stay, pad, round(fy + 22, 1), 12, MUTE, gap=1.5))
-    H = int(fy + 22 + block_height(stay, 12, 1.5) + 34)
+    H = int(y + tallest + 40)
     body = "".join(parts)
     title = ("Workflow: how a personal agent rebuilds {} for one person" if not zh
              else "工作流：personal agent 怎样为一个人重建{}").format(main)
-    desc = " → ".join(stage_label(s, lang) for s in stages)
+    desc = " → ".join(stage_label(s, lang) for s in bp["stages"])
     return frame(W, H, title, desc, body)
 
 
 def card_svg(bp, lang):
-    """A small card for the README gallery: the app, its loop, one unit and its steps."""
-    loop = LOOPS[bp["loop"]]
+    """A small card for the README gallery: icon, app, loop and engine, the steps with gates and back edges."""
     zh = lang == "zh"
-    W, H, pad = 480, 240, 30
+    W, H, pad = 480, 252, 28
     parts = []
     main, second = names(bp, lang)
-    parts.append(caps(pad, 46, loop[lang] + "  ·  " + ENGINE_SHORT[bp["loop"]][lang], INK2))
-    parts.append(caps(W - pad, 46, "  ·  ".join(w for w in (second, REGION[bp["app"]["region"]][lang]) if w), FAINT, anchor="end", weight="500"))
-    room = W - 2 * pad - 128
-    parts.append(title_text(pad, 98, main, fit_size(main, 36, room, 22), zh))
+    parts.append(caps(pad, 40, LOOPS[bp["loop"]][lang] + "  ·  " + ENGINE_SHORT[bp["loop"]][lang], INK2, size=10.5))
+    tail = [REGION[bp["app"]["region"]][lang]]
+    if zh and second:
+        tail.insert(0, second)
+    parts.append(caps(W - pad, 40, "  ·  ".join(tail), FAINT, anchor="end", weight="500", size=10.5))
+    parts.append(icon_svg(bp, lang, pad, 58, 46))
+    tx0 = pad + 60
+    parts.append(title_text(tx0, 88, main, fit_size(main, 30, W - tx0 - pad, 20), zh))
     unit = tx(bp["unit"]["name"], lang)
-    unit = unit if zh else unit[:1].upper() + unit[1:]
     rhythm = tx(bp["rhythm"]["default"], lang)
-    parts.append(text_block(wrap(unit, room, 14, 1) + wrap(rhythm[:1].upper() + rhythm[1:] if not zh else rhythm, room, 13, 1), pad, 126, 13.5, MUTE, gap=1.45))
-    parts.append(glyph(bp["unit"]["format"], bp["id"], W - pad - 108, 64, 108, 66))
+    sub = "{}{}{}".format(unit[:1].upper() + unit[1:] if not zh else unit, "　·　" if zh else "  ·  ", rhythm)
+    parts.append(text_block(wrap(sub, W - tx0 - pad, 13, 1), tx0, 108, 13, MUTE))
+    gates, backs = gate_back(bp, lang)
     labels = [stage_label(s, lang) for s in bp["stages"]]
-    track(parts, pad, W - pad, 182, labels, None, label_size=12.5, numbers=False, floor=12.5)
-    n = len(labels)
-    last = text_width(labels[-1], 12.5) if n > 1 else 0
-    end = round(pad + (n - 1) * ((W - 2 * pad - last) / (n - 1)) + 3.2, 1) if n > 1 else pad + 3.2
-    start, top, r = pad + 3.2, 163, 7
-    # The feedback edge: from the last step back over the track to the first, closing the loop.
-    parts.append('<path d="M{e} 176 V{a} Q{e} {t} {b} {t} H{c} Q{s} {t} {s} {d} V174" fill="none" stroke="{f}" stroke-width="1.1"/>'
-                 .format(e=end, a=top + r, t=top, b=round(end - r, 1), c=round(start + r, 1), s=start, d=top + r, f=FAINT))
-    parts.append(arrow_head(start, 176.5, "down", FAINT, 3))
+    track(parts, pad, W - pad, 172, labels, None, label_size=12.5, numbers=False, floor=12, gates=gates,
+          backs=backs, back_size=10.5)
+    ask = gate_line(bp, lang)
+    if ask:
+        parts.append('<circle cx="{}" cy="224" r="4.6" fill="{}" stroke="{}" stroke-width="1.2"/><circle cx="{}" cy="224" r="1.8" fill="{}"/>'.format(
+            pad + 5, PAPER, INK, pad + 5, INK))
+        line = (wrap(ask, W - 2 * pad - 18, 12, 1) or [ask])[0]
+        parts.append('<text x="{}" y="228" font-size="12" fill="{}">{}</text>'.format(pad + 17, INK2, esc(line)))
     title = ("{}: the workflow a personal agent runs" if not zh else "{}：personal agent 跑的工作流").format(main)
     desc = " → ".join(stage_label(s, lang) for s in bp["stages"])
     return frame(W, H, title, desc, "".join(parts))
@@ -588,13 +689,14 @@ def overview_svg(bps, lang):
            else "它不去点 App，而是为你一个人，把这个 App 的用处重建出来。")
     parts.append(title_text(pad, 122, head, fit_size(head, 40, W - 2 * pad, 26) if zh else fit_size(head, 42, (W - 2 * pad) / 0.94, 28), zh))
     parts.append('<text x="{x}" y="158" font-size="16.5" fill="{m}">{t}</text>'.format(x=pad, m=MUTE, t=esc(sub)))
-    steps = (["Name an app", "Fit gate", "Blueprint", "Your own skill", "First unit"] if not zh
-             else ["说一个 App", "适配判断", "行为蓝图", "你的 Skill", "第一份成品"])
-    notes = (["“Turn Ximalaya into my station”", "rebuild it, or say no and why", "a graph: sources, stages, unit, feedback",
-              "SKILL.md, engine, memory, renderers", "same turn; your rating tunes the next"] if not zh
-             else ["「把喜马拉雅变成我的电台」", "能重建就做，不能就说明原因", "一张图：来源、步骤、成品、反馈",
-                   "SKILL.md、引擎、记忆、渲染器", "当场交付，你的评分调整下一份"])
-    bottom = track(parts, pad, W - pad, 228, steps, notes, label_size=15, note_size=12.5, note_lines=2)
+    steps = (["Name an app", "Blueprint", "Your own skill", "You confirm", "It learns"] if not zh
+             else ["说一个 App", "行为蓝图", "你的 Skill", "你来确认", "它会学习"])
+    notes = (["“Turn Ximalaya into my station”", "stages, checks and the steps that go back", "SKILL.md, engine, memory",
+              "only where your taste matters", "from your ratings and every redo"] if not zh
+             else ["「把喜马拉雅变成我的电台」", "步骤、确认点和会退回的环节", "SKILL.md、引擎、记忆",
+                   "只在需要你判断的地方", "从你的评分和每次返工里学"])
+    bottom = track(parts, pad, W - pad, 236, steps, notes, label_size=15, note_size=12.5, note_lines=2, numbers=False,
+                   gates={3}, backs=[(4, 1, "a redo becomes a lesson" if not zh else "返工变成经验")], back_size=11.5)
     y = bottom + 36
     parts.append(hair(pad, W - pad, y))
     y += 42
@@ -611,22 +713,18 @@ def overview_svg(bps, lang):
         eng = ENGINE_SHORT[key][lang]
         parts.append('<text x="{x}" y="{y}" font-size="12.5" font-family="{serif}" font-style="italic" fill="{c}">{t}</text>'
                      .format(x=x, y=round(y + 22, 1), serif=SERIF if not zh else FONT, c=INK2, t=esc(eng)))
-        parts.append('<text x="{x}" y="{y}" font-size="11" fill="{c}">{t}</text>'
-                     .format(x=x, y=round(y + 39, 1), c=FAINT, t=esc(ENGINE_FROM[key][lang])))
-        say = wrap(loop["say"][lang], cw, 12, 3)
-        parts.append(text_block(say, x, round(y + 60, 1), 12, MUTE, gap=1.45))
-        yy = y + 60 + block_height(say, 12, 1.45) + 14
+        say = wrap(loop["say"][lang], cw, 12, 2)
+        parts.append(text_block(say, x, round(y + 44, 1), 12, MUTE, gap=1.45))
+        yy = y + 44 + block_height(say, 12, 1.45) + 14
         parts.append(hair(x, round(x + cw, 1), yy, RULE))
         yy += 24
         for bp in group:
-            main, second = names(bp, lang)
-            ms = fit_size(main, 13.5, cw, 11)
+            main, _ = names(bp, lang)
+            ms = fit_size(main, 13.5, cw - 28, 11)
+            parts.append(icon_svg(bp, lang, x, round(yy - 15, 1), 20))
             parts.append('<text x="{x}" y="{y}" font-size="{s}" font-weight="500" fill="{ink}">{t}</text>'
-                         .format(x=x, y=round(yy, 1), s=ms, ink=INK, t=esc(main)))
-            if second and text_width(main, ms) + 10 + text_width(second, 12) <= cw:
-                parts.append('<text x="{x}" y="{y}" font-size="12" fill="{f}" text-anchor="end">{t}</text>'
-                             .format(x=round(x + cw, 1), y=round(yy, 1), f=FAINT, t=esc(second)))
-            yy += 25
+                         .format(x=round(x + 28, 1), y=round(yy, 1), s=ms, ink=INK, t=esc(main)))
+            yy += 30
         tallest = max(tallest, yy)
     note = ("Left out on purpose: {} apps whose value is other people, live stock or payments, or that already have an official connector, WeChat among them."
             .format(excluded_count()) if not zh else
@@ -645,10 +743,10 @@ def readme_block(bps, lang):
     """The README gallery: one small card per app, three to a row, grouped by loop."""
     zh = lang == "zh"
     suffix = ".zh" if zh else ""
-    out = [("每张卡片是一个 App 变成的工作流，编号是 agent 跑的步骤。点卡片看完整的图：你说什么、你得到什么、它从哪里学。"
+    out = [("每张卡片是一个 App 变成的工作流。圆环是你来确认的地方，虚线是 agent 退回重做的地方。点卡片看完整的图。"
             if zh else
-            "Each card is one app turned into a workflow; the numbers are the steps your agent runs. "
-            "Click a card for the full picture: what you say, what you get and what it learns from.")]
+            "Each card is one app as an agent workflow. A ring marks where you confirm; a dashed arc marks where "
+            "the agent goes back and redoes. Click a card for the full graph.")]
     for key in ORDER:
         loop = LOOPS[key]
         group = [bp for bp in bps if bp["loop"] == key]
@@ -682,7 +780,7 @@ def patch_readme(path, block):
 # ------------------------------------------------------------------------ site
 
 CSS = """
-:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#77736a;--faint:#a29d92;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
+:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#625e56;--faint:#6b675f;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%%}
 body{margin:0;font-family:%s;color:var(--ink);background:var(--bg);line-height:1.7;font-size:16px;-webkit-font-smoothing:antialiased}
 a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px}a:hover{text-decoration-color:var(--ink)}
@@ -701,6 +799,7 @@ h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{fon
 .section-note{color:var(--mute);max-width:720px}
 .controls{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 8px;align-items:center}
 .controls input{flex:1 1 100%%;padding:12px 2px;border:0;border-bottom:1px solid var(--ink);font-size:1.05rem;background:transparent;margin-bottom:10px;outline:none;font-family:inherit}
+.controls input:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
 .chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 13px;cursor:pointer;font-size:.84rem;color:var(--ink2);font-family:inherit}
 .chip:hover{border-color:var(--ink)}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .count{font-size:.84rem;color:var(--mute);margin:6px 0 0}
@@ -708,6 +807,8 @@ h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{fon
 .card a{text-decoration:none}.card img{width:100%%;height:auto;display:block;border-radius:16px;transition:transform .2s ease,box-shadow .2s ease}
 .card a:hover img{transform:translateY(-3px);box-shadow:0 10px 30px -18px rgba(27,26,23,.45)}.card p{margin:12px 4px 0;color:var(--mute);font-size:.9rem;line-height:1.55}
 .flow{width:100%%;height:auto;display:block;border-radius:16px;margin:26px 0}
+.app-icon{display:block;border-radius:13px;margin:8px 0 18px}
+.steps small.mark{color:var(--ink2)}
 .tag{display:inline-block;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-right:16px;font-weight:600}
 ol.steps li{margin:.55em 0}code{background:var(--paper);padding:1px 6px;border-radius:5px;font-size:.88em}
 pre{background:var(--ink);color:#f4f1ea;padding:18px 20px;border-radius:14px;overflow:auto;font-size:.88rem;line-height:1.6}pre code{background:none;color:inherit}
@@ -787,7 +888,8 @@ def app_page(bp, bps, lang, today):
     L = (lambda en, cn: cn if zh else en)
     img = "{}flows/{}{}.svg".format("../../" if zh else "../", bp["id"], ".zh" if zh else "")
     b = []
-    b.append("<h1>{}</h1>".format(esc(L("Turn {} into a skill your personal agent runs", "把{}变成 personal agent 自己跑的 Skill").format(main + (" (" + second + ")" if second else "")))))
+    b.append('<img class="app-icon" src="{}icons/{}.svg" alt="" width="56" height="56">'.format("../../" if zh else "../", bp["id"]))
+    b.append("<h1>{}</h1>".format(esc(L("Turn {} into a skill your personal agent runs", "把{}变成 personal agent 自己跑的 Skill").format(main + (" (" + second + ")" if second and zh else "")))))
     b.append('<p class="lead"><strong>{}</strong> {}</p>'.format(
         esc(L("With the open-source AnyApp to Personal Agents skill, your agent does not operate {}. It rebuilds what the app is for:", "用开源的 AnyApp to Personal Agents，agent 不去操作{}，而是把它的用处重建出来：").format(main)),
         esc(behavior + L(".", "。"))))
@@ -808,6 +910,7 @@ def app_page(bp, bps, lang, today):
         if fb:
             extra = "<br><small>{}</small>".format(" ".join(
                 "{} <code>{}</code>: {}".format(L("Without", "没有"), esc(cap), rich(tx(text, lang))) for cap, text in fb.items()))
+        extra += step_marks(stage, bp, lang, html_mode=True)
         b.append("<li><strong>{}</strong>{} {}{}</li>".format(
             esc(stage_label(stage, lang)), (" <small>(" + esc(", ".join(needs)) + ")</small>") if needs else "",
             rich(tx(stage["do"], lang)), extra))
@@ -858,8 +961,10 @@ def app_md(bp, bps, lang):
     L = (lambda en, cn: cn if zh else en)
     main, second = names(bp, lang)
     suffix = ".zh" if zh else ""
-    full = main + (" ({})".format(second) if second else "")
+    full = main + (" ({})".format(second) if second and zh else "")
     o = []
+    o.append('<img src="../icons/{}.svg" alt="" width="56" height="56">'.format(bp["id"]))
+    o.append("")
     o.append("# " + L("Turn {} into a skill your personal agent runs", "把{}变成 personal agent 自己跑的 Skill").format(full))
     o.append("")
     o.append("**{}** {}{}".format(
@@ -892,6 +997,9 @@ def app_md(bp, bps, lang):
                  " ({})".format(", ".join("`{}`".format(n) for n in needs)) if needs else "", tx(stage["do"], lang)))
         for cap, text in (stage.get("fallback") or {}).items():
             o.append("   - {} `{}`{} {}".format(L("Without", "没有"), cap, L(":", "："), tx(text, lang)))
+        mark = step_marks(stage, bp, lang, html_mode=False)
+        if mark:
+            o.append(mark)
     o.append("")
     o.append("## " + L("What does it ask you, once?", "它只问一次的问题"))
     o.append("")
@@ -1046,13 +1154,13 @@ def index_page(bps, lang, today):
                  repo=REPO, readme=L(REPO + "#install", REPO + "/blob/main/README.zh-CN.md#安装"), install=L("Install the skill", "安装 Skill"), see=L("See the 30 apps", "看 30 个 App"),
                  alt=alternate, other=L("简体中文", "English")))
     b.append('<img class="hero" src="{}overview{}.svg" alt="{}" width="1000">'.format(pre, sx, esc(L(
-        "How it works: name an app, a fit gate, a blueprint, your own skill, the first unit. The 30 apps sorted into five loops.",
-        "怎么运作：说出 App、判断合不合适、蓝图、你自己的 Skill、第一份成品。30 个 App 按五种循环分组。"))))
+        "How it works: name an app, a blueprint, your own skill, you confirm where taste matters, and it learns from every redo. The 30 apps sorted into five loops.",
+        "怎么运作：说出 App、蓝图、你自己的 Skill、在需要你判断的地方由你确认、每次返工它都会学。30 个 App 按五种循环分组。"))))
     b.append('<h2 id="apps">{}</h2>'.format(esc(L("30 apps, 30 workflows", "30 个 App，30 条工作流"))))
     b.append('<p class="section-note">{}</p>'.format(esc(L("Each card is the workflow your agent runs. Open one for the steps, what it asks once, how it learns and what stays in the app.",
                                       "每张卡就是 agent 实际跑的工作流。点开看具体步骤、它只问一次的问题、怎么越用越懂你、哪些事还留在 App 里。"))))
     b.append('<div class="controls"><input id="q" type="search" placeholder="{}" aria-label="{}">'.format(
-        L("Search: podcast, 喜马拉雅, flashcards, receipts…", "搜索：播客、背单词、Kindle、记账…"), L("Search apps", "搜索 App")))
+        L("Search: podcast, flashcards, receipts, Kindle…", "搜索：播客、背单词、Kindle、记账…"), L("Search apps", "搜索 App")))
     b.append('<button class="chip" data-loop="all" aria-pressed="true">{}</button>'.format(L("All loops", "全部循环")))
     for key in ORDER:
         b.append('<button class="chip" data-loop="{}" aria-pressed="false">{}</button>'.format(key, esc(LOOPS[key][lang])))
@@ -1068,7 +1176,7 @@ def index_page(bps, lang, today):
                             tx(bp["job"], "en"), tx(bp["job"], "zh"), tx(bp["behavior"], "en"), tx(bp["behavior"], "zh"),
                             tx(bp["unit"]["name"], "en"), tx(bp["unit"]["name"], "zh"), bp["loop"], LOOPS[bp["loop"]]["zh"]]).lower()
             b.append('<article class="card" id="{id}" data-loop="{loop}" data-region="{region}" data-text="{hay}">'
-                     '<a href="apps/{id}.html"><img loading="lazy" src="{pre}cards/{id}{sx}.svg" alt="{alt}" width="480" height="236"></a>'
+                     '<a href="apps/{id}.html"><img loading="lazy" src="{pre}cards/{id}{sx}.svg" alt="{alt}" width="480" height="252"></a>'
                      '<p>{behavior}</p></article>'
                      .format(id=bp["id"], loop=bp["loop"], region=app["region"], hay=esc(hay), pre=pre, sx=sx,
                              behavior=esc(clean(tx(bp["behavior"], lang)) + L(".", "。")),
@@ -1078,9 +1186,12 @@ def index_page(bps, lang, today):
     b.append('<p class="section-note">{}</p>'.format(esc(L(
         "Sources feed an engine, the engine writes a brief, the stages make one unit, you react, and your reaction "
         "updates memory, which steers the engine next time. The engine is the algorithm a large platform runs for the "
-        "same kind of loop, cut down to one person. `anyapp.py graph APP` prints any of the 30 as a graph.",
+        "same kind of loop, cut down to one person. Two kinds of edge keep it from running blind: a ring where you "
+        "confirm before it goes on, and a dashed arc where a later step sends work back to an earlier one; a send-back "
+        "that keeps happening becomes a lesson in the next brief. `anyapp.py graph APP` prints any of the 30 as a graph.",
         "素材进入引擎，引擎写出任务单，各个步骤做出一份成品，你给出反馈，反馈写进记忆，记忆再决定下一次引擎怎么排。"
-        "引擎用的是大平台跑同一类循环的算法，缩小到一个人。`anyapp.py graph APP` 能把 30 个里的任何一个打印成图。")).replace("`anyapp.py graph APP`", "<code>anyapp.py graph APP</code>")))
+        "引擎用的是大平台跑同一类循环的算法，缩小到一个人。还有两种边让它不会闷头跑：圆环是你确认后才继续的地方，虚线是后面的步骤把活退回前面重做；"
+        "反复出现的退回会变成下一份任务单里的经验。`anyapp.py graph APP` 能把 30 个里的任何一个打印成图。")).replace("`anyapp.py graph APP`", "<code>anyapp.py graph APP</code>")))
     b.append('<table class="engines"><tr><th>{}</th><th>{}</th><th>{}</th><th>{}</th></tr>{}</table>'.format(
         L("Loop", "循环"), L("Engine", "引擎"), L("Borrowed from", "借鉴自"), L("What it learns from", "从哪里学"),
         "".join("<tr><td>{}</td><td><strong>{}</strong></td><td>{}</td><td>{}</td></tr>".format(
@@ -1203,6 +1314,7 @@ def main():
             wanted[DOCS / "overview{}.svg".format(suffix)] = overview_svg(bps, lang)
             wanted.update({DOCS / "cards" / "{}{}.svg".format(bp["id"], suffix): card_svg(bp, lang) for bp in bps})
             wanted.update({DOCS / "apps" / "{}{}.md".format(bp["id"], suffix): app_md(bp, bps, lang) for bp in bps})
+            wanted.update({DOCS / "icons" / "{}.svg".format(bp["id"]): icon_file(bp, "en") for bp in bps})
             wanted[DOCS / "llms.txt"] = llms_txt(bps)
             wanted[DOCS / "llms-full.txt"] = llms_full(bps)
             stale += [str(p.relative_to(ROOT)) for p, text in wanted.items()
@@ -1212,7 +1324,7 @@ def main():
                 stale.append(readme.name)
         print(json.dumps({"ok": not stale, "stale": stale}))
         raise SystemExit(1 if stale else 0)
-    for sub in ("flows", "cards", "apps", "zh/apps"):
+    for sub in ("flows", "cards", "apps", "zh/apps", "icons"):
         (DOCS / sub).mkdir(parents=True, exist_ok=True)
     urls = []
     for lang in ("en", "zh"):
@@ -1228,6 +1340,8 @@ def main():
         rel = "zh/index.html" if lang == "zh" else "index.html"
         (DOCS / rel).write_text(index_page(bps, lang, args.date), encoding="utf-8")
         urls.append("zh/" if lang == "zh" else "")
+    for bp in bps:
+        (DOCS / "icons" / "{}.svg".format(bp["id"])).write_text(icon_file(bp, "en"), encoding="utf-8")
     (DOCS / ".nojekyll").write_text("", encoding="utf-8")
     (DOCS / "llms.txt").write_text(llms_txt(bps), encoding="utf-8")
     (DOCS / "llms-full.txt").write_text(llms_full(bps), encoding="utf-8")

@@ -14,7 +14,7 @@
 <meta property="og:url" content="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/nyt-games.html">
 <meta name="twitter:card" content="summary">
 <style>
-:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#77736a;--faint:#a29d92;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
+:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#625e56;--faint:#6b675f;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;font-size:16px;-webkit-font-smoothing:antialiased}
 a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px}a:hover{text-decoration-color:var(--ink)}
@@ -33,6 +33,7 @@ h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{fon
 .section-note{color:var(--mute);max-width:720px}
 .controls{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 8px;align-items:center}
 .controls input{flex:1 1 100%;padding:12px 2px;border:0;border-bottom:1px solid var(--ink);font-size:1.05rem;background:transparent;margin-bottom:10px;outline:none;font-family:inherit}
+.controls input:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
 .chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 13px;cursor:pointer;font-size:.84rem;color:var(--ink2);font-family:inherit}
 .chip:hover{border-color:var(--ink)}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .count{font-size:.84rem;color:var(--mute);margin:6px 0 0}
@@ -40,6 +41,8 @@ h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{fon
 .card a{text-decoration:none}.card img{width:100%;height:auto;display:block;border-radius:16px;transition:transform .2s ease,box-shadow .2s ease}
 .card a:hover img{transform:translateY(-3px);box-shadow:0 10px 30px -18px rgba(27,26,23,.45)}.card p{margin:12px 4px 0;color:var(--mute);font-size:.9rem;line-height:1.55}
 .flow{width:100%;height:auto;display:block;border-radius:16px;margin:26px 0}
+.app-icon{display:block;border-radius:13px;margin:8px 0 18px}
+.steps small.mark{color:var(--ink2)}
 .tag{display:inline-block;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-right:16px;font-weight:600}
 ol.steps li{margin:.55em 0}code{background:var(--paper);padding:1px 6px;border-radius:5px;font-size:.88em}
 pre{background:var(--ink);color:#f4f1ea;padding:18px 20px;border-radius:14px;overflow:auto;font-size:.88rem;line-height:1.6}pre code{background:none;color:inherit}
@@ -57,6 +60,7 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <span class="nav"><a href="../../">全部 30 个 App</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/nyt-games.html">English</a></span>
 </header>
 <main>
+<img class="app-icon" src="../../icons/nyt-games.svg" alt="" width="56" height="56">
 <h1>把NYT Games变成 personal agent 自己跑的 Skill</h1>
 <p class="lead"><strong>用开源的 AnyApp to Personal Agents，agent 不去操作NYT Games，而是把它的用处重建出来：</strong> 每天给你出一道专属谜题：迷你填字、词梯（每步只改一个字母）或者十六词分四组的方格，内容取自你自己的兴趣，用词贴合你的词汇水平；做成一个页面，答案放在最后，难度按你花的时间来调。</p>
 <p><span class="tag">信息流循环</span><span class="tag">美国</span><span class="tag">page</span></p>
@@ -67,10 +71,10 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <p><strong>你说：</strong> 给我做一道属于我自己的每日谜题，像纽约时报那种，但内容是观鸟、西班牙菜和字体排印。我做 The Mini 大概两分钟。</p><p><strong>你拿到：</strong> 每天早上 07:30 一个页面：周一是一道 5×5 填字，格子里有 WREN 和 SERIF；周二是一道五步的词梯；周三是十六个厨房和字体方面的词，要分成四组。答案是页面最后的一张卡片；你说一句「4 分钟，太简单」，之后的提示就会难一些。</p>
 <h2>具体分哪几步</h2>
 <ol class="steps">
-<li><strong>规划</strong> 读 <code>app.py plan</code> 给的任务单：从哪个兴趣取材、目标用时多少、难度如何。再定题型，迷你填字、词梯、四组分类轮着来；评分明显偏向某一种时就多出那一种。</li>
+<li><strong>规划</strong> 读 <code>app.py plan</code> 给的任务单：从哪个兴趣取材、目标用时多少、难度如何。再定题型，迷你填字、词梯、四组分类轮着来；评分明显偏向某一种时就多出那一种。<br><small class="mark"><strong>你来确认</strong>：难度和主题</small></li>
 <li><strong>搭建</strong> 从零开始出题：5×5 的填字，横竖每个词都是真实存在的词，提示自己写；或者四到七步的词梯，每步只改一个字母；或者十六个词，能分成四组、每组四个，其中留一处容易分错的地方。至少三分之一的答案取自用户的兴趣。</li>
 <li><strong>查证</strong> <small>(web)</small> 用词典核对每个答案的拼写和词义，用参考资料核对提示里用到的每个事实。<br><small>没有 <code>web</code>: 只用有把握的常见词和事实；提示里有没法确认的事实，就换一条。</small></li>
-<li><strong>解题</strong> 只看用户会看到的内容，自己从头做一遍：交叉处的字母对得上，词梯每一步都是真词，十六个词只有一种分法能分成这四组。有问题就重出，直到恰好只有一个解；同时确认格子、提示和分组都没有取自任何已发表的谜题。</li>
+<li><strong>解题</strong> 只看用户会看到的内容，自己从头做一遍：交叉处的字母对得上，词梯每一步都是真词，十六个词只有一种分法能分成这四组。有问题就重出，直到恰好只有一个解；同时确认格子、提示和分组都没有取自任何已发表的谜题。<br><small class="mark"><strong>退回「搭建」</strong>：不止一个解</small></li>
 <li><strong>渲染</strong> 写 <code>puzzle.json</code>：格子用一行行文字表示，提示做成列表，答案做成最后的一张翻面卡片；然后运行 <code>kit.py page --in puzzle.json --out puzzle.html</code>。</li>
 <li><strong>交付</strong> 发出页面，用一句话点出今天的主题，用 <code>app.py log</code> 记录并带上 <code>--tag type=crossword</code> 这样的题型标签。问用户用了多久、打几分，再 <code>app.py rate last 分数 --note &quot;6 分钟，太简单&quot;</code>。</li>
 </ol>

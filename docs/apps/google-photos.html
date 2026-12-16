@@ -14,7 +14,7 @@
 <meta property="og:url" content="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/google-photos.html">
 <meta name="twitter:card" content="summary">
 <style>
-:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#77736a;--faint:#a29d92;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
+:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#625e56;--faint:#6b675f;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;font-size:16px;-webkit-font-smoothing:antialiased}
 a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px}a:hover{text-decoration-color:var(--ink)}
@@ -33,6 +33,7 @@ h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{fon
 .section-note{color:var(--mute);max-width:720px}
 .controls{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 8px;align-items:center}
 .controls input{flex:1 1 100%;padding:12px 2px;border:0;border-bottom:1px solid var(--ink);font-size:1.05rem;background:transparent;margin-bottom:10px;outline:none;font-family:inherit}
+.controls input:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
 .chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 13px;cursor:pointer;font-size:.84rem;color:var(--ink2);font-family:inherit}
 .chip:hover{border-color:var(--ink)}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .count{font-size:.84rem;color:var(--mute);margin:6px 0 0}
@@ -40,6 +41,8 @@ h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{fon
 .card a{text-decoration:none}.card img{width:100%;height:auto;display:block;border-radius:16px;transition:transform .2s ease,box-shadow .2s ease}
 .card a:hover img{transform:translateY(-3px);box-shadow:0 10px 30px -18px rgba(27,26,23,.45)}.card p{margin:12px 4px 0;color:var(--mute);font-size:.9rem;line-height:1.55}
 .flow{width:100%;height:auto;display:block;border-radius:16px;margin:26px 0}
+.app-icon{display:block;border-radius:13px;margin:8px 0 18px}
+.steps small.mark{color:var(--ink2)}
 .tag{display:inline-block;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-right:16px;font-weight:600}
 ol.steps li{margin:.55em 0}code{background:var(--paper);padding:1px 6px;border-radius:5px;font-size:.88em}
 pre{background:var(--ink);color:#f4f1ea;padding:18px 20px;border-radius:14px;overflow:auto;font-size:.88rem;line-height:1.6}pre code{background:none;color:inherit}
@@ -57,7 +60,8 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <span class="nav"><a href="../">All 30 apps</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/google-photos.html">简体中文</a></span>
 </header>
 <main>
-<h1>Turn Google Photos (谷歌相册) into a skill your personal agent runs</h1>
+<img class="app-icon" src="../icons/google-photos.svg" alt="" width="56" height="56">
+<h1>Turn Google Photos into a skill your personal agent runs</h1>
 <p class="lead"><strong>With the open-source AnyApp to Personal Agents skill, your agent does not operate Google Photos. It rebuilds what the app is for:</strong> Takes a folder of trip photos and returns a chosen album: the best 30 with captions, a day-by-day page and a short recap video, with the originals left untouched.</p>
 <p><span class="tag">Studio loop</span><span class="tag">United States</span><span class="tag">page</span></p>
 <img class="flow" src="../flows/google-photos.svg" alt="Workflow diagram for Google Photos" width="1000">
@@ -68,11 +72,11 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <h2>What are the steps?</h2>
 <ol class="steps">
 <li><strong>Intake</strong> <small>(files)</small> <code>app.py job new --input PHOTOS...</code> opens the job and records a checksum of every photo. <code>kit.py photos --images PHOTOS... --out photos.json</code> puts them in the order they were taken, groups them by day, and marks each photo that is far less sharp than the rest (<code>soft</code>) or looks nearly the same as an earlier one (<code>like</code>).</li>
-<li><strong>Choose</strong> <small>(vision)</small> Look at every photo, with the marks in <code>photos.json</code> as hints and never as the decision. Drop blurred shots, closed eyes and near-duplicates, then keep the best ones for each day up to the size in the profile, making sure the must-have people and moments are in.<br><small>Without <code>vision</code>: Pick by time alone: one photo from each burst and an even spread across each day. Show the list by file name and ask the person to swap in their favourites before going on.</small></li>
+<li><strong>Choose</strong> <small>(vision)</small> Look at every photo, with the marks in <code>photos.json</code> as hints and never as the decision. Drop blurred shots, closed eyes and near-duplicates, then keep the best ones for each day up to the size in the profile, making sure the must-have people and moments are in.<br><small>Without <code>vision</code>: Pick by time alone: one photo from each burst and an even spread across each day. Show the list by file name and ask the person to swap in their favourites before going on.</small><br><small class="mark"><strong>You confirm</strong>: Keep these picks?</small></li>
 <li><strong>Caption</strong> Write one short caption per chosen photo: where, who, and the one detail worth remembering. Use only what the photo shows or the person told you.</li>
-<li><strong>Page</strong> Copy the chosen photos into the album folder and write <code>album.md</code> there: a <code>## </code> heading for each day, then one line <code>![caption](photo.jpg)</code> per photo, in order. <code>kit.py page --in album.md --out album.html</code> builds the page, and its result must show an empty <code>missing_images</code>. Add <code>--embed-images</code> when the person wants one file to send.</li>
+<li><strong>Page</strong> Copy the chosen photos into the album folder and write <code>album.md</code> there: a <code>## </code> heading for each day, then one line <code>![caption](photo.jpg)</code> per photo, in order. <code>kit.py page --in album.md --out album.html</code> builds the page, and its result must show an empty <code>missing_images</code>. Add <code>--embed-images</code> when the person wants one file to send.<br><small class="mark"><strong>Goes back to Choose</strong>: A wanted photo was dropped</small></li>
 <li><strong>Video</strong> <small>(ffmpeg)</small> <code>kit.py video --images CHOSEN... --out recap.mp4 --seconds 2.5</code> makes the recap from the chosen photos in order.<br><small>Without <code>ffmpeg</code>: Skip the video, say that ffmpeg is not installed on this machine, and deliver the page alone.</small></li>
-<li><strong>Deliver</strong> Say how many photos were chosen out of how many and which days are thin. <code>app.py job done JOB --output ...</code>, then <code>app.py log</code> and ask for a 1-5 rating.</li>
+<li><strong>Deliver</strong> Say how many photos were chosen out of how many and which days are thin. <code>app.py job done JOB --output ...</code>, then <code>app.py log</code> and ask for a 1-5 rating.<br><small class="mark"><strong>Asks you first, every time</strong>: Share only when you say so</small></li>
 </ol>
 <h2>What does it ask you, once?</h2><ul><li>Where is the folder of photos, and where should the album go?</li><li>Who is the album for: you, family, or the friends who came along?</li><li>Which people or moments must be in it?</li><li>Do you want the recap video, and how long?</li></ul>
 <h2>How does it learn what you like?</h2><p>The person swaps photos in or out, rewrites a caption, or rates the album from 1 to 5.</p><p>It tunes: what counts as a keeper: people, scenery or food, how many photos an album holds, caption length and tone.</p>

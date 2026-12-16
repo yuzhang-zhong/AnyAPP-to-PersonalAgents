@@ -47,6 +47,7 @@
   "stages": [
     {
       "id": "plan",
+      "gate": {"kind": "taste", "ask": {"en": "Approve the lesson outline", "zh": "确认这一课的提纲"}},
       "do": {
         "en": "Take the brief from `app.py plan`. Lessons on a topic form a series. When the brief has no `series`, or `series.finished` is true, first write an outline of four to eight lessons that starts from what the person already knows and store it: `app.py series set \"TOPIC\" --title \"SERIES TITLE\" --episode \"...\" --episode \"...\"`; `app.py plan --show` then shows the brief with its place. Teach the lesson named in `series.this`, building on `so_far`, and write its one learning goal: after watching, the person can do one specific thing.",
         "zh": "读 `app.py plan` 给的任务单。同一个主题的课组成一个系列。任务单里没有 `series`，或者 `series.finished` 为 true 时，先从用户已经会的地方起步，写一份四到八节课的提纲，存起来：`app.py series set \"主题\" --title \"系列名\" --episode \"...\" --episode \"...\"`；再运行 `app.py plan --show`，任务单里就有这节课在系列里的位置。讲 `series.this` 写的那一节，接着 `so_far` 往下讲，写下唯一的学习目标：看完以后用户能做到某一件具体的事。"
@@ -77,6 +78,7 @@
     },
     {
       "id": "check",
+      "back": {"to": "research", "when": {"en": "A claim has no source", "zh": "有说法没有出处"}},
       "do": {
         "en": "Read the cards and narration against the notes. Fix any fact without a source, any card that cannot be read in five seconds, and any step that skips something the series has not taught.",
         "zh": "把卡片和旁白对着资料笔记读一遍。没有出处的事实、五秒内读不完的卡片、跳过了系列里还没讲的前置内容的地方，都改掉。"

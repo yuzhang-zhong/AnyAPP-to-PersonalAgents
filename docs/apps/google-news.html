@@ -14,7 +14,7 @@
 <meta property="og:url" content="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/google-news.html">
 <meta name="twitter:card" content="summary">
 <style>
-:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#77736a;--faint:#a29d92;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
+:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#625e56;--faint:#6b675f;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;font-size:16px;-webkit-font-smoothing:antialiased}
 a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px}a:hover{text-decoration-color:var(--ink)}
@@ -33,6 +33,7 @@ h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{fon
 .section-note{color:var(--mute);max-width:720px}
 .controls{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 8px;align-items:center}
 .controls input{flex:1 1 100%;padding:12px 2px;border:0;border-bottom:1px solid var(--ink);font-size:1.05rem;background:transparent;margin-bottom:10px;outline:none;font-family:inherit}
+.controls input:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
 .chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 13px;cursor:pointer;font-size:.84rem;color:var(--ink2);font-family:inherit}
 .chip:hover{border-color:var(--ink)}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .count{font-size:.84rem;color:var(--mute);margin:6px 0 0}
@@ -40,6 +41,8 @@ h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{fon
 .card a{text-decoration:none}.card img{width:100%;height:auto;display:block;border-radius:16px;transition:transform .2s ease,box-shadow .2s ease}
 .card a:hover img{transform:translateY(-3px);box-shadow:0 10px 30px -18px rgba(27,26,23,.45)}.card p{margin:12px 4px 0;color:var(--mute);font-size:.9rem;line-height:1.55}
 .flow{width:100%;height:auto;display:block;border-radius:16px;margin:26px 0}
+.app-icon{display:block;border-radius:13px;margin:8px 0 18px}
+.steps small.mark{color:var(--ink2)}
 .tag{display:inline-block;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-right:16px;font-weight:600}
 ol.steps li{margin:.55em 0}code{background:var(--paper);padding:1px 6px;border-radius:5px;font-size:.88em}
 pre{background:var(--ink);color:#f4f1ea;padding:18px 20px;border-radius:14px;overflow:auto;font-size:.88rem;line-height:1.6}pre code{background:none;color:inherit}
@@ -57,6 +60,7 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <span class="nav"><a href="../">All 30 apps</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/google-news.html">简体中文</a></span>
 </header>
 <main>
+<img class="app-icon" src="../icons/google-news.svg" alt="" width="56" height="56">
 <h1>Turn Google News into a skill your personal agent runs</h1>
 <p class="lead"><strong>With the open-source AnyApp to Personal Agents skill, your agent does not operate Google News. It rebuilds what the app is for:</strong> Follows one story at a time for you: each story you track gets a running dossier with what changed since last time, a timeline, who said what with links, and what to watch next, and it stays silent when nothing changed.</p>
 <p><span class="tag">Feed loop</span><span class="tag">United States</span><span class="tag">page</span></p>
@@ -67,11 +71,11 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <p><strong>You say:</strong> Follow two things for me: the planning appeal over the riverside stadium in my city, and the dock workers&#x27; strike at our port. Only tell me when something actually changes.</p><p><strong>You get:</strong> Two dossiers, checked every morning at 07:30. On most days you hear nothing. On the day a hearing date is set you get a 150-word update: what changed since 9 December, three new timeline entries with links, what the developer and the residents&#x27; group each said, and the two dates to watch next.</p>
 <h2>What are the steps?</h2>
 <ol class="steps">
-<li><strong>Plan</strong> Each tracked story is an interest, added with <code>app.py interest &quot;NAME&quot; 1</code>. Run <code>app.py plan --n N</code>, with N the number of tracked stories, to get the unit ids, then open every story&#x27;s file under <code>dossiers/</code> in the state folder and note its last check date and watch list; check each story once, even if the briefs name one twice.</li>
+<li><strong>Plan</strong> Each tracked story is an interest, added with <code>app.py interest &quot;NAME&quot; 1</code>. Run <code>app.py plan --n N</code>, with N the number of tracked stories, to get the unit ids, then open every story&#x27;s file under <code>dossiers/</code> in the state folder and note its last check date and watch list; check each story once, even if the briefs name one twice.<br><small class="mark"><strong>You confirm</strong>: Which stories to follow</small></li>
 <li><strong>Gather</strong> <small>(web)</small> For each story, search for what has been reported since the last check and open the original reports and primary documents. Note each new fact or statement with its date, who said it, the outlet and the link.<br><small>Without <code>web</code>: Send one line saying that no fresh check was possible today and that each dossier stands as of its last check date. Never report &quot;nothing changed&quot; without having checked.</small></li>
 <li><strong>Compare</strong> Decide what is actually new against the dossier: a new fact, a statement by a named party, a date set or moved, or a correction of something reported earlier. If nothing is, add a dated &quot;checked, no change&quot; line to the dossier and stop for that story without sending anything.</li>
 <li><strong>Write</strong> Update the dossier: &quot;What changed since DATE&quot; at the top in five sentences or fewer, new timeline entries with dates and links, who said what with links, and what to watch next with the dates that are known. Record a correction beside the line it corrects instead of overwriting it.</li>
-<li><strong>Check</strong> Reread every new line against the page it links to: names, numbers, dates, and quotes word for word. Attribute any claim that is disputed or rests on a single source, and remove any link you did not open.</li>
+<li><strong>Check</strong> Reread every new line against the page it links to: names, numbers, dates, and quotes word for word. Attribute any claim that is disputed or rests on a single source, and remove any link you did not open.<br><small class="mark"><strong>Goes back to Gather</strong>: Only one source</small></li>
 <li><strong>Deliver</strong> <code>kit.py page --in dossier.md --out dossier.html</code>, then send the what-changed lines together with the page. <code>app.py log UNIT_ID --title &quot;...&quot; --topic &quot;NAME&quot; --tag story=...</code>, and ask for a 1-5 rating and whether to keep following; <code>app.py interest &quot;NAME&quot; -1</code> ends a story.</li>
 </ol>
 <h2>What does it ask you, once?</h2><ul><li>Which stories do you want followed? Name each one as an event or a question, such as a court case, a bill or a merger, not as a broad subject.</li><li>Why does each one matter to you? This decides which changes are worth a message.</li><li>Which outlets do you trust, and are there any you do not want used?</li><li>When should updates arrive, and in which language?</li></ul>

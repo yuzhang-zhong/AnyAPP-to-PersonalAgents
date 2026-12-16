@@ -403,6 +403,10 @@ def resolve_stages(ctx):
     for stage in ctx.bp.get("stages") or []:
         needs = list(stage.get("needs") or [])
         out = {"id": stage.get("id"), "do": ctx.t(stage.get("do")), "needs": needs, "degraded": False}
+        if stage.get("gate"):
+            out["gate"] = gate_brief(ctx, stage)
+        if stage.get("back"):
+            out["back"] = {"to": stage["back"].get("to"), "when": ctx.t(stage["back"].get("when"))}
         missing = [n for n in needs if caps is not None and not have.get(n)]
         if missing:
             fallbacks = stage.get("fallback") or {}
@@ -411,8 +415,78 @@ def resolve_stages(ctx):
             out["fallback"] = {n: ctx.t(fallbacks[n]) for n in missing if n in fallbacks}
             out["blocked"] = [n for n in missing if n not in fallbacks]
         stages.append(out)
-    return {"stages": stages, "caps_known": caps is not None,
-            "degraded": any(s["degraded"] for s in stages)}
+    out = {"stages": stages, "caps_known": caps is not None,
+           "degraded": any(s["degraded"] for s in stages)}
+    gates = [dict(stage=s["id"], **s["gate"]) for s in stages if s.get("gate")]
+    if gates:
+        out["gates"] = gates
+    learned = lessons(ctx)
+    if learned:
+        out["lessons"] = learned
+    return out
+
+
+TRUST_AFTER = 3          # a taste gate stops asking after this many approvals in a row, until the next edit
+BACK_WINDOW_DAYS = 30
+
+
+def gate_rows(ctx, stage_id=None):
+    rows = read_jsonl(ctx.path("gates.jsonl"))
+    return [r for r in rows if stage_id is None or r.get("stage") == stage_id]
+
+
+def gate_brief(ctx, stage):
+    """What the person is asked at this stage, and whether they still need to be asked."""
+    gate = stage["gate"]
+    kind = gate.get("kind", "taste")
+    rows = gate_rows(ctx, stage.get("id"))
+    streak = 0
+    for row in reversed(rows):
+        if row.get("answer") != "ok":
+            break
+        streak += 1
+    out = {"kind": kind, "ask_text": ctx.t(gate.get("ask")), "ok_in_a_row": streak,
+           "ask": kind == "consent" or streak < TRUST_AFTER}
+    if not out["ask"]:
+        out["why_not"] = ctx.say(f"approved {streak} times in a row; ask again after any change",
+                                 f"已经连续 {streak} 次直接通过；有改动时再问")
+    changed = [r["note"] for r in rows if r.get("answer") in ("edit", "no") and r.get("note")][-3:]
+    if changed:
+        out["they_changed"] = changed
+    return out
+
+
+def lessons(ctx):
+    """Backtracks that keep happening, turned into advice for the stage they went back to."""
+    rows = read_jsonl(ctx.path("backs.jsonl"))
+    if not rows:
+        return []
+    since = ctx.today - timedelta(days=BACK_WINDOW_DAYS)
+    edges = {}
+    for row in rows:
+        day = parse_date(str(row.get("at", ""))[:10])
+        if day is None or day < since:
+            continue
+        cell = edges.setdefault((row.get("from"), row.get("to")), {"n": 0, "reasons": [], "topics": {}})
+        cell["n"] += 1
+        if row.get("reason") and row["reason"] not in cell["reasons"]:
+            cell["reasons"].append(row["reason"])
+        if row.get("topic"):
+            cell["topics"][row["topic"]] = cell["topics"].get(row["topic"], 0) + 1
+    runs = max(1, sum(1 for h in ctx.history()
+                      if (parse_date(str(h.get("date") or h.get("logged_at") or "")[:10]) or ctx.today) >= since))
+    out = []
+    for (frm, to), cell in sorted(edges.items(), key=lambda kv: -kv[1]["n"]):
+        if cell["n"] < 2:
+            continue
+        reasons = cell["reasons"][-3:]
+        out.append({"from": frm, "to": to, "times": cell["n"], "per_run": round(cell["n"] / runs, 2),
+                    "reasons": reasons, "topics": cell["topics"],
+                    "do": ctx.say(f"`{frm}` sent work back to `{to}` {cell['n']} times in {BACK_WINDOW_DAYS} days "
+                                  f"({'; '.join(reasons)}). Do more at `{to}` the first time.",
+                                  f"最近 {BACK_WINDOW_DAYS} 天里 `{frm}` 把活退回 `{to}` {cell['n']} 次"
+                                  f"（{'；'.join(reasons)}）。在 `{to}` 这一步一次做足。")})
+    return out
 
 
 def arms(ctx):
@@ -1252,7 +1326,24 @@ def cmd_stats(ctx, args):
             "topic_depth": ctx.profile().get("topic_depth") or {},
             "streak": streak_info(ctx), "cards": {"total": len(cards), "by_box": boxes},
             "entries": len(ctx.entries()),
-            "jobs": {"open": sum(j["status"] == "open" for j in jobs), "total": len(jobs)}}
+            "jobs": {"open": sum(j["status"] == "open" for j in jobs), "total": len(jobs)},
+            "gates": gate_summary(ctx), "backs": back_summary(ctx)}
+
+
+def gate_summary(ctx):
+    out = {}
+    for row in gate_rows(ctx):
+        cell = out.setdefault(row.get("stage"), {"ok": 0, "edit": 0, "no": 0})
+        cell[row.get("answer", "ok")] = cell.get(row.get("answer", "ok"), 0) + 1
+    return out
+
+
+def back_summary(ctx):
+    out = {}
+    for row in read_jsonl(ctx.path("backs.jsonl")):
+        key = f"{row.get('from')}->{row.get('to')}"
+        out[key] = out.get(key, 0) + 1
+    return out
 
 
 def cmd_today(ctx, args):
@@ -1302,6 +1393,59 @@ def cmd_today(ctx, args):
     return out
 
 
+def stage_ids(ctx):
+    return [s.get("id") for s in ctx.bp.get("stages") or []]
+
+
+def unit_topic(ctx, unit_id):
+    if not unit_id:
+        return None
+    brief = find_brief(ctx, unit_id)
+    return (brief or {}).get("topic")
+
+
+def cmd_gate(ctx, args):
+    stage = next((s for s in ctx.bp.get("stages") or [] if s.get("id") == args.stage), None)
+    if stage is None or not stage.get("gate"):
+        gated = [s["id"] for s in ctx.bp.get("stages") or [] if s.get("gate")]
+        raise Fail(ctx.say(f"{args.stage} has no gate; gates here: {', '.join(gated) or 'none'}",
+                           f"{args.stage} 没有确认点；这里的确认点：{'、'.join(gated) or '无'}"))
+    row = {"stage": args.stage, "answer": args.answer, "at": ctx.now()}
+    if args.note:
+        row["note"] = args.note
+    if args.unit:
+        row["unit_id"] = args.unit
+    append_jsonl(ctx.path("gates.jsonl"), row)
+    brief = gate_brief(ctx, stage)
+    out = {"ok": True, "logged": row, "ok_in_a_row": brief["ok_in_a_row"], "ask_next_time": brief["ask"]}
+    if args.answer == "no":
+        out["next"] = ctx.say("stop here and redo the stage with what they said",
+                              "停在这里，按用户说的重做这一步")
+    return out
+
+
+def cmd_back(ctx, args):
+    ids = stage_ids(ctx)
+    for name in (args.from_stage, args.to_stage):
+        if name not in ids:
+            raise Fail(ctx.say(f"unknown stage {name}; stages: {', '.join(ids)}",
+                               f"没有 {name} 这一步；步骤有：{'、'.join(ids)}"))
+    if ids.index(args.to_stage) >= ids.index(args.from_stage):
+        raise Fail(ctx.say("back goes to an earlier stage", "只能退回更早的步骤"))
+    row = {"from": args.from_stage, "to": args.to_stage, "reason": args.reason, "at": ctx.now()}
+    topic = args.topic or unit_topic(ctx, args.unit)
+    if args.unit:
+        row["unit_id"] = args.unit
+    if topic:
+        row["topic"] = topic
+    append_jsonl(ctx.path("backs.jsonl"), row)
+    lesson = next((l for l in lessons(ctx) if l["from"] == args.from_stage and l["to"] == args.to_stage), None)
+    out = {"ok": True, "logged": row, "redo_from": args.to_stage}
+    if lesson:
+        out["lesson"] = lesson
+    return out
+
+
 def cmd_streak(ctx, args):
     return streak_info(ctx)
 
@@ -1315,7 +1459,9 @@ def cmd_export(ctx, args):
             "series": outlines(ctx), "plans": plans, "history": ctx.history(),
             "ratings": read_jsonl(ctx.path("ratings.jsonl")), "cards": ctx.cards(),
             "reviews": read_jsonl(ctx.path("reviews.jsonl")), "entries": ctx.entries(),
-            "jobs": ctx.jobs()}
+            "jobs": ctx.jobs(), "engine": engine_state(ctx), "picks": read_jsonl(ctx.path("picks.jsonl")),
+            "rank_last": read_json(ctx.path("rank_last.json")), "gates": gate_rows(ctx),
+            "backs": read_jsonl(ctx.path("backs.jsonl"))}
 
 
 def cmd_reset(ctx, args):
@@ -2210,10 +2356,20 @@ def loop_graph(bp, lang="en"):
     for stage in stages:
         sid = "stage:" + stage["id"]
         needs = list(stage.get("needs") or [])
-        nodes.append({"id": sid, "kind": "stage", "label": stage["id"], "needs": needs,
-                      "fallback": sorted((stage.get("fallback") or {}).keys()),
-                      "detail": text_in(stage.get("do"), lang)})
+        node = {"id": sid, "kind": "stage", "label": stage["id"], "needs": needs,
+                "fallback": sorted((stage.get("fallback") or {}).keys()),
+                "detail": text_in(stage.get("do"), lang)}
         edges.append({"from": previous, "to": sid, "kind": "brief" if previous == "engine" else "flow"})
+        gate = stage.get("gate")
+        if gate:
+            node["gate"] = {"kind": gate.get("kind"), "ask": text_in(gate.get("ask"), lang)}
+            edges.append({"from": sid, "to": "person", "kind": "confirm", "gate": gate.get("kind"),
+                          "label": text_in(gate.get("ask"), lang)})
+        back = stage.get("back")
+        if back:
+            edges.append({"from": sid, "to": "stage:" + back["to"], "kind": "back",
+                          "label": text_in(back.get("when"), lang)})
+        nodes.append(node)
         previous = sid
     unit = bp.get("unit") or {}
     feedback = bp.get("feedback") or {}
@@ -2239,11 +2395,18 @@ def loop_graph(bp, lang="en"):
             blast.setdefault(cap, []).append(stage["id"])
     unguarded = [{"stage": s["id"], "cap": c} for s in stages for c in s.get("needs") or []
                  if c in preferred and c not in (s.get("fallback") or {})]
+    ids = [s["id"] for s in stages]
+    gated = [i for i, s in enumerate(stages) if s.get("gate")]
+    inner = [{"from": s["id"], "to": s["back"]["to"], "span": ids.index(s["id"]) - ids.index(s["back"]["to"]),
+              "when": text_in(s["back"].get("when"), lang)} for s in stages if s.get("back")]
     return {"id": bp.get("id"), "loop": loop, "nodes": nodes, "edges": edges,
             "cycle": cycle, "analysis": {
                 "steps_to_feedback": len(stages) + 2,
                 "stages_by_capability": blast,
                 "unguarded": unguarded,
+                "gates": [{"stage": stages[i]["id"], "kind": stages[i]["gate"].get("kind")} for i in gated],
+                "steps_before_you_see_it": (gated[0] + 1) if gated else len(stages) + 1,
+                "inner_loops": inner,
                 "tunes": tunes,
                 "engine": engine["name"]}}
 
@@ -2260,8 +2423,9 @@ def graph_mermaid(graph):
         out.append("  " + key + shape % q(label))
     for edge in graph["edges"]:
         a, b = (edge[k].replace(":", "_").replace("-", "_") for k in ("from", "to"))
-        arrow = "-.->" if edge["kind"] in ("reacts", "updates", "steers") else "-->"
-        out.append(f"  {a} {arrow}|{edge['kind']}| {b}")
+        arrow = "-.->" if edge["kind"] in ("reacts", "updates", "steers", "back", "confirm") else "-->"
+        label = edge.get("label") if edge["kind"] in ("back", "confirm") else edge["kind"]
+        out.append(f"  {a} {arrow}|{q(label)}| {b}")
     return "\n".join(out) + "\n"
 
 
@@ -2274,8 +2438,9 @@ def graph_dot(graph):
     for node in graph["nodes"]:
         out.append(f"  {q(node['id'])} [label={q(node['label'])}, shape={shapes.get(node['kind'], 'box')}];")
     for edge in graph["edges"]:
-        style = ", style=dashed" if edge["kind"] in ("reacts", "updates", "steers") else ""
-        out.append(f"  {q(edge['from'])} -> {q(edge['to'])} [label={q(edge['kind'])}{style}];")
+        style = ", style=dashed" if edge["kind"] in ("reacts", "updates", "steers", "back", "confirm") else ""
+        label = edge.get("label") if edge["kind"] in ("back", "confirm") else edge["kind"]
+        out.append(f"  {q(edge['from'])} -> {q(edge['to'])} [label={q(label)}{style}];")
     out.append("}")
     return "\n".join(out) + "\n"
 
@@ -2459,11 +2624,13 @@ def rank_coach(ctx, n):
                      "p_recall": round(p, 3), "half_life_days": round(hlr_half_life(theta, x), 2),
                      "days_since": days, "due": card.get("due")})
         tags.setdefault(card.get("tag") or "-", []).append(p)
+    every = rows
+    rows = [r for r in rows if (parse_date(r["due"]) if r.get("due") else ctx.today) <= ctx.today]
     rows.sort(key=lambda r: (r["p_recall"], r["id"]))
     mastery = {k: {"cards": len(v), "mastery": round(sum(v) / len(v), 3)} for k, v in sorted(tags.items())}
-    return {"ranked": rows[:n] if n else rows, "mastery": mastery,
-            "expected_recall": round(sum(r["p_recall"] for r in rows) / len(rows), 3) if rows else None,
-            "at_risk": sum(r["p_recall"] < 0.7 for r in rows), "theta": theta,
+    return {"ranked": rows[:n] if n else rows, "not_due": len(every) - len(rows), "mastery": mastery,
+            "expected_recall": round(sum(r["p_recall"] for r in every) / len(every), 3) if every else None,
+            "at_risk": sum(r["p_recall"] < 0.7 for r in every), "theta": theta,
             "new_waiting": sum(1 for c in ctx.cards()["cards"] if not c.get("seen"))}
 
 
@@ -2519,10 +2686,15 @@ def rank_studio(ctx, items, n):
 
 
 def robust_z(value, others):
+    """Distance from the median in robust standard deviations. None when the history is one repeated value."""
     med = statistics.median(others)
-    mad = statistics.median([abs(o - med) for o in others])
+    deviations = [abs(o - med) for o in others]
+    mad = statistics.median(deviations)
     if mad == 0:
-        return med, None if value == med else float("inf")
+        if not any(deviations):
+            return med, None if value == med else float("inf")
+        # mostly identical, a few different: fall back to the mean absolute deviation (scaled to match a normal)
+        return med, (value - med) / (1.2533 * sum(deviations) / len(deviations))
     return med, 0.6745 * (value - med) / mad
 
 
@@ -2533,34 +2705,39 @@ def rank_ledger(ctx, args):
     since = parse_date(args.since) if getattr(args, "since", None) else ctx.today - timedelta(days=30)
     groups = {}
     for e in entries:
-        groups.setdefault(("kind", e["kind"]), []).append(e)
+        unit = e.get("unit") or ""
+        groups.setdefault(("kind", e["kind"], unit), []).append(e)
         merchant = merchant_key(e.get("note"))
         if merchant:
-            groups.setdefault(("merchant", e["kind"], merchant), []).append(e)
+            groups.setdefault(("merchant", e["kind"], unit, merchant), []).append(e)
     alerts = []
     for key, rows in groups.items():
-        if len(rows) < 5 and key[0] == "kind":
-            continue
-        if len(rows) < 3:
-            continue
-        for e in rows:
-            day = parse_date(str(e["at"])[:10])
+        dated = sorted(((parse_date(str(o["at"])[:10]), o) for o in rows), key=lambda p: (p[0] or date.min, p[1]["id"]))
+        for i, (day, e) in enumerate(dated):
             if day is None or day < since or day > ctx.today:
                 continue
-            others = [o["value"] for o in rows if o is not e]
+            earlier = [(d, o) for d, o in dated[:i] if d is not None and d <= day]   # baseline: before this entry only
+            if len(earlier) < (5 if key[0] == "kind" else 3):
+                continue
+            others = [o["value"] for _, o in earlier]
             med, z = robust_z(e["value"], others)
             if z is None:
                 continue
             constant = len(set(others)) == 1
+            steady = False
             if constant and key[0] == "merchant":
+                days = [d for d, _ in earlier] + [day]
+                gaps = [(b - a).days for a, b in zip(days, days[1:])]
+                steady = bool(gaps) and cadence_for(gaps)[0] is not None
+            if steady:
                 reason = ctx.say("price change: the amount was always {:g}".format(med),
                                  "价格变动：以前一直是 {:g}".format(med))
             elif abs(z) >= limit:
                 reason = ctx.say("far from the usual amount", "和平时的金额差得很远")
             else:
                 continue
-            alerts.append({"entry": e["id"], "at": e["at"], "kind": e["kind"], "note": e.get("note"),
-                           "value": e["value"], "usual": med,
+            alerts.append({"entry": e["id"], "at": e["at"], "kind": e["kind"], "unit": e.get("unit"),
+                           "note": e.get("note"), "value": e["value"], "usual": med,
                            "z": None if z == float("inf") else round(z, 2),
                            "scope": key[0], "reason": reason})
     seen, unique = set(), []
@@ -2570,7 +2747,7 @@ def rank_ledger(ctx, args):
             unique.append(alert)
     trends = []
     week_end = ctx.today
-    for kind in sorted({e["kind"] for e in entries}):
+    for kind, unit in sorted({(e["kind"], e.get("unit") or "") for e in entries}):
         weeks = []
         for k in range(9):
             end = week_end - timedelta(days=7 * k)
@@ -2578,7 +2755,7 @@ def rank_ledger(ctx, args):
             total = 0.0
             for e in entries:
                 day = parse_date(str(e["at"])[:10])
-                if e["kind"] == kind and day is not None and start <= day <= end:
+                if e["kind"] == kind and (e.get("unit") or "") == unit and day is not None and start <= day <= end:
                     total += e["value"]
             weeks.append(total)
         this, before = weeks[0], list(reversed(weeks[1:]))
@@ -2588,7 +2765,7 @@ def rank_ledger(ctx, args):
         for value in before[1:]:
             typical = 0.5 * value + 0.5 * typical
         change = (this - typical) / abs(typical) if typical else None
-        trends.append({"kind": kind, "this_week": round(this, 2), "typical_week": round(typical, 2),
+        trends.append({"kind": kind, "unit": unit or None, "this_week": round(this, 2), "typical_week": round(typical, 2),
                        "change": None if change is None else round(change, 3)})
     trends.sort(key=lambda t: -abs(t["change"] or 0))
     return {"alerts": unique, "trends": trends, "since": since.isoformat(), "settings": {"z": limit}}
@@ -2601,15 +2778,25 @@ def guide_criteria(ctx, extra):
             for name, spec in source.items():
                 spec = spec if isinstance(spec, dict) else {"weight": spec}
                 criteria.setdefault(name, {}).update(spec)
-    learned = engine_state(ctx).get("weights") or {}
     for name, spec in criteria.items():
         spec["better"] = "lower" if str(spec.get("better", "higher")).lower() in ("lower", "less", "低", "越低越好") else "higher"
-        weight = learned.get(name, spec.get("weight", 1.0))
-        spec["weight"] = max(0.0, float(weight)) if isinstance(weight, (int, float)) else 1.0
+        # a saved ranking carries the weight it used and the weight the person stated: start from the stated one
+        weight = spec.pop("stated_weight", spec.get("weight", 1.0))
+        spec["weight"] = max(0.0, float(weight)) if isinstance(weight, (int, float)) and not isinstance(weight, bool) else 1.0
     total = sum(s["weight"] for s in criteria.values()) or 1.0
-    for spec in criteria.values():
-        spec["weight"] = round(spec["weight"] / total, 4)
+    stated = {name: round(spec["weight"] / total, 4) for name, spec in criteria.items()}
+    state = engine_state(ctx)
+    learned, base = state.get("weights") or {}, state.get("weights_base") or {}
+    # learned weights hold only while the stated weights they were learned from are unchanged
+    use = learned if learned and base == stated and set(learned) == set(stated) else stated
+    for name, spec in criteria.items():
+        spec["weight"] = use[name]
+        spec["stated_weight"] = stated[name]
     return criteria
+
+
+def stated_weights(criteria):
+    return {name: spec.get("stated_weight", spec["weight"]) for name, spec in criteria.items()}
 
 
 def feature(item, name):
@@ -2631,7 +2818,10 @@ def rank_guide(ctx, items, extra, n):
         broken = []
         for name, spec in criteria.items():
             value = feature(item, name)
+            limited = isinstance(spec.get("max"), (int, float)) or isinstance(spec.get("min"), (int, float))
             if value is None:
+                if limited:
+                    broken.append(ctx.say(f"{name} unknown", f"{name} 未知"))
                 continue
             if isinstance(spec.get("max"), (int, float)) and value > spec["max"]:
                 broken.append(f"{name} {value:g} > {spec['max']:g}")
@@ -2679,8 +2869,8 @@ def cmd_rank(ctx, args):
         out = rank_guide(ctx, items, extra, n)
     out = dict({"id": ctx.bp["id"], "loop": ctx.loop, "date": ctx.today.isoformat(),
                 "engine": describe_engine(ctx.loop, ctx.lang)["name"]}, **out)
-    if out.get("ranked") and ctx.loop in ("feed", "studio", "guide") and not getattr(args, "dry_run", False):
-        keep = [{k: r.get(k) for k in ("id", "title", "topic", "tags", "x")} for r in out["ranked"]]
+    if ctx.loop in ("feed", "studio", "guide") and not getattr(args, "dry_run", False):
+        keep = [{k: r.get(k) for k in ("id", "title", "topic", "tags", "x")} for r in out.get("ranked") or []]
         last = {"date": ctx.today.isoformat(), "loop": ctx.loop, "ranked": keep}
         if out.get("criteria"):
             last["criteria"] = out["criteria"]
@@ -2692,8 +2882,11 @@ def cmd_pick(ctx, args):
     if ctx.loop not in ("feed", "studio", "guide"):
         raise Fail(ctx.say("pick is for feed, studio and guide skills", "pick 只用于 feed、studio 和 guide 类的技能"))
     last = read_json(ctx.path("rank_last.json"))
-    if not last or not last.get("ranked"):
+    if not last:
         raise Fail(ctx.say("nothing ranked yet: run `rank` first", "还没有排序结果：先运行 `rank`"))
+    if not last.get("ranked"):
+        raise Fail(ctx.say("the last ranking kept nothing; rank new options first",
+                           "上一次排序一个都没留下；先给新的选项排序"))
     ranked = last["ranked"]
     index = next((i for i, r in enumerate(ranked) if r["id"] == args.option_id), None)
     if index is None:
@@ -2721,6 +2914,7 @@ def cmd_pick(ctx, args):
         total = sum(weights.values()) or 1.0
         weights = {k: round(v / total, 4) for k, v in weights.items()}
         state["weights"] = weights
+        state["weights_base"] = stated_weights(criteria)
         out["weights"] = {"before": before, "after": weights}
     state.setdefault("picks", 0)
     state["picks"] += 1
@@ -2853,6 +3047,19 @@ def build_parser():
     add(sub, "pick", cmd_pick, "feed, studio, guide: the person chose this item from the last `rank`; "
         "the engine learns from it").add_argument("option_id")
     add(sub, "engine", cmd_engine, "which algorithm this loop runs, where it comes from, and what it has learned")
+    sp = add(sub, "gate", cmd_gate, "record the person's answer at a confirmation point: ok, edit or no. "
+             "A taste gate stops asking after three ok in a row; a consent gate always asks")
+    sp.add_argument("stage")
+    sp.add_argument("answer", choices=("ok", "edit", "no"))
+    sp.add_argument("--note", help="what they changed or said")
+    sp.add_argument("--unit", metavar="UNIT_ID")
+    sp = add(sub, "back", cmd_back, "record that a stage sent work back to an earlier one. Repeated backtracks "
+             "become `lessons` in the next briefs")
+    sp.add_argument("from_stage", metavar="FROM")
+    sp.add_argument("to_stage", metavar="TO")
+    sp.add_argument("--reason", required=True)
+    sp.add_argument("--unit", metavar="UNIT_ID")
+    sp.add_argument("--topic")
     add(sub, "graph", cmd_graph, "this loop as a graph: inputs, engine, stages, unit, you, signal, memory"
         ).add_argument("--format", choices=("json", "mermaid", "dot"), default="json")
     add(sub, "stats", cmd_stats, "what has been learned so far")

@@ -14,7 +14,7 @@
 <meta property="og:url" content="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/jianying.html">
 <meta name="twitter:card" content="summary">
 <style>
-:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#77736a;--faint:#a29d92;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
+:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#625e56;--faint:#6b675f;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;font-size:16px;-webkit-font-smoothing:antialiased}
 a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px}a:hover{text-decoration-color:var(--ink)}
@@ -33,6 +33,7 @@ h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{fon
 .section-note{color:var(--mute);max-width:720px}
 .controls{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 8px;align-items:center}
 .controls input{flex:1 1 100%;padding:12px 2px;border:0;border-bottom:1px solid var(--ink);font-size:1.05rem;background:transparent;margin-bottom:10px;outline:none;font-family:inherit}
+.controls input:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
 .chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 13px;cursor:pointer;font-size:.84rem;color:var(--ink2);font-family:inherit}
 .chip:hover{border-color:var(--ink)}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .count{font-size:.84rem;color:var(--mute);margin:6px 0 0}
@@ -40,6 +41,8 @@ h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{fon
 .card a{text-decoration:none}.card img{width:100%;height:auto;display:block;border-radius:16px;transition:transform .2s ease,box-shadow .2s ease}
 .card a:hover img{transform:translateY(-3px);box-shadow:0 10px 30px -18px rgba(27,26,23,.45)}.card p{margin:12px 4px 0;color:var(--mute);font-size:.9rem;line-height:1.55}
 .flow{width:100%;height:auto;display:block;border-radius:16px;margin:26px 0}
+.app-icon{display:block;border-radius:13px;margin:8px 0 18px}
+.steps small.mark{color:var(--ink2)}
 .tag{display:inline-block;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-right:16px;font-weight:600}
 ol.steps li{margin:.55em 0}code{background:var(--paper);padding:1px 6px;border-radius:5px;font-size:.88em}
 pre{background:var(--ink);color:#f4f1ea;padding:18px 20px;border-radius:14px;overflow:auto;font-size:.88rem;line-height:1.6}pre code{background:none;color:inherit}
@@ -57,6 +60,7 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <span class="nav"><a href="../../">全部 30 个 App</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/jianying.html">English</a></span>
 </header>
 <main>
+<img class="app-icon" src="../../icons/jianying.svg" alt="" width="56" height="56">
 <h1>把剪映 (Jianying)变成 personal agent 自己跑的 Skill</h1>
 <p class="lead"><strong>用开源的 AnyApp to Personal Agents，agent 不去操作剪映，而是把它的用处重建出来：</strong> 用你自己的素材出一版粗剪：交来视频片段，附上台词稿或一段说明，它给出剪辑表、字幕文件和标题卡；机器上有 ffmpeg 的话，再拼出一条草稿视频，剩下的精修你回剪映做。</p>
 <p><span class="tag">工作室循环</span><span class="tag">中国</span><span class="tag">video</span></p>
@@ -70,8 +74,8 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <li><strong>收材料</strong> <small>(files)</small> <code>app.py job new --input 素材...</code> 开一单，并给每段素材记下校验值。读一遍台词稿或说明，记下目标时长和横竖屏。原素材绝不修改、挪动或删除。</li>
 <li><strong>记录</strong> <small>(vision)</small> 每段素材抽几帧看一遍，写一份场记：文件名、每个可用片段的起止时间、画面里发生了什么、说了什么，以及抖动、虚焦、收音差这类毛病。<br><small>没有 <code>vision</code>: 只根据台词稿或用户的说明来写场记，每一条都标明「没看过画面」，并请用户确认最要紧的三个镜头从哪里开始、到哪里结束。</small></li>
 <li><strong>做卡片</strong> <small>(image)</small> 把片头标题和需要的分段标题写进 <code>titles.json</code>，每张几个字，用 <code>kit.py cards --in titles.json --out cards --center</code> 画成图片，文件名是 <code>cards/card-01.png</code> 这样往下排。用 <code>--width</code> 和 <code>--height</code> 调成和视频一样的横竖屏比例。<br><small>没有 <code>image</code>: 不出图片。把每个标题的文字写进 <code>cutlist.csv</code> 里对应镜头的 <code>note</code> 一栏，用户回剪映套一个文字模板打上去就行。</small></li>
-<li><strong>剪辑</strong> 写出 <code>cutlist.csv</code>，表头是 <code>file,in,out,seconds,note</code>，按顺序每个镜头一行：素材文件、在这段素材里的入点和出点，<code>note</code> 里写为什么用它。标题卡也占一行：<code>file</code> 写图片，<code>seconds</code> 写停留几秒。最抓人的画面放在前三秒。<code>kit.py cut --in cutlist.csv --check --target 目标秒数</code> 会对照素材检查每一行，并在 <code>timeline</code> 里给出每个镜头在成片里的起止时间；<code>problems</code> 里列出的问题都要改掉。再根据台词稿写 <code>captions.srt</code>，时间照这份 <code>timeline</code> 来算，每条字幕最多两行短句，然后加上 <code>--captions captions.srt</code> 再检查一遍。</li>
-<li><strong>汇总</strong> <small>(ffmpeg)</small> <code>kit.py cut --in cutlist.csv --out draft.mp4 --width 宽 --height 高</code> 会按剪辑表把每个镜头从素材里截成新文件，标题卡作为静帧停留，再按顺序拼起来，分辨率和帧率统一。横竖屏不一样的镜头会留黑边，加 <code>--fill</code> 就裁切成满屏。看一下结果里的 <code>seconds</code> 和 <code>planned_seconds</code> 是否一致。<code>captions.srt</code> 作为单独的文件放在视频旁边。<br><small>没有 <code>ffmpeg</code>: 不拼视频。交付剪辑表、字幕文件和标题卡，说明这台机器没有装 ffmpeg，用户可以照着剪辑表在剪映里一行一行地剪。<code>kit.py cut --check</code> 仍然会给出时间线。</small></li>
+<li><strong>剪辑</strong> 写出 <code>cutlist.csv</code>，表头是 <code>file,in,out,seconds,note</code>，按顺序每个镜头一行：素材文件、在这段素材里的入点和出点，<code>note</code> 里写为什么用它。标题卡也占一行：<code>file</code> 写图片，<code>seconds</code> 写停留几秒。最抓人的画面放在前三秒。<code>kit.py cut --in cutlist.csv --check --target 目标秒数</code> 会对照素材检查每一行，并在 <code>timeline</code> 里给出每个镜头在成片里的起止时间；<code>problems</code> 里列出的问题都要改掉。再根据台词稿写 <code>captions.srt</code>，时间照这份 <code>timeline</code> 来算，每条字幕最多两行短句，然后加上 <code>--captions captions.srt</code> 再检查一遍。<br><small class="mark"><strong>你来确认</strong>：渲染前确认剪辑表</small></li>
+<li><strong>汇总</strong> <small>(ffmpeg)</small> <code>kit.py cut --in cutlist.csv --out draft.mp4 --width 宽 --height 高</code> 会按剪辑表把每个镜头从素材里截成新文件，标题卡作为静帧停留，再按顺序拼起来，分辨率和帧率统一。横竖屏不一样的镜头会留黑边，加 <code>--fill</code> 就裁切成满屏。看一下结果里的 <code>seconds</code> 和 <code>planned_seconds</code> 是否一致。<code>captions.srt</code> 作为单独的文件放在视频旁边。<br><small>没有 <code>ffmpeg</code>: 不拼视频。交付剪辑表、字幕文件和标题卡，说明这台机器没有装 ffmpeg，用户可以照着剪辑表在剪映里一行一行地剪。<code>kit.py cut --check</code> 仍然会给出时间线。</small><br><small class="mark"><strong>退回「剪辑」</strong>：片段超时</small></li>
 <li><strong>交付</strong> 汇报成片时长、哪些素材没用以及原因，再列出还要回剪映做的事：配乐、转场、特效、调色。<code>app.py job done 单号 --output cutlist.csv captions.srt ...</code>，再 <code>app.py log</code>，然后请用户打 1 到 5 分。</li>
 </ol>
 <h2>它只问一次的问题</h2><ul><li>素材在哪个文件夹？有没有台词稿？没有的话，用几句话说说每段拍了什么。</li><li>这条视频是做什么用的、给谁看、想剪多长？</li><li>竖屏还是横屏？字幕用什么语言？</li><li>有没有一定要留的镜头，或者一定不能出现的？</li></ul>

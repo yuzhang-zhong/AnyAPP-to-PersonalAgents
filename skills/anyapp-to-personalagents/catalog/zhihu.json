@@ -46,6 +46,7 @@
   "stages": [
     {
       "id": "clarify",
+      "gate": {"kind": "taste", "ask": {"en": "Is this the question you mean?", "zh": "你要问的是这个问题吗？"}},
       "do": {
         "en": "Restate the question in one sentence and name what kind it is: a matter of fact, a forecast, or a choice of values. Ask only for a detail that would change which positions matter. Then take the brief from `app.py plan --ask \"THE QUESTION\"`.",
         "zh": "用一句话复述问题，并指出它属于哪一类：事实问题、预测问题，还是价值取舍。只有某个细节会改变该请哪些立场上桌时才追问。然后用 `app.py plan --ask \"问题原话\"` 取任务单。"
@@ -76,6 +77,7 @@
     },
     {
       "id": "check",
+      "back": {"to": "research", "when": {"en": "A position has no source", "zh": "有立场没有出处"}},
       "do": {
         "en": "Test each position: would someone who holds it accept this wording? Remove any source you did not open, and any sentence that settles a value dispute by assertion. `kit.py roundtable` lists as problems fewer than three or more than four positions, a position with no holder, claim, evidence, opened source or weakest point, a source marked unopened, a dispute with no kind or naming an unknown position, an empty `would_change`, a short version over three sentences, and a recommendation nobody asked for. Under `review` it lists positions much thinner than the fullest one and words such as obviously that settle a point by assertion; fix each and run it again.",
         "zh": "逐个立场检验：持这个立场的人会接受这样的表述吗？没有真正打开过的来源删掉，靠断言了结价值分歧的句子也删掉。`kit.py roundtable` 会把这些列为问题：立场少于三种或多于四种，某种立场缺主张者、主张、证据、打开过的来源或最弱一环，来源标着没打开，分歧没标类型或写了不存在的立场，`would_change` 为空，短版本超过三句，用户没要却写了建议。`review` 里还会列出篇幅远少于最详细那种的立场，以及「显然」「毫无疑问」这类靠断言了结争论的字眼。逐条改好再跑一遍。"

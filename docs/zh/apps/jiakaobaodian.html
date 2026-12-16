@@ -14,7 +14,7 @@
 <meta property="og:url" content="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/jiakaobaodian.html">
 <meta name="twitter:card" content="summary">
 <style>
-:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#77736a;--faint:#a29d92;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
+:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#625e56;--faint:#6b675f;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;font-size:16px;-webkit-font-smoothing:antialiased}
 a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px}a:hover{text-decoration-color:var(--ink)}
@@ -33,6 +33,7 @@ h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{fon
 .section-note{color:var(--mute);max-width:720px}
 .controls{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 8px;align-items:center}
 .controls input{flex:1 1 100%;padding:12px 2px;border:0;border-bottom:1px solid var(--ink);font-size:1.05rem;background:transparent;margin-bottom:10px;outline:none;font-family:inherit}
+.controls input:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
 .chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 13px;cursor:pointer;font-size:.84rem;color:var(--ink2);font-family:inherit}
 .chip:hover{border-color:var(--ink)}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .count{font-size:.84rem;color:var(--mute);margin:6px 0 0}
@@ -40,6 +41,8 @@ h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{fon
 .card a{text-decoration:none}.card img{width:100%;height:auto;display:block;border-radius:16px;transition:transform .2s ease,box-shadow .2s ease}
 .card a:hover img{transform:translateY(-3px);box-shadow:0 10px 30px -18px rgba(27,26,23,.45)}.card p{margin:12px 4px 0;color:var(--mute);font-size:.9rem;line-height:1.55}
 .flow{width:100%;height:auto;display:block;border-radius:16px;margin:26px 0}
+.app-icon{display:block;border-radius:13px;margin:8px 0 18px}
+.steps small.mark{color:var(--ink2)}
 .tag{display:inline-block;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-right:16px;font-weight:600}
 ol.steps li{margin:.55em 0}code{background:var(--paper);padding:1px 6px;border-radius:5px;font-size:.88em}
 pre{background:var(--ink);color:#f4f1ea;padding:18px 20px;border-radius:14px;overflow:auto;font-size:.88rem;line-height:1.6}pre code{background:none;color:inherit}
@@ -57,6 +60,7 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <span class="nav"><a href="../../">全部 30 个 App</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/jiakaobaodian.html">English</a></span>
 </header>
 <main>
+<img class="app-icon" src="../../icons/jiakaobaodian.svg" alt="" width="56" height="56">
 <h1>把驾考宝典 (Jiakaobaodian)变成 personal agent 自己跑的 Skill</h1>
 <p class="lead"><strong>用开源的 AnyApp to Personal Agents，agent 不去操作驾考宝典，而是把它的用处重建出来：</strong> 根据官方考试大纲或你自己的题库带你刷题：每天一套模拟题，做错的每一道连同背后的规则存成卡片，按间隔重复再考你，考前给出一个「现在去考有几成把握」的估计。</p>
 <p><span class="tag">教练循环</span><span class="tag">中国</span><span class="tag">text</span></p>
@@ -68,9 +72,9 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <h2>具体分哪几步</h2>
 <ol class="steps">
 <li><strong>收材料</strong> <small>(files)</small> 读用户给的题库，把每道题整理成统一的样子：题干、选项、正确答案、属于大纲的哪一部分。如果用户给的是某个 App 题库的截图或导出文件，不要用，改为根据大纲出题。<br><small>没有 <code>files</code>: 请用户把题目直接贴到对话里，一次二十道左右；或者只根据大纲出题。</small></li>
-<li><strong>列大纲</strong> <small>(web)</small> 找到现行的官方大纲和对应的法规原文。列出各部分以及它们在考试里各占多少，后面要引用的每条规则都记下是第几条、哪一节。<br><small>没有 <code>web</code>: 只用用户的题库和用户贴进来的大纲内容。没法确认的规则都标上「未核实」，并说明这套题没有对照现行规定核对过。</small></li>
+<li><strong>列大纲</strong> <small>(web)</small> 找到现行的官方大纲和对应的法规原文。列出各部分以及它们在考试里各占多少，后面要引用的每条规则都记下是第几条、哪一节。<br><small>没有 <code>web</code>: 只用用户的题库和用户贴进来的大纲内容。没法确认的规则都标上「未核实」，并说明这套题没有对照现行规定核对过。</small><br><small class="mark"><strong>你来确认</strong>：驾照类型和地区对吗？</small></li>
 <li><strong>规划</strong> <code>app.py plan</code> 给出今天到期的卡片、最近新增的错题卡和这套题的题量。排出今天这套题：先做这些卡片，再补上新题，新题从题库里取或根据大纲来出，各部分都要有，最弱的两部分多出几道。</li>
-<li><strong>模拟考</strong> 一次只出一道题，列出选项，等用户作答，不给提示。答完后说对错，用一句话讲出规则并注明出处。如果这道题是卡片，用 <code>app.py grade 卡片号 again|hard|good|easy</code> 记录结果。</li>
+<li><strong>模拟考</strong> 一次只出一道题，列出选项，等用户作答，不给提示。答完后说对错，用一句话讲出规则并注明出处。如果这道题是卡片，用 <code>app.py grade 卡片号 again|hard|good|easy</code> 记录结果。<br><small class="mark"><strong>退回「规划」</strong>：暴露出薄弱题型</small></li>
 <li><strong>归档</strong> 新题里做错的每一道，都用 <code>app.py card add --front &quot;题干和选项&quot; --back &quot;答案、规则、选错的那项错在哪&quot; --tag 所属部分 --source &quot;规则出处&quot;</code> 存成卡片。错一道，存一张。</li>
 <li><strong>收尾</strong> 报出得分、最弱的两个部分和明天到期的卡片数，然后 <code>app.py log 单元号 --title &quot;模拟 12：18/20&quot; --tag score=90</code>。再根据最近五套的得分和及格线的差距、<code>app.py stats</code> 里还停在最低一格（box0）的卡片数，以及离考试还有几天，说明现在的把握有多大；每周按正式考试的题量和时限做一套完整的计时模拟。</li>
 </ol>

@@ -62,6 +62,7 @@
     },
     {
       "id": "tonight",
+      "gate": {"kind": "taste", "ask": {"en": "Mood and time for tonight", "zh": "今晚的心情和时间"}},
       "do": {
         "en": "Take tonight's facts from the message and ask only for what is missing: who is on the couch, how many minutes, what mood. Then take the brief from `app.py plan --ask \"TONIGHT IN ONE LINE\"`. Titles saved earlier with `app.py queue add \"TITLE\"` come back in the result as `saved`; weigh them first, and when one is picked, `app.py queue drop ID` takes it off the list.",
         "zh": "从消息里读出今晚的情况，缺什么才问什么：有谁一起看、有多少分钟、想看什么感觉的。然后用 `app.py plan --ask \"今晚的情况，一句话\"` 取任务单。之前用 `app.py queue add \"片名\"` 存下的「以后再看」会列在结果的 `saved` 里：先考虑它们，选中哪一部，就用 `app.py queue drop ID` 把它从清单里去掉。"
@@ -92,6 +93,7 @@
     },
     {
       "id": "check",
+      "back": {"to": "candidates", "when": {"en": "Not on your services", "zh": "你没订这个平台"}},
       "do": {
         "en": "Confirm that each pick fits the time and suits everyone watching, that no reason gives away the plot, and that every availability line carries today's date or says it was not checked.",
         "zh": "逐个确认：时间装得下，今晚在场的人都适合看，理由里没有剧透，每条播放平台信息要么带着今天的日期，要么写明没有核对。"

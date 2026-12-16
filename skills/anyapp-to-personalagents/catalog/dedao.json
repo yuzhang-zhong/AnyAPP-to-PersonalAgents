@@ -47,6 +47,7 @@
   "stages": [
     {
       "id": "plan",
+      "gate": {"kind": "taste", "ask": {"en": "This book and this angle?", "zh": "这本书、这个角度可以吗？"}},
       "do": {
         "en": "Take the brief from `app.py plan`; a book the person queued with `app.py queue add` comes first. Write the one question this digest will answer for them.",
         "zh": "读 `app.py plan` 给的任务单，用户用 `app.py queue add` 点过的书排在最前。写下这一期要替用户回答的那一个问题。"
@@ -77,6 +78,7 @@
     },
     {
       "id": "check",
+      "back": {"to": "research", "when": {"en": "A quote is not in the book", "zh": "引文书里找不到"}},
       "do": {
         "en": "Compare the script with the notes. Remove any claim with no source, any passage that follows the book's wording closely, and any opinion of yours presented as the author's.",
         "zh": "把稿子和资料笔记对一遍。没有出处的说法、贴着原书行文走的段落、把自己的看法说成作者观点的地方，都删掉或改掉。"

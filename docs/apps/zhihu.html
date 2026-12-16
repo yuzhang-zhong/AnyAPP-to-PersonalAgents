@@ -14,7 +14,7 @@
 <meta property="og:url" content="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/zhihu.html">
 <meta name="twitter:card" content="summary">
 <style>
-:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#77736a;--faint:#a29d92;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
+:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#625e56;--faint:#6b675f;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;font-size:16px;-webkit-font-smoothing:antialiased}
 a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px}a:hover{text-decoration-color:var(--ink)}
@@ -33,6 +33,7 @@ h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{fon
 .section-note{color:var(--mute);max-width:720px}
 .controls{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 8px;align-items:center}
 .controls input{flex:1 1 100%;padding:12px 2px;border:0;border-bottom:1px solid var(--ink);font-size:1.05rem;background:transparent;margin-bottom:10px;outline:none;font-family:inherit}
+.controls input:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
 .chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 13px;cursor:pointer;font-size:.84rem;color:var(--ink2);font-family:inherit}
 .chip:hover{border-color:var(--ink)}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .count{font-size:.84rem;color:var(--mute);margin:6px 0 0}
@@ -40,6 +41,8 @@ h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{fon
 .card a{text-decoration:none}.card img{width:100%;height:auto;display:block;border-radius:16px;transition:transform .2s ease,box-shadow .2s ease}
 .card a:hover img{transform:translateY(-3px);box-shadow:0 10px 30px -18px rgba(27,26,23,.45)}.card p{margin:12px 4px 0;color:var(--mute);font-size:.9rem;line-height:1.55}
 .flow{width:100%;height:auto;display:block;border-radius:16px;margin:26px 0}
+.app-icon{display:block;border-radius:13px;margin:8px 0 18px}
+.steps small.mark{color:var(--ink2)}
 .tag{display:inline-block;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-right:16px;font-weight:600}
 ol.steps li{margin:.55em 0}code{background:var(--paper);padding:1px 6px;border-radius:5px;font-size:.88em}
 pre{background:var(--ink);color:#f4f1ea;padding:18px 20px;border-radius:14px;overflow:auto;font-size:.88rem;line-height:1.6}pre code{background:none;color:inherit}
@@ -57,7 +60,8 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <span class="nav"><a href="../">All 30 apps</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/zhihu.html">简体中文</a></span>
 </header>
 <main>
-<h1>Turn Zhihu (知乎) into a skill your personal agent runs</h1>
+<img class="app-icon" src="../icons/zhihu.svg" alt="" width="56" height="56">
+<h1>Turn Zhihu into a skill your personal agent runs</h1>
 <p class="lead"><strong>With the open-source AnyApp to Personal Agents skill, your agent does not operate Zhihu. It rebuilds what the app is for:</strong> Convenes a roundtable on one hard question: three or four named positions, each with its best evidence, a map of where they disagree and why, and what would change the answer.</p>
 <p><span class="tag">Guide loop</span><span class="tag">China</span><span class="tag">page</span></p>
 <img class="flow" src="../flows/zhihu.svg" alt="Workflow diagram for Zhihu" width="1000">
@@ -67,10 +71,10 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <p><strong>You say:</strong> Give me the Zhihu roundtable on this: I am 32 and work in backend engineering. Is a part-time master&#x27;s degree still worth it?</p><p><strong>You get:</strong> A page with a three-sentence short answer, four positions (the credential view, the opportunity-cost view, the career-switch view, the employer-policy view) with sources, a map showing that two of the disputes are about forecasts and one about values, and the three facts about your own case that would decide it.</p>
 <h2>What are the steps?</h2>
 <ol class="steps">
-<li><strong>Clarify</strong> Restate the question in one sentence and name what kind it is: a matter of fact, a forecast, or a choice of values. Ask only for a detail that would change which positions matter. Then take the brief from <code>app.py plan --ask &quot;THE QUESTION&quot;</code>.</li>
+<li><strong>Clarify</strong> Restate the question in one sentence and name what kind it is: a matter of fact, a forecast, or a choice of values. Ask only for a detail that would change which positions matter. Then take the brief from <code>app.py plan --ask &quot;THE QUESTION&quot;</code>.<br><small class="mark"><strong>You confirm</strong>: Is this the question you mean?</small></li>
 <li><strong>Research</strong> <small>(web)</small> Find three or four positions that informed people actually hold, including the one you find least convincing. For each, note who holds it, its best evidence and its weakest point, with sources. Keep them in <code>roundtable.json</code>: <code>question</code>, <code>kind</code> (fact, forecast or values), and for each position <code>name</code>, <code>holders</code>, <code>claim</code>, <code>evidence</code> (each with <code>text</code> and a <code>source</code> with <code>title</code>, <code>url</code> and <code>opened: true</code> once you have read it) and <code>weakest</code>.<br><small>Without <code>web</code>: Lay out the positions from what you know, name them by school of thought instead of by person, and open by saying no sources were checked for this answer.</small></li>
 <li><strong>Write</strong> Write the answer: the short version in three sentences, then each position stated as its holders would state it, then the disagreement map that says whether each dispute is about facts, forecasts or values, then what evidence would change the answer. Add a recommendation only if the person asked for one. Put the short version in <code>short</code>, each dispute in <code>disputes</code> (<code>about</code>, <code>between</code> with two or more position names, <code>kind</code>), the evidence that would change the answer in <code>would_change</code>, any recommendation in <code>recommendation</code> and your own view, if any, in <code>own_view</code>. Then run <code>kit.py roundtable --in roundtable.json --out answer.md</code>, adding <code>--recommend</code> when they asked for one, <code>--no-web</code> when nothing could be checked, and <code>--min-words</code>/<code>--max-words</code> from the brief.</li>
-<li><strong>Check</strong> Test each position: would someone who holds it accept this wording? Remove any source you did not open, and any sentence that settles a value dispute by assertion. <code>kit.py roundtable</code> lists as problems fewer than three or more than four positions, a position with no holder, claim, evidence, opened source or weakest point, a source marked unopened, a dispute with no kind or naming an unknown position, an empty <code>would_change</code>, a short version over three sentences, and a recommendation nobody asked for. Under <code>review</code> it lists positions much thinner than the fullest one and words such as obviously that settle a point by assertion; fix each and run it again.</li>
+<li><strong>Check</strong> Test each position: would someone who holds it accept this wording? Remove any source you did not open, and any sentence that settles a value dispute by assertion. <code>kit.py roundtable</code> lists as problems fewer than three or more than four positions, a position with no holder, claim, evidence, opened source or weakest point, a source marked unopened, a dispute with no kind or naming an unknown position, an empty <code>would_change</code>, a short version over three sentences, and a recommendation nobody asked for. Under <code>review</code> it lists positions much thinner than the fullest one and words such as obviously that settle a point by assertion; fix each and run it again.<br><small class="mark"><strong>Goes back to Research</strong>: A position has no source</small></li>
 <li><strong>Deliver</strong> <code>kit.py page --in answer.md --out answer.html</code>, send it with the short version in the message. <code>app.py log</code> with <code>--tag domain=...</code> and ask for a 1-5 rating and which position they want pushed further.</li>
 </ol>
 <h2>What does it ask you, once?</h2><ul><li>What is your background, so the answer starts at the right level?</li><li>Do you usually want a recommendation at the end, or only the map of positions?</li><li>Which kinds of sources do you trust most: papers, practitioners, official data?</li></ul>

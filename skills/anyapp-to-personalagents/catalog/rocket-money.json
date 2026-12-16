@@ -94,6 +94,7 @@
     },
     {
       "id": "review",
+      "back": {"to": "recurring", "when": {"en": "A merchant has no label", "zh": "有商户没归类"}},
       "do": {
         "en": "When `app.py plan` says a review is due, `app.py review --period month` returns totals by category, the change from last month and progress against goals.",
         "zh": "`app.py plan` 提示该做回顾时，用 `app.py review --period month` 取出各类别合计、和上月相比的变化，以及目标完成情况。"
@@ -110,6 +111,7 @@
     },
     {
       "id": "cancel-notes",
+      "gate": {"kind": "consent", "ask": {"en": "You cancel; I only draft the steps", "zh": "退订由你来做，我只写步骤"}},
       "do": {
         "en": "For each subscription the person wants gone, look up how that merchant takes cancellations and draft the note or list the steps. Do not send anything.",
         "zh": "用户想停掉的订阅，逐个查清商家接受哪种取消方式，起草取消信或列出步骤。什么都不要发出去。"

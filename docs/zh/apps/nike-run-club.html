@@ -14,7 +14,7 @@
 <meta property="og:url" content="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/nike-run-club.html">
 <meta name="twitter:card" content="summary">
 <style>
-:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#77736a;--faint:#a29d92;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
+:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#625e56;--faint:#6b675f;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;font-size:16px;-webkit-font-smoothing:antialiased}
 a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px}a:hover{text-decoration-color:var(--ink)}
@@ -33,6 +33,7 @@ h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{fon
 .section-note{color:var(--mute);max-width:720px}
 .controls{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 8px;align-items:center}
 .controls input{flex:1 1 100%;padding:12px 2px;border:0;border-bottom:1px solid var(--ink);font-size:1.05rem;background:transparent;margin-bottom:10px;outline:none;font-family:inherit}
+.controls input:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
 .chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 13px;cursor:pointer;font-size:.84rem;color:var(--ink2);font-family:inherit}
 .chip:hover{border-color:var(--ink)}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .count{font-size:.84rem;color:var(--mute);margin:6px 0 0}
@@ -40,6 +41,8 @@ h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{fon
 .card a{text-decoration:none}.card img{width:100%;height:auto;display:block;border-radius:16px;transition:transform .2s ease,box-shadow .2s ease}
 .card a:hover img{transform:translateY(-3px);box-shadow:0 10px 30px -18px rgba(27,26,23,.45)}.card p{margin:12px 4px 0;color:var(--mute);font-size:.9rem;line-height:1.55}
 .flow{width:100%;height:auto;display:block;border-radius:16px;margin:26px 0}
+.app-icon{display:block;border-radius:13px;margin:8px 0 18px}
+.steps small.mark{color:var(--ink2)}
 .tag{display:inline-block;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-right:16px;font-weight:600}
 ol.steps li{margin:.55em 0}code{background:var(--paper);padding:1px 6px;border-radius:5px;font-size:.88em}
 pre{background:var(--ink);color:#f4f1ea;padding:18px 20px;border-radius:14px;overflow:auto;font-size:.88rem;line-height:1.6}pre code{background:none;color:inherit}
@@ -57,6 +60,7 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <span class="nav"><a href="../../">全部 30 个 App</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/nike-run-club.html">English</a></span>
 </header>
 <main>
+<img class="app-icon" src="../../icons/nike-run-club.svg" alt="" width="56" height="56">
 <h1>把Nike Run Club变成 personal agent 自己跑的 Skill</h1>
 <p class="lead"><strong>用开源的 AnyApp to Personal Agents，agent 不去操作Nike Run Club，而是把它的用处重建出来：</strong> 给你做戴着耳机听的跑步指导：每次计划好的跑步配一段音频，有热身、按时间报的间歇，还有你喜欢的那种鼓励方式；内容根据你报告的跑步情况来编，每周调整一次。</p>
 <p><span class="tag">信息流循环</span><span class="tag">美国</span><span class="tag">audio</span></p>
@@ -67,12 +71,12 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <p><strong>你说：</strong> 当我的 Nike Run Club：周二、周四、周六早上能跑，每次 30 分钟左右，想在四月前第一次跑完 5 公里。声音平静一点，话别太多。</p><p><strong>你拿到：</strong> 每次跑步前收到 run.mp3 和一页口令表。比如周四的 30 分钟：热身 5 分钟，然后 6 组「快跑 2 分钟、慢跑 2 分钟」，到点报时，最后放松。你报告「28 分钟，吃力程度 7」之后，下周的安排会跟着调整。</p>
 <h2>具体分哪几步</h2>
 <ol class="steps">
-<li><strong>规划</strong> 从 <code>app.py plan</code> 给的任务单里读出这次的时长和难度，再按设置里的每周安排决定跑哪一种：轻松跑、间歇跑还是长距离。这周的总时长最多比上周报告的多 10%；吃力程度超过 8 或者有缺跑，就持平或减量。核对方法：把这周已经跑的和今天这次写进 <code>week.json</code>（title、start、minutes），运行 <code>app.py progress week.json --last 分钟数 --effort 吃力程度 --missed 缺跑次数 --dry-run</code>，三个数取自用户上周的报告；ok 为 false 就把今天这次改短或改轻松。</li>
+<li><strong>规划</strong> 从 <code>app.py plan</code> 给的任务单里读出这次的时长和难度，再按设置里的每周安排决定跑哪一种：轻松跑、间歇跑还是长距离。这周的总时长最多比上周报告的多 10%；吃力程度超过 8 或者有缺跑，就持平或减量。核对方法：把这周已经跑的和今天这次写进 <code>week.json</code>（title、start、minutes），运行 <code>app.py progress week.json --last 分钟数 --effort 吃力程度 --missed 缺跑次数 --dry-run</code>，三个数取自用户上周的报告；ok 为 false 就把今天这次改短或改轻松。<br><small class="mark"><strong>你来确认</strong>：今天跑多远、多累</small></li>
 <li><strong>写指导</strong> <small>(web)</small> 对照公开的跑步参考资料核对这次课的结构和这周的进阶幅度，并在口令表里写明参考了什么。<br><small>没有 <code>web</code>: 只安排轻松跑、走跑结合和简单的间歇，按 10% 的规则来，并说明这次课没有对照参考资料核对。</small></li>
 <li><strong>写脚本</strong> 写口令表，每一行都带时间点：热身、每组间歇的开始和结束、过半提醒、放松，中间穿插几句符合用户口味的鼓励。开头先说一句：这不是医疗建议，出现疼痛、头晕或胸闷就停下。</li>
 <li><strong>配音</strong> <small>(tts, ffmpeg)</small> 把口令写进同一个文件 <code>cues.md</code>，每条口令前面单独写一行时间，比如 <code>[at 05:00]</code>；<code>kit.py tts --in cues.md --out run.mp3</code> 会让每条口令在对应的时间点开口，其余时间填上静音，这样 <code>run.mp3</code> 和整次跑步一样长。结果里如果提示某条口令开始晚了，就把它前面那条口令写短一点。<br><small>没有 <code>tts</code>: 把口令表做成页面交付（<code>kit.py page --in cues.md --out run.html</code>），用户看着手表照着跑，并说明这台机器没有装语音引擎。 没有 <code>ffmpeg</code>: 用 <code>kit.py tts --in cues.md --out briefing.mp3</code> 把整张口令表读成一段简短的跑前说明，出发前听一遍，跑的时候按口令表页面掌握时间。</small></li>
 <li><strong>交付</strong> 发出音频和口令表页面（<code>kit.py page --in cues.md --out run.html</code>），用一句话说明今天这次跑是为了什么。用 <code>app.py log</code> 记录，带上 <code>--tag kind=intervals</code> 这样的类型标签。</li>
-<li><strong>适配</strong> 用户报告跑步情况后，请用户打 1 到 5 分，用 <code>app.py rate 单元号 分数 --note &quot;28 分钟，吃力程度 7，太难&quot;</code> 记下来；「太长」「太难」这类话会改变下一次的安排。如果提到疼痛、受伤、头晕或胸闷，就不再安排有强度的跑步，说明这不是医疗建议，并提醒先看医生再继续跑。</li>
+<li><strong>适配</strong> 用户报告跑步情况后，请用户打 1 到 5 分，用 <code>app.py rate 单元号 分数 --note &quot;28 分钟，吃力程度 7，太难&quot;</code> 记下来；「太长」「太难」这类话会改变下一次的安排。如果提到疼痛、受伤、头晕或胸闷，就不再安排有强度的跑步，说明这不是医疗建议，并提醒先看医生再继续跑。<br><small class="mark"><strong>退回「规划」</strong>：太累了</small></li>
 </ol>
 <h2>它只问一次的问题</h2><ul><li>跑步是为了什么？想在什么时候做到：第一次跑完 5 公里、10 公里跑得更快，还是每周能跑三次就好？</li><li>每周哪几天能跑、每次能跑多少分钟？最近一个月跑了些什么？</li><li>有没有伤病、疼痛，或者医生对跑步提过什么限制？</li><li>声音要什么风格：平静、活泼、严格还是幽默？话多一点还是少一点？</li></ul>
 <h2>它怎么越用越懂你</h2><p>用户每次跑完的报告（多少分钟、1 到 10 的吃力程度、有没有哪里不舒服），加上给这次指导打的 1 到 5 分，以及「太长」「太难」「少说点」这类一句话。</p><p>会调整：每次跑多久、间歇的强度、轻松跑、间歇跑和长距离的搭配、声音说多少话、用什么语气。</p>

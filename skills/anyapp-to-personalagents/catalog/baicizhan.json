@@ -76,6 +76,7 @@
   "stages": [
     {
       "id": "intake",
+      "gate": {"kind": "taste", "ask": {"en": "Are these the words you want?", "zh": "这些词是你要背的吗？"}},
       "do": {
         "en": "Read the text and pick the words and phrases this person probably does not know, judged by their level and by the cards they already have. Show the list and let them strike out the ones they know.",
         "zh": "读用户给的文本，结合用户的水平和已有卡片，挑出用户多半不认识的词和短语。把词表给用户看，认识的请用户划掉。"
@@ -92,6 +93,7 @@
     },
     {
       "id": "verify",
+      "back": {"to": "cards", "when": {"en": "A sentence misuses the word", "zh": "例句用错了词"}},
       "do": {
         "en": "Check each new card's meaning, part of speech and pronunciation against a learner's dictionary, and correct any memory hook that rests on a false word origin.",
         "zh": "对照学习型词典核对每张新卡的词义、词性和发音；助记如果用了错误的词源，改掉。"

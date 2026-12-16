@@ -14,7 +14,7 @@
 <meta property="og:url" content="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/dedao.html">
 <meta name="twitter:card" content="summary">
 <style>
-:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#77736a;--faint:#a29d92;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
+:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#625e56;--faint:#6b675f;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;font-size:16px;-webkit-font-smoothing:antialiased}
 a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px}a:hover{text-decoration-color:var(--ink)}
@@ -33,6 +33,7 @@ h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{fon
 .section-note{color:var(--mute);max-width:720px}
 .controls{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 8px;align-items:center}
 .controls input{flex:1 1 100%;padding:12px 2px;border:0;border-bottom:1px solid var(--ink);font-size:1.05rem;background:transparent;margin-bottom:10px;outline:none;font-family:inherit}
+.controls input:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
 .chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 13px;cursor:pointer;font-size:.84rem;color:var(--ink2);font-family:inherit}
 .chip:hover{border-color:var(--ink)}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .count{font-size:.84rem;color:var(--mute);margin:6px 0 0}
@@ -40,6 +41,8 @@ h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{fon
 .card a{text-decoration:none}.card img{width:100%;height:auto;display:block;border-radius:16px;transition:transform .2s ease,box-shadow .2s ease}
 .card a:hover img{transform:translateY(-3px);box-shadow:0 10px 30px -18px rgba(27,26,23,.45)}.card p{margin:12px 4px 0;color:var(--mute);font-size:.9rem;line-height:1.55}
 .flow{width:100%;height:auto;display:block;border-radius:16px;margin:26px 0}
+.app-icon{display:block;border-radius:13px;margin:8px 0 18px}
+.steps small.mark{color:var(--ink2)}
 .tag{display:inline-block;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-right:16px;font-weight:600}
 ol.steps li{margin:.55em 0}code{background:var(--paper);padding:1px 6px;border-radius:5px;font-size:.88em}
 pre{background:var(--ink);color:#f4f1ea;padding:18px 20px;border-radius:14px;overflow:auto;font-size:.88rem;line-height:1.6}pre code{background:none;color:inherit}
@@ -57,6 +60,7 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <span class="nav"><a href="../../">全部 30 个 App</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/dedao.html">English</a></span>
 </header>
 <main>
+<img class="app-icon" src="../../icons/dedao.svg" alt="" width="56" height="56">
 <h1>把得到 (Dedao)变成 personal agent 自己跑的 Skill</h1>
 <p class="lead"><strong>用开源的 AnyApp to Personal Agents，agent 不去操作得到，而是把它的用处重建出来：</strong> 照着你点的书和大问题一本一本往下做：每本写稿、配音，出一期 20 分钟的解读和一页知识卡，再从你的书单里挑下一本。</p>
 <p><span class="tag">信息流循环</span><span class="tag">中国</span><span class="tag">audio</span></p>
@@ -67,10 +71,10 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <p><strong>你说：</strong> 照得到听书那样，把《思考，快与慢》给我讲一期，通勤路上听，然后顺着我的书单往下做。</p><p><strong>你拿到：</strong> 一期 20 分钟的音频，围绕「什么时候可以相信直觉」来讲；一页知识卡，三个要点加一个可以试的习惯，附来源。下一个工作日接着出书单上的下一本。</p>
 <h2>具体分哪几步</h2>
 <ol class="steps">
-<li><strong>规划</strong> 读 <code>app.py plan</code> 给的任务单，用户用 <code>app.py queue add</code> 点过的书排在最前。写下这一期要替用户回答的那一个问题。</li>
+<li><strong>规划</strong> 读 <code>app.py plan</code> 给的任务单，用户用 <code>app.py queue add</code> 点过的书排在最前。写下这一期要替用户回答的那一个问题。<br><small class="mark"><strong>你来确认</strong>：这本书、这个角度可以吗？</small></li>
 <li><strong>查资料</strong> <small>(web)</small> 读用户给的原文；没有原文就找至少三个相互独立的公开来源。记下作者的核心主张、最有力的三个论证和最像样的一条反对意见，每条都写明出处。<br><small>没有 <code>web</code>: 只用用户给的原文或笔记来写。什么都没有时，说明这一期只凭已有印象，内容限于这本书广为人知的部分，并请用户提供原文。</small></li>
 <li><strong>写稿</strong> 用自己的话写一份给耳朵听的稿子：问题、主张、三个论证各配一个具体案例、反对意见、这本书对用户有什么用。再写知识卡：一句话主张、三个要点、一个可以去做的动作、来源。</li>
-<li><strong>核对</strong> 把稿子和资料笔记对一遍。没有出处的说法、贴着原书行文走的段落、把自己的看法说成作者观点的地方，都删掉或改掉。</li>
+<li><strong>核对</strong> 把稿子和资料笔记对一遍。没有出处的说法、贴着原书行文走的段落、把自己的看法说成作者观点的地方，都删掉或改掉。<br><small class="mark"><strong>退回「查资料」</strong>：引文书里找不到</small></li>
 <li><strong>配音</strong> <small>(tts)</small> <code>kit.py tts --in script.md --out digest.mp3</code> 配音，再用 <code>kit.py page --in card.md --out card.html --audio digest.mp3</code> 出知识卡，播放器放在最上面。<br><small>没有 <code>tts</code>: 用 <code>kit.py page</code> 把稿子和知识卡做成一页交付，并说明这台机器没有装语音引擎。</small></li>
 <li><strong>交付</strong> 发出音频和知识卡，用一句话说明为什么现在听这一本。<code>app.py log</code> 记录时带上 <code>--tag field=...</code>，再请用户打 1 到 5 分，问一句这本要不要再深挖一期。</li>
 </ol>

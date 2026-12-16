@@ -2,6 +2,15 @@
 
 What changed in each version of AnyApp to Personal Agents. [简体中文](CHANGELOG.zh-CN.md). How each fix was found and checked is in [docs/field-test.md](docs/field-test.md).
 
+## 2.23.0 · 16 December 2026
+
+- Every workflow now has places where the person confirms and places where the work goes back. A blueprint stage can carry a `gate` (a `taste` check, which stops asking after three approvals in a row and asks again after an edit, or a `consent` check, which asks every time) and a `back` edge to an earlier stage with the condition that triggers it. All 30 blueprints have both, and `validate` requires them.
+- New commands in every generated skill: `app.py gate STAGE ok|edit|no` and `app.py back FROM TO --reason`. The brief from `plan` says which gates to ask and why one is skipped, and a send-back that happens twice in 30 days comes back as a lesson for the earlier stage. `graph` draws confirm and back edges and reports the inner loops and the steps before you first see the work.
+- App icons on the cards, the overview, the flow diagrams and every app page, from Simple Icons (CC0), with lettered tiles for the apps it does not cover.
+- Fewer words on the diagrams: no step numbers, one line for the confirmation, a short label on each back edge, and the English versions carry no Chinese names.
+- Fixes from the review of 2.22.0: practice ranks only cards that are due; anomaly alerts keep currencies and units apart, use only earlier entries as the baseline and call a price change only on a steady recurring charge; learned guide weights reset when the stated weights change; an option missing a hard limit is left out; `export` includes the engine, picks, gates and send-backs.
+- Grey text on the diagrams and the project page now meets WCAG AA contrast, and the search box shows a visible focus ring.
+
 ## 2.22.0 · 16 December 2026
 
 - One quiet palette for every diagram: warm paper, black ink and grey, with app names in a book serif. The five loop colours are gone; the loop name says which loop it is.

@@ -1,3 +1,5 @@
+<img src="../icons/grammarly.svg" alt="" width="56" height="56">
+
 # Turn Grammarly into a skill your personal agent runs
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Grammarly. It rebuilds what the app is for:** Edits a draft in your own voice: returns a clean version and a short list of changes with reasons, and keeps a style sheet of the words you use and avoid that grows with every edit you accept or reject.
@@ -19,9 +21,11 @@ Send writing that is correct and clear without it sounding like someone else wro
 
 1. **Intake** (`files`) Save the draft as a file and open a job with `app.py job new --input draft.md`. Note who it is for and what it must achieve.
 2. **Edit** Read `style.md` in the state folder, then edit at the agreed weight: fix errors, cut filler, untangle long sentences, and keep the person's own words wherever they work.
+   - **You confirm**: Accept or reject each change
 3. **Verify** (`web`) For any usage, spelling or fact you are unsure of, look it up before changing it.
    - Without `web`: Leave the doubtful passage as written and list it under "not checked" so the person can decide.
 4. **Check** Run `kit.py compare --source draft.md --result edited.md --no-longer`, and add `--avoid` with `avoid.txt` from the state folder once that file exists (leave `--no-longer` out when the person asked for more). A number it lists as missing or added, or a word to avoid that it finds, is put right or becomes a flag. Then compare the edit with the original sentence by sentence: where an edit would change the meaning, a name or a commitment, restore the original and flag it instead.
+   - **Goes back to Edit**: The meaning changed
 5. **Deliver** Return the clean version first, then up to eight changes with a one-line reason each, then the flags. `app.py job done JOB --output edited.md` and `app.py log`.
 6. **Learn** When the person accepts or rejects a change, add one line to `style.md`: a word they keep, a word they never use, or a habit to respect. A word they never use also goes on a line of its own in `avoid.txt` beside it, which `kit.py compare --avoid` reads. `app.py rate last STARS --note` records how the edit landed.
 

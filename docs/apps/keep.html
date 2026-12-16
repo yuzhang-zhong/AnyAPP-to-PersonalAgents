@@ -14,7 +14,7 @@
 <meta property="og:url" content="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/keep.html">
 <meta name="twitter:card" content="summary">
 <style>
-:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#77736a;--faint:#a29d92;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
+:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#625e56;--faint:#6b675f;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;font-size:16px;-webkit-font-smoothing:antialiased}
 a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px}a:hover{text-decoration-color:var(--ink)}
@@ -33,6 +33,7 @@ h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{fon
 .section-note{color:var(--mute);max-width:720px}
 .controls{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 8px;align-items:center}
 .controls input{flex:1 1 100%;padding:12px 2px;border:0;border-bottom:1px solid var(--ink);font-size:1.05rem;background:transparent;margin-bottom:10px;outline:none;font-family:inherit}
+.controls input:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
 .chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 13px;cursor:pointer;font-size:.84rem;color:var(--ink2);font-family:inherit}
 .chip:hover{border-color:var(--ink)}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .count{font-size:.84rem;color:var(--mute);margin:6px 0 0}
@@ -40,6 +41,8 @@ h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{fon
 .card a{text-decoration:none}.card img{width:100%;height:auto;display:block;border-radius:16px;transition:transform .2s ease,box-shadow .2s ease}
 .card a:hover img{transform:translateY(-3px);box-shadow:0 10px 30px -18px rgba(27,26,23,.45)}.card p{margin:12px 4px 0;color:var(--mute);font-size:.9rem;line-height:1.55}
 .flow{width:100%;height:auto;display:block;border-radius:16px;margin:26px 0}
+.app-icon{display:block;border-radius:13px;margin:8px 0 18px}
+.steps small.mark{color:var(--ink2)}
 .tag{display:inline-block;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-right:16px;font-weight:600}
 ol.steps li{margin:.55em 0}code{background:var(--paper);padding:1px 6px;border-radius:5px;font-size:.88em}
 pre{background:var(--ink);color:#f4f1ea;padding:18px 20px;border-radius:14px;overflow:auto;font-size:.88rem;line-height:1.6}pre code{background:none;color:inherit}
@@ -57,6 +60,7 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <span class="nav"><a href="../">All 30 apps</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/keep.html">简体中文</a></span>
 </header>
 <main>
+<img class="app-icon" src="../icons/keep.svg" alt="" width="56" height="56">
 <h1>Turn Keep into a skill your personal agent runs</h1>
 <p class="lead"><strong>With the open-source AnyApp to Personal Agents skill, your agent does not operate Keep. It rebuilds what the app is for:</strong> Keeps your training log and plans the next week from it: you report each session in a sentence, and every Sunday it reviews the week and sets next week&#x27;s sessions as cards and calendar events, with the load adjusted to how the last one felt.</p>
 <p><span class="tag">Ledger loop</span><span class="tag">China</span><span class="tag">page</span></p>
@@ -68,9 +72,9 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <h2>What are the steps?</h2>
 <ol class="steps">
 <li><strong>Capture</strong> When the person reports a session, record it as one entry with everything they measured: <code>app.py add --kind run --value 35 --unit min --also km=5.2 --note &quot;...&quot;</code>, with the kind they did. Then <code>app.py add --kind effort --value 6</code> for how hard it felt. If they mention pain, record it in the note and follow the pain rule in the checks.</li>
-<li><strong>Review</strong> <code>app.py plan</code> says whether the weekly review is due and which week it covers: the seven days ending on the review day, so a review run late still covers Monday to Sunday. Run <code>app.py review</code> then, or whenever the person asks for a review. It returns minutes and distance per kind, the change from the week before, mean effort and progress against goals.</li>
+<li><strong>Review</strong> <code>app.py plan</code> says whether the weekly review is due and which week it covers: the seven days ending on the review day, so a review run late still covers Monday to Sunday. Run <code>app.py review</code> then, or whenever the person asks for a review. It returns minutes and distance per kind, the change from the week before, mean effort and progress against goals.<br><small class="mark"><strong>Goes back to Capture</strong>: Sessions are missing</small></li>
 <li><strong>Write</strong> Write the review from those numbers only: what was done, what changed, one thing that went well. Then plan next week: raise total minutes by at most 10 percent, hold or cut if mean effort was above 8 or sessions were missed, and write each session as a card with warm-up, main set and cool-down. Put the sessions in <code>sessions.json</code> (title, start, minutes) and run <code>app.py progress sessions.json</code>: it reads last week&#x27;s minutes, mean effort and missed sessions from the ledger and says whether the plan stays within the limit. If ok is false, shorten or drop sessions and run it again before anything is sent.</li>
-<li><strong>Guidance</strong> <small>(web)</small> Check the progression and any unfamiliar exercise against a published training reference, and name it in the plan.<br><small>Without <code>web</code>: Keep to common exercises and the 10 percent rule, and say the plan was not checked against a reference this week.</small></li>
+<li><strong>Guidance</strong> <small>(web)</small> Check the progression and any unfamiliar exercise against a published training reference, and name it in the plan.<br><small>Without <code>web</code>: Keep to common exercises and the 10 percent rule, and say the plan was not checked against a reference this week.</small><br><small class="mark"><strong>You confirm</strong>: Approve next week&#x27;s plan</small></li>
 <li><strong>Render</strong> <code>kit.py page --in week.md --out week.html</code> for the review and session cards, and <code>kit.py ics --in sessions.json --out next-week.ics</code> so the sessions land on the calendar on the days the person can train.</li>
 <li><strong>Deliver</strong> Send the page and the calendar file with next week&#x27;s first session in one line. <code>app.py log</code> the review and ask for a 1-5 rating of the plan.</li>
 </ol>

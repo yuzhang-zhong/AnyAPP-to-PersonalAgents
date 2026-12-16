@@ -14,7 +14,7 @@
 <meta property="og:url" content="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/fanqie.html">
 <meta name="twitter:card" content="summary">
 <style>
-:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#77736a;--faint:#a29d92;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
+:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#625e56;--faint:#6b675f;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;font-size:16px;-webkit-font-smoothing:antialiased}
 a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px}a:hover{text-decoration-color:var(--ink)}
@@ -33,6 +33,7 @@ h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{fon
 .section-note{color:var(--mute);max-width:720px}
 .controls{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 8px;align-items:center}
 .controls input{flex:1 1 100%;padding:12px 2px;border:0;border-bottom:1px solid var(--ink);font-size:1.05rem;background:transparent;margin-bottom:10px;outline:none;font-family:inherit}
+.controls input:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
 .chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 13px;cursor:pointer;font-size:.84rem;color:var(--ink2);font-family:inherit}
 .chip:hover{border-color:var(--ink)}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .count{font-size:.84rem;color:var(--mute);margin:6px 0 0}
@@ -40,6 +41,8 @@ h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{fon
 .card a{text-decoration:none}.card img{width:100%;height:auto;display:block;border-radius:16px;transition:transform .2s ease,box-shadow .2s ease}
 .card a:hover img{transform:translateY(-3px);box-shadow:0 10px 30px -18px rgba(27,26,23,.45)}.card p{margin:12px 4px 0;color:var(--mute);font-size:.9rem;line-height:1.55}
 .flow{width:100%;height:auto;display:block;border-radius:16px;margin:26px 0}
+.app-icon{display:block;border-radius:13px;margin:8px 0 18px}
+.steps small.mark{color:var(--ink2)}
 .tag{display:inline-block;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-right:16px;font-weight:600}
 ol.steps li{margin:.55em 0}code{background:var(--paper);padding:1px 6px;border-radius:5px;font-size:.88em}
 pre{background:var(--ink);color:#f4f1ea;padding:18px 20px;border-radius:14px;overflow:auto;font-size:.88rem;line-height:1.6}pre code{background:none;color:inherit}
@@ -57,6 +60,7 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <span class="nav"><a href="../../">全部 30 个 App</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/fanqie.html">English</a></span>
 </header>
 <main>
+<img class="app-icon" src="../../icons/fanqie.svg" alt="" width="56" height="56">
 <h1>把番茄小说 (Fanqie Novel)变成 personal agent 自己跑的 Skill</h1>
 <p class="lead"><strong>用开源的 AnyApp to Personal Agents，agent 不去操作番茄小说，而是把它的用处重建出来：</strong> 只为你一个人连载一本小说：每晚一章，题材和调子你来定，人物、世界规则和没收的线都记在一份设定档里，前后对得上；想让剧情往哪走，说一句就行。</p>
 <p><span class="tag">信息流循环</span><span class="tag">中国</span><span class="tag">text</span></p>
@@ -67,9 +71,9 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <p><strong>你说：</strong> 在番茄追的小说老是写到一半就断更。给我写一本只给我看的：古风悬疑，女主是仵作，每晚十点更一章，别太虐。</p><p><strong>你拿到：</strong> 每晚 22:00 一章，约 2400 字，从「第一章 第三口棺材」开始；canon.md 里已经记下 5 个人物、4 条世界规则和 3 条没收的线。回一句「明天让她找到那封信」，第二章就照这个写。装了语音引擎的话，每章再附一个 MP3。</p>
 <h2>具体分哪几步</h2>
 <ol class="steps">
-<li><strong>规划</strong> 读 <code>app.py plan</code> 给的任务单；队列里的要求就是读者给今晚这一章指的方向，优先照办。读一遍 <code>canon.md</code> 和上一章的结尾，列出三到五个情节点，把一条还没收的线往前推，结尾留一个明天想接着看的理由。</li>
+<li><strong>规划</strong> 读 <code>app.py plan</code> 给的任务单；队列里的要求就是读者给今晚这一章指的方向，优先照办。读一遍 <code>canon.md</code> 和上一章的结尾，列出三到五个情节点，把一条还没收的线往前推，结尾留一个明天想接着看的理由。<br><small class="mark"><strong>你来确认</strong>：确认这一章的情节点</small></li>
 <li><strong>写稿</strong> 按定好的题材和调子写这一章，长度照任务单，每分钟阅读量约 400 个汉字或 230 个英文词。开头直接进场景，每个人物说话的口气和设定档里写的一致，标上第几章和章节名。</li>
-<li><strong>核对</strong> 对着 <code>canon.md</code> 把这一章读一遍：姓名、年龄、人物关系、世界规则、时间线、谁知道什么。有矛盾的地方都改掉；读者说过不要的内容，以及和已发表小说雷同的地方，一律删掉。</li>
+<li><strong>核对</strong> 对着 <code>canon.md</code> 把这一章读一遍：姓名、年龄、人物关系、世界规则、时间线、谁知道什么。有矛盾的地方都改掉；读者说过不要的内容，以及和已发表小说雷同的地方，一律删掉。<br><small class="mark"><strong>退回「写稿」</strong>：和设定冲突</small></li>
 <li><strong>设定集</strong> 更新 <code>canon.md</code>：新出现的人物、地点和规则都注明出自第几章，开了哪条线、收了哪条线也记上，再加一句本章概要。已经写定的设定不回头改；剧情确实要变，就写明故事里的原因。</li>
 <li><strong>配音</strong> <small>(tts)</small> 读者要音频的话，用 <code>kit.py tts --in chapter-040.md --out chapter-040.mp3</code> 把这一章读出来，全程一个平稳的旁白声音。语言猜错了就加上 <code>--lang zh</code> 或 <code>--lang en</code>。<br><small>没有 <code>tts</code>: 用 <code>kit.py page</code> 把这一章做成可朗读的页面交付，并说明这台机器没有装语音引擎；<code>pip install edge-tts</code> 可以装一个。</small></li>
 <li><strong>交付</strong> 发出这一章，带上第几章和章节名，有音频就一起发。用 <code>app.py log 单元号 --title &quot;...&quot; --file chapter-040.md</code> 记录，请读者打 1 到 5 分，再问一句接下来想看什么，把这句话用 <code>app.py queue add</code> 存进队列。</li>

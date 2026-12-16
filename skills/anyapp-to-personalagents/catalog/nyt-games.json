@@ -46,6 +46,7 @@
   "stages": [
     {
       "id": "plan",
+      "gate": {"kind": "taste", "ask": {"en": "Difficulty and theme", "zh": "难度和主题"}},
       "do": {
         "en": "Take the brief from `app.py plan`: the interest to draw on, the target solve time and the difficulty. Pick the type, rotating between mini crossword, word ladder and groups of four unless the ratings favor one.",
         "zh": "读 `app.py plan` 给的任务单：从哪个兴趣取材、目标用时多少、难度如何。再定题型，迷你填字、词梯、四组分类轮着来；评分明显偏向某一种时就多出那一种。"
@@ -76,6 +77,7 @@
     },
     {
       "id": "solve",
+      "back": {"to": "build", "when": {"en": "More than one solution", "zh": "不止一个解"}},
       "do": {
         "en": "Solve the puzzle cold from what the solver will see: every crossing letter agrees, every ladder step is a real word, and the 16 entries sort into the four groups in only one way. Rebuild until there is exactly one solution, and confirm that no grid, clue or word group is taken from a published puzzle.",
         "zh": "只看用户会看到的内容，自己从头做一遍：交叉处的字母对得上，词梯每一步都是真词，十六个词只有一种分法能分成这四组。有问题就重出，直到恰好只有一个解；同时确认格子、提示和分组都没有取自任何已发表的谜题。"

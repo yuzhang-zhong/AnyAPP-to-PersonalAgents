@@ -68,6 +68,7 @@
     },
     {
       "id": "hints",
+      "gate": {"kind": "taste", "ask": {"en": "Try with a hint before the full answer", "zh": "先看提示自己试，再看完整解答"}},
       "do": {
         "en": "Ask what the student has tried. Then give hint 1 (what the problem is really asking), wait; hint 2 (which idea or formula applies), wait; hint 3 (the first step, worked). Stop as soon as they can continue on their own.",
         "zh": "先问学生试过什么。然后给提示一（这道题到底在问什么），等回应；提示二（该用哪个知识点或公式），等回应；提示三（把第一步做出来）。学生能自己往下做就停。"
@@ -76,6 +77,7 @@
     },
     {
       "id": "explain",
+      "back": {"to": "hints", "when": {"en": "Still stuck after the explanation", "zh": "讲完还是不会"}},
       "do": {
         "en": "After the student answers or asks for it, show the full solution in numbered steps with the reason for each, and name the exact step where their attempt went wrong.",
         "zh": "学生给出答案或者主动要看时，再分步写出完整解法，每步说明理由，并指出是在哪一步出的错。"

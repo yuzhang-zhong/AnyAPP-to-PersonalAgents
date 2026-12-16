@@ -89,6 +89,7 @@
     },
     {
       "id": "review",
+      "back": {"to": "capture", "when": {"en": "Sessions are missing", "zh": "有训练没记上"}},
       "do": {
         "en": "`app.py plan` says whether the weekly review is due and which week it covers: the seven days ending on the review day, so a review run late still covers Monday to Sunday. Run `app.py review` then, or whenever the person asks for a review. It returns minutes and distance per kind, the change from the week before, mean effort and progress against goals.",
         "zh": "`app.py plan` 会说明周回顾是否到期、覆盖哪一周：到回顾日为止的七天，所以晚几天做，回顾的仍是周一到周日。到期时运行 `app.py review`，用户随时要回顾也可以直接运行。它返回每类训练的分钟数和距离、和上一周相比的变化、平均吃力程度以及目标完成情况。"
@@ -105,6 +106,7 @@
     },
     {
       "id": "guidance",
+      "gate": {"kind": "taste", "ask": {"en": "Approve next week's plan", "zh": "确认下周的训练计划"}},
       "do": {
         "en": "Check the progression and any unfamiliar exercise against a published training reference, and name it in the plan.",
         "zh": "对照公开的训练参考资料核对进阶幅度和不熟悉的动作，并在计划里写明参考了什么。"

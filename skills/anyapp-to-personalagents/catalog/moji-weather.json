@@ -69,6 +69,7 @@
     },
     {
       "id": "decide",
+      "gate": {"kind": "taste", "ask": {"en": "Do these calls match your day?", "zh": "这些安排符合你的一天吗？"}},
       "do": {
         "en": "Turn each decision point into one decision using the forecast for that hour and the person's own thresholds in the profile: layers and rain gear for the commute, go, move or cancel for each plan. For a plan more than two days out, say it holds for now and name when it will be checked again. Put the decision points and the profile thresholds in `points.json` and run `kit.py weather --forecast forecast.json --points points.json --out brief.txt`: it takes each point's hours, picks clothes and rain gear by those thresholds, marks plans to reconsider when rain, wind or air passes them, puts warnings first and draws a first brief to edit. Any problem it lists, such as a stale forecast or a point with no forecast hour, is fixed before writing.",
         "zh": "根据对应钟点的预报和用户资料里自己定的标准，把每个时间点变成一个决定：通勤穿几层、带不带雨具；每个计划是照常、改时间还是取消。两天以后的计划只说「目前可以」，并写明哪天再确认。把这些时间点和资料里的标准写进 `points.json`，运行 `kit.py weather --forecast forecast.json --points points.json --out brief.txt`：它按每个时间点取对应钟点的预报，按这些标准定穿衣和雨具，雨、风或空气质量超过标准的计划标成「再想想」，预警放在最前面，并写出一份简报初稿供修改。它列出的问题，比如预报过期、某个时间点没有预报，都要先解决再写简报。"
@@ -85,6 +86,7 @@
     },
     {
       "id": "check",
+      "back": {"to": "forecast", "when": {"en": "Forecast older than 12 hours", "zh": "预报超过 12 小时"}},
       "do": {
         "en": "Compare every number in the brief with the forecast notes, and every hour with the person's schedule. Remove any line that rests on a forecast older than twelve hours or on no forecast at all.",
         "zh": "把简报里的每个数字和记下的预报对一遍，每个钟点和用户的日程对一遍。依据的预报超过十二小时，或者根本没有预报依据的那一行，直接删掉。"

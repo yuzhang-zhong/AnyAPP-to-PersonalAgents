@@ -82,6 +82,7 @@
     },
     {
       "id": "verify",
+      "gate": {"kind": "taste", "ask": {"en": "Are the trip details and phrases right?", "zh": "行程细节和要练的句子对吗？"}},
       "do": {
         "en": "Confirm spelling, gender, tone marks and register of new cards against a dictionary or grammar reference.",
         "zh": "对照词典或语法参考，核对新卡片的拼写、词性、声调符号和正式程度。"
@@ -106,6 +107,7 @@
     },
     {
       "id": "session",
+      "back": {"to": "plan", "when": {"en": "A phrase missed twice", "zh": "同一句错两次"}},
       "do": {
         "en": "One item at a time, mix four exercise types: translate, fill the gap, put the words in order, answer a short question in the target language. Wait for each answer. Correct in one line, then `app.py grade CARD again|hard|good|easy`.",
         "zh": "一次只出一题，四种题型混着来：翻译、填空、排词成句、用目标语言回答一个短问题。等用户回答，用一句话纠正，然后 `app.py grade 卡片 again|hard|good|easy` 记录。"

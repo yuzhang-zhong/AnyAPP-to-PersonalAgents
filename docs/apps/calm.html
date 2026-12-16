@@ -14,7 +14,7 @@
 <meta property="og:url" content="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/calm.html">
 <meta name="twitter:card" content="summary">
 <style>
-:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#77736a;--faint:#a29d92;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
+:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#625e56;--faint:#6b675f;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;font-size:16px;-webkit-font-smoothing:antialiased}
 a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px}a:hover{text-decoration-color:var(--ink)}
@@ -33,6 +33,7 @@ h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{fon
 .section-note{color:var(--mute);max-width:720px}
 .controls{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 8px;align-items:center}
 .controls input{flex:1 1 100%;padding:12px 2px;border:0;border-bottom:1px solid var(--ink);font-size:1.05rem;background:transparent;margin-bottom:10px;outline:none;font-family:inherit}
+.controls input:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
 .chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 13px;cursor:pointer;font-size:.84rem;color:var(--ink2);font-family:inherit}
 .chip:hover{border-color:var(--ink)}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .count{font-size:.84rem;color:var(--mute);margin:6px 0 0}
@@ -40,6 +41,8 @@ h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{fon
 .card a{text-decoration:none}.card img{width:100%;height:auto;display:block;border-radius:16px;transition:transform .2s ease,box-shadow .2s ease}
 .card a:hover img{transform:translateY(-3px);box-shadow:0 10px 30px -18px rgba(27,26,23,.45)}.card p{margin:12px 4px 0;color:var(--mute);font-size:.9rem;line-height:1.55}
 .flow{width:100%;height:auto;display:block;border-radius:16px;margin:26px 0}
+.app-icon{display:block;border-radius:13px;margin:8px 0 18px}
+.steps small.mark{color:var(--ink2)}
 .tag{display:inline-block;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-right:16px;font-weight:600}
 ol.steps li{margin:.55em 0}code{background:var(--paper);padding:1px 6px;border-radius:5px;font-size:.88em}
 pre{background:var(--ink);color:#f4f1ea;padding:18px 20px;border-radius:14px;overflow:auto;font-size:.88rem;line-height:1.6}pre code{background:none;color:inherit}
@@ -57,6 +60,7 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <span class="nav"><a href="../">All 30 apps</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/calm.html">简体中文</a></span>
 </header>
 <main>
+<img class="app-icon" src="../icons/calm.svg" alt="" width="56" height="56">
 <h1>Turn Calm into a skill your personal agent runs</h1>
 <p class="lead"><strong>With the open-source AnyApp to Personal Agents skill, your agent does not operate Calm. It rebuilds what the app is for:</strong> Writes and voices a wind-down for you each night: a sleep story or a guided breathing session in a setting you choose, paced slowly and never the same twice. It is relaxation, not therapy, and it says so.</p>
 <p><span class="tag">Feed loop</span><span class="tag">United States</span><span class="tag">audio</span></p>
@@ -68,9 +72,9 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <h2>What are the steps?</h2>
 <ol class="steps">
 <li><strong>Listen</strong> Read what the person said today before anything else. If they mention weeks of poor sleep, panic, deep low mood or thoughts of harming themselves, say plainly that this is not therapy or medical care, encourage them to see a doctor or a mental health professional, and point to local emergency services or a crisis line if they may be in danger now.</li>
-<li><strong>Plan</strong> Take the brief from <code>app.py plan</code>; a queued request for tonight comes first. Choose story or breathing, the setting, and one slow line of movement through it, such as a train crossing a valley as the lights go out.</li>
+<li><strong>Plan</strong> Take the brief from <code>app.py plan</code>; a queued request for tonight comes first. Choose story or breathing, the setting, and one slow line of movement through it, such as a train crossing a valley as the lights go out.<br><small class="mark"><strong>You confirm</strong>: Tonight&#x27;s theme and length</small></li>
 <li><strong>Write</strong> Write for a slow voice. Start from about 100 English words or 170 Chinese characters for each minute of speech, and put every pause on its own line as <code>[pause 8]</code> (seconds); a blank line is only a breath. Voice engines differ by a third or more, so size the script with <code>kit.py tts --sample</code>, not by counting. Use the second person and the present tense, plain sensory detail and no plot tension, and let the sentences grow longer and quieter toward the end. For breathing, keep to gentle counts such as in for four and out for six, with no long holds, and say that breathing normally is always fine.</li>
-<li><strong>Check</strong> Read the script once as a tired listener. Cut anything that wakes the mind: surprise, danger, bright light, work, phones, clocks, questions to answer. Cut any claim that the session treats insomnia, anxiety or any condition, and anything on the person&#x27;s leave-out list.</li>
+<li><strong>Check</strong> Read the script once as a tired listener. Cut anything that wakes the mind: surprise, danger, bright light, work, phones, clocks, questions to answer. Cut any claim that the session treats insomnia, anxiety or any condition, and anything on the person&#x27;s leave-out list.<br><small class="mark"><strong>Goes back to Write</strong>: Too stimulating for bedtime</small></li>
 <li><strong>Voice</strong> <small>(tts)</small> <code>kit.py tts --in session.md --out tonight.mp3 --rate 0.85</code> records it in one soft, steady voice, slowed where the voice engine allows. Put each silence on its own line as <code>[pause 8]</code> (seconds); every other line is read exactly as written, so leave out stage directions. Before recording, <code>--sample</code> voices the opening, measures this engine&#x27;s pace and gives <code>full_estimate_seconds</code> for the whole script; lengthen or trim until it matches the brief. If the measured pace is still fast for a wind-down, lower <code>--rate</code> (0.7 is fine) and say which rate you used. The sample is written beside the output as <code>tonight.sample.mp3</code>; do not send it. Keep the same voice every night unless the person asks for another.<br><small>Without <code>tts</code>: Deliver the script as a read-aloud page with <code>kit.py page</code>, which the phone&#x27;s own screen reader can speak, and say that no voice engine is installed. <code>pip install edge-tts</code> adds one.</small></li>
 <li><strong>Deliver</strong> Send the audio with its title and length in one short line, and ask nothing at bedtime. Record it with <code>app.py log UNIT_ID --title &quot;...&quot; --file tonight.mp3 --topic SETTING</code>. The next day, ask for a 1-5 rating and one word such as too long or too busy, and store it with <code>app.py rate last STARS --note &quot;...&quot;</code>.</li>
 </ol>

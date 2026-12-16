@@ -14,7 +14,7 @@
 <meta property="og:url" content="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/xiachufang.html">
 <meta name="twitter:card" content="summary">
 <style>
-:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#77736a;--faint:#a29d92;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
+:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#625e56;--faint:#6b675f;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;font-size:16px;-webkit-font-smoothing:antialiased}
 a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px}a:hover{text-decoration-color:var(--ink)}
@@ -33,6 +33,7 @@ h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{fon
 .section-note{color:var(--mute);max-width:720px}
 .controls{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 8px;align-items:center}
 .controls input{flex:1 1 100%;padding:12px 2px;border:0;border-bottom:1px solid var(--ink);font-size:1.05rem;background:transparent;margin-bottom:10px;outline:none;font-family:inherit}
+.controls input:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
 .chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 13px;cursor:pointer;font-size:.84rem;color:var(--ink2);font-family:inherit}
 .chip:hover{border-color:var(--ink)}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .count{font-size:.84rem;color:var(--mute);margin:6px 0 0}
@@ -40,6 +41,8 @@ h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{fon
 .card a{text-decoration:none}.card img{width:100%;height:auto;display:block;border-radius:16px;transition:transform .2s ease,box-shadow .2s ease}
 .card a:hover img{transform:translateY(-3px);box-shadow:0 10px 30px -18px rgba(27,26,23,.45)}.card p{margin:12px 4px 0;color:var(--mute);font-size:.9rem;line-height:1.55}
 .flow{width:100%;height:auto;display:block;border-radius:16px;margin:26px 0}
+.app-icon{display:block;border-radius:13px;margin:8px 0 18px}
+.steps small.mark{color:var(--ink2)}
 .tag{display:inline-block;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-right:16px;font-weight:600}
 ol.steps li{margin:.55em 0}code{background:var(--paper);padding:1px 6px;border-radius:5px;font-size:.88em}
 pre{background:var(--ink);color:#f4f1ea;padding:18px 20px;border-radius:14px;overflow:auto;font-size:.88rem;line-height:1.6}pre code{background:none;color:inherit}
@@ -57,6 +60,7 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <span class="nav"><a href="../../">全部 30 个 App</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/xiachufang.html">English</a></span>
 </header>
 <main>
+<img class="app-icon" src="../../icons/xiachufang.svg" alt="" width="56" height="56">
 <h1>把下厨房 (Xiachufang)变成 personal agent 自己跑的 Skill</h1>
 <p class="lead"><strong>用开源的 AnyApp to Personal Agents，agent 不去操作下厨房，而是把它的用处重建出来：</strong> 给你家排一周的晚饭：按你们爱吃的和当季的菜出菜单，把要买的合成一张按货架分区的购物清单，每道菜再配一页分步做法，时间都写在步骤里。</p>
 <p><span class="tag">信息流循环</span><span class="tag">中国</span><span class="tag">page</span></p>
@@ -67,10 +71,10 @@ footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px 
 <p><strong>你说：</strong> 我平时靠下厨房找菜，这次直接帮我排一周：三个人五顿晚饭，家里有人花生过敏，工作日最多做 40 分钟，周六买菜。</p><p><strong>你拿到：</strong> 每周六 10:00 收到：五顿晚饭的菜单，不含花生和花生油；一张约 24 样、分五个区的购物清单；五页做法。周二的土豆烧鸡分八步，并提醒炖 20 分钟的时候可以顺手洗青菜。</p>
 <h2>具体分哪几步</h2>
 <ol class="steps">
-<li><strong>规划</strong> 读 <code>app.py plan</code> 给的任务单：排几顿、哪些口味评分高、最近几周做过哪些菜要避开。选菜时让不耐放的食材在几道菜里共用，快手菜排在忙的那几天。</li>
+<li><strong>规划</strong> 读 <code>app.py plan</code> 给的任务单：排几顿、哪些口味评分高、最近几周做过哪些菜要避开。选菜时让不耐放的食材在几道菜里共用，快手菜排在忙的那几天。<br><small class="mark"><strong>你来确认</strong>：确认这周的菜单</small></li>
 <li><strong>查资料</strong> <small>(web)</small> 每道菜对比两个以上的成熟做法，按这家的人数定用量，定下烹饪时间，肉、禽、鱼还要查清安全的中心温度。<br><small>没有 <code>web</code>: 只排自己有把握的家常菜，用常规做法，并说明用量和时间没有对照公开菜谱核对。</small></li>
 <li><strong>写稿</strong> 每道菜写一页做法 <code>菜名.md</code>：一个 <code>## 用料</code> 列表（一行一样食材，写上用量），再加编号的步骤，每步写明时间，以及等的时候可以顺手做什么。然后 <code>kit.py shopping --recipes 菜名.md ... --home pantry.txt --avoid avoid.txt --out list.md</code> 把各道菜的用料合成一张清单，同一样食材的用量加在一起；再换算成超市卖的单位、按货架分区。最后写按天排的菜单。</li>
-<li><strong>核对</strong> <code>kit.py shopping</code> 带上 <code>--avoid</code> 会在每道菜里搜 <code>avoid.txt</code> 里的每个过敏原和忌口食材（一行一个），结果必须一个都没有，<code>unparsed</code> 也必须是空的。然后再把每道菜读一遍，找字面搜索漏掉的，比如用这些东西做的酱料和高汤；并确认每道菜都符合给定的时间和厨具。</li>
+<li><strong>核对</strong> <code>kit.py shopping</code> 带上 <code>--avoid</code> 会在每道菜里搜 <code>avoid.txt</code> 里的每个过敏原和忌口食材（一行一个），结果必须一个都没有，<code>unparsed</code> 也必须是空的。然后再把每道菜读一遍，找字面搜索漏掉的，比如用这些东西做的酱料和高汤；并确认每道菜都符合给定的时间和厨具。<br><small class="mark"><strong>退回「查资料」</strong>：混进了过敏原</small></li>
 <li><strong>渲染</strong> <code>kit.py page --in menu.md --out menu.html</code> 出菜单和可勾选的购物清单，每道菜再各用一次 <code>kit.py page</code> 出做法页。</li>
 <li><strong>交付</strong> 在买菜那天发出菜单和清单，说明大概要买多少样。<code>app.py log</code> 记录这一周，带上 <code>--tag cuisine=...</code>；每顿吃完请用户打 1 到 5 分：<code>app.py rate last 4 --note &quot;...&quot;</code>。</li>
 </ol>
