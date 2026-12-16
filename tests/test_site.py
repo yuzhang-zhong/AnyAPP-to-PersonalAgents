@@ -16,7 +16,7 @@ IDS = sorted(p.stem for p in CATALOG.glob("[a-z0-9]*.json"))
 class SiteTests(unittest.TestCase):
     def test_every_app_has_both_diagrams_and_pages(self):
         for app in IDS:
-            for name in ("flows/%s.svg", "flows/%s.zh.svg", "apps/%s.md", "apps/%s.zh.md",
+            for name in ("flows/%s.svg", "flows/%s.zh.svg", "cards/%s.svg", "cards/%s.zh.svg", "apps/%s.md", "apps/%s.zh.md",
                          "apps/%s.html", "zh/apps/%s.html"):
                 self.assertTrue((DOCS / (name % app)).is_file(), name % app)
 
@@ -27,11 +27,15 @@ class SiteTests(unittest.TestCase):
             xml.dom.minidom.parseString(text.encode("utf-8"))
             xml.dom.minidom.parse(str(DOCS / "flows" / (app + ".zh.svg")))
             self.assertEqual(text.count("<circle"), len(stages), app)
+            for card in (app + ".svg", app + ".zh.svg"):
+                ctext = (DOCS / "cards" / card).read_text(encoding="utf-8")
+                xml.dom.minidom.parseString(ctext.encode("utf-8"))
+                self.assertEqual(ctext.count("<circle"), len(stages), card)
 
     def test_readmes_show_all_thirty_and_links_resolve(self):
         for name, suffix in (("README.md", ".svg"), ("README.zh-CN.md", ".zh.svg")):
             text = (ROOT / name).read_text(encoding="utf-8")
-            shown = re.findall(r'<img src="(docs/flows/[^"]+)"', text)
+            shown = re.findall(r'<img src="(docs/cards/[^"]+)"', text)
             self.assertEqual(len(shown), len(IDS), name)
             self.assertTrue(all(s.endswith(suffix) for s in shown), name)
             for target in shown + re.findall(r'<a href="(docs/apps/[^"]+)"', text):

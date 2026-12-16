@@ -14,34 +14,49 @@
 <meta property="og:url" content="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/nyt-games.html">
 <meta name="twitter:card" content="summary">
 <style>
-:root{--ink:#111827;--mute:#6b7280;--line:#e5e7eb;--bg:#f9fafb}
-*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
-a{color:#1d4ed8}header,main,footer{max-width:1040px;margin:0 auto;padding:0 20px}
-header{padding-top:28px}h1{font-size:1.9rem;line-height:1.25;margin:.2em 0}h2{margin-top:2em}
-.lead{font-size:1.1rem;color:#374151}.nav{font-size:.95rem;color:var(--mute)}.nav a{margin-right:14px}
-.controls{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0;align-items:center}
-.controls input{flex:1 1 240px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:1rem}
-.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:.9rem}
+:root{--ink:#1c1917;--ink2:#44403c;--mute:#78716c;--faint:#a8a29e;--line:#e7e5e4;--bg:#fafaf9;--accent:#3451b2}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.65;font-size:16px}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+header,main,footer{max-width:1120px;margin:0 auto;padding:0 24px}
+header{padding-top:22px;display:flex;justify-content:space-between;align-items:center;font-size:.92rem}
+header .brand{font-weight:600;color:var(--ink);letter-spacing:-.01em}.nav a{margin-left:18px;color:var(--mute)}
+.eyebrow{font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:600;margin:56px 0 10px}
+h1{font-size:clamp(2rem,4.6vw,3.1rem);line-height:1.12;letter-spacing:-.025em;font-weight:600;margin:0 0 16px;max-width:900px}
+h2{font-size:1.45rem;letter-spacing:-.015em;font-weight:600;margin:64px 0 14px}h3{font-weight:600;letter-spacing:-.01em}
+.lead{font-size:1.15rem;color:var(--ink2);max-width:760px}.goal{color:var(--ink2);max-width:760px;border-left:2px solid var(--ink);padding-left:14px}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 8px}
+.btn{display:inline-block;padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:600;font-size:.95rem}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}.btn:hover{text-decoration:none;border-color:var(--ink)}
+.hero{width:100%;height:auto;display:block;margin:36px 0 8px;border-radius:14px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px;align-items:center}
+.controls input{flex:1 1 260px;padding:11px 14px;border:1px solid var(--line);border-radius:10px;font-size:1rem;background:#fff}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:.86rem;color:var(--ink2)}
 .chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
-.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin:16px 0}
-.card h3{margin:0 0 4px;font-size:1.2rem}.card h3 small{color:var(--mute);font-weight:400;margin-left:8px}
-.card p{margin:.3em 0 .8em;color:#374151}.card img,.flow{width:100%;height:auto;display:block}
-.tag{display:inline-block;font-size:.78rem;border-radius:999px;padding:2px 10px;margin-right:6px;border:1px solid currentColor}
-ol.steps li{margin:.5em 0}code{background:#f3f4f6;padding:1px 5px;border-radius:5px;font-size:.92em}
-pre{background:#111827;color:#f9fafb;padding:14px;border-radius:12px;overflow:auto}pre code{background:none;color:inherit}
-table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
-footer{color:var(--mute);font-size:.9rem;padding:40px 20px}.hidden{display:none}
+.count{font-size:.85rem;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;margin-top:18px}
+.card{display:flex;flex-direction:column;background:transparent}
+.card img{width:100%;height:auto;display:block;border-radius:14px;transition:transform .15s ease}
+.card a:hover img{transform:translateY(-2px)}.card p{margin:10px 2px 0;color:var(--ink2);font-size:.92rem;line-height:1.55}
+.flow{width:100%;height:auto;display:block;border-radius:14px;margin:18px 0}
+.tag{display:inline-block;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-right:12px}
+ol.steps li{margin:.5em 0}code{background:#f0eeec;padding:1px 6px;border-radius:5px;font-size:.9em}
+pre{background:var(--ink);color:#fafaf9;padding:16px 18px;border-radius:12px;overflow:auto;font-size:.9rem}pre code{background:none;color:inherit}
+table{border-collapse:collapse;width:100%;font-size:.95rem}td,th{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top}
+details{border-bottom:1px solid var(--line);padding:14px 0}summary{cursor:pointer;font-weight:600}details p{color:var(--ink2);margin:.6em 0 0}
+footer{color:var(--mute);font-size:.86rem;padding:56px 24px 48px;border-top:1px solid var(--line);margin-top:72px}.hidden{display:none}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Turn NYT Games into a personal agent skill: workflow and steps", "description": "NYT Games as a personal agent skill: Sets you a personal puzzle every day: a mini crossword, a word ladder or a groups-of-four grid written from your own interests at your vocabulary level, delivered as one page with the solution at the end and tuned by how long you took. Open source, for OpenClaw, Hermes, Claude Code and Codex.", "inLanguage": "en", "dateModified": "2026-12-16", "mainEntityOfPage": "https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/nyt-games.html", "about": {"@type": "SoftwareSourceCode", "name": "AnyApp to Personal Agents", "codeRepository": "https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents", "license": "https://opensource.org/licenses/MIT", "programmingLanguage": "Python"}}</script>
 </head>
 <body>
 <header>
-<p class="nav"><a href="../">All 30 apps</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/nyt-games.html">简体中文</a></p>
+<a class="brand" href="../">AnyApp to Personal Agents</a>
+<span class="nav"><a href="../">All 30 apps</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/nyt-games.html">简体中文</a></span>
 </header>
 <main>
 <h1>Turn NYT Games into a skill your personal agent runs</h1>
 <p class="lead"><strong>With the open-source AnyApp to Personal Agents skill, your agent does not operate NYT Games. It rebuilds what the app is for:</strong> Sets you a personal puzzle every day: a mini crossword, a word ladder or a groups-of-four grid written from your own interests at your vocabulary level, delivered as one page with the solution at the end and tuned by how long you took.</p>
-<p><span class="tag" style="color:#2563eb">Feed loop</span><span class="tag">United States</span><span class="tag">page</span></p>
+<p><span class="tag" style="color:#3451b2">Feed loop</span><span class="tag">United States</span><span class="tag">page</span></p>
 <img class="flow" src="../flows/nyt-games.svg" alt="Workflow diagram for NYT Games" width="1000">
 <h2>What job does it do for you?</h2>
 <p>A small daily puzzle, hard enough to be satisfying and short enough to finish over coffee.</p>
