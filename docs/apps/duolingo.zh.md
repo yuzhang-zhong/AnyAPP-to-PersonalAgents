@@ -4,7 +4,7 @@
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作多邻国，而是把它的用处重建出来：** 用你自己的生活来编一门外语课：从你真正要用的旅行、工作或在追的剧里取材，每次十分钟，答错的词按间隔重复再回来。
 
-[English](duolingo.md) · [全部 30 条工作流](../../README.zh-CN.md#每个-app-变成的工作流长什么样) · 循环： `coach` · 蓝图： `catalog/duolingo.json`
+[English](duolingo.md) · [全部 30 条工作流](../../README.zh-CN.md#30-个-app30-条工作流) · [网页](https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/duolingo.html) · 循环： `coach` · 蓝图： `catalog/duolingo.json`
 
 ![多邻国 的工作流：收材料 → 查证 → 规划 → 练一轮 → 朗读 → 收尾](../flows/duolingo.zh.svg)
 
@@ -71,7 +71,7 @@
 
 ## 怎么用
 
-装好这个 Skill（[安装说明](../../README.zh-CN.md#怎么安装)），把上面那句话说给你的 agent。也可以自己生成独立的 Skill：
+装好这个 Skill（[安装说明](../../README.zh-CN.md#安装)），把上面那句话说给你的 agent。也可以自己生成独立的 Skill：
 
 ```bash
 python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold duolingo --out SKILLS_DIR --lang zh

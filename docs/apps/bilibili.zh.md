@@ -4,7 +4,7 @@
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作哔哩哔哩，而是把它的用处重建出来：** 只为你一个人做讲解视频课：每节课写稿、画卡片、配音、合成一条短视频，从你已经会的地方讲起，连成一个系列。
 
-[English](bilibili.md) · [全部 30 条工作流](../../README.zh-CN.md#每个-app-变成的工作流长什么样) · 循环： `feed` · 蓝图： `catalog/bilibili.json`
+[English](bilibili.md) · [全部 30 条工作流](../../README.zh-CN.md#30-个-app30-条工作流) · [网页](https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/bilibili.html) · 循环： `feed` · 蓝图： `catalog/bilibili.json`
 
 ![哔哩哔哩 的工作流：规划 → 查资料 → 写脚本 → 核对 → 出画面 → 配音 → 剪辑 → 交付](../flows/bilibili.zh.svg)
 
@@ -76,7 +76,7 @@ UP 主和他们的视频、番剧、弹幕、直播和社区都留在 B 站。�
 
 ## 怎么用
 
-装好这个 Skill（[安装说明](../../README.zh-CN.md#怎么安装)），把上面那句话说给你的 agent。也可以自己生成独立的 Skill：
+装好这个 Skill（[安装说明](../../README.zh-CN.md#安装)），把上面那句话说给你的 agent。也可以自己生成独立的 Skill：
 
 ```bash
 python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold bilibili --out SKILLS_DIR --lang zh
@@ -86,7 +86,7 @@ python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold bilibili --ou
 
 ## 为什么收录哔哩哔哩
 
-- **使用情况：** 2026 年第三季度月活 3.94 亿、日活 1.24 亿（公司财报）。QuestMobile 只算 App 的口径是 2026 年 1 到 10 月月均 2.35 亿。 ([来源](https://finance.eastmoney.com/a/202611263940665780.html ; https://www.digitaling.com/articles/1643879.html))
+- **使用情况：** 2026 年第三季度月活 3.94 亿、日活 1.24 亿（公司财报）。QuestMobile 只算 App 的口径是 2026 年 1 到 10 月月均 2.35 亿。 ([来源 1](https://finance.eastmoney.com/a/202611263940665780.html) · [来源 2](https://www.digitaling.com/articles/1643879.html))
 - **官方连接器：** 没有找到官方 MCP 或智能体连接器。有社区自己做的，都不是哔哩哔哩官方出品。 核对于 2026-12-15。
 
 ## 同一种循环的其他 App

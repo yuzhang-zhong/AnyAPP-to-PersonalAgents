@@ -4,7 +4,7 @@
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作网飞，而是把它的用处重建出来：** 回答「今晚看什么」：根据你自己下载的观看记录、今晚有谁一起看、有多少时间，给出三个备选，每个附一条实在的理由，并注明当天查到的播放平台；你最后选了哪个，它会记住。
 
-[English](netflix.md) · [全部 30 条工作流](../../README.zh-CN.md#每个-app-变成的工作流长什么样) · 循环： `guide` · 蓝图： `catalog/netflix.json`
+[English](netflix.md) · [全部 30 条工作流](../../README.zh-CN.md#30-个-app30-条工作流) · [网页](https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/netflix.html) · 循环： `guide` · 蓝图： `catalog/netflix.json`
 
 ![网飞 的工作流：今晚看啥 → 读历史 → 找候选 → 写稿 → 核对 → 交付 → 记看过](../flows/netflix.zh.svg)
 
@@ -73,7 +73,7 @@
 
 ## 怎么用
 
-装好这个 Skill（[安装说明](../../README.zh-CN.md#怎么安装)），把上面那句话说给你的 agent。也可以自己生成独立的 Skill：
+装好这个 Skill（[安装说明](../../README.zh-CN.md#安装)），把上面那句话说给你的 agent。也可以自己生成独立的 Skill：
 
 ```bash
 python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold netflix --out SKILLS_DIR --lang zh

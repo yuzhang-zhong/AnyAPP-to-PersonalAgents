@@ -4,7 +4,7 @@
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Calm. It rebuilds what the app is for:** Writes and voices a wind-down for you each night: a sleep story or a guided breathing session in a setting you choose, paced slowly and never the same twice. It is relaxation, not therapy, and it says so.
 
-[简体中文](calm.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `feed` · Blueprint: `catalog/calm.json`
+[简体中文](calm.zh.md) · [All 30 workflows](../../README.md#30-apps-30-workflows) · [Web page](https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/calm.html) · Loop: `feed` · Blueprint: `catalog/calm.json`
 
 ![Workflow for Calm: Listen → Care → Plan → Write → Check → Voice → Deliver](../flows/calm.svg)
 
@@ -74,7 +74,7 @@ Required: `write`. Better with: `tts`. When a preferred capability is missing, t
 
 ## How do I get it?
 
-Install the skill ([instructions](../../README.md#how-do-i-install-it)), then say the sentence above to your agent. Or generate the standalone skill yourself:
+Install the skill ([instructions](../../README.md#install)), then say the sentence above to your agent. Or generate the standalone skill yourself:
 
 ```bash
 python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold calm --out SKILLS_DIR
@@ -84,7 +84,7 @@ Full blueprint: [`catalog/calm.json`](../../skills/anyapp-to-personalagents/cata
 
 ## Why is Calm in the list?
 
-- **Use:** Calm's press page states over 180 million downloads, a cumulative count and not active users; the page is undated and was current as of 19 November 2026. Sacra, a third party, puts paying subscribers at more than 4 million, undated. No monthly active user figure was found. ([source](https://www.calm.com/blog/press ; https://www.sacra.com/c/calm))
+- **Use:** Calm's press page states over 180 million downloads, a cumulative count and not active users; the page is undated and was current as of 19 November 2026. Sacra, a third party, puts paying subscribers at more than 4 million, undated. No monthly active user figure was found. ([source 1](https://www.calm.com/blog/press) · [source 2](https://www.sacra.com/c/calm))
 - **Official connector:** No official MCP server or agent connector found. Checked on 2026-12-15.
 
 ## Other apps with the same loop

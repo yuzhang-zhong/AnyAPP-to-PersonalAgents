@@ -4,7 +4,7 @@
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Nike Run Club. It rebuilds what the app is for:** Makes a guided run for your ears: an audio session for each planned run, with a warm-up, intervals called out by the clock and encouragement in the tone you like, built from the runs you report and adjusted every week.
 
-[简体中文](nike-run-club.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `feed` · Blueprint: `catalog/nike-run-club.json`
+[简体中文](nike-run-club.zh.md) · [All 30 workflows](../../README.md#30-apps-30-workflows) · [Web page](https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/nike-run-club.html) · Loop: `feed` · Blueprint: `catalog/nike-run-club.json`
 
 ![Workflow for Nike Run Club: Plan → Easy → Guidance → Script → Voice → Deliver → Adapt](../flows/nike-run-club.svg)
 
@@ -75,7 +75,7 @@ Required: `write`. Better with: `web`, `tts`, `ffmpeg`. When a preferred capabil
 
 ## How do I get it?
 
-Install the skill ([instructions](../../README.md#how-do-i-install-it)), then say the sentence above to your agent. Or generate the standalone skill yourself:
+Install the skill ([instructions](../../README.md#install)), then say the sentence above to your agent. Or generate the standalone skill yourself:
 
 ```bash
 python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold nike-run-club --out SKILLS_DIR

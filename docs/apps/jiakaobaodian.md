@@ -4,7 +4,7 @@
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Jiakaobaodian. It rebuilds what the app is for:** Drills you for a multiple-choice exam from the official syllabus or your own question bank: a mock set every day, each miss kept as a card with the rule behind it and brought back on a spaced schedule, and a readiness estimate before the exam date.
 
-[简体中文](jiakaobaodian.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `coach` · Blueprint: `catalog/jiakaobaodian.json`
+[简体中文](jiakaobaodian.zh.md) · [All 30 workflows](../../README.md#30-apps-30-workflows) · [Web page](https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/jiakaobaodian.html) · Loop: `coach` · Blueprint: `catalog/jiakaobaodian.json`
 
 ![Workflow for Jiakaobaodian: Syllabus → Intake → Plan → Mock → File → Wrap](../flows/jiakaobaodian.svg)
 
@@ -74,7 +74,7 @@ Required: `write`. Better with: `web`, `files`. When a preferred capability is m
 
 ## How do I get it?
 
-Install the skill ([instructions](../../README.md#how-do-i-install-it)), then say the sentence above to your agent. Or generate the standalone skill yourself:
+Install the skill ([instructions](../../README.md#install)), then say the sentence above to your agent. Or generate the standalone skill yourself:
 
 ```bash
 python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold jiakaobaodian --out SKILLS_DIR
@@ -84,7 +84,7 @@ Full blueprint: [`catalog/jiakaobaodian.json`](../../skills/anyapp-to-personalag
 
 ## Why is Jiakaobaodian in the list?
 
-- **Use:** No current user figure was found. A search returned only app store listings. ([source](not disclosed))
+- **Use:** No current user figure was found. A search returned only app store listings. (source: not disclosed)
 - **Official connector:** No official MCP server or agent connector found. Checked on 2026-12-15.
 
 ## Other apps with the same loop

@@ -4,7 +4,7 @@
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Xiachufang. It rebuilds what the app is for:** Plans the week's dinners for your household: a menu from what you like and what is in season, one shopping list merged and sorted by aisle, and a step-by-step cook page for each dish with the timings written in.
 
-[简体中文](xiachufang.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `feed` · Blueprint: `catalog/xiachufang.json`
+[简体中文](xiachufang.zh.md) · [All 30 workflows](../../README.md#30-apps-30-workflows) · [Web page](https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/xiachufang.html) · Loop: `feed` · Blueprint: `catalog/xiachufang.json`
 
 ![Workflow for Xiachufang: Plan → Research → Write → Check → Shop → Render → Deliver](../flows/xiachufang.svg)
 
@@ -73,7 +73,7 @@ Required: `write`. Better with: `web`. When a preferred capability is missing, t
 
 ## How do I get it?
 
-Install the skill ([instructions](../../README.md#how-do-i-install-it)), then say the sentence above to your agent. Or generate the standalone skill yourself:
+Install the skill ([instructions](../../README.md#install)), then say the sentence above to your agent. Or generate the standalone skill yourself:
 
 ```bash
 python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold xiachufang --out SKILLS_DIR
@@ -83,7 +83,7 @@ Full blueprint: [`catalog/xiachufang.json`](../../skills/anyapp-to-personalagent
 
 ## Why is Xiachufang in the list?
 
-- **Use:** No current user figure is published; the searches run for this catalog found none. ([source](not disclosed))
+- **Use:** No current user figure is published; the searches run for this catalog found none. (source: not disclosed)
 - **Official connector:** No official MCP server or agent connector found. Checked on 2026-12-15.
 
 ## Other apps with the same loop

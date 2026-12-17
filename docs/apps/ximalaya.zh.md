@@ -4,7 +4,7 @@
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作喜马拉雅，而是把它的用处重建出来：** 为你一个人开一个播客电台：每天早上就你关注的领域查资料、写稿、配音，出成连续的系列，一集接着一集往深里讲。
 
-[English](ximalaya.md) · [全部 30 条工作流](../../README.zh-CN.md#每个-app-变成的工作流长什么样) · 循环： `feed` · 蓝图： `catalog/ximalaya.json`
+[English](ximalaya.md) · [全部 30 条工作流](../../README.zh-CN.md#30-个-app30-条工作流) · [网页](https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/ximalaya.html) · 循环： `feed` · 蓝图： `catalog/ximalaya.json`
 
 ![喜马拉雅 的工作流：规划 → 查资料 → 写稿 → 核对 → 做笔记 → 配音 → 交付](../flows/ximalaya.zh.svg)
 
@@ -73,7 +73,7 @@
 
 ## 怎么用
 
-装好这个 Skill（[安装说明](../../README.zh-CN.md#怎么安装)），把上面那句话说给你的 agent。也可以自己生成独立的 Skill：
+装好这个 Skill（[安装说明](../../README.zh-CN.md#安装)），把上面那句话说给你的 agent。也可以自己生成独立的 Skill：
 
 ```bash
 python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold ximalaya --out SKILLS_DIR --lang zh

@@ -27,6 +27,8 @@ Name an app and your agent makes its own version for you. It does the research, 
 
 Your agent finds the Ximalaya blueprint, asks four questions once (subjects, when you listen, one host or two, which language) and writes a new skill, `my-ximalaya`. Then it makes the first episode right away. It plans the series, reads primary sources, writes a script meant to be heard, checks each claim against its notes, records it and sends you the audio with show notes. You rate it from 1 to 5, and tomorrow's episode takes the rating into account. Ximalaya's own shows stay on Ximalaya; your agent writes new ones.
 
+<a name="what-does-each-app-look-like-as-a-workflow"></a>
+
 ## 30 apps, 30 workflows
 
 <!-- flows:start -->
@@ -90,7 +92,13 @@ Each card is one app drawn as the workflow your agent runs. Steps stacked in one
 
 What each app becomes, with an example request, is in the [catalog table](skills/anyapp-to-personalagents/references/catalog.md). Why these 30, with usage figures and the connector check, is in [docs/selection.md](docs/selection.md).
 
+Examples: [personal podcast (Ximalaya)](docs/apps/ximalaya.md), [trip-specific language course (Duolingo)](docs/apps/duolingo.md), [Kindle highlights to flashcards](docs/apps/kindle.md), [training log and next-week plan (Keep)](docs/apps/keep.md).
+
+Machine-readable: [llms.txt](docs/llms.txt) · [llms-full.txt](docs/llms-full.txt).
+
 **Left out on purpose.** 39 apps are listed as out of scope in [`_excluded.json`](skills/anyapp-to-personalagents/catalog/_excluded.json), each with a reason and a source. `network-bound` apps are worth something because of other people, live stock or payments (WeChat, Taobao, Uber). `use-connector` apps already have an official MCP server or connector (Notion, Gmail, Spotify, Amap). If you ask for WeChat, the skill tells you why it can't help and offers what it can: a drafted message, or a summary of a chat export you provide.
+
+<a name="how-do-i-install-it"></a>
 
 ## Install
 
@@ -168,7 +176,7 @@ On 15 December 2026 we found no official MCP server or agent connector for any o
 <details>
 <summary><b>Does it control the app or copy its content?</b></summary>
 
-No. Your agent works from public sources and files you provide, and paid or licensed content stays in the app. Each blueprint has a `stays_in_app` line listing what the app still does better.
+No. Your agent works from public sources and files you provide, and paid or licensed content stays in the app. Each blueprint has a `stays_in_app` line listing what the app still does better. The skills do not post, send, pay, book or apply for you.
 </details>
 
 <details>

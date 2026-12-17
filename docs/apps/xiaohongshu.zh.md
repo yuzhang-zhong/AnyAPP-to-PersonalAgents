@@ -4,7 +4,7 @@
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作小红书，而是把它的用处重建出来：** 为你的一个决定写一份只给你看的攻略：一组可以滑着看的卡片，有选哪些、标明查询日期的价格、一张清单和避雷项，全按你的预算、日期和口味来。
 
-[English](xiaohongshu.md) · [全部 30 条工作流](../../README.zh-CN.md#每个-app-变成的工作流长什么样) · 循环： `guide` · 蓝图： `catalog/xiaohongshu.json`
+[English](xiaohongshu.md) · [全部 30 条工作流](../../README.zh-CN.md#30-个-app30-条工作流) · [网页](https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/xiaohongshu.html) · 循环： `guide` · 蓝图： `catalog/xiaohongshu.json`
 
 ![小红书 的工作流：问清楚 → 查资料 → 排序 → 写稿 → 核对 → 渲染 → 交付](../flows/xiaohongshu.zh.svg)
 
@@ -71,7 +71,7 @@
 
 ## 怎么用
 
-装好这个 Skill（[安装说明](../../README.zh-CN.md#怎么安装)），把上面那句话说给你的 agent。也可以自己生成独立的 Skill：
+装好这个 Skill（[安装说明](../../README.zh-CN.md#安装)），把上面那句话说给你的 agent。也可以自己生成独立的 Skill：
 
 ```bash
 python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold xiaohongshu --out SKILLS_DIR --lang zh
@@ -81,7 +81,7 @@ python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold xiaohongshu -
 
 ## 为什么收录小红书
 
-- **使用情况：** 2026 年 1 到 10 月月均月活 2.45 亿（QuestMobile）；2026 年 5 月日活 1.22 亿（野村引用 QuestMobile 数据）。 ([来源](https://www.digitaling.com/articles/1643879.html ; https://m.gelonghui.com/p/5546176))
+- **使用情况：** 2026 年 1 到 10 月月均月活 2.45 亿（QuestMobile）；2026 年 5 月日活 1.22 亿（野村引用 QuestMobile 数据）。 ([来源 1](https://www.digitaling.com/articles/1643879.html) · [来源 2](https://m.gelonghui.com/p/5546176))
 - **官方连接器：** 没有找到官方 MCP 或智能体连接器。有一个知名的社区项目靠操作已登录的浏览器来实现，这个 Skill 不用它。 核对于 2026-12-15。
 
 ## 同一种循环的其他 App

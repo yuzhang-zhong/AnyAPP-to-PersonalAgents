@@ -4,7 +4,7 @@
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作墨迹天气，而是把它的用处重建出来：** 每天给你一份「今天怎么过」的简报：读公开的天气预报，把它变成针对你这一天的决定，比如 8:10 骑车上班穿什么、周六的爬山还去不去，每个决定后面都带着依据的数字。
 
-[English](moji-weather.md) · [全部 30 条工作流](../../README.zh-CN.md#每个-app-变成的工作流长什么样) · 循环： `feed` · 蓝图： `catalog/moji-weather.json`
+[English](moji-weather.md) · [全部 30 条工作流](../../README.zh-CN.md#30-个-app30-条工作流) · [网页](https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/moji-weather.html) · 循环： `feed` · 蓝图： `catalog/moji-weather.json`
 
 ![墨迹天气 的工作流：规划 → 看行程 → 看预报 → 给建议 → 写稿 → 核对 → 提前提醒 → 交付](../flows/moji-weather.zh.svg)
 
@@ -74,7 +74,7 @@
 
 ## 怎么用
 
-装好这个 Skill（[安装说明](../../README.zh-CN.md#怎么安装)），把上面那句话说给你的 agent。也可以自己生成独立的 Skill：
+装好这个 Skill（[安装说明](../../README.zh-CN.md#安装)），把上面那句话说给你的 agent。也可以自己生成独立的 Skill：
 
 ```bash
 python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold moji-weather --out SKILLS_DIR --lang zh

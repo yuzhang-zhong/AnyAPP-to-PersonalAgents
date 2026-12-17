@@ -4,7 +4,7 @@
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Netflix. It rebuilds what the app is for:** Answers "what do we watch tonight": from the viewing history you downloaded, who is on the couch and how long you have, it gives a shortlist of three, each with one honest reason and where it streams as checked that day, and it learns from what you picked.
 
-[简体中文](netflix.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `guide` · Blueprint: `catalog/netflix.json`
+[简体中文](netflix.zh.md) · [All 30 workflows](../../README.md#30-apps-30-workflows) · [Web page](https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/netflix.html) · Loop: `guide` · Blueprint: `catalog/netflix.json`
 
 ![Workflow for Netflix: Tonight → History → Candidates → Write → Check → Deliver → Watched](../flows/netflix.svg)
 
@@ -73,7 +73,7 @@ Required: `write`. Better with: `files`, `web`. When a preferred capability is m
 
 ## How do I get it?
 
-Install the skill ([instructions](../../README.md#how-do-i-install-it)), then say the sentence above to your agent. Or generate the standalone skill yourself:
+Install the skill ([instructions](../../README.md#install)), then say the sentence above to your agent. Or generate the standalone skill yourself:
 
 ```bash
 python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold netflix --out SKILLS_DIR

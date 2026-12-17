@@ -4,7 +4,7 @@
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Dedao. It rebuilds what the app is for:** Works through the books and big ideas you name: for each one it writes and voices a 20-minute digest and a one-page knowledge card, then picks the next from your list.
 
-[简体中文](dedao.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `feed` · Blueprint: `catalog/dedao.json`
+[简体中文](dedao.zh.md) · [All 30 workflows](../../README.md#30-apps-30-workflows) · [Web page](https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/dedao.html) · Loop: `feed` · Blueprint: `catalog/dedao.json`
 
 ![Workflow for Dedao: Plan → Research → Write → Check → Card → Voice → Deliver → Next](../flows/dedao.svg)
 
@@ -74,7 +74,7 @@ Required: `write`. Better with: `web`, `tts`. When a preferred capability is mis
 
 ## How do I get it?
 
-Install the skill ([instructions](../../README.md#how-do-i-install-it)), then say the sentence above to your agent. Or generate the standalone skill yourself:
+Install the skill ([instructions](../../README.md#install)), then say the sentence above to your agent. Or generate the standalone skill yourself:
 
 ```bash
 python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold dedao --out SKILLS_DIR
@@ -84,7 +84,7 @@ Full blueprint: [`catalog/dedao.json`](../../skills/anyapp-to-personalagents/cat
 
 ## Why is Dedao in the list?
 
-- **Use:** No current user figure is published; the searches run for this catalog found none. ([source](not disclosed))
+- **Use:** No current user figure is published; the searches run for this catalog found none. (source: not disclosed)
 - **Official connector:** No official MCP server or agent connector found. Checked on 2026-12-15.
 
 ## Other apps with the same loop

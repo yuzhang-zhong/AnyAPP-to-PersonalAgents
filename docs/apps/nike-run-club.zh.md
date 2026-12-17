@@ -4,7 +4,7 @@
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作Nike Run Club，而是把它的用处重建出来：** 给你做戴着耳机听的跑步指导：每次计划好的跑步配一段音频，有热身、按时间报的间歇，还有你喜欢的那种鼓励方式；内容根据你报告的跑步情况来编，每周调整一次。
 
-[English](nike-run-club.md) · [全部 30 条工作流](../../README.zh-CN.md#每个-app-变成的工作流长什么样) · 循环： `feed` · 蓝图： `catalog/nike-run-club.json`
+[English](nike-run-club.md) · [全部 30 条工作流](../../README.zh-CN.md#30-个-app30-条工作流) · [网页](https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/nike-run-club.html) · 循环： `feed` · 蓝图： `catalog/nike-run-club.json`
 
 ![Nike Run Club 的工作流：规划 → 轻松跑 → 写指导 → 写脚本 → 配音 → 交付 → 适配](../flows/nike-run-club.zh.svg)
 
@@ -75,7 +75,7 @@ GPS 距离和配速、手表的心率、Nike 自己的跑步指导和教练、�
 
 ## 怎么用
 
-装好这个 Skill（[安装说明](../../README.zh-CN.md#怎么安装)），把上面那句话说给你的 agent。也可以自己生成独立的 Skill：
+装好这个 Skill（[安装说明](../../README.zh-CN.md#安装)），把上面那句话说给你的 agent。也可以自己生成独立的 Skill：
 
 ```bash
 python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold nike-run-club --out SKILLS_DIR --lang zh

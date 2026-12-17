@@ -4,7 +4,7 @@
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作Calm，而是把它的用处重建出来：** 每晚为你写一段睡前音频并配音：一个助眠故事，或者一段呼吸引导，场景你来选，节奏放得很慢，每晚都不重样。它只是帮你放松，不是治疗，这一点它会说明白。
 
-[English](calm.md) · [全部 30 条工作流](../../README.zh-CN.md#每个-app-变成的工作流长什么样) · 循环： `feed` · 蓝图： `catalog/calm.json`
+[English](calm.md) · [全部 30 条工作流](../../README.zh-CN.md#30-个-app30-条工作流) · [网页](https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/calm.html) · 循环： `feed` · 蓝图： `catalog/calm.json`
 
 ![Calm 的工作流：听 → 求助指引 → 规划 → 写稿 → 核对 → 配音 → 交付](../flows/calm.zh.svg)
 
@@ -74,7 +74,7 @@
 
 ## 怎么用
 
-装好这个 Skill（[安装说明](../../README.zh-CN.md#怎么安装)），把上面那句话说给你的 agent。也可以自己生成独立的 Skill：
+装好这个 Skill（[安装说明](../../README.zh-CN.md#安装)），把上面那句话说给你的 agent。也可以自己生成独立的 Skill：
 
 ```bash
 python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold calm --out SKILLS_DIR --lang zh
@@ -84,7 +84,7 @@ python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold calm --out SK
 
 ## 为什么收录Calm
 
-- **使用情况：** Calm 的媒体页称下载量超过 1.8 亿，这是累计数字，不是活跃用户；页面没有注明日期，2026 年 11 月 19 日查看时仍是这个说法。第三方机构 Sacra 称付费订阅用户超过 400 万，同样没有注明时间。没有找到月活数字。 ([来源](https://www.calm.com/blog/press ; https://www.sacra.com/c/calm))
+- **使用情况：** Calm 的媒体页称下载量超过 1.8 亿，这是累计数字，不是活跃用户；页面没有注明日期，2026 年 11 月 19 日查看时仍是这个说法。第三方机构 Sacra 称付费订阅用户超过 400 万，同样没有注明时间。没有找到月活数字。 ([来源 1](https://www.calm.com/blog/press) · [来源 2](https://www.sacra.com/c/calm))
 - **官方连接器：** 没有找到官方 MCP 或智能体连接器。 核对于 2026-12-15。
 
 ## 同一种循环的其他 App

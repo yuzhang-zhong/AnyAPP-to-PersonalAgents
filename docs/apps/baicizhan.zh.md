@@ -4,7 +4,7 @@
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作百词斩，而是把它的用处重建出来：** 从你真正在读的东西里给你攒词：贴一篇文章、论文或字幕，它挑出你多半不认识的词，每个做成一张卡，配一个助记和你遇到它的那句原文，再按间隔重复安排复习。
 
-[English](baicizhan.md) · [全部 30 条工作流](../../README.zh-CN.md#每个-app-变成的工作流长什么样) · 循环： `coach` · 蓝图： `catalog/baicizhan.json`
+[English](baicizhan.md) · [全部 30 条工作流](../../README.zh-CN.md#30-个-app30-条工作流) · [网页](https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/baicizhan.html) · 循环： `coach` · 蓝图： `catalog/baicizhan.json`
 
 ![百词斩 的工作流：收材料 → 做卡片 → 配图 → 查证 → 练一轮 → 收尾](../flows/baicizhan.zh.svg)
 
@@ -71,7 +71,7 @@
 
 ## 怎么用
 
-装好这个 Skill（[安装说明](../../README.zh-CN.md#怎么安装)），把上面那句话说给你的 agent。也可以自己生成独立的 Skill：
+装好这个 Skill（[安装说明](../../README.zh-CN.md#安装)），把上面那句话说给你的 agent。也可以自己生成独立的 Skill：
 
 ```bash
 python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold baicizhan --out SKILLS_DIR --lang zh

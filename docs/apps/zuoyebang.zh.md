@@ -4,7 +4,7 @@
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作作业帮，而是把它的用处重建出来：** 不先给答案的辅导：每道题分三步给提示，一次只推一步，最后才讲完整解法；做错的题收进错题本，过几天换个数字再考一遍。
 
-[English](zuoyebang.md) · [全部 30 条工作流](../../README.zh-CN.md#每个-app-变成的工作流长什么样) · 循环： `coach` · 蓝图： `catalog/zuoyebang.json`
+[English](zuoyebang.md) · [全部 30 条工作流](../../README.zh-CN.md#30-个-app30-条工作流) · [网页](https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/zuoyebang.html) · 循环： `coach` · 蓝图： `catalog/zuoyebang.json`
 
 ![作业帮 的工作流：读原文 → 解题 → 给提示 → 讲解 → 归档 → 回顾](../flows/zuoyebang.zh.svg)
 
@@ -71,7 +71,7 @@
 
 ## 怎么用
 
-装好这个 Skill（[安装说明](../../README.zh-CN.md#怎么安装)），把上面那句话说给你的 agent。也可以自己生成独立的 Skill：
+装好这个 Skill（[安装说明](../../README.zh-CN.md#安装)），把上面那句话说给你的 agent。也可以自己生成独立的 Skill：
 
 ```bash
 python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold zuoyebang --out SKILLS_DIR --lang zh

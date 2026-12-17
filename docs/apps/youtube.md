@@ -4,7 +4,7 @@
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate YouTube. It rebuilds what the app is for:** Turns one long video into a watch plan: from its transcript it picks the 20 minutes worth your time as a timestamped cut list, adds notes and a five-question quiz on one page, and sends you back to YouTube to watch only those parts.
 
-[简体中文](youtube.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `studio` · Blueprint: `catalog/youtube.json`
+[简体中文](youtube.zh.md) · [All 30 workflows](../../README.md#30-apps-30-workflows) · [Web page](https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/youtube.html) · Loop: `studio` · Blueprint: `catalog/youtube.json`
 
 ![Workflow for YouTube: Fetch → Intake → Map → Cut → Notes → Quiz → Deliver](../flows/youtube.svg)
 
@@ -71,7 +71,7 @@ Required: `write`, `files`. Better with: `web`. When a preferred capability is m
 
 ## How do I get it?
 
-Install the skill ([instructions](../../README.md#how-do-i-install-it)), then say the sentence above to your agent. Or generate the standalone skill yourself:
+Install the skill ([instructions](../../README.md#install)), then say the sentence above to your agent. Or generate the standalone skill yourself:
 
 ```bash
 python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold youtube --out SKILLS_DIR

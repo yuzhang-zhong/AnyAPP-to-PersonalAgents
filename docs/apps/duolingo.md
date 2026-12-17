@@ -4,7 +4,7 @@
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Duolingo. It rebuilds what the app is for:** Builds a language course out of your own life: ten-minute sessions drawn from the trip, job or show you actually care about, with spaced review of every word you missed.
 
-[简体中文](duolingo.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `coach` · Blueprint: `catalog/duolingo.json`
+[简体中文](duolingo.zh.md) · [All 30 workflows](../../README.md#30-apps-30-workflows) · [Web page](https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/duolingo.html) · Loop: `coach` · Blueprint: `catalog/duolingo.json`
 
 ![Workflow for Duolingo: Intake → Verify → Plan → Session → Speak → Wrap](../flows/duolingo.svg)
 
@@ -71,7 +71,7 @@ Required: `write`. Better with: `web`, `tts`. When a preferred capability is mis
 
 ## How do I get it?
 
-Install the skill ([instructions](../../README.md#how-do-i-install-it)), then say the sentence above to your agent. Or generate the standalone skill yourself:
+Install the skill ([instructions](../../README.md#install)), then say the sentence above to your agent. Or generate the standalone skill yourself:
 
 ```bash
 python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold duolingo --out SKILLS_DIR

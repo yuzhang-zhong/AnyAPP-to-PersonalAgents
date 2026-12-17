@@ -4,7 +4,7 @@
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作Google News，而是把它的用处重建出来：** 替你一件一件地盯新闻：你要跟的每件事各有一份持续更新的档案，写明上次之后有什么变化、时间线、谁说了什么（附链接）、接下来该看什么；没有变化就不打扰你。
 
-[English](google-news.md) · [全部 30 条工作流](../../README.zh-CN.md#每个-app-变成的工作流长什么样) · 循环： `feed` · 蓝图： `catalog/google-news.json`
+[English](google-news.md) · [全部 30 条工作流](../../README.zh-CN.md#30-个-app30-条工作流) · [网页](https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/google-news.html) · 循环： `feed` · 蓝图： `catalog/google-news.json`
 
 ![Google News 的工作流：规划 → 收集 → 比较 → 快讯 → 写稿 → 核对 → 交付](../flows/google-news.zh.svg)
 
@@ -75,7 +75,7 @@
 
 ## 怎么用
 
-装好这个 Skill（[安装说明](../../README.zh-CN.md#怎么安装)），把上面那句话说给你的 agent。也可以自己生成独立的 Skill：
+装好这个 Skill（[安装说明](../../README.zh-CN.md#安装)），把上面那句话说给你的 agent。也可以自己生成独立的 Skill：
 
 ```bash
 python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold google-news --out SKILLS_DIR --lang zh
@@ -85,7 +85,7 @@ python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold google-news -
 
 ## 为什么收录Google News
 
-- **使用情况：** 没有公开的最新用户数，也没有查到。 ([来源](not disclosed))
+- **使用情况：** 没有公开的最新用户数，也没有查到。（来源：未披露）
 - **官方连接器：** 没有找到官方 MCP 或智能体连接器。Google 自己的 MCP 服务器列表（docs.cloud.google.com/mcp/supported-products，2026-12-11 更新）里没有新闻这一项。 核对于 2026-12-15。
 
 ## 同一种循环的其他 App

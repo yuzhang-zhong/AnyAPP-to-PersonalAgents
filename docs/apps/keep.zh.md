@@ -4,7 +4,7 @@
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作Keep，而是把它的用处重建出来：** 替你记训练日志，并据此排下一周：每次练完说一句，每周日它回顾这一周，把下周的训练排成一张张训练卡和日历事项，强度按上周的感受来调。
 
-[English](keep.md) · [全部 30 条工作流](../../README.zh-CN.md#每个-app-变成的工作流长什么样) · 循环： `ledger` · 蓝图： `catalog/keep.json`
+[English](keep.md) · [全部 30 条工作流](../../README.zh-CN.md#30-个-app30-条工作流) · [网页](https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/keep.html) · 循环： `ledger` · 蓝图： `catalog/keep.json`
 
 ![Keep 的工作流：记录 → 回顾 → 写稿 → 写指导 → 渲染 → 交付](../flows/keep.zh.svg)
 
@@ -71,7 +71,7 @@
 
 ## 怎么用
 
-装好这个 Skill（[安装说明](../../README.zh-CN.md#怎么安装)），把上面那句话说给你的 agent。也可以自己生成独立的 Skill：
+装好这个 Skill（[安装说明](../../README.zh-CN.md#安装)），把上面那句话说给你的 agent。也可以自己生成独立的 Skill：
 
 ```bash
 python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold keep --out SKILLS_DIR --lang zh

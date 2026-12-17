@@ -4,7 +4,7 @@
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Bilibili. It rebuilds what the app is for:** Makes explainer video lessons for you alone: it scripts each lesson, draws the cards, records the voice and cuts them into a short video, as a series that starts from what you already know.
 
-[简体中文](bilibili.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `feed` · Blueprint: `catalog/bilibili.json`
+[简体中文](bilibili.zh.md) · [All 30 workflows](../../README.md#30-apps-30-workflows) · [Web page](https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/bilibili.html) · Loop: `feed` · Blueprint: `catalog/bilibili.json`
 
 ![Workflow for Bilibili: Plan → Research → Script → Check → Draw → Voice → Cut → Deliver](../flows/bilibili.svg)
 
@@ -76,7 +76,7 @@ Required: `write`. Better with: `web`, `image`, `tts`, `ffmpeg`. When a preferre
 
 ## How do I get it?
 
-Install the skill ([instructions](../../README.md#how-do-i-install-it)), then say the sentence above to your agent. Or generate the standalone skill yourself:
+Install the skill ([instructions](../../README.md#install)), then say the sentence above to your agent. Or generate the standalone skill yourself:
 
 ```bash
 python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold bilibili --out SKILLS_DIR
@@ -86,7 +86,7 @@ Full blueprint: [`catalog/bilibili.json`](../../skills/anyapp-to-personalagents/
 
 ## Why is Bilibili in the list?
 
-- **Use:** 394 million monthly and 124 million daily active users in the third quarter of 2026 (company report). QuestMobile counts 235 million monthly users of the app alone, averaged over January to October 2026. ([source](https://finance.eastmoney.com/a/202611263940665780.html ; https://www.digitaling.com/articles/1643879.html))
+- **Use:** 394 million monthly and 124 million daily active users in the third quarter of 2026 (company report). QuestMobile counts 235 million monthly users of the app alone, averaged over January to October 2026. ([source 1](https://finance.eastmoney.com/a/202611263940665780.html) · [source 2](https://www.digitaling.com/articles/1643879.html))
 - **Official connector:** No official MCP server or agent connector found. Community-built servers exist; none is from Bilibili. Checked on 2026-12-15.
 
 ## Other apps with the same loop

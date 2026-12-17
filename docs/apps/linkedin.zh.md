@@ -4,7 +4,7 @@
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作领英，而是把它的用处重建出来：** 拿你自己的个人资料导出或简历，加上一份招聘启事，做出一套申请材料：一份针对这个职位改过的简历、一封附信、五个很可能被问到的面试题，每题的回答提纲都取自你的真实经历。它不编造经历，不替你给任何人发消息，也不替你投递。
 
-[English](linkedin.md) · [全部 30 条工作流](../../README.zh-CN.md#每个-app-变成的工作流长什么样) · 循环： `studio` · 蓝图： `catalog/linkedin.json`
+[English](linkedin.md) · [全部 30 条工作流](../../README.zh-CN.md#30-个-app30-条工作流) · [网页](https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/linkedin.html) · 循环： `studio` · 蓝图： `catalog/linkedin.json`
 
 ![领英 的工作流：收材料 → 匹配 → 查公司 → 写稿 → 准备面试 → 核对 → 交付](../flows/linkedin.zh.svg)
 
@@ -72,7 +72,7 @@
 
 ## 怎么用
 
-装好这个 Skill（[安装说明](../../README.zh-CN.md#怎么安装)），把上面那句话说给你的 agent。也可以自己生成独立的 Skill：
+装好这个 Skill（[安装说明](../../README.zh-CN.md#安装)），把上面那句话说给你的 agent。也可以自己生成独立的 Skill：
 
 ```bash
 python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold linkedin --out SKILLS_DIR --lang zh

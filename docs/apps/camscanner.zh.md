@@ -4,7 +4,7 @@
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作扫描全能王，而是把它的用处重建出来：** 把一文件夹的扫描件和拍下来的纸质材料，整理成有名字、有日期、搜得到的文件，再给一张表说明每份里有什么：谁发的、金额多少、哪个日期要紧。
 
-[English](camscanner.md) · [全部 30 条工作流](../../README.zh-CN.md#每个-app-变成的工作流长什么样) · 循环： `studio` · 蓝图： `catalog/camscanner.json`
+[English](camscanner.md) · [全部 30 条工作流](../../README.zh-CN.md#30-个-app30-条工作流) · [网页](https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/camscanner.html) · 循环： `studio` · 蓝图： `catalog/camscanner.json`
 
 ![扫描全能王 的工作流：收材料 → 读原文 → 分类 → 归档 → 建索引 → 核对 → 交付](../flows/camscanner.zh.svg)
 
@@ -70,7 +70,7 @@
 
 ## 怎么用
 
-装好这个 Skill（[安装说明](../../README.zh-CN.md#怎么安装)），把上面那句话说给你的 agent。也可以自己生成独立的 Skill：
+装好这个 Skill（[安装说明](../../README.zh-CN.md#安装)），把上面那句话说给你的 agent。也可以自己生成独立的 Skill：
 
 ```bash
 python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold camscanner --out SKILLS_DIR --lang zh

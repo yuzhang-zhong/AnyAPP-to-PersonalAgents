@@ -4,7 +4,7 @@
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Baicizhan. It rebuilds what the app is for:** Builds your word list from what you actually read: paste an article, paper or subtitle file and it picks the words you probably do not know, makes each a card with a memory hook and the sentence you met it in, and brings them back on a spaced schedule.
 
-[简体中文](baicizhan.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `coach` · Blueprint: `catalog/baicizhan.json`
+[简体中文](baicizhan.zh.md) · [All 30 workflows](../../README.md#30-apps-30-workflows) · [Web page](https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/baicizhan.html) · Loop: `coach` · Blueprint: `catalog/baicizhan.json`
 
 ![Workflow for Baicizhan: Intake → Cards → Picture → Verify → Session → Wrap](../flows/baicizhan.svg)
 
@@ -71,7 +71,7 @@ Required: `write`. Better with: `web`, `image`. When a preferred capability is m
 
 ## How do I get it?
 
-Install the skill ([instructions](../../README.md#how-do-i-install-it)), then say the sentence above to your agent. Or generate the standalone skill yourself:
+Install the skill ([instructions](../../README.md#install)), then say the sentence above to your agent. Or generate the standalone skill yourself:
 
 ```bash
 python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold baicizhan --out SKILLS_DIR

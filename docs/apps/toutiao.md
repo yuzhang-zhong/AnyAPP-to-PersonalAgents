@@ -4,7 +4,7 @@
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Toutiao. It rebuilds what the app is for:** Edits a morning paper for one reader: six to eight stories on your beats, each with what happened, why it matters to you and where it came from, and a plain note on what could not be confirmed.
 
-[简体中文](toutiao.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `feed` · Blueprint: `catalog/toutiao.json`
+[简体中文](toutiao.zh.md) · [All 30 workflows](../../README.md#30-apps-30-workflows) · [Web page](https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/toutiao.html) · Loop: `feed` · Blueprint: `catalog/toutiao.json`
 
 ![Workflow for Toutiao: Plan → Gather → Trending → Select → Write → Check → Deliver](../flows/toutiao.svg)
 
@@ -73,7 +73,7 @@ Required: `write`. Better with: `web`. When a preferred capability is missing, t
 
 ## How do I get it?
 
-Install the skill ([instructions](../../README.md#how-do-i-install-it)), then say the sentence above to your agent. Or generate the standalone skill yourself:
+Install the skill ([instructions](../../README.md#install)), then say the sentence above to your agent. Or generate the standalone skill yourself:
 
 ```bash
 python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold toutiao --out SKILLS_DIR
@@ -83,7 +83,7 @@ Full blueprint: [`catalog/toutiao.json`](../../skills/anyapp-to-personalagents/c
 
 ## Why is Toutiao in the list?
 
-- **Use:** No current figure is published. QuestMobile coverage from autumn 2026 ranks it among Douyin Group's apps without giving a number. ([source](not disclosed))
+- **Use:** No current figure is published. QuestMobile coverage from autumn 2026 ranks it among Douyin Group's apps without giving a number. (source: not disclosed)
 - **Official connector:** No official MCP server or agent connector found. Checked on 2026-12-15.
 
 ## Other apps with the same loop

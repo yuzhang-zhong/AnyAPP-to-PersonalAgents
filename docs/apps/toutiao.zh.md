@@ -4,7 +4,7 @@
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作今日头条，而是把它的用处重建出来：** 为你一个人编一份晨报：六到八条你关注领域的新闻，每条写清发生了什么、和你有什么关系、消息从哪来，没能核实的地方直接说明。
 
-[English](toutiao.md) · [全部 30 条工作流](../../README.zh-CN.md#每个-app-变成的工作流长什么样) · 循环： `feed` · 蓝图： `catalog/toutiao.json`
+[English](toutiao.md) · [全部 30 条工作流](../../README.zh-CN.md#30-个-app30-条工作流) · [网页](https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/toutiao.html) · 循环： `feed` · 蓝图： `catalog/toutiao.json`
 
 ![今日头条 的工作流：规划 → 收集 → 看热榜 → 筛选 → 写稿 → 核对 → 交付](../flows/toutiao.zh.svg)
 
@@ -73,7 +73,7 @@
 
 ## 怎么用
 
-装好这个 Skill（[安装说明](../../README.zh-CN.md#怎么安装)），把上面那句话说给你的 agent。也可以自己生成独立的 Skill：
+装好这个 Skill（[安装说明](../../README.zh-CN.md#安装)），把上面那句话说给你的 agent。也可以自己生成独立的 Skill：
 
 ```bash
 python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold toutiao --out SKILLS_DIR --lang zh
@@ -83,7 +83,7 @@ python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold toutiao --out
 
 ## 为什么收录今日头条
 
-- **使用情况：** 没有公开的最新数据。2026 年秋季 QuestMobile 的相关报道只提到它在抖音集团各 App 里的排位，没有给出数字。 ([来源](not disclosed))
+- **使用情况：** 没有公开的最新数据。2026 年秋季 QuestMobile 的相关报道只提到它在抖音集团各 App 里的排位，没有给出数字。（来源：未披露）
 - **官方连接器：** 没有找到官方 MCP 或智能体连接器。 核对于 2026-12-15。
 
 ## 同一种循环的其他 App

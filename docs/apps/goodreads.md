@@ -4,7 +4,7 @@
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Goodreads. It rebuilds what the app is for:** Keeps your reading log: books come in from your Goodreads library export or from a line you send when you finish one, and each month it writes a review of books and pages, what you rated high and why, and the next three books with a reason for each; once a year it makes a year-in-books page.
 
-[简体中文](goodreads.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `ledger` · Blueprint: `catalog/goodreads.json`
+[简体中文](goodreads.zh.md) · [All 30 workflows](../../README.md#30-apps-30-workflows) · [Web page](https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/goodreads.html) · Loop: `ledger` · Blueprint: `catalog/goodreads.json`
 
 ![Workflow for Goodreads: Capture → Record → Review → Write → Next → Deliver](../flows/goodreads.svg)
 
@@ -73,7 +73,7 @@ Required: `write`. Better with: `files`, `web`. When a preferred capability is m
 
 ## How do I get it?
 
-Install the skill ([instructions](../../README.md#how-do-i-install-it)), then say the sentence above to your agent. Or generate the standalone skill yourself:
+Install the skill ([instructions](../../README.md#install)), then say the sentence above to your agent. Or generate the standalone skill yourself:
 
 ```bash
 python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold goodreads --out SKILLS_DIR

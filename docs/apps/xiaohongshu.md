@@ -4,7 +4,7 @@
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Xiaohongshu. It rebuilds what the app is for:** Writes a guide for one person and one decision: a set of swipeable cards with the picks, prices as seen and dated, a checklist and what to skip, all fitted to your budget, dates and taste.
 
-[简体中文](xiaohongshu.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `guide` · Blueprint: `catalog/xiaohongshu.json`
+[简体中文](xiaohongshu.zh.md) · [All 30 workflows](../../README.md#30-apps-30-workflows) · [Web page](https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/xiaohongshu.html) · Loop: `guide` · Blueprint: `catalog/xiaohongshu.json`
 
 ![Workflow for Xiaohongshu: Clarify → Research → Rank → Write → Check → Render → Deliver](../flows/xiaohongshu.svg)
 
@@ -71,7 +71,7 @@ Required: `write`. Better with: `web`, `image`. When a preferred capability is m
 
 ## How do I get it?
 
-Install the skill ([instructions](../../README.md#how-do-i-install-it)), then say the sentence above to your agent. Or generate the standalone skill yourself:
+Install the skill ([instructions](../../README.md#install)), then say the sentence above to your agent. Or generate the standalone skill yourself:
 
 ```bash
 python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold xiaohongshu --out SKILLS_DIR
@@ -81,7 +81,7 @@ Full blueprint: [`catalog/xiaohongshu.json`](../../skills/anyapp-to-personalagen
 
 ## Why is Xiaohongshu in the list?
 
-- **Use:** 245 million monthly active users, averaged over January to October 2026 (QuestMobile); 122 million daily in May 2026 (QuestMobile, cited by Nomura). ([source](https://www.digitaling.com/articles/1643879.html ; https://m.gelonghui.com/p/5546176))
+- **Use:** 245 million monthly active users, averaged over January to October 2026 (QuestMobile); 122 million daily in May 2026 (QuestMobile, cited by Nomura). ([source 1](https://www.digitaling.com/articles/1643879.html) · [source 2](https://m.gelonghui.com/p/5546176))
 - **Official connector:** No official MCP server or agent connector found. A well-known community server drives a logged-in browser; this skill does not use it. Checked on 2026-12-15.
 
 ## Other apps with the same loop

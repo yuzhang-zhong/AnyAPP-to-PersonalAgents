@@ -19,14 +19,17 @@ Standard library only. Run from the repository root:
 import argparse
 import html
 import json
+import posixpath
 import re
 from datetime import date
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 CATALOG = ROOT / "skills" / "anyapp-to-personalagents" / "catalog"
 DOCS = ROOT / "docs"
 REPO = "https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents"
+RAW = "https://raw.githubusercontent.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/main"
 BASE = "https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents"
 FONT = ("Inter,-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB',"
         "'Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif")
@@ -1188,6 +1191,23 @@ def rich(text):
     return re.sub(r"`([^`]*)`", r"<code>\1</code>", esc(text))
 
 
+def source_links(value, lang, html_mode=False):
+    if not value:
+        return ""
+    urls = [part.strip() for part in re.split(r"\s*;\s*(?=https?://)", value)
+            if urlsplit(part.strip()).scheme in ("http", "https") and urlsplit(part.strip()).netloc]
+    if not urls:
+        label = "来源：未披露" if lang == "zh" and value == "not disclosed" else (
+            "source: " + value if lang == "en" else "来源：" + value)
+        return (" " + esc(label)) if html_mode else ("（{}）".format(label) if lang == "zh" else " ({})".format(label))
+    labels = [("来源" if lang == "zh" else "source") + (" {}".format(i) if len(urls) > 1 else "")
+              for i in range(1, len(urls) + 1)]
+    if html_mode:
+        return " " + " · ".join('<a rel="nofollow noopener" href="{}">{}</a>'.format(esc(url), esc(label))
+                                 for url, label in zip(urls, labels))
+    return " (" + " · ".join("[{}]({})".format(label, url) for url, label in zip(urls, labels)) + ")"
+
+
 def page_shell(lang, title, description, canonical, alternate, body, jsonld=None, depth=0):
     up = "../" * depth
     home = up if lang == "en" else up + "zh/"
@@ -1301,7 +1321,7 @@ def app_page(bp, bps, lang, today):
     app = bp["app"]
     b.append("<h2>{}</h2><table><tr><th>{}</th><td>{}{}</td></tr><tr><th>{}</th><td>{} ({} {})</td></tr></table>".format(
         L("Why is {} in the list?".format(main), "为什么收录{}".format(main)), L("Use", "使用情况"), esc(tx(app["usage"], lang)),
-        ' <a rel="nofollow noopener" href="{}">{}</a>'.format(esc(app["usage_source"]), L("source", "来源")) if app.get("usage_source") else "",
+        source_links(app.get("usage_source"), lang, html_mode=True),
         L("Official connector", "官方连接器"), esc(tx(app["connector"], lang)), L("checked", "核对于"), esc(app.get("checked", ""))))
     same = [x for x in bps if x["loop"] == bp["loop"] and x["id"] != bp["id"]]
     b.append("<h2>{}</h2><p>{}</p>".format(L("Other apps with the same loop", "同一种循环的其他 App"),
@@ -1330,9 +1350,10 @@ def app_md(bp, bps, lang):
           "用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作{}，而是把它的用处重建出来：").format(main),
         clean(tx(bp["behavior"], lang)), L(".", "。")))
     o.append("")
-    o.append("[{}]({}{}.md) · [{}](../../{}#{}) · {} `{}` · {} `{}`".format(
+    o.append("[{}]({}{}.md) · [{}](../../{}#{}) · [{}]({}/{}apps/{}.html) · {} `{}` · {} `{}`".format(
         L("简体中文", "English"), bp["id"], "" if zh else ".zh", L("All 30 workflows", "全部 30 条工作流"),
-        "README.zh-CN.md" if zh else "README.md", L("what-does-each-app-look-like-as-a-workflow", "每个-app-变成的工作流长什么样"),
+        "README.zh-CN.md" if zh else "README.md", L("30-apps-30-workflows", "30-个-app30-条工作流"),
+        L("Web page", "网页"), BASE, "zh/" if zh else "", bp["id"],
         L("Loop:", "循环："), bp["loop"], L("Blueprint:", "蓝图："), "catalog/{}.json".format(bp["id"])))
     o.append("")
     o.append("![{}](../flows/{}{}.svg)".format(
@@ -1399,8 +1420,8 @@ def app_md(bp, bps, lang):
     o.append("")
     o.append("## " + L("How do I get it?", "怎么用"))
     o.append("")
-    o.append(L("Install the skill ([instructions](../../README.md#how-do-i-install-it)), then say the sentence above to your agent. Or generate the standalone skill yourself:",
-               "装好这个 Skill（[安装说明](../../README.zh-CN.md#怎么安装)），把上面那句话说给你的 agent。也可以自己生成独立的 Skill："))
+    o.append(L("Install the skill ([instructions](../../README.md#install)), then say the sentence above to your agent. Or generate the standalone skill yourself:",
+               "装好这个 Skill（[安装说明](../../README.zh-CN.md#安装)），把上面那句话说给你的 agent。也可以自己生成独立的 Skill："))
     o.append("")
     o.append("```bash\npython3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold {} --out SKILLS_DIR{}\n```".format(bp["id"], " --lang zh" if zh else ""))
     o.append("")
@@ -1410,7 +1431,7 @@ def app_md(bp, bps, lang):
     o.append("## " + L("Why is {} in the list?", "为什么收录{}").format(main))
     o.append("")
     o.append("- **{}** {}{}".format(L("Use:", "使用情况："), tx(app["usage"], lang),
-             " ([{}]({}))".format(L("source", "来源"), app["usage_source"]) if app.get("usage_source") else ""))
+             source_links(app.get("usage_source"), lang)))
     o.append("- **{}** {} {}".format(L("Official connector:", "官方连接器："), tx(app["connector"], lang),
              L("Checked on {}.", "核对于 {}。").format(app.get("checked", ""))))
     o.append("")
@@ -1843,6 +1864,8 @@ def llms_txt(bps):
         "- {} blueprints: {} from China, {} from the United States and the rest of the world".format(
             len(bps), sum(1 for bp in bps if bp["app"]["region"] == "CN"),
             sum(1 for bp in bps if bp["app"]["region"] != "CN")),
+        "- The {} blueprints are recipes, not {} vendor connectors. The skills do not operate apps or post, send, "
+        "pay, book or apply.".format(len(bps), len(bps)),
         "- {} apps left out with a reason and a source: network-bound ones such as WeChat, and apps with an "
         "official MCP server or connector".format(excluded_count()),
         "- Loaded on OpenClaw 2026.12.12 and Hermes Agent 0.19.0; follows the Claude Code and Codex skill layouts",
@@ -1853,6 +1876,8 @@ def llms_txt(bps):
         "",
         "- [README]({}/blob/main/README.md): what it is, install commands, the 30 workflows, comparison, FAQ".format(REPO),
         "- [SKILL.md]({}/blob/main/skills/anyapp-to-personalagents/SKILL.md): the procedure an agent follows".format(REPO),
+        "- [Catalog (English)]({}/blob/main/skills/anyapp-to-personalagents/references/catalog.md) · "
+        "[目录（中文）]({}/blob/main/skills/anyapp-to-personalagents/references/catalog.zh.md): {} apps, behaviors and example requests".format(REPO, REPO, len(bps)),
         "- [Blueprint reference]({}/blob/main/skills/anyapp-to-personalagents/references/blueprint.md): "
         "the schema, capabilities and renderers".format(REPO),
         "- [Hosts]({}/blob/main/skills/anyapp-to-personalagents/references/hosts.md): "
@@ -1874,8 +1899,10 @@ def llms_txt(bps):
             if bp["loop"] == loop:
                 app = bp["app"]
                 local = " ({})".format(app["name_local"]) if app.get("name_local") else ""
-                out.append("- [{}{}]({}/blob/main/docs/apps/{}.md): {}".format(
-                    app["name"], local, REPO, bp["id"], clean(tx(bp["behavior"], "en")).rstrip(".")))
+                out.append("- [{}{}]({}/blob/main/docs/apps/{}.md) · [简体中文]({}/blob/main/docs/apps/{}.zh.md) · "
+                           "[Web page]({}/apps/{}.html): {}".format(
+                               app["name"], local, REPO, bp["id"], REPO, bp["id"], BASE, bp["id"],
+                               clean(tx(bp["behavior"], "en")).rstrip(".")))
         out.append("")
     out += ["## FAQ", ""]
     for q_en, a_en, _, _ in faq_items(bps):
@@ -1886,12 +1913,38 @@ def llms_txt(bps):
     return "\n".join(out)
 
 
+def public_markdown_links(text, page):
+    """Resolve bundled app-page links against their source, not llms-full.txt."""
+    def replace(match):
+        if match.group("code"):
+            return match.group(0)
+        prefix, url = match.group("prefix"), match.group("url")
+        parts = urlsplit(url)
+        if parts.scheme or parts.netloc:
+            return match.group(0)
+        path = posixpath.normpath(posixpath.join(posixpath.dirname(page), parts.path)) if parts.path else page
+        if path == ".." or path.startswith("../") or not (ROOT / path).is_file():
+            raise ValueError("Broken relative link in {}: {}".format(page, url))
+        base = RAW if posixpath.splitext(path)[1].lower() in (".svg", ".png", ".jpg", ".jpeg", ".gif", ".webp") else REPO + "/blob/main"
+        target = base + "/" + path
+        if parts.query:
+            target += "?" + parts.query
+        if parts.fragment:
+            target += "#" + parts.fragment
+        return prefix + target
+
+    return re.sub(r'(?P<code>^```[^\n]*\n(?s:.*?)^```[ \t]*$|`+[^`\n]*`+)|'
+                   r'(?P<prefix>\]\(|<img src=")(?P<url>[^)\s"]+)', replace, text, flags=re.MULTILINE)
+
+
 def llms_full(bps):
     """llms.txt followed by every app page, so a model can read the whole catalog in one fetch."""
     out = [llms_txt(bps).rstrip("\n"), "", "## All {} apps".format(len(bps)), ""]
     for bp in bps:
         for lang in ("en", "zh"):
-            out += ["---", "", app_md(bp, bps, lang).rstrip("\n"), ""]
+            suffix = ".zh" if lang == "zh" else ""
+            page = "docs/apps/{}{}.md".format(bp["id"], suffix)
+            out += ["---", "", public_markdown_links(app_md(bp, bps, lang), page).rstrip("\n"), ""]
     return "\n".join(out) + "\n"
 
 

@@ -4,7 +4,7 @@
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作剪映，而是把它的用处重建出来：** 用你自己的素材出一版粗剪：交来视频片段，附上台词稿或一段说明，它给出剪辑表、字幕文件和标题卡；机器上有 ffmpeg 的话，再拼出一条草稿视频，剩下的精修你回剪映做。
 
-[English](jianying.md) · [全部 30 条工作流](../../README.zh-CN.md#每个-app-变成的工作流长什么样) · 循环： `studio` · 蓝图： `catalog/jianying.json`
+[English](jianying.md) · [全部 30 条工作流](../../README.zh-CN.md#30-个-app30-条工作流) · [网页](https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/jianying.html) · 循环： `studio` · 蓝图： `catalog/jianying.json`
 
 ![剪映 的工作流：收材料 → 记录 → 上字幕 → 做卡片 → 剪辑 → 汇总 → 交付](../flows/jianying.zh.svg)
 
@@ -72,7 +72,7 @@
 
 ## 怎么用
 
-装好这个 Skill（[安装说明](../../README.zh-CN.md#怎么安装)），把上面那句话说给你的 agent。也可以自己生成独立的 Skill：
+装好这个 Skill（[安装说明](../../README.zh-CN.md#安装)），把上面那句话说给你的 agent。也可以自己生成独立的 Skill：
 
 ```bash
 python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold jianying --out SKILLS_DIR --lang zh
@@ -82,7 +82,7 @@ python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold jianying --ou
 
 ## 为什么收录剪映
 
-- **使用情况：** 没有找到剪映最新的用户数字。QuestMobile 关于 2026 年上半年的一份报告提到了它，但没有给出月活。 ([来源](not disclosed))
+- **使用情况：** 没有找到剪映最新的用户数字。QuestMobile 关于 2026 年上半年的一份报告提到了它，但没有给出月活。（来源：未披露）
 - **官方连接器：** 没有找到剪映的官方 MCP 或智能体连接器。社区里有处理剪映、CapCut 草稿的 MCP 服务器，都不是官方的。国际版 CapCut 有一个以技能形式安装的官方 ChatGPT 插件，它自己的页面说明这不是以 CapCut MCP 的名义提供的。 核对于 2026-12-15。
 
 ## 同一种循环的其他 App

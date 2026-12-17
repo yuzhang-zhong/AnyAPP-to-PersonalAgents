@@ -4,7 +4,7 @@
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Keep. It rebuilds what the app is for:** Keeps your training log and plans the next week from it: you report each session in a sentence, and every Sunday it reviews the week and sets next week's sessions as cards and calendar events, with the load adjusted to how the last one felt.
 
-[简体中文](keep.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `ledger` · Blueprint: `catalog/keep.json`
+[简体中文](keep.zh.md) · [All 30 workflows](../../README.md#30-apps-30-workflows) · [Web page](https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/keep.html) · Loop: `ledger` · Blueprint: `catalog/keep.json`
 
 ![Workflow for Keep: Capture → Review → Write → Guidance → Render → Deliver](../flows/keep.svg)
 
@@ -71,7 +71,7 @@ Required: `write`. Better with: `web`. When a preferred capability is missing, t
 
 ## How do I get it?
 
-Install the skill ([instructions](../../README.md#how-do-i-install-it)), then say the sentence above to your agent. Or generate the standalone skill yourself:
+Install the skill ([instructions](../../README.md#install)), then say the sentence above to your agent. Or generate the standalone skill yourself:
 
 ```bash
 python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold keep --out SKILLS_DIR

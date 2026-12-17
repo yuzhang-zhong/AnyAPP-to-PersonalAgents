@@ -4,7 +4,7 @@
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Zhihu. It rebuilds what the app is for:** Convenes a roundtable on one hard question: three or four named positions, each with its best evidence, a map of where they disagree and why, and what would change the answer.
 
-[简体中文](zhihu.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `guide` · Blueprint: `catalog/zhihu.json`
+[简体中文](zhihu.zh.md) · [All 30 workflows](../../README.md#30-apps-30-workflows) · [Web page](https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/zhihu.html) · Loop: `guide` · Blueprint: `catalog/zhihu.json`
 
 ![Workflow for Zhihu: Clarify → Research → Steelman → Write → Check → Deliver](../flows/zhihu.svg)
 
@@ -70,7 +70,7 @@ Required: `write`. Better with: `web`. When a preferred capability is missing, t
 
 ## How do I get it?
 
-Install the skill ([instructions](../../README.md#how-do-i-install-it)), then say the sentence above to your agent. Or generate the standalone skill yourself:
+Install the skill ([instructions](../../README.md#install)), then say the sentence above to your agent. Or generate the standalone skill yourself:
 
 ```bash
 python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold zhihu --out SKILLS_DIR

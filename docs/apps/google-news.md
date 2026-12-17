@@ -4,7 +4,7 @@
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Google News. It rebuilds what the app is for:** Follows one story at a time for you: each story you track gets a running dossier with what changed since last time, a timeline, who said what with links, and what to watch next, and it stays silent when nothing changed.
 
-[简体中文](google-news.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `feed` · Blueprint: `catalog/google-news.json`
+[简体中文](google-news.zh.md) · [All 30 workflows](../../README.md#30-apps-30-workflows) · [Web page](https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/google-news.html) · Loop: `feed` · Blueprint: `catalog/google-news.json`
 
 ![Workflow for Google News: Plan → Gather → Compare → Alert → Write → Check → Deliver](../flows/google-news.svg)
 
@@ -75,7 +75,7 @@ Required: `write`. Better with: `web`. When a preferred capability is missing, t
 
 ## How do I get it?
 
-Install the skill ([instructions](../../README.md#how-do-i-install-it)), then say the sentence above to your agent. Or generate the standalone skill yourself:
+Install the skill ([instructions](../../README.md#install)), then say the sentence above to your agent. Or generate the standalone skill yourself:
 
 ```bash
 python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold google-news --out SKILLS_DIR
@@ -85,7 +85,7 @@ Full blueprint: [`catalog/google-news.json`](../../skills/anyapp-to-personalagen
 
 ## Why is Google News in the list?
 
-- **Use:** No current user figure is published or was found. ([source](not disclosed))
+- **Use:** No current user figure is published or was found. (source: not disclosed)
 - **Official connector:** No official MCP server or agent connector found. Google's own MCP server list (docs.cloud.google.com/mcp/supported-products, updated 2026-12-11) has no News server. Checked on 2026-12-15.
 
 ## Other apps with the same loop

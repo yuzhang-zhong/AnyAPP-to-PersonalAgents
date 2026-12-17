@@ -4,7 +4,7 @@
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作知乎，而是把它的用处重建出来：** 就一个难问题开一场圆桌：摆出三四种有名有姓的立场，各自给出最硬的证据，画清分歧在哪、为什么分歧，再说明什么情况下答案会变。
 
-[English](zhihu.md) · [全部 30 条工作流](../../README.zh-CN.md#每个-app-变成的工作流长什么样) · 循环： `guide` · 蓝图： `catalog/zhihu.json`
+[English](zhihu.md) · [全部 30 条工作流](../../README.zh-CN.md#30-个-app30-条工作流) · [网页](https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/zhihu.html) · 循环： `guide` · 蓝图： `catalog/zhihu.json`
 
 ![知乎 的工作流：问清楚 → 查资料 → 最强反方 → 写稿 → 核对 → 交付](../flows/zhihu.zh.svg)
 
@@ -70,7 +70,7 @@
 
 ## 怎么用
 
-装好这个 Skill（[安装说明](../../README.zh-CN.md#怎么安装)），把上面那句话说给你的 agent。也可以自己生成独立的 Skill：
+装好这个 Skill（[安装说明](../../README.zh-CN.md#安装)），把上面那句话说给你的 agent。也可以自己生成独立的 Skill：
 
 ```bash
 python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold zhihu --out SKILLS_DIR --lang zh

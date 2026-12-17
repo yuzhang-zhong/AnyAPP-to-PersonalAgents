@@ -4,7 +4,7 @@
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作下厨房，而是把它的用处重建出来：** 给你家排一周的晚饭：按你们爱吃的和当季的菜出菜单，把要买的合成一张按货架分区的购物清单，每道菜再配一页分步做法，时间都写在步骤里。
 
-[English](xiachufang.md) · [全部 30 条工作流](../../README.zh-CN.md#每个-app-变成的工作流长什么样) · 循环： `feed` · 蓝图： `catalog/xiachufang.json`
+[English](xiachufang.md) · [全部 30 条工作流](../../README.zh-CN.md#30-个-app30-条工作流) · [网页](https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/xiachufang.html) · 循环： `feed` · 蓝图： `catalog/xiachufang.json`
 
 ![下厨房 的工作流：规划 → 查资料 → 写稿 → 核对 → 购物清单 → 渲染 → 交付](../flows/xiachufang.zh.svg)
 
@@ -73,7 +73,7 @@
 
 ## 怎么用
 
-装好这个 Skill（[安装说明](../../README.zh-CN.md#怎么安装)），把上面那句话说给你的 agent。也可以自己生成独立的 Skill：
+装好这个 Skill（[安装说明](../../README.zh-CN.md#安装)），把上面那句话说给你的 agent。也可以自己生成独立的 Skill：
 
 ```bash
 python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold xiachufang --out SKILLS_DIR --lang zh
@@ -83,7 +83,7 @@ python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold xiachufang --
 
 ## 为什么收录下厨房
 
-- **使用情况：** 没有公开的最新用户数，为这份目录做的检索也没有查到。 ([来源](not disclosed))
+- **使用情况：** 没有公开的最新用户数，为这份目录做的检索也没有查到。（来源：未披露）
 - **官方连接器：** 没有找到官方 MCP 或智能体连接器。 核对于 2026-12-15。
 
 ## 同一种循环的其他 App

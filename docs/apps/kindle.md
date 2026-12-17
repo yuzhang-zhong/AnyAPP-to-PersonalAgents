@@ -4,7 +4,7 @@
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Kindle. It rebuilds what the app is for:** Turns your Kindle highlights into book notes and a review habit: it sorts each book's highlights into themes, writes the notes, makes a card for every idea worth keeping and brings each card back at spaced intervals.
 
-[简体中文](kindle.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `coach` · Blueprint: `catalog/kindle.json`
+[简体中文](kindle.zh.md) · [All 30 workflows](../../README.md#30-apps-30-workflows) · [Web page](https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/kindle.html) · Loop: `coach` · Blueprint: `catalog/kindle.json`
 
 ![Workflow for Kindle: Intake → Notes → Digest → Cards → Plan → Session → Wrap](../flows/kindle.svg)
 
@@ -69,7 +69,7 @@ Required: `write`, `files`. Better with: -. When a preferred capability is missi
 
 ## How do I get it?
 
-Install the skill ([instructions](../../README.md#how-do-i-install-it)), then say the sentence above to your agent. Or generate the standalone skill yourself:
+Install the skill ([instructions](../../README.md#install)), then say the sentence above to your agent. Or generate the standalone skill yourself:
 
 ```bash
 python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold kindle --out SKILLS_DIR

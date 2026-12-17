@@ -4,7 +4,7 @@
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Grammarly. It rebuilds what the app is for:** Edits a draft in your own voice: returns a clean version and a short list of changes with reasons, and keeps a style sheet of the words you use and avoid that grows with every edit you accept or reject.
 
-[简体中文](grammarly.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `studio` · Blueprint: `catalog/grammarly.json`
+[简体中文](grammarly.zh.md) · [All 30 workflows](../../README.md#30-apps-30-workflows) · [Web page](https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/grammarly.html) · Loop: `studio` · Blueprint: `catalog/grammarly.json`
 
 ![Workflow for Grammarly: Intake → Edit → Verify → Check → Deliver → Learn](../flows/grammarly.svg)
 
@@ -69,7 +69,7 @@ Required: `write`, `files`. Better with: `web`. When a preferred capability is m
 
 ## How do I get it?
 
-Install the skill ([instructions](../../README.md#how-do-i-install-it)), then say the sentence above to your agent. Or generate the standalone skill yourself:
+Install the skill ([instructions](../../README.md#install)), then say the sentence above to your agent. Or generate the standalone skill yourself:
 
 ```bash
 python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold grammarly --out SKILLS_DIR

@@ -4,7 +4,7 @@
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Google Photos. It rebuilds what the app is for:** Takes a folder of trip photos and returns a chosen album: the best 30 with captions, a day-by-day page and a short recap video, with the originals left untouched.
 
-[简体中文](google-photos.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `studio` · Blueprint: `catalog/google-photos.json`
+[简体中文](google-photos.zh.md) · [All 30 workflows](../../README.md#30-apps-30-workflows) · [Web page](https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/google-photos.html) · Loop: `studio` · Blueprint: `catalog/google-photos.json`
 
 ![Workflow for Google Photos: Intake → Choose → Caption → Page → Video → Deliver](../flows/google-photos.svg)
 
@@ -71,7 +71,7 @@ Required: `write`, `files`. Better with: `vision`, `ffmpeg`. When a preferred ca
 
 ## How do I get it?
 
-Install the skill ([instructions](../../README.md#how-do-i-install-it)), then say the sentence above to your agent. Or generate the standalone skill yourself:
+Install the skill ([instructions](../../README.md#install)), then say the sentence above to your agent. Or generate the standalone skill yourself:
 
 ```bash
 python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold google-photos --out SKILLS_DIR

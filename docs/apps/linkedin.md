@@ -4,7 +4,7 @@
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate LinkedIn. It rebuilds what the app is for:** Turns your own profile export or CV plus one job posting into an application pack: a tailored CV, a cover note, and five likely interview questions with answer outlines drawn from your real history. It never invents experience, and it never messages anyone or applies for you.
 
-[简体中文](linkedin.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `studio` · Blueprint: `catalog/linkedin.json`
+[简体中文](linkedin.zh.md) · [All 30 workflows](../../README.md#30-apps-30-workflows) · [Web page](https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/linkedin.html) · Loop: `studio` · Blueprint: `catalog/linkedin.json`
 
 ![Workflow for LinkedIn: Intake → Match → Employer → Write → Prep → Check → Deliver](../flows/linkedin.svg)
 
@@ -72,7 +72,7 @@ Required: `write`, `files`. Better with: `web`. When a preferred capability is m
 
 ## How do I get it?
 
-Install the skill ([instructions](../../README.md#how-do-i-install-it)), then say the sentence above to your agent. Or generate the standalone skill yourself:
+Install the skill ([instructions](../../README.md#install)), then say the sentence above to your agent. Or generate the standalone skill yourself:
 
 ```bash
 python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold linkedin --out SKILLS_DIR

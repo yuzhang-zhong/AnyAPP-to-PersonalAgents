@@ -4,7 +4,7 @@
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作谷歌翻译，而是把它的用处重建出来：** 按你自己的写法来翻译一份文件：它记着你的个人术语表（职位、产品名、惯用说法），一节一节地翻，交回译文、一份它做了哪些取舍的清单，以及它拿不准的地方。它做不了需要宣誓或盖章的认证翻译，也不能当法律译本用，这一点它会明说。
 
-[English](google-translate.md) · [全部 30 条工作流](../../README.zh-CN.md#每个-app-变成的工作流长什么样) · 循环： `studio` · 蓝图： `catalog/google-translate.json`
+[English](google-translate.md) · [全部 30 条工作流](../../README.zh-CN.md#30-个-app30-条工作流) · [网页](https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/google-translate.html) · 循环： `studio` · 蓝图： `catalog/google-translate.json`
 
 ![谷歌翻译 的工作流：收材料 → 术语表 → 翻译 → 查证 → 核对 → 交付](../flows/google-translate.zh.svg)
 
@@ -72,7 +72,7 @@
 
 ## 怎么用
 
-装好这个 Skill（[安装说明](../../README.zh-CN.md#怎么安装)），把上面那句话说给你的 agent。也可以自己生成独立的 Skill：
+装好这个 Skill（[安装说明](../../README.zh-CN.md#安装)），把上面那句话说给你的 agent。也可以自己生成独立的 Skill：
 
 ```bash
 python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold google-translate --out SKILLS_DIR --lang zh
@@ -82,7 +82,7 @@ python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold google-transl
 
 ## 为什么收录谷歌翻译
 
-- **使用情况：** 这份蓝图没有核对最新的用量数字。 ([来源](not disclosed))
+- **使用情况：** 这份蓝图没有核对最新的用量数字。（来源：未披露）
 - **官方连接器：** 没有找到官方 MCP 或智能体连接器。Google 自己的 MCP 服务器列表（docs.cloud.google.com/mcp/supported-products，2026-12-11 更新）里没有翻译这一项。 核对于 2026-12-15。
 
 ## 同一种循环的其他 App

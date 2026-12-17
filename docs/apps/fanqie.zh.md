@@ -4,7 +4,7 @@
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作番茄小说，而是把它的用处重建出来：** 只为你一个人连载一本小说：每晚一章，题材和调子你来定，人物、世界规则和没收的线都记在一份设定档里，前后对得上；想让剧情往哪走，说一句就行。
 
-[English](fanqie.md) · [全部 30 条工作流](../../README.zh-CN.md#每个-app-变成的工作流长什么样) · 循环： `feed` · 蓝图： `catalog/fanqie.json`
+[English](fanqie.md) · [全部 30 条工作流](../../README.zh-CN.md#30-个-app30-条工作流) · [网页](https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/fanqie.html) · 循环： `feed` · 蓝图： `catalog/fanqie.json`
 
 ![番茄小说 的工作流：规划 → 写稿 → 核对 → 设定集 → 配音 → 交付](../flows/fanqie.zh.svg)
 
@@ -73,7 +73,7 @@
 
 ## 怎么用
 
-装好这个 Skill（[安装说明](../../README.zh-CN.md#怎么安装)），把上面那句话说给你的 agent。也可以自己生成独立的 Skill：
+装好这个 Skill（[安装说明](../../README.zh-CN.md#安装)），把上面那句话说给你的 agent。也可以自己生成独立的 Skill：
 
 ```bash
 python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold fanqie --out SKILLS_DIR --lang zh

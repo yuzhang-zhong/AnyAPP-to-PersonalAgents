@@ -4,7 +4,7 @@
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作得到，而是把它的用处重建出来：** 照着你点的书和大问题一本一本往下做：每本写稿、配音，出一期 20 分钟的解读和一页知识卡，再从你的书单里挑下一本。
 
-[English](dedao.md) · [全部 30 条工作流](../../README.zh-CN.md#每个-app-变成的工作流长什么样) · 循环： `feed` · 蓝图： `catalog/dedao.json`
+[English](dedao.md) · [全部 30 条工作流](../../README.zh-CN.md#30-个-app30-条工作流) · [网页](https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/dedao.html) · 循环： `feed` · 蓝图： `catalog/dedao.json`
 
 ![得到 的工作流：规划 → 查资料 → 写稿 → 核对 → 做卡片 → 配音 → 交付 → 下一步](../flows/dedao.zh.svg)
 
@@ -74,7 +74,7 @@
 
 ## 怎么用
 
-装好这个 Skill（[安装说明](../../README.zh-CN.md#怎么安装)），把上面那句话说给你的 agent。也可以自己生成独立的 Skill：
+装好这个 Skill（[安装说明](../../README.zh-CN.md#安装)），把上面那句话说给你的 agent。也可以自己生成独立的 Skill：
 
 ```bash
 python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold dedao --out SKILLS_DIR --lang zh
@@ -84,7 +84,7 @@ python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold dedao --out S
 
 ## 为什么收录得到
 
-- **使用情况：** 没有公开的最新用户数，为这份目录做的检索也没有查到。 ([来源](not disclosed))
+- **使用情况：** 没有公开的最新用户数，为这份目录做的检索也没有查到。（来源：未披露）
 - **官方连接器：** 没有找到官方 MCP 或智能体连接器。 核对于 2026-12-15。
 
 ## 同一种循环的其他 App

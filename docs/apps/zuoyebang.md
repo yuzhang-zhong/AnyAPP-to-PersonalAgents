@@ -4,7 +4,7 @@
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Zuoyebang. It rebuilds what the app is for:** Tutors without giving the answer first: for each problem it offers three hints, one step at a time, then the full solution, and files every mistake in a wrong-answer book that returns it later as a fresh variant.
 
-[简体中文](zuoyebang.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `coach` · Blueprint: `catalog/zuoyebang.json`
+[简体中文](zuoyebang.zh.md) · [All 30 workflows](../../README.md#30-apps-30-workflows) · [Web page](https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/zuoyebang.html) · Loop: `coach` · Blueprint: `catalog/zuoyebang.json`
 
 ![Workflow for Zuoyebang: Read → Solve → Hints → Explain → File → Review](../flows/zuoyebang.svg)
 
@@ -71,7 +71,7 @@ Required: `write`. Better with: `vision`. When a preferred capability is missing
 
 ## How do I get it?
 
-Install the skill ([instructions](../../README.md#how-do-i-install-it)), then say the sentence above to your agent. Or generate the standalone skill yourself:
+Install the skill ([instructions](../../README.md#install)), then say the sentence above to your agent. Or generate the standalone skill yourself:
 
 ```bash
 python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold zuoyebang --out SKILLS_DIR

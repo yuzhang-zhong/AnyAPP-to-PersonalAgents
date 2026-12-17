@@ -4,7 +4,7 @@
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate CamScanner. It rebuilds what the app is for:** Takes a folder of scans and photos of paper and returns named, dated, searchable documents plus one table of what each contains: who sent it, the amount, the date that matters.
 
-[简体中文](camscanner.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `studio` · Blueprint: `catalog/camscanner.json`
+[简体中文](camscanner.zh.md) · [All 30 workflows](../../README.md#30-apps-30-workflows) · [Web page](https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/camscanner.html) · Loop: `studio` · Blueprint: `catalog/camscanner.json`
 
 ![Workflow for CamScanner: Intake → Read → Sort → File → Index → Check → Deliver](../flows/camscanner.svg)
 
@@ -70,7 +70,7 @@ Required: `write`, `files`. Better with: `vision`. When a preferred capability i
 
 ## How do I get it?
 
-Install the skill ([instructions](../../README.md#how-do-i-install-it)), then say the sentence above to your agent. Or generate the standalone skill yourself:
+Install the skill ([instructions](../../README.md#install)), then say the sentence above to your agent. Or generate the standalone skill yourself:
 
 ```bash
 python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold camscanner --out SKILLS_DIR

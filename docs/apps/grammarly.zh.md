@@ -4,7 +4,7 @@
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作Grammarly，而是把它的用处重建出来：** 按你自己的口吻改稿：给回一份干净的版本和一张简短的修改清单，每条都说明理由；同时维护一份文风表，记下你爱用和不用的词，每次你接受或退回修改，它都会更新。
 
-[English](grammarly.md) · [全部 30 条工作流](../../README.zh-CN.md#每个-app-变成的工作流长什么样) · 循环： `studio` · 蓝图： `catalog/grammarly.json`
+[English](grammarly.md) · [全部 30 条工作流](../../README.zh-CN.md#30-个-app30-条工作流) · [网页](https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/grammarly.html) · 循环： `studio` · 蓝图： `catalog/grammarly.json`
 
 ![Grammarly 的工作流：收材料 → 修改 → 查证 → 核对 → 交付 → 学习](../flows/grammarly.zh.svg)
 
@@ -69,7 +69,7 @@
 
 ## 怎么用
 
-装好这个 Skill（[安装说明](../../README.zh-CN.md#怎么安装)），把上面那句话说给你的 agent。也可以自己生成独立的 Skill：
+装好这个 Skill（[安装说明](../../README.zh-CN.md#安装)），把上面那句话说给你的 agent。也可以自己生成独立的 Skill：
 
 ```bash
 python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold grammarly --out SKILLS_DIR --lang zh

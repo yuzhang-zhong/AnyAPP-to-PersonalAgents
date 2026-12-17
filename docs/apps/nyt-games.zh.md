@@ -4,7 +4,7 @@
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作NYT Games，而是把它的用处重建出来：** 每天给你出一道专属谜题：迷你填字、词梯（每步只改一个字母）或者十六词分四组的方格，内容取自你自己的兴趣，用词贴合你的词汇水平；做成一个页面，答案放在最后，难度按你花的时间来调。
 
-[English](nyt-games.md) · [全部 30 条工作流](../../README.zh-CN.md#每个-app-变成的工作流长什么样) · 循环： `feed` · 蓝图： `catalog/nyt-games.json`
+[English](nyt-games.md) · [全部 30 条工作流](../../README.zh-CN.md#30-个-app30-条工作流) · [网页](https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/nyt-games.html) · 循环： `feed` · 蓝图： `catalog/nyt-games.json`
 
 ![NYT Games 的工作流：规划 → 搭建 → 查证 → 解题 → 渲染 → 交付](../flows/nyt-games.zh.svg)
 
@@ -71,7 +71,7 @@ Wordle、Connections、Spelling Bee 和填字游戏本身，编辑出的题、�
 
 ## 怎么用
 
-装好这个 Skill（[安装说明](../../README.zh-CN.md#怎么安装)），把上面那句话说给你的 agent。也可以自己生成独立的 Skill：
+装好这个 Skill（[安装说明](../../README.zh-CN.md#安装)），把上面那句话说给你的 agent。也可以自己生成独立的 Skill：
 
 ```bash
 python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold nyt-games --out SKILLS_DIR --lang zh
@@ -81,7 +81,7 @@ python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold nyt-games --o
 
 ## 为什么收录NYT Games
 
-- **使用情况：** 2025 年全年这些游戏被玩了超过 112 亿次，其中 Wordle 42 亿次（美联社 2026 年 1 月报道）。游戏业务的用户数和订阅数没有单独公布；《纽约时报》全公司 2026 年第三季度有 1376 万订阅用户，其中纯数字订阅 1322 万（2026 年 11 月 4 日公布）。 ([来源](https://wtop.com/consumer-news/2026/01/this-just-in-from-the-new-york-times-its-first-2-player-game-and-an-evolving-business-model/ ; https://www.niemanlab.org/2026/11/the-new-york-times-stays-on-track-to-reach-15-million-subscribers-by-the-end-of-2027/))
+- **使用情况：** 2025 年全年这些游戏被玩了超过 112 亿次，其中 Wordle 42 亿次（美联社 2026 年 1 月报道）。游戏业务的用户数和订阅数没有单独公布；《纽约时报》全公司 2026 年第三季度有 1376 万订阅用户，其中纯数字订阅 1322 万（2026 年 11 月 4 日公布）。 ([来源 1](https://wtop.com/consumer-news/2026/01/this-just-in-from-the-new-york-times-its-first-2-player-game-and-an-evolving-business-model/) · [来源 2](https://www.niemanlab.org/2026/11/the-new-york-times-stays-on-track-to-reach-15-million-subscribers-by-the-end-of-2027/))
 - **官方连接器：** 没有找到官方 MCP 或智能体连接器。 核对于 2026-12-15。
 
 ## 同一种循环的其他 App

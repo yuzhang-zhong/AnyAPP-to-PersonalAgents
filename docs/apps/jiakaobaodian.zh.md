@@ -4,7 +4,7 @@
 
 **用开源的 [AnyApp to Personal Agents](../../README.zh-CN.md)，agent 不去操作驾考宝典，而是把它的用处重建出来：** 根据官方考试大纲或你自己的题库带你刷题：每天一套模拟题，做错的每一道连同背后的规则存成卡片，按间隔重复再考你，考前给出一个「现在去考有几成把握」的估计。
 
-[English](jiakaobaodian.md) · [全部 30 条工作流](../../README.zh-CN.md#每个-app-变成的工作流长什么样) · 循环： `coach` · 蓝图： `catalog/jiakaobaodian.json`
+[English](jiakaobaodian.md) · [全部 30 条工作流](../../README.zh-CN.md#30-个-app30-条工作流) · [网页](https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/jiakaobaodian.html) · 循环： `coach` · 蓝图： `catalog/jiakaobaodian.json`
 
 ![驾考宝典 的工作流：列大纲 → 收材料 → 规划 → 模拟考 → 归档 → 收尾](../flows/jiakaobaodian.zh.svg)
 
@@ -74,7 +74,7 @@
 
 ## 怎么用
 
-装好这个 Skill（[安装说明](../../README.zh-CN.md#怎么安装)），把上面那句话说给你的 agent。也可以自己生成独立的 Skill：
+装好这个 Skill（[安装说明](../../README.zh-CN.md#安装)），把上面那句话说给你的 agent。也可以自己生成独立的 Skill：
 
 ```bash
 python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold jiakaobaodian --out SKILLS_DIR --lang zh
@@ -84,7 +84,7 @@ python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold jiakaobaodian
 
 ## 为什么收录驾考宝典
 
-- **使用情况：** 没有找到最新的用户数字，搜索只查到应用商店的页面。 ([来源](not disclosed))
+- **使用情况：** 没有找到最新的用户数字，搜索只查到应用商店的页面。（来源：未披露）
 - **官方连接器：** 没有找到官方 MCP 或智能体连接器。 核对于 2026-12-15。
 
 ## 同一种循环的其他 App

@@ -4,7 +4,7 @@
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Fanqie Novel. It rebuilds what the app is for:** Writes a serial novel for one reader: a new chapter each night in the genre and tone you pick, held together by a canon file of characters, world rules and open threads, and steered by one line from you.
 
-[简体中文](fanqie.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `feed` · Blueprint: `catalog/fanqie.json`
+[简体中文](fanqie.zh.md) · [All 30 workflows](../../README.md#30-apps-30-workflows) · [Web page](https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/fanqie.html) · Loop: `feed` · Blueprint: `catalog/fanqie.json`
 
 ![Workflow for Fanqie Novel: Plan → Write → Check → Canon → Voice → Deliver](../flows/fanqie.svg)
 
@@ -73,7 +73,7 @@ Required: `write`. Better with: `tts`. When a preferred capability is missing, t
 
 ## How do I get it?
 
-Install the skill ([instructions](../../README.md#how-do-i-install-it)), then say the sentence above to your agent. Or generate the standalone skill yourself:
+Install the skill ([instructions](../../README.md#install)), then say the sentence above to your agent. Or generate the standalone skill yourself:
 
 ```bash
 python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold fanqie --out SKILLS_DIR

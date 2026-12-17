@@ -4,7 +4,7 @@
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Jianying. It rebuilds what the app is for:** Makes the rough cut from your own clips: you hand over the footage with a transcript or a description, and it returns a cut list, a captions file, title cards and, where ffmpeg exists, an assembled draft video for you to finish in the app.
 
-[简体中文](jianying.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `studio` · Blueprint: `catalog/jianying.json`
+[简体中文](jianying.zh.md) · [All 30 workflows](../../README.md#30-apps-30-workflows) · [Web page](https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/jianying.html) · Loop: `studio` · Blueprint: `catalog/jianying.json`
 
 ![Workflow for Jianying: Intake → Log → Captions → Cards → Cut → Assemble → Deliver](../flows/jianying.svg)
 
@@ -72,7 +72,7 @@ Required: `write`, `files`. Better with: `ffmpeg`, `vision`, `image`. When a pre
 
 ## How do I get it?
 
-Install the skill ([instructions](../../README.md#how-do-i-install-it)), then say the sentence above to your agent. Or generate the standalone skill yourself:
+Install the skill ([instructions](../../README.md#install)), then say the sentence above to your agent. Or generate the standalone skill yourself:
 
 ```bash
 python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold jianying --out SKILLS_DIR
@@ -82,7 +82,7 @@ Full blueprint: [`catalog/jianying.json`](../../skills/anyapp-to-personalagents/
 
 ## Why is Jianying in the list?
 
-- **Use:** No current user figure for Jianying was found. A QuestMobile report on the first half of 2026 mentions the app but gives no monthly figure. ([source](not disclosed))
+- **Use:** No current user figure for Jianying was found. A QuestMobile report on the first half of 2026 mentions the app but gives no monthly figure. (source: not disclosed)
 - **Official connector:** No official MCP server or agent connector found for Jianying. Community MCP servers that work with Jianying or CapCut drafts exist; none is official. CapCut, the international edition, has an official ChatGPT plugin installed as a skill, which its own page says is not offered as a CapCut MCP server. Checked on 2026-12-15.
 
 ## Other apps with the same loop

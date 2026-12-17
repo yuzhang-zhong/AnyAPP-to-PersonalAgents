@@ -27,6 +27,8 @@
 
 Agent 找到喜马拉雅的蓝图，只问一次四个问题（讲哪些领域、什么时候听、一个人讲还是对谈、用什么语言），写出一个新 Skill `my-ximalaya`，然后当场做出第一集：规划系列、查一手资料、写成适合听的稿子、逐条核对出处、配音，交付音频和带来源的节目笔记。你打 1 到 5 分，明天那一集就按这个调整。喜马拉雅上的节目还留在喜马拉雅，你的 agent 写的是新的。
 
+<a name="每个-app-变成的工作流长什么样"></a>
+
 ## 30 个 App，30 条工作流
 
 <!-- flows:start -->
@@ -90,7 +92,13 @@ Agent 找到喜马拉雅的蓝图，只问一次四个问题（讲哪些领域�
 
 每个 App 变成什么、配一句示例请求，见[目录表](skills/anyapp-to-personalagents/references/catalog.zh.md)。为什么选这 30 个、使用量数据和连接器核查，见 [docs/selection.zh-CN.md](docs/selection.zh-CN.md)。
 
+例子：[个人播客（喜马拉雅）](docs/apps/ximalaya.zh.md)、[按旅行安排的外语课（多邻国）](docs/apps/duolingo.zh.md)、[Kindle 划线变复习卡](docs/apps/kindle.zh.md)、[训练日志和下周计划（Keep）](docs/apps/keep.zh.md)。
+
+可供智能体读取：[llms.txt](docs/llms.txt) · [llms-full.txt](docs/llms-full.txt)。
+
 **有意不收。**[`_excluded.json`](skills/anyapp-to-personalagents/catalog/_excluded.json) 列了 39 个不适用的 App，每个都写了原因和来源。`network-bound` 的价值在别人、实时库存或支付上（微信、淘宝、Uber）；`use-connector` 已经有官方 MCP 服务器或连接器（Notion、Gmail、Spotify、高德地图）。你说微信，Skill 会直接说明做不了，再给出真正能做的：替你起草一条消息，或者总结你导出的聊天记录。
+
+<a name="怎么安装"></a>
 
 ## 安装
 
@@ -168,7 +176,7 @@ python3 scripts/anyapp.py scaffold ximalaya --out ~/skills --lang zh  # 写出�
 <details>
 <summary><b>它会操控 App 或者复制 App 里的内容吗？</b></summary>
 
-不会。你的 agent 用公开来源和你给的文件做新内容，付费和有版权的内容都留在 App 里。每个蓝图都有一行 `stays_in_app`，列出 App 自己做得更好的部分。
+不会。你的 agent 用公开来源和你给的文件做新内容，付费和有版权的内容都留在 App 里。每个蓝图都有一行 `stays_in_app`，列出 App 自己做得更好的部分。这些 Skill 不会替你发布、发送、付款、预订或投递。
 </details>
 
 <details>

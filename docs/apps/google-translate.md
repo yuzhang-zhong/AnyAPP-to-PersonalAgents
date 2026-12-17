@@ -4,7 +4,7 @@
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate Google Translate. It rebuilds what the app is for:** Translates a document the way you write: it keeps a personal glossary of your job titles, product names and preferred terms, works through the file section by section, and returns the translation, a list of the choices it made and anything it is unsure about. It is not a sworn or legal translation, and it says so.
 
-[简体中文](google-translate.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `studio` · Blueprint: `catalog/google-translate.json`
+[简体中文](google-translate.zh.md) · [All 30 workflows](../../README.md#30-apps-30-workflows) · [Web page](https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/google-translate.html) · Loop: `studio` · Blueprint: `catalog/google-translate.json`
 
 ![Workflow for Google Translate: Intake → Terms → Translate → Verify → Check → Deliver](../flows/google-translate.svg)
 
@@ -72,7 +72,7 @@ Required: `write`, `files`. Better with: `web`. When a preferred capability is m
 
 ## How do I get it?
 
-Install the skill ([instructions](../../README.md#how-do-i-install-it)), then say the sentence above to your agent. Or generate the standalone skill yourself:
+Install the skill ([instructions](../../README.md#install)), then say the sentence above to your agent. Or generate the standalone skill yourself:
 
 ```bash
 python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold google-translate --out SKILLS_DIR
@@ -82,7 +82,7 @@ Full blueprint: [`catalog/google-translate.json`](../../skills/anyapp-to-persona
 
 ## Why is Google Translate in the list?
 
-- **Use:** No current usage figure was checked for this blueprint. ([source](not disclosed))
+- **Use:** No current usage figure was checked for this blueprint. (source: not disclosed)
 - **Official connector:** No official MCP server or agent connector found. Google's own MCP server list (docs.cloud.google.com/mcp/supported-products, updated 2026-12-11) has no Translate server. Checked on 2026-12-15.
 
 ## Other apps with the same loop

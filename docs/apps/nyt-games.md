@@ -4,7 +4,7 @@
 
 **With the open-source [AnyApp to Personal Agents](../../README.md) skill, your agent does not operate NYT Games. It rebuilds what the app is for:** Sets you a personal puzzle every day: a mini crossword, a word ladder or a groups-of-four grid written from your own interests at your vocabulary level, delivered as one page with the solution at the end and tuned by how long you took.
 
-[简体中文](nyt-games.zh.md) · [All 30 workflows](../../README.md#what-does-each-app-look-like-as-a-workflow) · Loop: `feed` · Blueprint: `catalog/nyt-games.json`
+[简体中文](nyt-games.zh.md) · [All 30 workflows](../../README.md#30-apps-30-workflows) · [Web page](https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/nyt-games.html) · Loop: `feed` · Blueprint: `catalog/nyt-games.json`
 
 ![Workflow for NYT Games: Plan → Build → Verify → Solve → Render → Deliver](../flows/nyt-games.svg)
 
@@ -71,7 +71,7 @@ Required: `write`. Better with: `web`. When a preferred capability is missing, t
 
 ## How do I get it?
 
-Install the skill ([instructions](../../README.md#how-do-i-install-it)), then say the sentence above to your agent. Or generate the standalone skill yourself:
+Install the skill ([instructions](../../README.md#install)), then say the sentence above to your agent. Or generate the standalone skill yourself:
 
 ```bash
 python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold nyt-games --out SKILLS_DIR
@@ -81,7 +81,7 @@ Full blueprint: [`catalog/nyt-games.json`](../../skills/anyapp-to-personalagents
 
 ## Why is NYT Games in the list?
 
-- **Use:** Games were played over 11.2 billion times in 2025, Wordle alone 4.2 billion times (AP story, January 2026). No Games-only user or subscriber figure is published; The New York Times as a whole had 13.76 million subscribers, 13.22 million of them digital-only, in the third quarter of 2026 (reported 4 November 2026). ([source](https://wtop.com/consumer-news/2026/01/this-just-in-from-the-new-york-times-its-first-2-player-game-and-an-evolving-business-model/ ; https://www.niemanlab.org/2026/11/the-new-york-times-stays-on-track-to-reach-15-million-subscribers-by-the-end-of-2027/))
+- **Use:** Games were played over 11.2 billion times in 2025, Wordle alone 4.2 billion times (AP story, January 2026). No Games-only user or subscriber figure is published; The New York Times as a whole had 13.76 million subscribers, 13.22 million of them digital-only, in the third quarter of 2026 (reported 4 November 2026). ([source 1](https://wtop.com/consumer-news/2026/01/this-just-in-from-the-new-york-times-its-first-2-player-game-and-an-evolving-business-model/) · [source 2](https://www.niemanlab.org/2026/11/the-new-york-times-stays-on-track-to-reach-15-million-subscribers-by-the-end-of-2027/))
 - **Official connector:** No official MCP server or agent connector found. Checked on 2026-12-15.
 
 ## Other apps with the same loop
