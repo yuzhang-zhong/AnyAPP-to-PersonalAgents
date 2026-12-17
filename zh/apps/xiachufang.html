@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>把下厨房变成 personal agent 的 Skill：步骤和工作流</title>
+<meta name="description" content="下厨房：给你家排一周的晚饭：按你们爱吃的和当季的菜出菜单，把要买的合成一张按货架分区的购物清单，每道菜再配一页分步做法，时间都写在步骤里。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。">
+<link rel="canonical" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/xiachufang.html">
+<link rel="alternate" hreflang="en" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/xiachufang.html">
+<link rel="alternate" hreflang="zh-CN" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/xiachufang.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="把下厨房变成 personal agent 的 Skill：步骤和工作流">
+<meta property="og:description" content="下厨房：给你家排一周的晚饭：按你们爱吃的和当季的菜出菜单，把要买的合成一张按货架分区的购物清单，每道菜再配一页分步做法，时间都写在步骤里。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。">
+<meta property="og:url" content="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/xiachufang.html">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#625e56;--faint:#6b675f;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;font-size:16px;-webkit-font-smoothing:antialiased}
+a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px}a:hover{text-decoration-color:var(--ink)}
+header,main,footer{max-width:1080px;margin:0 auto;padding:0 28px}
+header{padding-top:26px;padding-bottom:18px;display:flex;justify-content:space-between;align-items:baseline;font-size:.9rem;border-bottom:1px solid var(--line)}
+header .brand{font-family:'Iowan Old Style',Charter,'Source Serif 4','Source Serif Pro',Georgia,Caladea,'Times New Roman',serif;font-size:1.12rem;color:var(--ink);text-decoration:none}.nav a{margin-left:22px;color:var(--mute);text-decoration:none}.nav a:hover{color:var(--ink)}
+.eyebrow{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ink2);font-weight:600;margin:72px 0 18px}
+h1,h2,.serif{font-family:'Iowan Old Style',Charter,'Source Serif 4','Source Serif Pro',Georgia,Caladea,'Times New Roman',serif;font-weight:500;letter-spacing:-.012em}
+h1{font-size:clamp(2.3rem,5.4vw,3.7rem);line-height:1.06;margin:0 0 22px;max-width:880px}
+h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{font-weight:600}
+.lead{font-size:1.18rem;color:var(--ink2);max-width:720px;line-height:1.6}.goal{color:var(--mute);max-width:720px;font-size:.98rem}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin:30px 0 8px}
+.btn{display:inline-block;padding:11px 20px;border-radius:999px;border:1px solid var(--ink);background:transparent;color:var(--ink);font-weight:500;font-size:.94rem;text-decoration:none}
+.btn.dark{background:var(--ink);color:var(--bg)}.btn:hover{background:var(--ink);color:var(--bg)}
+.hero{width:100%;height:auto;display:block;margin:52px 0 0;border-radius:16px}
+.section-note{color:var(--mute);max-width:720px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 8px;align-items:center}
+.controls input{flex:1 1 100%;padding:12px 2px;border:0;border-bottom:1px solid var(--ink);font-size:1.05rem;background:transparent;margin-bottom:10px;outline:none;font-family:inherit}
+.controls input:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 13px;cursor:pointer;font-size:.84rem;color:var(--ink2);font-family:inherit}
+.chip:hover{border-color:var(--ink)}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.count{font-size:.84rem;color:var(--mute);margin:6px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px 20px;margin-top:22px}
+.card a{text-decoration:none}.card img{width:100%;height:auto;display:block;border-radius:16px;transition:transform .2s ease,box-shadow .2s ease}
+.card a:hover img{transform:translateY(-3px);box-shadow:0 10px 30px -18px rgba(27,26,23,.45)}.card p{margin:12px 4px 0;color:var(--mute);font-size:.9rem;line-height:1.55}
+.flow{width:100%;height:auto;display:block;border-radius:16px;margin:26px 0}
+.app-icon{display:block;border-radius:13px;margin:8px 0 18px}
+.steps small.mark{color:var(--ink2)}
+.tag{display:inline-block;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-right:16px;font-weight:600}
+ol.steps li{margin:.55em 0}code{background:var(--paper);padding:1px 6px;border-radius:5px;font-size:.88em}
+pre{background:var(--ink);color:#f4f1ea;padding:18px 20px;border-radius:14px;overflow:auto;font-size:.88rem;line-height:1.6}pre code{background:none;color:inherit}
+table{border-collapse:collapse;width:100%;font-size:.95rem}td,th{border-bottom:1px solid var(--line);padding:12px 8px;text-align:left;vertical-align:top}
+details{border-top:1px solid var(--line);padding:18px 0}details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-family:'Iowan Old Style',Charter,'Source Serif 4','Source Serif Pro',Georgia,Caladea,'Times New Roman',serif;font-size:1.15rem;list-style:none}summary::-webkit-details-marker{display:none}
+summary::after{content:"+";float:right;color:var(--mute)}details[open] summary::after{content:"\2212"}details p{color:var(--ink2);margin:.7em 0 0;max-width:760px}
+footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px solid var(--line);margin-top:96px}.hidden{display:none}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "把下厨房变成 personal agent 的 Skill：步骤和工作流", "description": "下厨房：给你家排一周的晚饭：按你们爱吃的和当季的菜出菜单，把要买的合成一张按货架分区的购物清单，每道菜再配一页分步做法，时间都写在步骤里。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。", "inLanguage": "zh-CN", "dateModified": "2026-12-16", "mainEntityOfPage": "https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/xiachufang.html", "about": {"@type": "SoftwareSourceCode", "name": "AnyApp to Personal Agents", "codeRepository": "https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents", "license": "https://opensource.org/licenses/MIT", "programmingLanguage": "Python"}}</script>
+</head>
+<body>
+<header>
+<a class="brand" href="../../zh/">AnyApp to Personal Agents</a>
+<span class="nav"><a href="../../zh/">浏览 30 个 App</a><a href="../../zh/guide.html">指南</a><a href="../../zh/try.html">体验</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/xiachufang.html">English</a></span>
+</header>
+<main>
+<img class="app-icon" src="../../icons/xiachufang.svg" alt="" width="56" height="56">
+<h1>把下厨房 (Xiachufang)变成你的 personal agent 的一个组件</h1>
+<p class="lead"><strong>用开源的 AnyApp to Personal Agents，agent 不去操作下厨房，而是把它的用处重建出来：</strong> 给你家排一周的晚饭：按你们爱吃的和当季的菜出菜单，把要买的合成一张按货架分区的购物清单，每道菜再配一页分步做法，时间都写在步骤里。</p>
+<p><span class="tag">信息流循环</span><span class="tag">中国</span><span class="tag">page</span></p>
+<img class="flow" src="../../flows/xiachufang.zh.svg" alt="下厨房 的工作流图" width="1000">
+<h2>它替你做的是哪件事</h2>
+<p>定下吃什么、一次把菜买对，不用每天傍晚再发愁晚饭。</p>
+<h2>你说什么，拿到什么</h2>
+<p><strong>你说：</strong> 我平时靠下厨房找菜，这次直接帮我排一周：三个人五顿晚饭，家里有人花生过敏，工作日最多做 40 分钟，周六买菜。</p><p><strong>你拿到：</strong> 每周六 10:00 收到：五顿晚饭的菜单，不含花生和花生油；一张约 24 样、分五个区的购物清单；五页做法。周二的土豆烧鸡分八步，并提醒炖 20 分钟的时候可以顺手洗青菜。</p>
+<h2>具体分哪几步</h2>
+<ol class="steps">
+<li><strong>规划</strong> 读 <code>app.py plan</code> 给的任务单：排几顿、哪些口味评分高、最近几周做过哪些菜要避开。选菜时让不耐放的食材在几道菜里共用，快手菜排在忙的那几天。<br><small class="mark"><strong>你来确认</strong>：确认这周的菜单</small></li>
+<li><strong>查资料</strong> <small>(web)</small> 每道菜对比两个以上的成熟做法，按这家的人数定用量，定下烹饪时间，肉、禽、鱼还要查清安全的中心温度。<br><small>没有 <code>web</code>: 只排自己有把握的家常菜，用常规做法，并说明用量和时间没有对照公开菜谱核对。</small><br><small class="mark"><strong>重复，最多 3 轮</strong>：直到每道菜都有两个说法一致的菜谱</small></li>
+<li><strong>写稿</strong> 每道菜写一页做法 <code>菜名.md</code>：一个 <code>## 用料</code> 列表（一行一样食材，写上用量），再加编号的步骤，每步写明时间，以及等的时候可以顺手做什么。然后 <code>kit.py shopping --recipes 菜名.md ... --home pantry.txt --avoid avoid.txt --out list.md</code> 把各道菜的用料合成一张清单，同一样食材的用量加在一起；再换算成超市卖的单位、按货架分区。最后写按天排的菜单。</li>
+<li><strong>核对</strong> <code>kit.py shopping</code> 带上 <code>--avoid</code> 会在每道菜里搜 <code>avoid.txt</code> 里的每个过敏原和忌口食材（一行一个），结果必须一个都没有，<code>unparsed</code> 也必须是空的。然后再把每道菜读一遍，找字面搜索漏掉的，比如用这些东西做的酱料和高汤；并确认每道菜都符合给定的时间和厨具。<br><small class="mark"><strong>退回「查资料」</strong>：混进了过敏原</small><br><small class="mark"><strong>退回「规划」</strong>：两顿晚饭主料重复</small></li>
+<li><strong>购物清单</strong> <code>kit.py shopping --in DISH.md ... --out list.md</code> 把所有食材合成一张清单，按超市区域排，用量加总，家里常备的放到最后。</li>
+<li><strong>渲染</strong> 每道菜用 <code>kit.py page --in DISH.md --out DISH.html</code> 做一页，步骤编号并写上时间。</li>
+<li><strong>交付</strong> 在买菜那天发出菜单和清单，说明大概要买多少样。<code>app.py log</code> 记录这一周，带上 <code>--tag cuisine=...</code>；每顿吃完请用户打 1 到 5 分：<code>app.py rate last 4 --note &quot;...&quot;</code>。</li>
+</ol>
+<h2>它只问一次的问题</h2><ul><li>家里有人对什么过敏，或者有绝对不能吃的东西吗？这些会当作硬性限制。</li><li>几个人吃饭？一周要排几顿晚饭？</li><li>爱吃什么、不爱吃什么？工作日晚上能花多少时间做饭？</li><li>厨房里有哪些锅具电器？一般哪天去买菜？</li></ul>
+<h2>它怎么越用越懂你</h2><p>每周或每道菜 1 到 5 分，加上「太费事」「下次还做」「孩子不吃」这类一句话。</p><p>会调整：哪些菜系和菜会再排、工作日的菜可以多费事、一周排几顿、每道菜的分量。</p>
+<h2>循环背后是什么算法</h2><p><strong>推荐系统</strong>。和YouTube、抖音、今日头条信息流背后的「召回 → 排序 → 重排」流水线是同一种方法，只是缩小到一个人。</p><ol><li>召回：点名的要求、在讲的系列、兴趣，以及传进来的候选</li><li>排序：兴趣匹配 × 新鲜度 × 长度匹配 × 系列加成</li><li>探索：对每个主题的 Beta 后验做汤普森采样，没试过的主题也有机会</li><li>重排：最大边际相关（MMR），不让一个主题占满一天</li></ol><p>学习来源：每份的星级、「太长」这类评价，以及每次 <code>pick</code>。</p>
+<h2>交付前它核对什么</h2><ul><li>没有任何一道菜含有用户说的过敏原或忌口食材，逐样配料核对过。</li><li>每道菜的每样配料都在购物清单上或标明家里已有，用量加起来对得上。</li><li>每个动火的步骤都写了时间；肉、禽、鱼写了判断熟没熟的方法或温度。</li><li>不重复最近两周做过的菜，除非用户要求再做。</li></ul>
+<h2>哪些事还得用下厨房</h2><p>逛别人的作品和菜谱、晒自己做的菜、社区和市集，这些都留在下厨房。智能体自己写做法，不照搬下厨房上的菜谱文字和图片。</p>
+<h2>agent 需要什么能力</h2><p>必需： <code>write</code>. 有了更好： <code>web</code>. 缺少可选能力时，按上面写的替代办法做，并且会告诉你。</p>
+<h2>怎么用</h2>
+<p>装好这个 Skill 后，把上面那句话说给你的 agent。也可以自己生成：</p>
+<pre><code>git clone https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
+cd AnyAPP-to-PersonalAgents
+python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold xiachufang --out SKILLS_DIR --lang zh</code></pre>
+<p><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/main/skills/anyapp-to-personalagents/catalog/xiachufang.json">查看完整蓝图（JSON）</a></p>
+<h2>为什么收录下厨房</h2><table><tr><th>使用情况</th><td>没有公开的最新用户数，为这份目录做的检索也没有查到。 来源：未披露</td></tr><tr><th>官方连接器</th><td>没有找到官方 MCP 或智能体连接器。 (核对于 2026-12-15)</td></tr></table>
+<h2>同一种循环的其他 App</h2><p><a href="bilibili.html">哔哩哔哩</a> · <a href="dedao.html">得到</a> · <a href="fanqie.html">番茄小说</a> · <a href="moji-weather.html">墨迹天气</a> · <a href="toutiao.html">今日头条</a> · <a href="ximalaya.html">喜马拉雅</a> · <a href="calm.html">Calm</a> · <a href="google-news.html">Google News</a> · <a href="nike-run-club.html">Nike Run Club</a> · <a href="nyt-games.html">NYT Games</a></p>
+</main>
+<footer>AnyApp to Personal Agents 是 MIT 许可的开源项目，与文中任何 App 或公司无关联，App 名称只用来说明它重建的是哪件事。</footer>
+</body>
+</html>

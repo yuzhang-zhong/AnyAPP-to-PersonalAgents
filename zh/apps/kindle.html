@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>把Kindle变成 personal agent 的 Skill：步骤和工作流</title>
+<meta name="description" content="Kindle：把你的 Kindle 划线变成读书笔记和复习习惯：把每本书的划线按主题归好、写成笔记，值得记住的想法各做一张卡片，再按间隔重复让它们回到你面前。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。">
+<link rel="canonical" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/kindle.html">
+<link rel="alternate" hreflang="en" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/kindle.html">
+<link rel="alternate" hreflang="zh-CN" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/kindle.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="把Kindle变成 personal agent 的 Skill：步骤和工作流">
+<meta property="og:description" content="Kindle：把你的 Kindle 划线变成读书笔记和复习习惯：把每本书的划线按主题归好、写成笔记，值得记住的想法各做一张卡片，再按间隔重复让它们回到你面前。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。">
+<meta property="og:url" content="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/kindle.html">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#625e56;--faint:#6b675f;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;font-size:16px;-webkit-font-smoothing:antialiased}
+a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px}a:hover{text-decoration-color:var(--ink)}
+header,main,footer{max-width:1080px;margin:0 auto;padding:0 28px}
+header{padding-top:26px;padding-bottom:18px;display:flex;justify-content:space-between;align-items:baseline;font-size:.9rem;border-bottom:1px solid var(--line)}
+header .brand{font-family:'Iowan Old Style',Charter,'Source Serif 4','Source Serif Pro',Georgia,Caladea,'Times New Roman',serif;font-size:1.12rem;color:var(--ink);text-decoration:none}.nav a{margin-left:22px;color:var(--mute);text-decoration:none}.nav a:hover{color:var(--ink)}
+.eyebrow{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ink2);font-weight:600;margin:72px 0 18px}
+h1,h2,.serif{font-family:'Iowan Old Style',Charter,'Source Serif 4','Source Serif Pro',Georgia,Caladea,'Times New Roman',serif;font-weight:500;letter-spacing:-.012em}
+h1{font-size:clamp(2.3rem,5.4vw,3.7rem);line-height:1.06;margin:0 0 22px;max-width:880px}
+h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{font-weight:600}
+.lead{font-size:1.18rem;color:var(--ink2);max-width:720px;line-height:1.6}.goal{color:var(--mute);max-width:720px;font-size:.98rem}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin:30px 0 8px}
+.btn{display:inline-block;padding:11px 20px;border-radius:999px;border:1px solid var(--ink);background:transparent;color:var(--ink);font-weight:500;font-size:.94rem;text-decoration:none}
+.btn.dark{background:var(--ink);color:var(--bg)}.btn:hover{background:var(--ink);color:var(--bg)}
+.hero{width:100%;height:auto;display:block;margin:52px 0 0;border-radius:16px}
+.section-note{color:var(--mute);max-width:720px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 8px;align-items:center}
+.controls input{flex:1 1 100%;padding:12px 2px;border:0;border-bottom:1px solid var(--ink);font-size:1.05rem;background:transparent;margin-bottom:10px;outline:none;font-family:inherit}
+.controls input:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 13px;cursor:pointer;font-size:.84rem;color:var(--ink2);font-family:inherit}
+.chip:hover{border-color:var(--ink)}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.count{font-size:.84rem;color:var(--mute);margin:6px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px 20px;margin-top:22px}
+.card a{text-decoration:none}.card img{width:100%;height:auto;display:block;border-radius:16px;transition:transform .2s ease,box-shadow .2s ease}
+.card a:hover img{transform:translateY(-3px);box-shadow:0 10px 30px -18px rgba(27,26,23,.45)}.card p{margin:12px 4px 0;color:var(--mute);font-size:.9rem;line-height:1.55}
+.flow{width:100%;height:auto;display:block;border-radius:16px;margin:26px 0}
+.app-icon{display:block;border-radius:13px;margin:8px 0 18px}
+.steps small.mark{color:var(--ink2)}
+.tag{display:inline-block;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-right:16px;font-weight:600}
+ol.steps li{margin:.55em 0}code{background:var(--paper);padding:1px 6px;border-radius:5px;font-size:.88em}
+pre{background:var(--ink);color:#f4f1ea;padding:18px 20px;border-radius:14px;overflow:auto;font-size:.88rem;line-height:1.6}pre code{background:none;color:inherit}
+table{border-collapse:collapse;width:100%;font-size:.95rem}td,th{border-bottom:1px solid var(--line);padding:12px 8px;text-align:left;vertical-align:top}
+details{border-top:1px solid var(--line);padding:18px 0}details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-family:'Iowan Old Style',Charter,'Source Serif 4','Source Serif Pro',Georgia,Caladea,'Times New Roman',serif;font-size:1.15rem;list-style:none}summary::-webkit-details-marker{display:none}
+summary::after{content:"+";float:right;color:var(--mute)}details[open] summary::after{content:"\2212"}details p{color:var(--ink2);margin:.7em 0 0;max-width:760px}
+footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px solid var(--line);margin-top:96px}.hidden{display:none}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "把Kindle变成 personal agent 的 Skill：步骤和工作流", "description": "Kindle：把你的 Kindle 划线变成读书笔记和复习习惯：把每本书的划线按主题归好、写成笔记，值得记住的想法各做一张卡片，再按间隔重复让它们回到你面前。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。", "inLanguage": "zh-CN", "dateModified": "2026-12-16", "mainEntityOfPage": "https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/kindle.html", "about": {"@type": "SoftwareSourceCode", "name": "AnyApp to Personal Agents", "codeRepository": "https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents", "license": "https://opensource.org/licenses/MIT", "programmingLanguage": "Python"}}</script>
+</head>
+<body>
+<header>
+<a class="brand" href="../../zh/">AnyApp to Personal Agents</a>
+<span class="nav"><a href="../../zh/">浏览 30 个 App</a><a href="../../zh/guide.html">指南</a><a href="../../zh/try.html">体验</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/kindle.html">English</a></span>
+</header>
+<main>
+<img class="app-icon" src="../../icons/kindle.svg" alt="" width="56" height="56">
+<h1>把Kindle变成你的 personal agent 的一个组件</h1>
+<p class="lead"><strong>用开源的 AnyApp to Personal Agents，agent 不去操作Kindle，而是把它的用处重建出来：</strong> 把你的 Kindle 划线变成读书笔记和复习习惯：把每本书的划线按主题归好、写成笔记，值得记住的想法各做一张卡片，再按间隔重复让它们回到你面前。</p>
+<p><span class="tag">教练循环</span><span class="tag">美国</span><span class="tag">cards</span></p>
+<img class="flow" src="../../flows/kindle.zh.svg" alt="Kindle 的工作流图" width="1000">
+<h2>它替你做的是哪件事</h2>
+<p>书合上一年以后，当时划过线的想法还记得。</p>
+<h2>你说什么，拿到什么</h2>
+<p><strong>你说：</strong> 这是我 Kindle 里的 My Clippings.txt。先从《思考，快与慢》开始，帮我把它真正记住。</p><p><strong>你拿到：</strong> 一页读书笔记，把你的 64 条划线归成 5 个主题；导入 12 张卡片，另有可导入 Anki 的 deck.tsv；每晚 21:00 学五张新卡。没答上来的卡第二天再来，记住了的按 1、2、4、7、15、30 天的间隔回来。</p>
+<h2>具体分哪几步</h2>
+<ol class="steps">
+<li><strong>收材料</strong> <small>(files)</small> 读 <code>My Clippings.txt</code> 或保存下来的导出文件，拆成一条条记录：书名、作者、位置、日期、内容，以及它是划线还是用户自己的批注。去掉完全重复的记录，两条划线有重叠时留长的那条，然后报告每本书各有多少条。</li>
+<li><strong>做笔记</strong> 针对选定的那本书，把划线归成三到六个主题并写成笔记：每个主题先用自己的话写一句，再列出支撑它的划线、位置和用户写过的批注。用 <code>kit.py page --in notes.md --out notes.html</code> 出成页面。<br><small class="mark"><strong>你来确认</strong>：哪些划线做成卡片？</small></li>
+<li><strong>提炼</strong> <code>kit.py page --in notes.md --out book.html</code> 把主题整理成一页能保存的读书笔记，每条划线都带位置。</li>
+<li><strong>做卡片</strong> 挑出值得记住的想法，数量不超过设置里的 <code>cards_per_book</code>。每个写成一张卡：正面是问题，背面用自己的话写两句答案并注明位置，标签写书名。存成 <code>cards.tsv</code>（正面、背面、标签三列），运行 <code>app.py card import cards.tsv --max-words 40</code>，它列出的重复卡、缺一面的行和太长的卡要改好；用户想放进 Anki 的话，再运行 <code>kit.py deck --in cards.tsv --out deck</code>。</li>
+<li><strong>规划</strong> <code>app.py plan</code> 给出今天到期的卡片和可以新学的卡片。先排到期的，不同的书穿插着来，别让同一本书的两张卡挨在一起。</li>
+<li><strong>练一轮</strong> 一次只问一张卡，等用户用自己的话回答。亮出背面，用一句话指出漏了什么，然后 <code>app.py grade 卡片 again|hard|good|easy</code> 记录。<br><small class="mark"><strong>退回「做卡片」</strong>：卡片有歧义</small></li>
+<li><strong>收尾</strong> 说一下今天复习了几张、哪些想法没记住、明天有几张到期，再用 <code>app.py log</code> 记录这次复习。有新书的划线进来时，从读取文件那一步开始再走一遍。</li>
+</ol>
+<h2>它只问一次的问题</h2><ul><li>划线文件在哪里：阅读器里的 My Clippings.txt，还是你另外导出保存、可以粘贴过来的内容？</li><li>先整理哪一本？想从里面留下什么？</li><li>每天学几张新卡，什么时候复习？</li></ul>
+<h2>它怎么越用越懂你</h2><p>每张卡记为 again、hard、good 或 easy；用户也可以直接说哪张卡不值得留，或者漏了哪个想法。</p><p>会调整：每张卡片什么时候再出现、每天学几张新卡、一本书做几张卡、哪类想法会做成卡片。</p>
+<h2>循环背后是什么算法</h2><p><strong>掌握度追踪</strong>。和多邻国的半衰期回归（Settles 和 Meeder，2016），叠在 Anki 式间隔复习之上是同一种方法，只是缩小到一个人。</p><ol><li>每张卡的特征：答对几次、答错几次</li><li>半衰期 h = 2^(θ·x) 天</li><li>当前记得的概率 p = 2^(−距上次复习天数 / h)</li><li>排序：最容易忘的先练；每个标签的掌握度是 p 的平均</li></ol><p>学习来源：每次 <code>grade</code> 都让 θ 朝实际结果走一步梯度。</p>
+<h2>交付前它核对什么</h2><ul><li>每张卡片、笔记里的每一条都能对上文件里的某条划线或批注，并标了位置。</li><li>这本书用到的记录数等于文件里的条数减去报告过的重复条数。</li><li>卡片答案是用自己的话写的；笔记里没有来自用户未划线部分的内容。</li><li>这次复习里出现的每张卡都记了结果。</li></ul>
+<h2>哪些事还得用Kindle</h2><p>买书、读书、多设备同步和划线都还在 Kindle 里完成。智能体只读你交给它的划线文件，不登录你的亚马逊账号，也不打开书的正文。</p>
+<h2>agent 需要什么能力</h2><p>必需： <code>write, files</code>. 有了更好： <code>-</code>. 缺少可选能力时，按上面写的替代办法做，并且会告诉你。</p>
+<h2>怎么用</h2>
+<p>装好这个 Skill 后，把上面那句话说给你的 agent。也可以自己生成：</p>
+<pre><code>git clone https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
+cd AnyAPP-to-PersonalAgents
+python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold kindle --out SKILLS_DIR --lang zh</code></pre>
+<p><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/main/skills/anyapp-to-personalagents/catalog/kindle.json">查看完整蓝图（JSON）</a></p>
+<h2>为什么收录Kindle</h2><table><tr><th>使用情况</th><td>亚马逊不公布 Kindle 的用户数。唯一查到的参考是 Similarweb 对美国安卓版的使用排名：全品类第 148 位，图书与工具书类第 4 位（2026 年 12 月 12 日的快照）。 <a rel="nofollow noopener" href="https://www.similarweb.com/app/google/com.amazon.kindle/">来源</a></td></tr><tr><th>官方连接器</th><td>没有找到官方 MCP 或智能体连接器。 (核对于 2026-12-15)</td></tr></table>
+<h2>同一种循环的其他 App</h2><p><a href="baicizhan.html">百词斩</a> · <a href="jiakaobaodian.html">驾考宝典</a> · <a href="zuoyebang.html">作业帮</a> · <a href="duolingo.html">多邻国</a> · <a href="anki.html">Anki</a></p>
+</main>
+<footer>AnyApp to Personal Agents 是 MIT 许可的开源项目，与文中任何 App 或公司无关联，App 名称只用来说明它重建的是哪件事。</footer>
+</body>
+</html>

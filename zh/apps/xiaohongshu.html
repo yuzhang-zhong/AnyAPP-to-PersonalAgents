@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>把小红书变成 personal agent 的 Skill：步骤和工作流</title>
+<meta name="description" content="小红书：为你的一个决定写一份只给你看的攻略：一组可以滑着看的卡片，有选哪些、标明查询日期的价格、一张清单和避雷项，全按你的预算、日期和口味来。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。">
+<link rel="canonical" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/xiaohongshu.html">
+<link rel="alternate" hreflang="en" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/xiaohongshu.html">
+<link rel="alternate" hreflang="zh-CN" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/xiaohongshu.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="把小红书变成 personal agent 的 Skill：步骤和工作流">
+<meta property="og:description" content="小红书：为你的一个决定写一份只给你看的攻略：一组可以滑着看的卡片，有选哪些、标明查询日期的价格、一张清单和避雷项，全按你的预算、日期和口味来。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。">
+<meta property="og:url" content="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/xiaohongshu.html">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#625e56;--faint:#6b675f;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;font-size:16px;-webkit-font-smoothing:antialiased}
+a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px}a:hover{text-decoration-color:var(--ink)}
+header,main,footer{max-width:1080px;margin:0 auto;padding:0 28px}
+header{padding-top:26px;padding-bottom:18px;display:flex;justify-content:space-between;align-items:baseline;font-size:.9rem;border-bottom:1px solid var(--line)}
+header .brand{font-family:'Iowan Old Style',Charter,'Source Serif 4','Source Serif Pro',Georgia,Caladea,'Times New Roman',serif;font-size:1.12rem;color:var(--ink);text-decoration:none}.nav a{margin-left:22px;color:var(--mute);text-decoration:none}.nav a:hover{color:var(--ink)}
+.eyebrow{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ink2);font-weight:600;margin:72px 0 18px}
+h1,h2,.serif{font-family:'Iowan Old Style',Charter,'Source Serif 4','Source Serif Pro',Georgia,Caladea,'Times New Roman',serif;font-weight:500;letter-spacing:-.012em}
+h1{font-size:clamp(2.3rem,5.4vw,3.7rem);line-height:1.06;margin:0 0 22px;max-width:880px}
+h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{font-weight:600}
+.lead{font-size:1.18rem;color:var(--ink2);max-width:720px;line-height:1.6}.goal{color:var(--mute);max-width:720px;font-size:.98rem}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin:30px 0 8px}
+.btn{display:inline-block;padding:11px 20px;border-radius:999px;border:1px solid var(--ink);background:transparent;color:var(--ink);font-weight:500;font-size:.94rem;text-decoration:none}
+.btn.dark{background:var(--ink);color:var(--bg)}.btn:hover{background:var(--ink);color:var(--bg)}
+.hero{width:100%;height:auto;display:block;margin:52px 0 0;border-radius:16px}
+.section-note{color:var(--mute);max-width:720px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 8px;align-items:center}
+.controls input{flex:1 1 100%;padding:12px 2px;border:0;border-bottom:1px solid var(--ink);font-size:1.05rem;background:transparent;margin-bottom:10px;outline:none;font-family:inherit}
+.controls input:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 13px;cursor:pointer;font-size:.84rem;color:var(--ink2);font-family:inherit}
+.chip:hover{border-color:var(--ink)}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.count{font-size:.84rem;color:var(--mute);margin:6px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px 20px;margin-top:22px}
+.card a{text-decoration:none}.card img{width:100%;height:auto;display:block;border-radius:16px;transition:transform .2s ease,box-shadow .2s ease}
+.card a:hover img{transform:translateY(-3px);box-shadow:0 10px 30px -18px rgba(27,26,23,.45)}.card p{margin:12px 4px 0;color:var(--mute);font-size:.9rem;line-height:1.55}
+.flow{width:100%;height:auto;display:block;border-radius:16px;margin:26px 0}
+.app-icon{display:block;border-radius:13px;margin:8px 0 18px}
+.steps small.mark{color:var(--ink2)}
+.tag{display:inline-block;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-right:16px;font-weight:600}
+ol.steps li{margin:.55em 0}code{background:var(--paper);padding:1px 6px;border-radius:5px;font-size:.88em}
+pre{background:var(--ink);color:#f4f1ea;padding:18px 20px;border-radius:14px;overflow:auto;font-size:.88rem;line-height:1.6}pre code{background:none;color:inherit}
+table{border-collapse:collapse;width:100%;font-size:.95rem}td,th{border-bottom:1px solid var(--line);padding:12px 8px;text-align:left;vertical-align:top}
+details{border-top:1px solid var(--line);padding:18px 0}details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-family:'Iowan Old Style',Charter,'Source Serif 4','Source Serif Pro',Georgia,Caladea,'Times New Roman',serif;font-size:1.15rem;list-style:none}summary::-webkit-details-marker{display:none}
+summary::after{content:"+";float:right;color:var(--mute)}details[open] summary::after{content:"\2212"}details p{color:var(--ink2);margin:.7em 0 0;max-width:760px}
+footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px solid var(--line);margin-top:96px}.hidden{display:none}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "把小红书变成 personal agent 的 Skill：步骤和工作流", "description": "小红书：为你的一个决定写一份只给你看的攻略：一组可以滑着看的卡片，有选哪些、标明查询日期的价格、一张清单和避雷项，全按你的预算、日期和口味来。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。", "inLanguage": "zh-CN", "dateModified": "2026-12-16", "mainEntityOfPage": "https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/xiaohongshu.html", "about": {"@type": "SoftwareSourceCode", "name": "AnyApp to Personal Agents", "codeRepository": "https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents", "license": "https://opensource.org/licenses/MIT", "programmingLanguage": "Python"}}</script>
+</head>
+<body>
+<header>
+<a class="brand" href="../../zh/">AnyApp to Personal Agents</a>
+<span class="nav"><a href="../../zh/">浏览 30 个 App</a><a href="../../zh/guide.html">指南</a><a href="../../zh/try.html">体验</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/xiaohongshu.html">English</a></span>
+</header>
+<main>
+<img class="app-icon" src="../../icons/xiaohongshu.svg" alt="" width="56" height="56">
+<h1>把小红书 (Xiaohongshu)变成你的 personal agent 的一个组件</h1>
+<p class="lead"><strong>用开源的 AnyApp to Personal Agents，agent 不去操作小红书，而是把它的用处重建出来：</strong> 为你的一个决定写一份只给你看的攻略：一组可以滑着看的卡片，有选哪些、标明查询日期的价格、一张清单和避雷项，全按你的预算、日期和口味来。</p>
+<p><span class="tag">向导循环</span><span class="tag">中国</span><span class="tag">cards</span></p>
+<img class="flow" src="../../flows/xiaohongshu.zh.svg" alt="小红书 的工作流图" width="1000">
+<h2>它替你做的是哪件事</h2>
+<p>出门、买东西或者第一次尝试某件事之前，先弄清过来人会选什么、会避开什么。</p>
+<h2>你说什么，拿到什么</h2>
+<p><strong>你说：</strong> 照小红书攻略那样给我做一份：20 号、21 号杭州两天，两个人，预算 1500 左右，不排队，喜欢喝茶和走路。</p><p><strong>你拿到：</strong> 九张卡片：封面是两天的路线，六个推荐各带 12 月 15 日查到的价格，一张避雷卡写明那个周末湖边哪几处排队长，一张行前和预约清单，还有约 1420 元的费用合计。</p>
+<h2>具体分哪几步</h2>
+<ol class="steps">
+<li><strong>问清楚</strong> 用一句话复述这个决定，带上日期、人数和预算。只有缺的条件会改变推荐时才追问。然后用 <code>app.py plan --ask &quot;这个决定，一句话&quot;</code> 取任务单。<br><small class="mark"><strong>你来确认</strong>：预算、日期和必须要有的</small></li>
+<li><strong>查资料</strong> <small>(web)</small> 先找出比最终用得上的更多的选项。每个都看官方页面和两处独立评价，记下价格、营业时间、预约规则，以及是哪天查到的。<br><small>没有 <code>web</code>: 只用用户给的信息和已有知识来做，所有价格和营业时间都标成「未核实」，并列出出发前要自己确认的事项。</small><br><small class="mark"><strong>重复，最多 3 轮</strong>：直到选项数是最终推荐的两倍</small></li>
+<li><strong>排序</strong> 把选项写进文件，运行 <code>app.py rank options.json</code>：超出限制的选项会被去掉并写明原因，其余的按用户的标准打分。</li>
+<li><strong>写稿</strong> 按这个顺序写卡片：封面用一句话说清整体安排；每个推荐一张，写明为什么适合这位用户，价格带上查询日期；一张避雷卡说明哪些别去、为什么；一张清单；一张费用合计。每张只讲一件事，不超过五行短句。费用卡这样做：把每个价格写进 <code>costs.json</code>（item、amount、qty、按人还是按整组算的 per、查询日期 seen、currency），用 <code>kit.py costs --in costs.json --people 人数 --budget 预算 --out cost.md</code> 算合计并写出卡片。</li>
+<li><strong>核对</strong> 确认每个推荐在用户的日期当天营业、价格在预算内，各站之间的时间排得开，费用卡的合计算得对：<code>kit.py costs</code> 要返回 ok，没有缺价格的项、没有混用币种、没有超预算；<code>undated</code> 里的价格要重新查，或者在卡片上注明没有查询日期。<br><small class="mark"><strong>退回「查资料」</strong>：店关了或价格过时</small></li>
+<li><strong>渲染</strong> <small>(image)</small> <code>kit.py cards --in guide.json --out guide --width 1080 --height 1440</code> 画出可以滑着看的卡片。另外用 <code>kit.py page</code> 出一页，放清单和来源链接。<br><small>没有 <code>image</code>: 用 <code>kit.py page</code> 把整份攻略做成一页，每张卡片对应一节。</small></li>
+<li><strong>交付</strong> 发出卡片，用一句话点出最要紧的那条提醒。<code>app.py log</code> 记录时带上 <code>--tag kind=...</code>，请用户打 1 到 5 分；等真正用过以后再问一次。</li>
+</ol>
+<h2>它只问一次的问题</h2><ul><li>你常住哪个城市？一般和谁一起？</li><li>平时的预算大概是哪一档：能省则省、舒服就好，还是值得的就不设上限？</li><li>有什么是一定要避开的？人多、排队、早起、吃辣，什么都可以说。</li></ul>
+<h2>它怎么越用越懂你</h2><p>拿到攻略时打 1 到 5 分，真正用过以后再说哪些管用、哪些不行。</p><p>会调整：默认按哪一档预算、一天排得多满、哪些直接列进避雷、一份攻略出几张卡片。</p>
+<h2>循环背后是什么算法</h2><p><strong>排序学习</strong>。和Airbnb、Booking 搜索结果背后的成对排序学习是同一种方法，只是缩小到一个人。</p><ol><li>过滤：超出硬性限制的选项去掉，并写明原因</li><li>归一：每个标准换算到 0–1，按「越高越好」或「越低越好」</li><li>打分：加权求和，并列出每个标准各贡献多少</li></ol><p>学习来源：每次 <code>pick</code>，权重会移向「被选中的那个胜过排在它前面的」那些标准。</p>
+<h2>交付前它核对什么</h2><ul><li>每个价格和营业时间都带查询日期和来源，否则标明未核实。</li><li>没有哪个推荐违反用户给的条件：日期、预算、同行的人、要避开的东西。</li><li>攻略里写了哪些别去、别买，并给出理由。</li><li>攻略里没有广告位，也没有哪个推荐只靠一篇推广笔记。</li></ul>
+<h2>哪些事还得用小红书</h2><p>刷灵感、看别人的照片和笔记、评论、关注博主、自己发笔记，这些都留在小红书。智能体不登录、不抓取小红书，也不替你发笔记。</p>
+<h2>agent 需要什么能力</h2><p>必需： <code>write</code>. 有了更好： <code>web, image</code>. 缺少可选能力时，按上面写的替代办法做，并且会告诉你。</p>
+<h2>怎么用</h2>
+<p>装好这个 Skill 后，把上面那句话说给你的 agent。也可以自己生成：</p>
+<pre><code>git clone https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
+cd AnyAPP-to-PersonalAgents
+python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold xiaohongshu --out SKILLS_DIR --lang zh</code></pre>
+<p><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/main/skills/anyapp-to-personalagents/catalog/xiaohongshu.json">查看完整蓝图（JSON）</a></p>
+<h2>为什么收录小红书</h2><table><tr><th>使用情况</th><td>2026 年 1 到 10 月月均月活 2.45 亿（QuestMobile）；2026 年 5 月日活 1.22 亿（野村引用 QuestMobile 数据）。 <a rel="nofollow noopener" href="https://www.digitaling.com/articles/1643879.html">来源 1</a> · <a rel="nofollow noopener" href="https://m.gelonghui.com/p/5546176">来源 2</a></td></tr><tr><th>官方连接器</th><td>没有找到官方 MCP 或智能体连接器。有一个知名的社区项目靠操作已登录的浏览器来实现，这个 Skill 不用它。 (核对于 2026-12-15)</td></tr></table>
+<h2>同一种循环的其他 App</h2><p><a href="zhihu.html">知乎</a> · <a href="netflix.html">网飞</a></p>
+</main>
+<footer>AnyApp to Personal Agents 是 MIT 许可的开源项目，与文中任何 App 或公司无关联，App 名称只用来说明它重建的是哪件事。</footer>
+</body>
+</html>

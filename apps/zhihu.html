@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Turn Zhihu into a personal agent skill: workflow and steps</title>
+<meta name="description" content="Zhihu as a personal agent skill: Convenes a roundtable on one hard question: three or four named positions, each with its best evidence, a map of where they disagree and why, and what would change the answer. Open source, for OpenClaw, Hermes, Claude Code and Codex.">
+<link rel="canonical" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/zhihu.html">
+<link rel="alternate" hreflang="zh-CN" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/zhihu.html">
+<link rel="alternate" hreflang="en" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/zhihu.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Turn Zhihu into a personal agent skill: workflow and steps">
+<meta property="og:description" content="Zhihu as a personal agent skill: Convenes a roundtable on one hard question: three or four named positions, each with its best evidence, a map of where they disagree and why, and what would change the answer. Open source, for OpenClaw, Hermes, Claude Code and Codex.">
+<meta property="og:url" content="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/zhihu.html">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#625e56;--faint:#6b675f;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;font-size:16px;-webkit-font-smoothing:antialiased}
+a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px}a:hover{text-decoration-color:var(--ink)}
+header,main,footer{max-width:1080px;margin:0 auto;padding:0 28px}
+header{padding-top:26px;padding-bottom:18px;display:flex;justify-content:space-between;align-items:baseline;font-size:.9rem;border-bottom:1px solid var(--line)}
+header .brand{font-family:'Iowan Old Style',Charter,'Source Serif 4','Source Serif Pro',Georgia,Caladea,'Times New Roman',serif;font-size:1.12rem;color:var(--ink);text-decoration:none}.nav a{margin-left:22px;color:var(--mute);text-decoration:none}.nav a:hover{color:var(--ink)}
+.eyebrow{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ink2);font-weight:600;margin:72px 0 18px}
+h1,h2,.serif{font-family:'Iowan Old Style',Charter,'Source Serif 4','Source Serif Pro',Georgia,Caladea,'Times New Roman',serif;font-weight:500;letter-spacing:-.012em}
+h1{font-size:clamp(2.3rem,5.4vw,3.7rem);line-height:1.06;margin:0 0 22px;max-width:880px}
+h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{font-weight:600}
+.lead{font-size:1.18rem;color:var(--ink2);max-width:720px;line-height:1.6}.goal{color:var(--mute);max-width:720px;font-size:.98rem}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin:30px 0 8px}
+.btn{display:inline-block;padding:11px 20px;border-radius:999px;border:1px solid var(--ink);background:transparent;color:var(--ink);font-weight:500;font-size:.94rem;text-decoration:none}
+.btn.dark{background:var(--ink);color:var(--bg)}.btn:hover{background:var(--ink);color:var(--bg)}
+.hero{width:100%;height:auto;display:block;margin:52px 0 0;border-radius:16px}
+.section-note{color:var(--mute);max-width:720px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 8px;align-items:center}
+.controls input{flex:1 1 100%;padding:12px 2px;border:0;border-bottom:1px solid var(--ink);font-size:1.05rem;background:transparent;margin-bottom:10px;outline:none;font-family:inherit}
+.controls input:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 13px;cursor:pointer;font-size:.84rem;color:var(--ink2);font-family:inherit}
+.chip:hover{border-color:var(--ink)}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.count{font-size:.84rem;color:var(--mute);margin:6px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px 20px;margin-top:22px}
+.card a{text-decoration:none}.card img{width:100%;height:auto;display:block;border-radius:16px;transition:transform .2s ease,box-shadow .2s ease}
+.card a:hover img{transform:translateY(-3px);box-shadow:0 10px 30px -18px rgba(27,26,23,.45)}.card p{margin:12px 4px 0;color:var(--mute);font-size:.9rem;line-height:1.55}
+.flow{width:100%;height:auto;display:block;border-radius:16px;margin:26px 0}
+.app-icon{display:block;border-radius:13px;margin:8px 0 18px}
+.steps small.mark{color:var(--ink2)}
+.tag{display:inline-block;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-right:16px;font-weight:600}
+ol.steps li{margin:.55em 0}code{background:var(--paper);padding:1px 6px;border-radius:5px;font-size:.88em}
+pre{background:var(--ink);color:#f4f1ea;padding:18px 20px;border-radius:14px;overflow:auto;font-size:.88rem;line-height:1.6}pre code{background:none;color:inherit}
+table{border-collapse:collapse;width:100%;font-size:.95rem}td,th{border-bottom:1px solid var(--line);padding:12px 8px;text-align:left;vertical-align:top}
+details{border-top:1px solid var(--line);padding:18px 0}details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-family:'Iowan Old Style',Charter,'Source Serif 4','Source Serif Pro',Georgia,Caladea,'Times New Roman',serif;font-size:1.15rem;list-style:none}summary::-webkit-details-marker{display:none}
+summary::after{content:"+";float:right;color:var(--mute)}details[open] summary::after{content:"\2212"}details p{color:var(--ink2);margin:.7em 0 0;max-width:760px}
+footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px solid var(--line);margin-top:96px}.hidden{display:none}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Turn Zhihu into a personal agent skill: workflow and steps", "description": "Zhihu as a personal agent skill: Convenes a roundtable on one hard question: three or four named positions, each with its best evidence, a map of where they disagree and why, and what would change the answer. Open source, for OpenClaw, Hermes, Claude Code and Codex.", "inLanguage": "en", "dateModified": "2026-12-16", "mainEntityOfPage": "https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/zhihu.html", "about": {"@type": "SoftwareSourceCode", "name": "AnyApp to Personal Agents", "codeRepository": "https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents", "license": "https://opensource.org/licenses/MIT", "programmingLanguage": "Python"}}</script>
+</head>
+<body>
+<header>
+<a class="brand" href="../">AnyApp to Personal Agents</a>
+<span class="nav"><a href="../">Explore 30 apps</a><a href="../guide.html">Guide</a><a href="../try.html">Try it</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/zhihu.html">简体中文</a></span>
+</header>
+<main>
+<img class="app-icon" src="../icons/zhihu.svg" alt="" width="56" height="56">
+<h1>Turn Zhihu into a component of your personal agent</h1>
+<p class="lead"><strong>With the open-source AnyApp to Personal Agents skill, your agent does not operate Zhihu. It rebuilds what the app is for:</strong> Convenes a roundtable on one hard question: three or four named positions, each with its best evidence, a map of where they disagree and why, and what would change the answer.</p>
+<p><span class="tag">Guide loop</span><span class="tag">China</span><span class="tag">page</span></p>
+<img class="flow" src="../flows/zhihu.svg" alt="Workflow diagram for Zhihu" width="1000">
+<h2>What job does it do for you?</h2>
+<p>Understand a hard question by reading how informed people answer it and where they disagree.</p>
+<h2>What do you say, and what do you get?</h2>
+<p><strong>You say:</strong> Give me the Zhihu roundtable on this: I am 32 and work in backend engineering. Is a part-time master&#x27;s degree still worth it?</p><p><strong>You get:</strong> A page with a three-sentence short answer, four positions (the credential view, the opportunity-cost view, the career-switch view, the employer-policy view) with sources, a map showing that two of the disputes are about forecasts and one about values, and the three facts about your own case that would decide it.</p>
+<h2>What are the steps?</h2>
+<ol class="steps">
+<li><strong>Clarify</strong> Restate the question in one sentence and name what kind it is: a matter of fact, a forecast, or a choice of values. Ask only for a detail that would change which positions matter. Then take the brief from <code>app.py plan --ask &quot;THE QUESTION&quot;</code>.<br><small class="mark"><strong>You confirm</strong>: Is this the question you mean?</small></li>
+<li><strong>Research</strong> <small>(web)</small> Find three or four positions that informed people actually hold, including the one you find least convincing. For each, note who holds it, its best evidence and its weakest point, with sources. Keep them in <code>roundtable.json</code>: <code>question</code>, <code>kind</code> (fact, forecast or values), and for each position <code>name</code>, <code>holders</code>, <code>claim</code>, <code>evidence</code> (each with <code>text</code> and a <code>source</code> with <code>title</code>, <code>url</code> and <code>opened: true</code> once you have read it) and <code>weakest</code>.<br><small>Without <code>web</code>: Lay out the positions from what you know, name them by school of thought instead of by person, and open by saying no sources were checked for this answer.</small></li>
+<li><strong>Steelman</strong> <small>(web)</small> Take the position you find least convincing and find its strongest case: the best source its holders cite and the fact that would change your mind.<br><small>Without <code>web</code>: Work from what the person gave you and say in the delivery that nothing was checked online.</small></li>
+<li><strong>Write</strong> Write the answer: the short version in three sentences, then each position stated as its holders would state it, then the disagreement map that says whether each dispute is about facts, forecasts or values, then what evidence would change the answer. Add a recommendation only if the person asked for one. Put the short version in <code>short</code>, each dispute in <code>disputes</code> (<code>about</code>, <code>between</code> with two or more position names, <code>kind</code>), the evidence that would change the answer in <code>would_change</code>, any recommendation in <code>recommendation</code> and your own view, if any, in <code>own_view</code>. Then run <code>kit.py roundtable --in roundtable.json --out answer.md</code>, adding <code>--recommend</code> when they asked for one, <code>--no-web</code> when nothing could be checked, and <code>--min-words</code>/<code>--max-words</code> from the brief.</li>
+<li><strong>Check</strong> Test each position: would someone who holds it accept this wording? Remove any source you did not open, and any sentence that settles a value dispute by assertion. <code>kit.py roundtable</code> lists as problems fewer than three or more than four positions, a position with no holder, claim, evidence, opened source or weakest point, a source marked unopened, a dispute with no kind or naming an unknown position, an empty <code>would_change</code>, a short version over three sentences, and a recommendation nobody asked for. Under <code>review</code> it lists positions much thinner than the fullest one and words such as obviously that settle a point by assertion; fix each and run it again.<br><small class="mark"><strong>Goes back to Research</strong>: A position has no source</small><br><small class="mark"><strong>Goes back to Clarify</strong>: It is really two questions</small></li>
+<li><strong>Deliver</strong> <code>kit.py page --in answer.md --out answer.html</code>, send it with the short version in the message. <code>app.py log</code> with <code>--tag domain=...</code> and ask for a 1-5 rating and which position they want pushed further.</li>
+</ol>
+<h2>What does it ask you, once?</h2><ul><li>What is your background, so the answer starts at the right level?</li><li>Do you usually want a recommendation at the end, or only the map of positions?</li><li>Which kinds of sources do you trust most: papers, practitioners, official data?</li></ul>
+<h2>How does it learn what you like?</h2><p>A 1-5 rating per answer, plus words such as too long, too basic, or just tell me what you would do.</p><p>It tunes: answer length, starting level, whether a recommendation is included, which kinds of sources lead.</p>
+<h2>Which algorithm runs the loop?</h2><p><strong>Learning to rank</strong>. The same method as the pairwise learning to rank behind Airbnb and Booking search results, cut down to one person.</p><ol><li>Filter: an option that breaks a hard limit is left out, with the reason</li><li>Normalise: each criterion to 0–1, in the direction that is better</li><li>Score: weighted sum, with what each criterion contributed</li></ol><p>It learns from: Every <code>pick</code> moves weight toward the criteria on which the chosen option beat the ones ranked above it.</p>
+<h2>What does it check before delivering?</h2><ul><li>At least three positions are presented, each with a named holder or school and at least one source that was opened.</li><li>Each disagreement is labelled as being about facts, forecasts or values.</li><li>The answer states what evidence would change it.</li><li>The agent&#x27;s own view, if given, is marked as its own and kept apart from the positions.</li></ul>
+<h2>What stays in Zhihu?</h2><p>Real people answering from experience, the comment threads under their answers, following authors, and asking the crowd. The agent never invents a personal experience or answers as if it were a named person.</p>
+<h2>What does the agent need?</h2><p>Required: <code>write</code>. Better with: <code>web</code>. When a preferred capability is missing, the step falls back as written above and the agent says so.</p>
+<h2>How do I get it?</h2>
+<p>Install the skill, then tell your agent the sentence above. Or generate the skill yourself:</p>
+<pre><code>git clone https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
+cd AnyAPP-to-PersonalAgents
+python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold zhihu --out SKILLS_DIR</code></pre>
+<p><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/main/skills/anyapp-to-personalagents/catalog/zhihu.json">Read the full blueprint (JSON)</a></p>
+<h2>Why is Zhihu in the list?</h2><table><tr><th>Use</th><td>No current monthly user figure is published. The company reports 14.1 million average monthly subscribing members in the third quarter of 2026. <a rel="nofollow noopener" href="https://stock.10jqka.com.cn/20261124/c682171617.shtml">source</a></td></tr><tr><th>Official connector</th><td>No official MCP server confirmed. Zhihu runs a data open platform and a command-line tool for developers; third-party wrappers of that platform exist. (checked 2026-12-15)</td></tr></table>
+<h2>Other apps with the same loop</h2><p><a href="xiaohongshu.html">Xiaohongshu</a> · <a href="netflix.html">Netflix</a></p>
+</main>
+<footer>AnyApp to Personal Agents is open source under the MIT license. It is not affiliated with any app or company named here; app names only say which job is being rebuilt.</footer>
+</body>
+</html>

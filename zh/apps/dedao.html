@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>把得到变成 personal agent 的 Skill：步骤和工作流</title>
+<meta name="description" content="得到：照着你点的书和大问题一本一本往下做：每本写稿、配音，出一期 20 分钟的解读和一页知识卡，再从你的书单里挑下一本。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。">
+<link rel="canonical" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/dedao.html">
+<link rel="alternate" hreflang="en" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/dedao.html">
+<link rel="alternate" hreflang="zh-CN" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/dedao.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="把得到变成 personal agent 的 Skill：步骤和工作流">
+<meta property="og:description" content="得到：照着你点的书和大问题一本一本往下做：每本写稿、配音，出一期 20 分钟的解读和一页知识卡，再从你的书单里挑下一本。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。">
+<meta property="og:url" content="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/dedao.html">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#625e56;--faint:#6b675f;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;font-size:16px;-webkit-font-smoothing:antialiased}
+a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px}a:hover{text-decoration-color:var(--ink)}
+header,main,footer{max-width:1080px;margin:0 auto;padding:0 28px}
+header{padding-top:26px;padding-bottom:18px;display:flex;justify-content:space-between;align-items:baseline;font-size:.9rem;border-bottom:1px solid var(--line)}
+header .brand{font-family:'Iowan Old Style',Charter,'Source Serif 4','Source Serif Pro',Georgia,Caladea,'Times New Roman',serif;font-size:1.12rem;color:var(--ink);text-decoration:none}.nav a{margin-left:22px;color:var(--mute);text-decoration:none}.nav a:hover{color:var(--ink)}
+.eyebrow{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ink2);font-weight:600;margin:72px 0 18px}
+h1,h2,.serif{font-family:'Iowan Old Style',Charter,'Source Serif 4','Source Serif Pro',Georgia,Caladea,'Times New Roman',serif;font-weight:500;letter-spacing:-.012em}
+h1{font-size:clamp(2.3rem,5.4vw,3.7rem);line-height:1.06;margin:0 0 22px;max-width:880px}
+h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{font-weight:600}
+.lead{font-size:1.18rem;color:var(--ink2);max-width:720px;line-height:1.6}.goal{color:var(--mute);max-width:720px;font-size:.98rem}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin:30px 0 8px}
+.btn{display:inline-block;padding:11px 20px;border-radius:999px;border:1px solid var(--ink);background:transparent;color:var(--ink);font-weight:500;font-size:.94rem;text-decoration:none}
+.btn.dark{background:var(--ink);color:var(--bg)}.btn:hover{background:var(--ink);color:var(--bg)}
+.hero{width:100%;height:auto;display:block;margin:52px 0 0;border-radius:16px}
+.section-note{color:var(--mute);max-width:720px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 8px;align-items:center}
+.controls input{flex:1 1 100%;padding:12px 2px;border:0;border-bottom:1px solid var(--ink);font-size:1.05rem;background:transparent;margin-bottom:10px;outline:none;font-family:inherit}
+.controls input:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 13px;cursor:pointer;font-size:.84rem;color:var(--ink2);font-family:inherit}
+.chip:hover{border-color:var(--ink)}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.count{font-size:.84rem;color:var(--mute);margin:6px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px 20px;margin-top:22px}
+.card a{text-decoration:none}.card img{width:100%;height:auto;display:block;border-radius:16px;transition:transform .2s ease,box-shadow .2s ease}
+.card a:hover img{transform:translateY(-3px);box-shadow:0 10px 30px -18px rgba(27,26,23,.45)}.card p{margin:12px 4px 0;color:var(--mute);font-size:.9rem;line-height:1.55}
+.flow{width:100%;height:auto;display:block;border-radius:16px;margin:26px 0}
+.app-icon{display:block;border-radius:13px;margin:8px 0 18px}
+.steps small.mark{color:var(--ink2)}
+.tag{display:inline-block;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-right:16px;font-weight:600}
+ol.steps li{margin:.55em 0}code{background:var(--paper);padding:1px 6px;border-radius:5px;font-size:.88em}
+pre{background:var(--ink);color:#f4f1ea;padding:18px 20px;border-radius:14px;overflow:auto;font-size:.88rem;line-height:1.6}pre code{background:none;color:inherit}
+table{border-collapse:collapse;width:100%;font-size:.95rem}td,th{border-bottom:1px solid var(--line);padding:12px 8px;text-align:left;vertical-align:top}
+details{border-top:1px solid var(--line);padding:18px 0}details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-family:'Iowan Old Style',Charter,'Source Serif 4','Source Serif Pro',Georgia,Caladea,'Times New Roman',serif;font-size:1.15rem;list-style:none}summary::-webkit-details-marker{display:none}
+summary::after{content:"+";float:right;color:var(--mute)}details[open] summary::after{content:"\2212"}details p{color:var(--ink2);margin:.7em 0 0;max-width:760px}
+footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px solid var(--line);margin-top:96px}.hidden{display:none}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "把得到变成 personal agent 的 Skill：步骤和工作流", "description": "得到：照着你点的书和大问题一本一本往下做：每本写稿、配音，出一期 20 分钟的解读和一页知识卡，再从你的书单里挑下一本。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。", "inLanguage": "zh-CN", "dateModified": "2026-12-16", "mainEntityOfPage": "https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/dedao.html", "about": {"@type": "SoftwareSourceCode", "name": "AnyApp to Personal Agents", "codeRepository": "https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents", "license": "https://opensource.org/licenses/MIT", "programmingLanguage": "Python"}}</script>
+</head>
+<body>
+<header>
+<a class="brand" href="../../zh/">AnyApp to Personal Agents</a>
+<span class="nav"><a href="../../zh/">浏览 30 个 App</a><a href="../../zh/guide.html">指南</a><a href="../../zh/try.html">体验</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/dedao.html">English</a></span>
+</header>
+<main>
+<img class="app-icon" src="../../icons/dedao.svg" alt="" width="56" height="56">
+<h1>把得到 (Dedao)变成你的 personal agent 的一个组件</h1>
+<p class="lead"><strong>用开源的 AnyApp to Personal Agents，agent 不去操作得到，而是把它的用处重建出来：</strong> 照着你点的书和大问题一本一本往下做：每本写稿、配音，出一期 20 分钟的解读和一页知识卡，再从你的书单里挑下一本。</p>
+<p><span class="tag">信息流循环</span><span class="tag">中国</span><span class="tag">audio</span></p>
+<img class="flow" src="../../flows/dedao.zh.svg" alt="得到 的工作流图" width="1000">
+<h2>它替你做的是哪件事</h2>
+<p>用一趟通勤的时间听懂一本正经书的核心，听完还能留下点东西。</p>
+<h2>你说什么，拿到什么</h2>
+<p><strong>你说：</strong> 照得到听书那样，把《思考，快与慢》给我讲一期，通勤路上听，然后顺着我的书单往下做。</p><p><strong>你拿到：</strong> 一期 20 分钟的音频，围绕「什么时候可以相信直觉」来讲；一页知识卡，三个要点加一个可以试的习惯，附来源。下一个工作日接着出书单上的下一本。</p>
+<h2>具体分哪几步</h2>
+<ol class="steps">
+<li><strong>规划</strong> 读 <code>app.py plan</code> 给的任务单，用户用 <code>app.py queue add</code> 点过的书排在最前。写下这一期要替用户回答的那一个问题。<br><small class="mark"><strong>你来确认</strong>：这本书、这个角度可以吗？</small></li>
+<li><strong>查资料</strong> <small>(web)</small> 读用户给的原文；没有原文就找至少三个相互独立的公开来源。记下作者的核心主张、最有力的三个论证和最像样的一条反对意见，每条都写明出处。<br><small>没有 <code>web</code>: 只用用户给的原文或笔记来写。什么都没有时，说明这一期只凭已有印象，内容限于这本书广为人知的部分，并请用户提供原文。</small></li>
+<li><strong>写稿</strong> 用自己的话写一份给耳朵听的稿子：问题、主张、三个论证各配一个具体案例、反对意见、这本书对用户有什么用。再写知识卡：一句话主张、三个要点、一个可以去做的动作、来源。</li>
+<li><strong>核对</strong> 把稿子和资料笔记对一遍。没有出处的说法、贴着原书行文走的段落、把自己的看法说成作者观点的地方，都删掉或改掉。<br><small class="mark"><strong>退回「查资料」</strong>：引文书里找不到</small></li>
+<li><strong>做卡片</strong> 写一页知识卡片：这本书的问题、两句话的答案、三个观点各配一个例子、本周可以试的一件事。用 <code>kit.py page --in card.md --out card.html</code>。</li>
+<li><strong>配音</strong> <small>(tts)</small> <code>kit.py tts --in script.md --out digest.mp3</code> 给解读配音。<br><small>没有 <code>tts</code>: 用 <code>kit.py page</code> 把稿子和知识卡做成一页交付，并说明这台机器没有装语音引擎。</small></li>
+<li><strong>交付</strong> 发出音频和知识卡，用一句话说明为什么现在听这一本。<code>app.py log</code> 记录时带上 <code>--tag field=...</code>，再请用户打 1 到 5 分，问一句这本要不要再深挖一期。</li>
+<li><strong>下一步</strong> 定下一本书：用户排过的，或者和这本书观点相反、或在它基础上往前走的。用 <code>app.py queue add</code> 加进去，一句话说明为什么接着读它。<br><small class="mark"><strong>你来确认</strong>：下一本读这个？</small></li>
+</ol>
+<h2>它只问一次的问题</h2><ul><li>书单上有哪些书或者想弄懂的大问题？先说三个就够，以后随时可以加。</li><li>为什么想读这些：工作要用、手头有个决定要做，还是单纯好奇？</li><li>一般什么时候听？多久出一期合适？</li><li>手里有这本书或者读书笔记吗？有的话把文件或划线发过来。</li></ul>
+<h2>它怎么越用越懂你</h2><p>每期 1 到 5 分，加上「太浅」「太长」「这本再来一期」这类一句话。</p><p>会调整：接下来的书从哪些领域挑、每期时长、讲多深、一本书要不要做第二期。</p>
+<h2>循环背后是什么算法</h2><p><strong>推荐系统</strong>。和YouTube、抖音、今日头条信息流背后的「召回 → 排序 → 重排」流水线是同一种方法，只是缩小到一个人。</p><ol><li>召回：点名的要求、在讲的系列、兴趣，以及传进来的候选</li><li>排序：兴趣匹配 × 新鲜度 × 长度匹配 × 系列加成</li><li>探索：对每个主题的 Beta 后验做汤普森采样，没试过的主题也有机会</li><li>重排：最大边际相关（MMR），不让一个主题占满一天</li></ol><p>学习来源：每份的星级、「太长」这类评价，以及每次 <code>pick</code>。</p>
+<h2>交付前它核对什么</h2><ul><li>归到作者名下的每个观点都能对上记下的出处，知识卡里列出来源。</li><li>没有连续两句以上照着原书行文走；引用很短，并且标明是引用。</li><li>稿子长度和任务单要求相差不超过 15%。</li><li>知识卡不超过一页，并且写了一件这周就能做的事。</li></ul>
+<h2>哪些事还得用得到</h2><p>得到的付费课程、听书栏目和电子书都留在得到。智能体根据原书和公开资料重新写一期解读，不复制、不重配得到的任何一讲。</p>
+<h2>agent 需要什么能力</h2><p>必需： <code>write</code>. 有了更好： <code>web, tts</code>. 缺少可选能力时，按上面写的替代办法做，并且会告诉你。</p>
+<h2>怎么用</h2>
+<p>装好这个 Skill 后，把上面那句话说给你的 agent。也可以自己生成：</p>
+<pre><code>git clone https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
+cd AnyAPP-to-PersonalAgents
+python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold dedao --out SKILLS_DIR --lang zh</code></pre>
+<p><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/main/skills/anyapp-to-personalagents/catalog/dedao.json">查看完整蓝图（JSON）</a></p>
+<h2>为什么收录得到</h2><table><tr><th>使用情况</th><td>没有公开的最新用户数，为这份目录做的检索也没有查到。 来源：未披露</td></tr><tr><th>官方连接器</th><td>没有找到官方 MCP 或智能体连接器。 (核对于 2026-12-15)</td></tr></table>
+<h2>同一种循环的其他 App</h2><p><a href="bilibili.html">哔哩哔哩</a> · <a href="fanqie.html">番茄小说</a> · <a href="moji-weather.html">墨迹天气</a> · <a href="toutiao.html">今日头条</a> · <a href="xiachufang.html">下厨房</a> · <a href="ximalaya.html">喜马拉雅</a> · <a href="calm.html">Calm</a> · <a href="google-news.html">Google News</a> · <a href="nike-run-club.html">Nike Run Club</a> · <a href="nyt-games.html">NYT Games</a></p>
+</main>
+<footer>AnyApp to Personal Agents 是 MIT 许可的开源项目，与文中任何 App 或公司无关联，App 名称只用来说明它重建的是哪件事。</footer>
+</body>
+</html>

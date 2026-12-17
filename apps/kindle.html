@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Turn Kindle into a personal agent skill: workflow and steps</title>
+<meta name="description" content="Kindle as a personal agent skill: Turns your Kindle highlights into book notes and a review habit: it sorts each book&#x27;s highlights into themes, writes the notes, makes a card for every idea worth keeping and brings each card back at spaced intervals. Open source, for OpenClaw, Hermes, Claude Code an">
+<link rel="canonical" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/kindle.html">
+<link rel="alternate" hreflang="zh-CN" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/kindle.html">
+<link rel="alternate" hreflang="en" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/kindle.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Turn Kindle into a personal agent skill: workflow and steps">
+<meta property="og:description" content="Kindle as a personal agent skill: Turns your Kindle highlights into book notes and a review habit: it sorts each book&#x27;s highlights into themes, writes the notes, makes a card for every idea worth keeping and brings each card back at spaced intervals. Open source, for OpenClaw, Hermes, Claude Code an">
+<meta property="og:url" content="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/kindle.html">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#625e56;--faint:#6b675f;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;font-size:16px;-webkit-font-smoothing:antialiased}
+a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px}a:hover{text-decoration-color:var(--ink)}
+header,main,footer{max-width:1080px;margin:0 auto;padding:0 28px}
+header{padding-top:26px;padding-bottom:18px;display:flex;justify-content:space-between;align-items:baseline;font-size:.9rem;border-bottom:1px solid var(--line)}
+header .brand{font-family:'Iowan Old Style',Charter,'Source Serif 4','Source Serif Pro',Georgia,Caladea,'Times New Roman',serif;font-size:1.12rem;color:var(--ink);text-decoration:none}.nav a{margin-left:22px;color:var(--mute);text-decoration:none}.nav a:hover{color:var(--ink)}
+.eyebrow{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ink2);font-weight:600;margin:72px 0 18px}
+h1,h2,.serif{font-family:'Iowan Old Style',Charter,'Source Serif 4','Source Serif Pro',Georgia,Caladea,'Times New Roman',serif;font-weight:500;letter-spacing:-.012em}
+h1{font-size:clamp(2.3rem,5.4vw,3.7rem);line-height:1.06;margin:0 0 22px;max-width:880px}
+h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{font-weight:600}
+.lead{font-size:1.18rem;color:var(--ink2);max-width:720px;line-height:1.6}.goal{color:var(--mute);max-width:720px;font-size:.98rem}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin:30px 0 8px}
+.btn{display:inline-block;padding:11px 20px;border-radius:999px;border:1px solid var(--ink);background:transparent;color:var(--ink);font-weight:500;font-size:.94rem;text-decoration:none}
+.btn.dark{background:var(--ink);color:var(--bg)}.btn:hover{background:var(--ink);color:var(--bg)}
+.hero{width:100%;height:auto;display:block;margin:52px 0 0;border-radius:16px}
+.section-note{color:var(--mute);max-width:720px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 8px;align-items:center}
+.controls input{flex:1 1 100%;padding:12px 2px;border:0;border-bottom:1px solid var(--ink);font-size:1.05rem;background:transparent;margin-bottom:10px;outline:none;font-family:inherit}
+.controls input:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 13px;cursor:pointer;font-size:.84rem;color:var(--ink2);font-family:inherit}
+.chip:hover{border-color:var(--ink)}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.count{font-size:.84rem;color:var(--mute);margin:6px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px 20px;margin-top:22px}
+.card a{text-decoration:none}.card img{width:100%;height:auto;display:block;border-radius:16px;transition:transform .2s ease,box-shadow .2s ease}
+.card a:hover img{transform:translateY(-3px);box-shadow:0 10px 30px -18px rgba(27,26,23,.45)}.card p{margin:12px 4px 0;color:var(--mute);font-size:.9rem;line-height:1.55}
+.flow{width:100%;height:auto;display:block;border-radius:16px;margin:26px 0}
+.app-icon{display:block;border-radius:13px;margin:8px 0 18px}
+.steps small.mark{color:var(--ink2)}
+.tag{display:inline-block;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-right:16px;font-weight:600}
+ol.steps li{margin:.55em 0}code{background:var(--paper);padding:1px 6px;border-radius:5px;font-size:.88em}
+pre{background:var(--ink);color:#f4f1ea;padding:18px 20px;border-radius:14px;overflow:auto;font-size:.88rem;line-height:1.6}pre code{background:none;color:inherit}
+table{border-collapse:collapse;width:100%;font-size:.95rem}td,th{border-bottom:1px solid var(--line);padding:12px 8px;text-align:left;vertical-align:top}
+details{border-top:1px solid var(--line);padding:18px 0}details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-family:'Iowan Old Style',Charter,'Source Serif 4','Source Serif Pro',Georgia,Caladea,'Times New Roman',serif;font-size:1.15rem;list-style:none}summary::-webkit-details-marker{display:none}
+summary::after{content:"+";float:right;color:var(--mute)}details[open] summary::after{content:"\2212"}details p{color:var(--ink2);margin:.7em 0 0;max-width:760px}
+footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px solid var(--line);margin-top:96px}.hidden{display:none}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Turn Kindle into a personal agent skill: workflow and steps", "description": "Kindle as a personal agent skill: Turns your Kindle highlights into book notes and a review habit: it sorts each book's highlights into themes, writes the notes, makes a card for every idea worth keeping and brings each card back at spaced intervals. Open source, for OpenClaw, Hermes, Claude Code and Codex.", "inLanguage": "en", "dateModified": "2026-12-16", "mainEntityOfPage": "https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/kindle.html", "about": {"@type": "SoftwareSourceCode", "name": "AnyApp to Personal Agents", "codeRepository": "https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents", "license": "https://opensource.org/licenses/MIT", "programmingLanguage": "Python"}}</script>
+</head>
+<body>
+<header>
+<a class="brand" href="../">AnyApp to Personal Agents</a>
+<span class="nav"><a href="../">Explore 30 apps</a><a href="../guide.html">Guide</a><a href="../try.html">Try it</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/kindle.html">简体中文</a></span>
+</header>
+<main>
+<img class="app-icon" src="../icons/kindle.svg" alt="" width="56" height="56">
+<h1>Turn Kindle into a component of your personal agent</h1>
+<p class="lead"><strong>With the open-source AnyApp to Personal Agents skill, your agent does not operate Kindle. It rebuilds what the app is for:</strong> Turns your Kindle highlights into book notes and a review habit: it sorts each book&#x27;s highlights into themes, writes the notes, makes a card for every idea worth keeping and brings each card back at spaced intervals.</p>
+<p><span class="tag">Coach loop</span><span class="tag">United States</span><span class="tag">cards</span></p>
+<img class="flow" src="../flows/kindle.svg" alt="Workflow diagram for Kindle" width="1000">
+<h2>What job does it do for you?</h2>
+<p>Still have the ideas you highlighted a year after you closed the book.</p>
+<h2>What do you say, and what do you get?</h2>
+<p><strong>You say:</strong> Here is My Clippings.txt from my Kindle. Start with Thinking, Fast and Slow and help me actually remember it.</p><p><strong>You get:</strong> A notes page with 5 themes built from your 64 highlights, 12 cards imported plus deck.tsv for Anki, and five new cards each evening at 21:00. A card you miss comes back the next day; one you know returns after 1, 2, 4, 7, 15 and 30 days.</p>
+<h2>What are the steps?</h2>
+<ol class="steps">
+<li><strong>Intake</strong> <small>(files)</small> Read <code>My Clippings.txt</code> or the saved export and split it into entries: book, author, location, date, text, and whether it is a highlight or the person&#x27;s own note. Drop exact duplicates and the shorter of two overlapping highlights, and say how many entries each book has.</li>
+<li><strong>Notes</strong> For the chosen book, group the highlights into three to six themes and write the notes: each theme in one sentence of your own, then the highlights that carry it with their locations and any note the person wrote. <code>kit.py page --in notes.md --out notes.html</code> renders them.<br><small class="mark"><strong>You confirm</strong>: Which highlights become cards?</small></li>
+<li><strong>Digest</strong> <code>kit.py page --in notes.md --out book.html</code> turns the themes into a one-page book note the person can keep, with each highlight&#x27;s location.</li>
+<li><strong>Cards</strong> Pick the ideas worth keeping, at most <code>cards_per_book</code> from the profile, and write each as a question on the front and a two-sentence answer in your own words on the back, ending with the location and tagged with the book. Save them as <code>cards.tsv</code> (front, back, tag), run <code>app.py card import cards.tsv --max-words 40</code>, and fix any card it lists as a repeat, missing a side or too long, and <code>kit.py deck --in cards.tsv --out deck</code> if the person wants them in Anki.</li>
+<li><strong>Plan</strong> <code>app.py plan</code> returns the cards due today and the new ones that fit. Put due cards first and mix the books, so two cards from the same book do not follow each other.</li>
+<li><strong>Session</strong> Ask one card at a time and wait for the answer in the person&#x27;s own words. Show the back, say in one line what was missing, then <code>app.py grade CARD again|hard|good|easy</code>.<br><small class="mark"><strong>Goes back to Cards</strong>: A card is ambiguous</small></li>
+<li><strong>Wrap</strong> Say how many cards were reviewed, which ideas slipped and how many are due tomorrow, then <code>app.py log</code> the session. When highlights from a new book arrive, start again from intake for that book.</li>
+</ol>
+<h2>What does it ask you, once?</h2><ul><li>Where is your highlights file: My Clippings.txt from the e-reader, or an export you saved or can paste?</li><li>Which book first, and what do you want to keep from it?</li><li>How many new cards a day, and at what time do you review?</li></ul>
+<h2>How does it learn what you like?</h2><p>Each card is graded again, hard, good or easy, and the person can say a card is not worth keeping or an idea is missing.</p><p>It tunes: when each card returns, how many new cards a day, how many cards a book gets, which kinds of ideas become cards.</p>
+<h2>Which algorithm runs the loop?</h2><p><strong>Knowledge tracing</strong>. The same method as Duolingo&#x27;s half-life regression (Settles and Meeder, 2016) on top of Anki-style spaced review, cut down to one person.</p><ol><li>Features per card: how often it was right and how often it was missed</li><li>Half-life h = 2^(θ·x) days</li><li>Recall now p = 2^(−days since last review / h)</li><li>Order: weakest first; mastery per tag is the mean of p</li></ol><p>It learns from: Every <code>grade</code> moves θ one gradient step toward what really happened.</p>
+<h2>What does it check before delivering?</h2><ul><li>Every card and every line of the notes traces to a highlight or note in the file, with its location.</li><li>The number of entries used for the book equals the number in the file minus the duplicates reported.</li><li>Card answers are in your own words, and nothing in the notes comes from parts of the book the person did not highlight.</li><li>Every card shown in a session was graded.</li></ul>
+<h2>What stays in Kindle?</h2><p>Buying and reading the books, syncing across devices and making the highlights. The agent reads only the highlights file you hand over; it does not sign in to your Amazon account or open the books themselves.</p>
+<h2>What does the agent need?</h2><p>Required: <code>write, files</code>. Better with: <code>-</code>. When a preferred capability is missing, the step falls back as written above and the agent says so.</p>
+<h2>How do I get it?</h2>
+<p>Install the skill, then tell your agent the sentence above. Or generate the skill yourself:</p>
+<pre><code>git clone https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
+cd AnyAPP-to-PersonalAgents
+python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold kindle --out SKILLS_DIR</code></pre>
+<p><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/main/skills/anyapp-to-personalagents/catalog/kindle.json">Read the full blueprint (JSON)</a></p>
+<h2>Why is Kindle in the list?</h2><table><tr><th>Use</th><td>Amazon does not publish a user figure for Kindle. The only signal found is Similarweb&#x27;s usage rank for the US Android app: 148th across all categories and 4th in Books &amp; Reference (snapshot of 12 December 2026). <a rel="nofollow noopener" href="https://www.similarweb.com/app/google/com.amazon.kindle/">source</a></td></tr><tr><th>Official connector</th><td>No official MCP server or agent connector found. (checked 2026-12-15)</td></tr></table>
+<h2>Other apps with the same loop</h2><p><a href="baicizhan.html">Baicizhan</a> · <a href="jiakaobaodian.html">Jiakaobaodian</a> · <a href="zuoyebang.html">Zuoyebang</a> · <a href="duolingo.html">Duolingo</a> · <a href="anki.html">Anki</a></p>
+</main>
+<footer>AnyApp to Personal Agents is open source under the MIT license. It is not affiliated with any app or company named here; app names only say which job is being rebuilt.</footer>
+</body>
+</html>

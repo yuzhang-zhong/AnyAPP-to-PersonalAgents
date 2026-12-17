@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Turn CamScanner into a personal agent skill: workflow and steps</title>
+<meta name="description" content="CamScanner as a personal agent skill: Takes a folder of scans and photos of paper and returns named, dated, searchable documents plus one table of what each contains: who sent it, the amount, the date that matters. Open source, for OpenClaw, Hermes, Claude Code and Codex.">
+<link rel="canonical" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/camscanner.html">
+<link rel="alternate" hreflang="zh-CN" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/camscanner.html">
+<link rel="alternate" hreflang="en" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/camscanner.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Turn CamScanner into a personal agent skill: workflow and steps">
+<meta property="og:description" content="CamScanner as a personal agent skill: Takes a folder of scans and photos of paper and returns named, dated, searchable documents plus one table of what each contains: who sent it, the amount, the date that matters. Open source, for OpenClaw, Hermes, Claude Code and Codex.">
+<meta property="og:url" content="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/camscanner.html">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#625e56;--faint:#6b675f;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;font-size:16px;-webkit-font-smoothing:antialiased}
+a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px}a:hover{text-decoration-color:var(--ink)}
+header,main,footer{max-width:1080px;margin:0 auto;padding:0 28px}
+header{padding-top:26px;padding-bottom:18px;display:flex;justify-content:space-between;align-items:baseline;font-size:.9rem;border-bottom:1px solid var(--line)}
+header .brand{font-family:'Iowan Old Style',Charter,'Source Serif 4','Source Serif Pro',Georgia,Caladea,'Times New Roman',serif;font-size:1.12rem;color:var(--ink);text-decoration:none}.nav a{margin-left:22px;color:var(--mute);text-decoration:none}.nav a:hover{color:var(--ink)}
+.eyebrow{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ink2);font-weight:600;margin:72px 0 18px}
+h1,h2,.serif{font-family:'Iowan Old Style',Charter,'Source Serif 4','Source Serif Pro',Georgia,Caladea,'Times New Roman',serif;font-weight:500;letter-spacing:-.012em}
+h1{font-size:clamp(2.3rem,5.4vw,3.7rem);line-height:1.06;margin:0 0 22px;max-width:880px}
+h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{font-weight:600}
+.lead{font-size:1.18rem;color:var(--ink2);max-width:720px;line-height:1.6}.goal{color:var(--mute);max-width:720px;font-size:.98rem}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin:30px 0 8px}
+.btn{display:inline-block;padding:11px 20px;border-radius:999px;border:1px solid var(--ink);background:transparent;color:var(--ink);font-weight:500;font-size:.94rem;text-decoration:none}
+.btn.dark{background:var(--ink);color:var(--bg)}.btn:hover{background:var(--ink);color:var(--bg)}
+.hero{width:100%;height:auto;display:block;margin:52px 0 0;border-radius:16px}
+.section-note{color:var(--mute);max-width:720px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 8px;align-items:center}
+.controls input{flex:1 1 100%;padding:12px 2px;border:0;border-bottom:1px solid var(--ink);font-size:1.05rem;background:transparent;margin-bottom:10px;outline:none;font-family:inherit}
+.controls input:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 13px;cursor:pointer;font-size:.84rem;color:var(--ink2);font-family:inherit}
+.chip:hover{border-color:var(--ink)}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.count{font-size:.84rem;color:var(--mute);margin:6px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px 20px;margin-top:22px}
+.card a{text-decoration:none}.card img{width:100%;height:auto;display:block;border-radius:16px;transition:transform .2s ease,box-shadow .2s ease}
+.card a:hover img{transform:translateY(-3px);box-shadow:0 10px 30px -18px rgba(27,26,23,.45)}.card p{margin:12px 4px 0;color:var(--mute);font-size:.9rem;line-height:1.55}
+.flow{width:100%;height:auto;display:block;border-radius:16px;margin:26px 0}
+.app-icon{display:block;border-radius:13px;margin:8px 0 18px}
+.steps small.mark{color:var(--ink2)}
+.tag{display:inline-block;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-right:16px;font-weight:600}
+ol.steps li{margin:.55em 0}code{background:var(--paper);padding:1px 6px;border-radius:5px;font-size:.88em}
+pre{background:var(--ink);color:#f4f1ea;padding:18px 20px;border-radius:14px;overflow:auto;font-size:.88rem;line-height:1.6}pre code{background:none;color:inherit}
+table{border-collapse:collapse;width:100%;font-size:.95rem}td,th{border-bottom:1px solid var(--line);padding:12px 8px;text-align:left;vertical-align:top}
+details{border-top:1px solid var(--line);padding:18px 0}details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-family:'Iowan Old Style',Charter,'Source Serif 4','Source Serif Pro',Georgia,Caladea,'Times New Roman',serif;font-size:1.15rem;list-style:none}summary::-webkit-details-marker{display:none}
+summary::after{content:"+";float:right;color:var(--mute)}details[open] summary::after{content:"\2212"}details p{color:var(--ink2);margin:.7em 0 0;max-width:760px}
+footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px solid var(--line);margin-top:96px}.hidden{display:none}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Turn CamScanner into a personal agent skill: workflow and steps", "description": "CamScanner as a personal agent skill: Takes a folder of scans and photos of paper and returns named, dated, searchable documents plus one table of what each contains: who sent it, the amount, the date that matters. Open source, for OpenClaw, Hermes, Claude Code and Codex.", "inLanguage": "en", "dateModified": "2026-12-16", "mainEntityOfPage": "https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/camscanner.html", "about": {"@type": "SoftwareSourceCode", "name": "AnyApp to Personal Agents", "codeRepository": "https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents", "license": "https://opensource.org/licenses/MIT", "programmingLanguage": "Python"}}</script>
+</head>
+<body>
+<header>
+<a class="brand" href="../">AnyApp to Personal Agents</a>
+<span class="nav"><a href="../">Explore 30 apps</a><a href="../guide.html">Guide</a><a href="../try.html">Try it</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/camscanner.html">简体中文</a></span>
+</header>
+<main>
+<img class="app-icon" src="../icons/camscanner.svg" alt="" width="56" height="56">
+<h1>Turn CamScanner into a component of your personal agent</h1>
+<p class="lead"><strong>With the open-source AnyApp to Personal Agents skill, your agent does not operate CamScanner. It rebuilds what the app is for:</strong> Takes a folder of scans and photos of paper and returns named, dated, searchable documents plus one table of what each contains: who sent it, the amount, the date that matters.</p>
+<p><span class="tag">Studio loop</span><span class="tag">China</span><span class="tag">file</span></p>
+<img class="flow" src="../flows/camscanner.svg" alt="Workflow diagram for CamScanner" width="1000">
+<h2>What job does it do for you?</h2>
+<p>Get paper into the phone as clean, findable documents.</p>
+<h2>What do you say, and what do you get?</h2>
+<p><strong>You say:</strong> Here are 43 scans from this year&#x27;s paperwork. File them and tell me what I still owe.</p><p><strong>You get:</strong> 43 files renamed like &quot;2026-03-14 State Grid electricity bill.pdf&quot; in folders by year and category, an index.csv, and a page listing 3 bills still due with their dates.</p>
+<h2>What are the steps?</h2>
+<ol class="steps">
+<li><strong>Intake</strong> <small>(files)</small> <code>app.py job new --input FILES...</code> opens the job and records a checksum of every file. Never edit or delete the originals.</li>
+<li><strong>Read</strong> <small>(vision)</small> Read each page: look at the image yourself, or run OCR. Record the document type, sender, date, amounts and any reference number, with the page each came from.<br><small>Without <code>vision</code>: Use local OCR (<code>tesseract</code>) if <code>kit.py caps</code> shows it. If there is neither, sort by file name and date only, and list the files that still need a human look.</small><br><small class="mark"><strong>Repeats, up to 2 rounds</strong>: until Every page has a type and a date</small></li>
+<li><strong>Sort</strong> Group the documents by year and type and propose a name for each, <code>YYYY-MM-DD sender type</code>. This is the folder plan.</li>
+<li><strong>File</strong> Copy each document to the output folder under the agreed name, grouped by year and category. A document photographed as several pages becomes one PDF: <code>kit.py pdf --images PAGE1 PAGE2 ... --out NAME.pdf</code>, pages in reading order.<br><small class="mark"><strong>Asks you first, every time</strong>: Approve the folder plan before anything is renamed or moved</small></li>
+<li><strong>Index</strong> Write <code>index.csv</code> with one row per document: new name, type, sender, date, amount, reference, original file. Add a page with <code>kit.py page</code> that lists what needs action and by when.</li>
+<li><strong>Check</strong> <code>app.py job done JOB --output ... --index index.csv</code> checks that every input appears exactly once in the index&#x27;s original-file column and that no new name repeats; fix what it lists and run it again. Re-read three documents at random and compare each field with the page.<br><small class="mark"><strong>Goes back to Read</strong>: A total does not add up</small><br><small class="mark"><strong>Goes back to Sort</strong>: A document is in the wrong folder</small></li>
+<li><strong>Deliver</strong> Report how many were filed, which could not be read and what needs action soonest. Then <code>app.py log</code>.</li>
+</ol>
+<h2>What does it ask you, once?</h2><ul><li>Where are the scans, and where should the filed copies go?</li><li>How do you want files named? Default: date, sender, what it is.</li><li>Which facts do you look up most: amounts, due dates, policy numbers, names?</li></ul>
+<h2>How does it learn what you like?</h2><p>The person renames or moves a file, or says a field is wrong.</p><p>It tunes: the naming rule, the category list, which fields the index carries.</p>
+<h2>Which algorithm runs the loop?</h2><p><strong>Creative bandit</strong>. The same method as the template and creative testing of CapCut and ad platforms, where each style choice is an arm, cut down to one person.</p><ol><li>Arms: every value of every style dimension the blueprint tracks</li><li>Sample: Thompson sampling on stars for that value</li><li>Recommend: the best value per dimension, or the best of the presets passed in</li></ol><p>It learns from: Stars on units logged with those tags, and every <code>pick</code>.</p>
+<h2>What does it check before delivering?</h2><ul><li>Input count equals index rows, and no original was changed (checksums match).</li><li>Every amount and date in the index was read from the page, never guessed; unreadable fields are left blank and flagged.</li><li>No two documents share a name.</li></ul>
+<h2>What stays in CamScanner?</h2><p>Taking the picture, edge detection and flattening the page. Scan with the app; hand the pile to the agent.</p>
+<h2>What does the agent need?</h2><p>Required: <code>write, files</code>. Better with: <code>vision</code>. When a preferred capability is missing, the step falls back as written above and the agent says so.</p>
+<h2>How do I get it?</h2>
+<p>Install the skill, then tell your agent the sentence above. Or generate the skill yourself:</p>
+<pre><code>git clone https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
+cd AnyAPP-to-PersonalAgents
+python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold camscanner --out SKILLS_DIR</code></pre>
+<p><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/main/skills/anyapp-to-personalagents/catalog/camscanner.json">Read the full blueprint (JSON)</a></p>
+<h2>Why is CamScanner in the list?</h2><table><tr><th>Use</th><td>Its parent INTSIG reports 199 million monthly active users across its main consumer products in the first half of 2026; CamScanner alone is not broken out. <a rel="nofollow noopener" href="https://m.tech.china.com/articles/20260821/202608211946407.html">source</a></td></tr><tr><th>Official connector</th><td>None for the app. The parent&#x27;s TextIn OCR service has an MCP server, which is a developer tool, not the app. (checked 2026-12-15)</td></tr></table>
+<h2>Other apps with the same loop</h2><p><a href="jianying.html">Jianying</a> · <a href="google-photos.html">Google Photos</a> · <a href="google-translate.html">Google Translate</a> · <a href="grammarly.html">Grammarly</a> · <a href="linkedin.html">LinkedIn</a> · <a href="youtube.html">YouTube</a></p>
+</main>
+<footer>AnyApp to Personal Agents is open source under the MIT license. It is not affiliated with any app or company named here; app names only say which job is being rebuilt.</footer>
+</body>
+</html>

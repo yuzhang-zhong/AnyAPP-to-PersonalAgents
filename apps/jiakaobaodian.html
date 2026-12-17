@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Turn Jiakaobaodian into a personal agent skill: workflow and steps</title>
+<meta name="description" content="Jiakaobaodian as a personal agent skill: Drills you for a multiple-choice exam from the official syllabus or your own question bank: a mock set every day, each miss kept as a card with the rule behind it and brought back on a spaced schedule, and a readiness estimate before the exam date. Open sourc">
+<link rel="canonical" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/jiakaobaodian.html">
+<link rel="alternate" hreflang="zh-CN" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/jiakaobaodian.html">
+<link rel="alternate" hreflang="en" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/jiakaobaodian.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Turn Jiakaobaodian into a personal agent skill: workflow and steps">
+<meta property="og:description" content="Jiakaobaodian as a personal agent skill: Drills you for a multiple-choice exam from the official syllabus or your own question bank: a mock set every day, each miss kept as a card with the rule behind it and brought back on a spaced schedule, and a readiness estimate before the exam date. Open sourc">
+<meta property="og:url" content="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/jiakaobaodian.html">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#625e56;--faint:#6b675f;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;font-size:16px;-webkit-font-smoothing:antialiased}
+a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px}a:hover{text-decoration-color:var(--ink)}
+header,main,footer{max-width:1080px;margin:0 auto;padding:0 28px}
+header{padding-top:26px;padding-bottom:18px;display:flex;justify-content:space-between;align-items:baseline;font-size:.9rem;border-bottom:1px solid var(--line)}
+header .brand{font-family:'Iowan Old Style',Charter,'Source Serif 4','Source Serif Pro',Georgia,Caladea,'Times New Roman',serif;font-size:1.12rem;color:var(--ink);text-decoration:none}.nav a{margin-left:22px;color:var(--mute);text-decoration:none}.nav a:hover{color:var(--ink)}
+.eyebrow{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ink2);font-weight:600;margin:72px 0 18px}
+h1,h2,.serif{font-family:'Iowan Old Style',Charter,'Source Serif 4','Source Serif Pro',Georgia,Caladea,'Times New Roman',serif;font-weight:500;letter-spacing:-.012em}
+h1{font-size:clamp(2.3rem,5.4vw,3.7rem);line-height:1.06;margin:0 0 22px;max-width:880px}
+h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{font-weight:600}
+.lead{font-size:1.18rem;color:var(--ink2);max-width:720px;line-height:1.6}.goal{color:var(--mute);max-width:720px;font-size:.98rem}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin:30px 0 8px}
+.btn{display:inline-block;padding:11px 20px;border-radius:999px;border:1px solid var(--ink);background:transparent;color:var(--ink);font-weight:500;font-size:.94rem;text-decoration:none}
+.btn.dark{background:var(--ink);color:var(--bg)}.btn:hover{background:var(--ink);color:var(--bg)}
+.hero{width:100%;height:auto;display:block;margin:52px 0 0;border-radius:16px}
+.section-note{color:var(--mute);max-width:720px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 8px;align-items:center}
+.controls input{flex:1 1 100%;padding:12px 2px;border:0;border-bottom:1px solid var(--ink);font-size:1.05rem;background:transparent;margin-bottom:10px;outline:none;font-family:inherit}
+.controls input:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 13px;cursor:pointer;font-size:.84rem;color:var(--ink2);font-family:inherit}
+.chip:hover{border-color:var(--ink)}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.count{font-size:.84rem;color:var(--mute);margin:6px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px 20px;margin-top:22px}
+.card a{text-decoration:none}.card img{width:100%;height:auto;display:block;border-radius:16px;transition:transform .2s ease,box-shadow .2s ease}
+.card a:hover img{transform:translateY(-3px);box-shadow:0 10px 30px -18px rgba(27,26,23,.45)}.card p{margin:12px 4px 0;color:var(--mute);font-size:.9rem;line-height:1.55}
+.flow{width:100%;height:auto;display:block;border-radius:16px;margin:26px 0}
+.app-icon{display:block;border-radius:13px;margin:8px 0 18px}
+.steps small.mark{color:var(--ink2)}
+.tag{display:inline-block;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-right:16px;font-weight:600}
+ol.steps li{margin:.55em 0}code{background:var(--paper);padding:1px 6px;border-radius:5px;font-size:.88em}
+pre{background:var(--ink);color:#f4f1ea;padding:18px 20px;border-radius:14px;overflow:auto;font-size:.88rem;line-height:1.6}pre code{background:none;color:inherit}
+table{border-collapse:collapse;width:100%;font-size:.95rem}td,th{border-bottom:1px solid var(--line);padding:12px 8px;text-align:left;vertical-align:top}
+details{border-top:1px solid var(--line);padding:18px 0}details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-family:'Iowan Old Style',Charter,'Source Serif 4','Source Serif Pro',Georgia,Caladea,'Times New Roman',serif;font-size:1.15rem;list-style:none}summary::-webkit-details-marker{display:none}
+summary::after{content:"+";float:right;color:var(--mute)}details[open] summary::after{content:"\2212"}details p{color:var(--ink2);margin:.7em 0 0;max-width:760px}
+footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px solid var(--line);margin-top:96px}.hidden{display:none}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Turn Jiakaobaodian into a personal agent skill: workflow and steps", "description": "Jiakaobaodian as a personal agent skill: Drills you for a multiple-choice exam from the official syllabus or your own question bank: a mock set every day, each miss kept as a card with the rule behind it and brought back on a spaced schedule, and a readiness estimate before the exam date. Open source, for OpenClaw, Hermes, Claude Code and Codex.", "inLanguage": "en", "dateModified": "2026-12-16", "mainEntityOfPage": "https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/jiakaobaodian.html", "about": {"@type": "SoftwareSourceCode", "name": "AnyApp to Personal Agents", "codeRepository": "https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents", "license": "https://opensource.org/licenses/MIT", "programmingLanguage": "Python"}}</script>
+</head>
+<body>
+<header>
+<a class="brand" href="../">AnyApp to Personal Agents</a>
+<span class="nav"><a href="../">Explore 30 apps</a><a href="../guide.html">Guide</a><a href="../try.html">Try it</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/jiakaobaodian.html">简体中文</a></span>
+</header>
+<main>
+<img class="app-icon" src="../icons/jiakaobaodian.svg" alt="" width="56" height="56">
+<h1>Turn Jiakaobaodian into a component of your personal agent</h1>
+<p class="lead"><strong>With the open-source AnyApp to Personal Agents skill, your agent does not operate Jiakaobaodian. It rebuilds what the app is for:</strong> Drills you for a multiple-choice exam from the official syllabus or your own question bank: a mock set every day, each miss kept as a card with the rule behind it and brought back on a spaced schedule, and a readiness estimate before the exam date.</p>
+<p><span class="tag">Coach loop</span><span class="tag">China</span><span class="tag">text</span></p>
+<img class="flow" src="../flows/jiakaobaodian.svg" alt="Workflow diagram for Jiakaobaodian" width="1000">
+<h2>What job does it do for you?</h2>
+<p>Pass a multiple-choice exam on the first try by drilling until the weak spots are gone.</p>
+<h2>What do you say, and what do you get?</h2>
+<p><strong>You say:</strong> My driving theory test, part one for a C1 licence, is on 20 January: 100 questions, 45 minutes, 90 to pass. Drill me with 20 questions every evening at eight, written from the official rules, not from Jiakaobaodian&#x27;s bank.</p><p><strong>You get:</strong> Every evening at 20:00 a set of 20 questions, with yesterday&#x27;s misses first. Tonight: 17 of 20, three new cards on right of way at junctions, each quoting the article it rests on, due back after 1, 2, 4, 7, 15 and 30 days. Then one line: &quot;Last five sets average 86 against a pass mark of 90, 36 days left, weakest section is signals.&quot;</p>
+<h2>What are the steps?</h2>
+<ol class="steps">
+<li><strong>Syllabus</strong> <small>(web)</small> Find the current official syllabus and the rule text behind it. Outline the sections with the share of the exam each carries, and note the article or section number of every rule you will cite.<br><small>Without <code>web</code>: Work from the person&#x27;s bank and any syllabus text they paste. Mark every rule you could not confirm as unconfirmed, and say the set was built without checking the current rules.</small><br><small class="mark"><strong>You confirm</strong>: Right licence type and region?</small></li>
+<li><strong>Intake</strong> <small>(files)</small> Read the person&#x27;s question bank and bring every item to one shape: question, options, correct answer, syllabus section. If they offer screenshots or an export of an app&#x27;s question bank, decline it and write questions from the syllabus instead.<br><small>Without <code>files</code>: Ask the person to paste the questions into the chat, twenty or so at a time, or work from the syllabus alone.</small><br><small class="mark"><strong>Only when</strong>: The person has a question bank</small></li>
+<li><strong>Plan</strong> <code>app.py plan</code> returns the cards due today, the new cards from recent misses and the set size. Build today&#x27;s set: those cards first, then fresh questions from the bank or written from the syllabus, spread across the sections with more from the weakest two.</li>
+<li><strong>Mock</strong> Ask one question at a time with its options and wait for the answer, with no hints. Say right or wrong and give the rule in one line with its source. For a card, record the result with <code>app.py grade CARD_ID again|hard|good|easy</code>.<br><small class="mark"><strong>Goes back to Plan</strong>: Weak topics show up</small></li>
+<li><strong>File</strong> For every fresh question answered wrong, <code>app.py card add --front &quot;question and options&quot; --back &quot;answer, the rule, why the chosen option is wrong&quot; --tag SECTION --source &quot;rule citation&quot;</code>. One miss, one card.<br><small class="mark"><strong>Only when</strong>: A question was answered wrong</small></li>
+<li><strong>Wrap</strong> Give the score, the two weakest sections and how many cards are due tomorrow, then <code>app.py log UNIT_ID --title &quot;Mock 12: 18/20&quot; --tag score=90</code>. State readiness from the last five scores against the pass mark, the cards still in the lowest box (<code>box0</code> in <code>app.py stats</code>), and the days left; once a week run a full-length timed set under the real exam&#x27;s rules.</li>
+</ol>
+<h2>What does it ask you, once?</h2><ul><li>Which exam, and on what date? For a driving test, say which part and which licence class.</li><li>How does the real exam work: how many questions, how many minutes, and what score passes?</li><li>Do you have a question bank of your own, such as a handout from your school or a textbook&#x27;s exercises, or should I write questions from the official syllabus?</li><li>How many questions a day, and at what time?</li></ul>
+<h2>How does it learn what you like?</h2><p>Each answer, right or wrong; each card graded again, hard, good or easy; and the score of every set.</p><p>It tunes: when each missed question returns, which sections get more questions, how many questions a day, the readiness estimate.</p>
+<h2>Which algorithm runs the loop?</h2><p><strong>Knowledge tracing</strong>. The same method as Duolingo&#x27;s half-life regression (Settles and Meeder, 2016) on top of Anki-style spaced review, cut down to one person.</p><ol><li>Features per card: how often it was right and how often it was missed</li><li>Half-life h = 2^(θ·x) days</li><li>Recall now p = 2^(−days since last review / h)</li><li>Order: weakest first; mastery per tag is the mean of p</li></ol><p>It learns from: Every <code>grade</code> moves θ one gradient step toward what really happened.</p>
+<h2>What does it check before delivering?</h2><ul><li>No question comes from Jiakaobaodian&#x27;s or any other app&#x27;s question bank: each one is from the person&#x27;s own file or was written from a cited rule.</li><li>Every explanation names the rule and where it is published, or is marked unconfirmed.</li><li>Every question answered wrong today is a card, and every card asked today was graded.</li><li>The readiness estimate states the scores it is based on and the pass mark, and is never given as a promise of passing.</li><li>Each question has exactly one correct option, checked against the rule before it is asked.</li></ul>
+<h2>What stays in Jiakaobaodian?</h2><p>The app&#x27;s own question bank, its videos and exam-room simulations, the road-test lessons and exam booking. The agent drills theory from the syllabus or your own material; it cannot teach you to drive, and its estimate is not a result.</p>
+<h2>What does the agent need?</h2><p>Required: <code>write</code>. Better with: <code>web, files</code>. When a preferred capability is missing, the step falls back as written above and the agent says so.</p>
+<h2>How do I get it?</h2>
+<p>Install the skill, then tell your agent the sentence above. Or generate the skill yourself:</p>
+<pre><code>git clone https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
+cd AnyAPP-to-PersonalAgents
+python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold jiakaobaodian --out SKILLS_DIR</code></pre>
+<p><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/main/skills/anyapp-to-personalagents/catalog/jiakaobaodian.json">Read the full blueprint (JSON)</a></p>
+<h2>Why is Jiakaobaodian in the list?</h2><table><tr><th>Use</th><td>No current user figure was found. A search returned only app store listings. source: not disclosed</td></tr><tr><th>Official connector</th><td>No official MCP server or agent connector found. (checked 2026-12-15)</td></tr></table>
+<h2>Other apps with the same loop</h2><p><a href="baicizhan.html">Baicizhan</a> · <a href="zuoyebang.html">Zuoyebang</a> · <a href="duolingo.html">Duolingo</a> · <a href="kindle.html">Kindle</a> · <a href="anki.html">Anki</a></p>
+</main>
+<footer>AnyApp to Personal Agents is open source under the MIT license. It is not affiliated with any app or company named here; app names only say which job is being rebuilt.</footer>
+</body>
+</html>

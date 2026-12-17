@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>把网飞变成 personal agent 的 Skill：步骤和工作流</title>
+<meta name="description" content="网飞：回答「今晚看什么」：根据你自己下载的观看记录、今晚有谁一起看、有多少时间，给出三个备选，每个附一条实在的理由，并注明当天查到的播放平台；你最后选了哪个，它会记住。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。">
+<link rel="canonical" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/netflix.html">
+<link rel="alternate" hreflang="en" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/netflix.html">
+<link rel="alternate" hreflang="zh-CN" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/netflix.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="把网飞变成 personal agent 的 Skill：步骤和工作流">
+<meta property="og:description" content="网飞：回答「今晚看什么」：根据你自己下载的观看记录、今晚有谁一起看、有多少时间，给出三个备选，每个附一条实在的理由，并注明当天查到的播放平台；你最后选了哪个，它会记住。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。">
+<meta property="og:url" content="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/netflix.html">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#625e56;--faint:#6b675f;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;font-size:16px;-webkit-font-smoothing:antialiased}
+a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px}a:hover{text-decoration-color:var(--ink)}
+header,main,footer{max-width:1080px;margin:0 auto;padding:0 28px}
+header{padding-top:26px;padding-bottom:18px;display:flex;justify-content:space-between;align-items:baseline;font-size:.9rem;border-bottom:1px solid var(--line)}
+header .brand{font-family:'Iowan Old Style',Charter,'Source Serif 4','Source Serif Pro',Georgia,Caladea,'Times New Roman',serif;font-size:1.12rem;color:var(--ink);text-decoration:none}.nav a{margin-left:22px;color:var(--mute);text-decoration:none}.nav a:hover{color:var(--ink)}
+.eyebrow{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ink2);font-weight:600;margin:72px 0 18px}
+h1,h2,.serif{font-family:'Iowan Old Style',Charter,'Source Serif 4','Source Serif Pro',Georgia,Caladea,'Times New Roman',serif;font-weight:500;letter-spacing:-.012em}
+h1{font-size:clamp(2.3rem,5.4vw,3.7rem);line-height:1.06;margin:0 0 22px;max-width:880px}
+h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{font-weight:600}
+.lead{font-size:1.18rem;color:var(--ink2);max-width:720px;line-height:1.6}.goal{color:var(--mute);max-width:720px;font-size:.98rem}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin:30px 0 8px}
+.btn{display:inline-block;padding:11px 20px;border-radius:999px;border:1px solid var(--ink);background:transparent;color:var(--ink);font-weight:500;font-size:.94rem;text-decoration:none}
+.btn.dark{background:var(--ink);color:var(--bg)}.btn:hover{background:var(--ink);color:var(--bg)}
+.hero{width:100%;height:auto;display:block;margin:52px 0 0;border-radius:16px}
+.section-note{color:var(--mute);max-width:720px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 8px;align-items:center}
+.controls input{flex:1 1 100%;padding:12px 2px;border:0;border-bottom:1px solid var(--ink);font-size:1.05rem;background:transparent;margin-bottom:10px;outline:none;font-family:inherit}
+.controls input:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 13px;cursor:pointer;font-size:.84rem;color:var(--ink2);font-family:inherit}
+.chip:hover{border-color:var(--ink)}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.count{font-size:.84rem;color:var(--mute);margin:6px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px 20px;margin-top:22px}
+.card a{text-decoration:none}.card img{width:100%;height:auto;display:block;border-radius:16px;transition:transform .2s ease,box-shadow .2s ease}
+.card a:hover img{transform:translateY(-3px);box-shadow:0 10px 30px -18px rgba(27,26,23,.45)}.card p{margin:12px 4px 0;color:var(--mute);font-size:.9rem;line-height:1.55}
+.flow{width:100%;height:auto;display:block;border-radius:16px;margin:26px 0}
+.app-icon{display:block;border-radius:13px;margin:8px 0 18px}
+.steps small.mark{color:var(--ink2)}
+.tag{display:inline-block;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-right:16px;font-weight:600}
+ol.steps li{margin:.55em 0}code{background:var(--paper);padding:1px 6px;border-radius:5px;font-size:.88em}
+pre{background:var(--ink);color:#f4f1ea;padding:18px 20px;border-radius:14px;overflow:auto;font-size:.88rem;line-height:1.6}pre code{background:none;color:inherit}
+table{border-collapse:collapse;width:100%;font-size:.95rem}td,th{border-bottom:1px solid var(--line);padding:12px 8px;text-align:left;vertical-align:top}
+details{border-top:1px solid var(--line);padding:18px 0}details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-family:'Iowan Old Style',Charter,'Source Serif 4','Source Serif Pro',Georgia,Caladea,'Times New Roman',serif;font-size:1.15rem;list-style:none}summary::-webkit-details-marker{display:none}
+summary::after{content:"+";float:right;color:var(--mute)}details[open] summary::after{content:"\2212"}details p{color:var(--ink2);margin:.7em 0 0;max-width:760px}
+footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px solid var(--line);margin-top:96px}.hidden{display:none}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "把网飞变成 personal agent 的 Skill：步骤和工作流", "description": "网飞：回答「今晚看什么」：根据你自己下载的观看记录、今晚有谁一起看、有多少时间，给出三个备选，每个附一条实在的理由，并注明当天查到的播放平台；你最后选了哪个，它会记住。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。", "inLanguage": "zh-CN", "dateModified": "2026-12-16", "mainEntityOfPage": "https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/netflix.html", "about": {"@type": "SoftwareSourceCode", "name": "AnyApp to Personal Agents", "codeRepository": "https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents", "license": "https://opensource.org/licenses/MIT", "programmingLanguage": "Python"}}</script>
+</head>
+<body>
+<header>
+<a class="brand" href="../../zh/">AnyApp to Personal Agents</a>
+<span class="nav"><a href="../../zh/">浏览 30 个 App</a><a href="../../zh/guide.html">指南</a><a href="../../zh/try.html">体验</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/netflix.html">English</a></span>
+</header>
+<main>
+<img class="app-icon" src="../../icons/netflix.svg" alt="" width="56" height="56">
+<h1>把网飞 (Netflix)变成你的 personal agent 的一个组件</h1>
+<p class="lead"><strong>用开源的 AnyApp to Personal Agents，agent 不去操作网飞，而是把它的用处重建出来：</strong> 回答「今晚看什么」：根据你自己下载的观看记录、今晚有谁一起看、有多少时间，给出三个备选，每个附一条实在的理由，并注明当天查到的播放平台；你最后选了哪个，它会记住。</p>
+<p><span class="tag">向导循环</span><span class="tag">美国</span><span class="tag">text</span></p>
+<img class="flow" src="../../flows/netflix.zh.svg" alt="网飞 的工作流图" width="1000">
+<h2>它替你做的是哪件事</h2>
+<p>今晚看什么能很快定下来，不用翻上半个小时。</p>
+<h2>你说什么，拿到什么</h2>
+<p><strong>你说：</strong> 这是我的 Netflix 观看记录。今晚我和对象两个人，大概有 100 分钟，想看点轻松的。</p><p><strong>你拿到：</strong> 一条消息里三个备选：一个稳妥的，一个稍微出圈的，一个时间不够也看得完的。比如：「《棕榈泉》（2020 年，90 分钟）。《轮回派对》两季你都看完了，这部同样是时间循环，但拍成了喜剧。中段有点拖。美国区在 Hulu 能看，12 月 15 日核对。」告诉它最后看了哪部，下次它会跟着调整。</p>
+<h2>具体分哪几步</h2>
+<ol class="steps">
+<li><strong>今晚看啥</strong> 从消息里读出今晚的情况，缺什么才问什么：有谁一起看、有多少分钟、想看什么感觉的。然后用 <code>app.py plan --ask &quot;今晚的情况，一句话&quot;</code> 取任务单。之前用 <code>app.py queue add &quot;片名&quot;</code> 存下的「以后再看」会列在结果的 <code>saved</code> 里：先考虑它们，选中哪一部，就用 <code>app.py queue drop ID</code> 把它从清单里去掉。<br><small class="mark"><strong>你来确认</strong>：今晚的心情和时间</small></li>
+<li><strong>读历史</strong> <small>(files)</small> 拿到新的 CSV，就按文件里实际有的列来读。记下哪些看完了、哪些看一两集就弃了、哪些看过两遍，把规律写成十行左右，存到状态文件夹的 <code>taste.md</code>。<br><small>没有 <code>files</code>: 请用户把 CSV 的内容直接贴到对话里，或者说出十部看完的和三部弃掉的，据此写 <code>taste.md</code>。</small><br><small class="mark"><strong>有时才做</strong>：来了新的观看记录</small></li>
+<li><strong>找候选</strong> <small>(web)</small> 按口味笔记、今晚的人和时间，列出六到八个候选；观看记录里已有的不选，除非用户说想重看。每个候选都打开一个公开页面，确认片长、分级，以及今天在用户所在地区的哪个平台能看。<br><small>没有 <code>web</code>: 凭已有知识来选，并在每个备选上写明今天没有核对过在哪能看，请用户定下来之前先在自己的 App 里搜一下片名。</small></li>
+<li><strong>写稿</strong> 筛到三个：一个稳妥的，一个稍微出圈的，一个时间不够也看得完的。每个写明片名、年份和片长，一条和用户观看记录挂得上的实在理由，一个实话实说的缺点，以及在哪个平台能看，并注明今天的日期。</li>
+<li><strong>核对</strong> 逐个确认：时间装得下，今晚在场的人都适合看，理由里没有剧透，每条播放平台信息要么带着今天的日期，要么写明没有核对。<br><small class="mark"><strong>退回「找候选」</strong>：你没订这个平台</small></li>
+<li><strong>交付</strong> 把片单写成一条简短的消息发出去，用 <code>app.py log 任务号 --title &quot;...&quot; --tag company=... --tag mood=...</code> 记录。用户回来说选了哪部、看得怎么样时，用 <code>app.py rate last 分数 --note &quot;...&quot;</code> 记下，并在 <code>taste.md</code> 里加一行。</li>
+<li><strong>记看过</strong> 对方说看了哪部，就用 <code>app.py pick ID</code> 记下，再加一个词说说怎么样。这次选择会调整下次的权重。</li>
+</ol>
+<h2>它只问一次的问题</h2><ul><li>能从 Netflix 账户页面把观看记录下载成 CSV 交给我吗？是哪个个人资料的记录？</li><li>平时都和谁一起看？他们当中有人有坚决不看的类型吗？</li><li>你在哪个国家或地区？除了 Netflix 还订了哪些流媒体？</li><li>看字幕还是看配音？老片和外语片能接受吗？</li></ul>
+<h2>它怎么越用越懂你</h2><p>三个里选了哪个、有没有看完、1 到 5 分的评分，加上「太慢」「太压抑」「多来点这种」这类一句话。</p><p>会调整：和不同的人一起看时推荐哪类片、出圈的那个备选离平时的口味有多远、工作日晚上合适的片长、哪些以后不再推荐。</p>
+<h2>循环背后是什么算法</h2><p><strong>排序学习</strong>。和Airbnb、Booking 搜索结果背后的成对排序学习是同一种方法，只是缩小到一个人。</p><ol><li>过滤：超出硬性限制的选项去掉，并写明原因</li><li>归一：每个标准换算到 0–1，按「越高越好」或「越低越好」</li><li>打分：加权求和，并列出每个标准各贡献多少</li></ol><p>学习来源：每次 <code>pick</code>，权重会移向「被选中的那个胜过排在它前面的」那些标准。</p>
+<h2>交付前它核对什么</h2><ul><li>片单的数量符合要求，默认三个；除非用户说想重看，没有一个出现在观看记录里。</li><li>每个备选的片长都在用户给的时间之内；如果是剧集，理由里写明今晚能看几集。</li><li>每条理由都对应用户观看记录里的内容或今晚说过的话，没有剧透。</li><li>每条播放平台信息都写明平台、地区和核对日期，没核对的就直接写明没有核对。</li><li>有孩子一起看时，每个备选的分级都确认过，没确认的写明没有确认。</li></ul>
+<h2>哪些事还得用网飞</h2><p>看片本身、片库、个人资料、离线下载和 Netflix 自己的推荐栏都留在 Netflix。智能体不登录、不播放、不往你的片单里加东西，只知道你下载的那份文件里有什么，以及你告诉它的情况。</p>
+<h2>agent 需要什么能力</h2><p>必需： <code>write</code>. 有了更好： <code>files, web</code>. 缺少可选能力时，按上面写的替代办法做，并且会告诉你。</p>
+<h2>怎么用</h2>
+<p>装好这个 Skill 后，把上面那句话说给你的 agent。也可以自己生成：</p>
+<pre><code>git clone https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
+cd AnyAPP-to-PersonalAgents
+python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold netflix --out SKILLS_DIR --lang zh</code></pre>
+<p><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/main/skills/anyapp-to-personalagents/catalog/netflix.json">查看完整蓝图（JSON）</a></p>
+<h2>为什么收录网飞</h2><table><tr><th>使用情况</th><td>付费会员超过 3.25 亿，这是公司最后一次披露的数字，对应 2025 年第四季度（Axios 2026 年 1 月 20 日报道）；Netflix 已不再按季度公布会员数。2026 年 10 月 20 日的第三季度致股东信里说，观众规模「接近十亿人」。 <a rel="nofollow noopener" href="https://www.axios.com/2026/01/20/netflix-stock-nflx-subscribers-warner-bros">来源</a></td></tr><tr><th>官方连接器</th><td>没有找到官方 MCP 或智能体连接器。Netflix 也没有公开的 API。 (核对于 2026-12-15)</td></tr></table>
+<h2>同一种循环的其他 App</h2><p><a href="xiaohongshu.html">小红书</a> · <a href="zhihu.html">知乎</a></p>
+</main>
+<footer>AnyApp to Personal Agents 是 MIT 许可的开源项目，与文中任何 App 或公司无关联，App 名称只用来说明它重建的是哪件事。</footer>
+</body>
+</html>

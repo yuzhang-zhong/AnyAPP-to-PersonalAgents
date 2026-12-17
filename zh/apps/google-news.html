@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>把Google News变成 personal agent 的 Skill：步骤和工作流</title>
+<meta name="description" content="Google News：替你一件一件地盯新闻：你要跟的每件事各有一份持续更新的档案，写明上次之后有什么变化、时间线、谁说了什么（附链接）、接下来该看什么；没有变化就不打扰你。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。">
+<link rel="canonical" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/google-news.html">
+<link rel="alternate" hreflang="en" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/google-news.html">
+<link rel="alternate" hreflang="zh-CN" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/google-news.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="把Google News变成 personal agent 的 Skill：步骤和工作流">
+<meta property="og:description" content="Google News：替你一件一件地盯新闻：你要跟的每件事各有一份持续更新的档案，写明上次之后有什么变化、时间线、谁说了什么（附链接）、接下来该看什么；没有变化就不打扰你。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。">
+<meta property="og:url" content="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/google-news.html">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#625e56;--faint:#6b675f;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;font-size:16px;-webkit-font-smoothing:antialiased}
+a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px}a:hover{text-decoration-color:var(--ink)}
+header,main,footer{max-width:1080px;margin:0 auto;padding:0 28px}
+header{padding-top:26px;padding-bottom:18px;display:flex;justify-content:space-between;align-items:baseline;font-size:.9rem;border-bottom:1px solid var(--line)}
+header .brand{font-family:'Iowan Old Style',Charter,'Source Serif 4','Source Serif Pro',Georgia,Caladea,'Times New Roman',serif;font-size:1.12rem;color:var(--ink);text-decoration:none}.nav a{margin-left:22px;color:var(--mute);text-decoration:none}.nav a:hover{color:var(--ink)}
+.eyebrow{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ink2);font-weight:600;margin:72px 0 18px}
+h1,h2,.serif{font-family:'Iowan Old Style',Charter,'Source Serif 4','Source Serif Pro',Georgia,Caladea,'Times New Roman',serif;font-weight:500;letter-spacing:-.012em}
+h1{font-size:clamp(2.3rem,5.4vw,3.7rem);line-height:1.06;margin:0 0 22px;max-width:880px}
+h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{font-weight:600}
+.lead{font-size:1.18rem;color:var(--ink2);max-width:720px;line-height:1.6}.goal{color:var(--mute);max-width:720px;font-size:.98rem}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin:30px 0 8px}
+.btn{display:inline-block;padding:11px 20px;border-radius:999px;border:1px solid var(--ink);background:transparent;color:var(--ink);font-weight:500;font-size:.94rem;text-decoration:none}
+.btn.dark{background:var(--ink);color:var(--bg)}.btn:hover{background:var(--ink);color:var(--bg)}
+.hero{width:100%;height:auto;display:block;margin:52px 0 0;border-radius:16px}
+.section-note{color:var(--mute);max-width:720px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 8px;align-items:center}
+.controls input{flex:1 1 100%;padding:12px 2px;border:0;border-bottom:1px solid var(--ink);font-size:1.05rem;background:transparent;margin-bottom:10px;outline:none;font-family:inherit}
+.controls input:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 13px;cursor:pointer;font-size:.84rem;color:var(--ink2);font-family:inherit}
+.chip:hover{border-color:var(--ink)}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.count{font-size:.84rem;color:var(--mute);margin:6px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px 20px;margin-top:22px}
+.card a{text-decoration:none}.card img{width:100%;height:auto;display:block;border-radius:16px;transition:transform .2s ease,box-shadow .2s ease}
+.card a:hover img{transform:translateY(-3px);box-shadow:0 10px 30px -18px rgba(27,26,23,.45)}.card p{margin:12px 4px 0;color:var(--mute);font-size:.9rem;line-height:1.55}
+.flow{width:100%;height:auto;display:block;border-radius:16px;margin:26px 0}
+.app-icon{display:block;border-radius:13px;margin:8px 0 18px}
+.steps small.mark{color:var(--ink2)}
+.tag{display:inline-block;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-right:16px;font-weight:600}
+ol.steps li{margin:.55em 0}code{background:var(--paper);padding:1px 6px;border-radius:5px;font-size:.88em}
+pre{background:var(--ink);color:#f4f1ea;padding:18px 20px;border-radius:14px;overflow:auto;font-size:.88rem;line-height:1.6}pre code{background:none;color:inherit}
+table{border-collapse:collapse;width:100%;font-size:.95rem}td,th{border-bottom:1px solid var(--line);padding:12px 8px;text-align:left;vertical-align:top}
+details{border-top:1px solid var(--line);padding:18px 0}details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-family:'Iowan Old Style',Charter,'Source Serif 4','Source Serif Pro',Georgia,Caladea,'Times New Roman',serif;font-size:1.15rem;list-style:none}summary::-webkit-details-marker{display:none}
+summary::after{content:"+";float:right;color:var(--mute)}details[open] summary::after{content:"\2212"}details p{color:var(--ink2);margin:.7em 0 0;max-width:760px}
+footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px solid var(--line);margin-top:96px}.hidden{display:none}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "把Google News变成 personal agent 的 Skill：步骤和工作流", "description": "Google News：替你一件一件地盯新闻：你要跟的每件事各有一份持续更新的档案，写明上次之后有什么变化、时间线、谁说了什么（附链接）、接下来该看什么；没有变化就不打扰你。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。", "inLanguage": "zh-CN", "dateModified": "2026-12-16", "mainEntityOfPage": "https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/google-news.html", "about": {"@type": "SoftwareSourceCode", "name": "AnyApp to Personal Agents", "codeRepository": "https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents", "license": "https://opensource.org/licenses/MIT", "programmingLanguage": "Python"}}</script>
+</head>
+<body>
+<header>
+<a class="brand" href="../../zh/">AnyApp to Personal Agents</a>
+<span class="nav"><a href="../../zh/">浏览 30 个 App</a><a href="../../zh/guide.html">指南</a><a href="../../zh/try.html">体验</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/google-news.html">English</a></span>
+</header>
+<main>
+<img class="app-icon" src="../../icons/google-news.svg" alt="" width="56" height="56">
+<h1>把Google News变成你的 personal agent 的一个组件</h1>
+<p class="lead"><strong>用开源的 AnyApp to Personal Agents，agent 不去操作Google News，而是把它的用处重建出来：</strong> 替你一件一件地盯新闻：你要跟的每件事各有一份持续更新的档案，写明上次之后有什么变化、时间线、谁说了什么（附链接）、接下来该看什么；没有变化就不打扰你。</p>
+<p><span class="tag">信息流循环</span><span class="tag">美国</span><span class="tag">page</span></p>
+<img class="flow" src="../../flows/google-news.zh.svg" alt="Google News 的工作流图" width="1000">
+<h2>它替你做的是哪件事</h2>
+<p>盯住一件还在发展的事，不用每天把同样的消息再看一遍。</p>
+<h2>你说什么，拿到什么</h2>
+<p><strong>你说：</strong> 帮我盯两件事：我们市河滨体育场的规划复议，还有港口码头工人的罢工。真有变化再告诉我。</p><p><strong>你拿到：</strong> 两份档案，每天 07:30 核对一次。大多数日子你什么都不会收到。等到听证日期定下来的那天，你会收到一条 150 词左右的更新：12 月 9 日以来有什么变化、三条带链接的时间线新条目、开发商和居民团体各自说了什么，以及接下来要留意的两个日期。</p>
+<h2>具体分哪几步</h2>
+<ol class="steps">
+<li><strong>规划</strong> 每件要跟的事是一个兴趣项，用 <code>app.py interest &quot;名称&quot; 1</code> 添加。运行 <code>app.py plan --n N</code>（N 是在跟的事件数）拿到任务号，再打开状态文件夹 <code>dossiers/</code> 下每件事的档案，记下上次核对的日期和待观察事项；即使任务单里同一件事出现两次，每件事也只查一遍、都要查到。<br><small class="mark"><strong>你来确认</strong>：跟哪几条新闻</small></li>
+<li><strong>收集</strong> <small>(web)</small> 每件事都搜一下上次核对之后有什么新报道，打开原始报道和一手文件来读。每条新事实或新表态都记下日期、谁说的、哪家媒体和链接。<br><small>没有 <code>web</code>: 发一句话说明今天没能联网核对，各份档案的内容截至各自上次核对的日期。没有查过，就不能说「没有变化」。</small><br><small class="mark"><strong>重复，最多 3 轮</strong>：直到每条都有两家独立媒体报道</small></li>
+<li><strong>比较</strong> 对照档案判断哪些才算新变化：一条新事实、某一方具名的表态、一个新定下或改动的日期，或者对之前报道的更正。都没有的话，在档案里加一行带日期的「已核对，无变化」，这件事到此为止，什么都不发。</li>
+<li><strong>快讯</strong> 在完整档案之前先发一条短消息：一句话说清变化、来源，以及对用户今天的影响。然后接着做。<br><small class="mark"><strong>有时才做</strong>：有变化今天就影响到用户</small></li>
+<li><strong>写稿</strong> 更新档案：最上面是「某日以来的变化」，不超过五句话；时间线补上新条目，带日期和链接；「谁说了什么」各附链接；「接下来看什么」写上已知的日期。有更正就记在被更正的那一行旁边，不要直接覆盖。</li>
+<li><strong>核对</strong> 把每一行新内容和它链接的页面对一遍：人名、数字、日期，引语要一字不差。有争议的说法和只有单一来源的说法要写明是谁说的，没有真正打开过的链接删掉。<br><small class="mark"><strong>退回「收集」</strong>：只有一个来源</small></li>
+<li><strong>交付</strong> <code>kit.py page --in dossier.md --out dossier.html</code> 出页面，把「有什么变化」那几句和页面一起发出去。用 <code>app.py log 任务号 --title &quot;...&quot; --topic &quot;名称&quot; --tag story=...</code> 记录，请用户打 1 到 5 分，并问一句还要不要继续跟；不跟了就 <code>app.py interest &quot;名称&quot; -1</code>。</li>
+</ol>
+<h2>它只问一次的问题</h2><ul><li>要跟哪几件事？请说成具体的事件或问题，比如一场官司、一项法案、一桩并购，不要只说一个大领域。</li><li>每件事和你有什么关系？这决定哪些变化值得发消息告诉你。</li><li>你信得过哪些媒体？有没有不想用的？</li><li>更新什么时候发给你，用哪种语言？</li></ul>
+<h2>它怎么越用越懂你</h2><p>每次更新 1 到 5 分，加上「这点事不用告诉我」「太长」「这件不用跟了」这类一句话。</p><p>会调整：多大的变化才值得发消息、每次更新写多长、哪些事继续跟、优先看哪些媒体。</p>
+<h2>循环背后是什么算法</h2><p><strong>推荐系统</strong>。和YouTube、抖音、今日头条信息流背后的「召回 → 排序 → 重排」流水线是同一种方法，只是缩小到一个人。</p><ol><li>召回：点名的要求、在讲的系列、兴趣，以及传进来的候选</li><li>排序：兴趣匹配 × 新鲜度 × 长度匹配 × 系列加成</li><li>探索：对每个主题的 Beta 后验做汤普森采样，没试过的主题也有机会</li><li>重排：最大边际相关（MMR），不让一个主题占满一天</li></ol><p>学习来源：每份的星级、「太长」这类评价，以及每次 <code>pick</code>。</p>
+<h2>交付前它核对什么</h2><ul><li>「有什么变化」里的每一句，都是档案所记上次核对日期之后的新情况。</li><li>每条时间线、每条表态都有日期，并且链接到一个真正打开看过的页面。</li><li>引语和链接的原文一字不差；有争议或只有单一来源的说法写明出处，不当成事实来陈述。</li><li>没有变化时什么都没发，档案里有一行带日期的「已核对，无变化」。</li><li>没能联网核对时，消息里说明了这一点，没有报告任何变化，也没有说「无变化」。</li><li>档案是智能体用自己的话写的；除了注明出处的简短引语，不照搬报道原文。</li></ul>
+<h2>哪些事还得用Google News</h2><p>包罗万象的头版、本地新闻和天气、汇集各家报道的「完整报道」，还有文章本身，都留在 Google 新闻。智能体只给出报道的链接，不转载文章，也不绕过付费墙；要看几分钟内的突发消息，还是 App 更快。</p>
+<h2>agent 需要什么能力</h2><p>必需： <code>write</code>. 有了更好： <code>web</code>. 缺少可选能力时，按上面写的替代办法做，并且会告诉你。</p>
+<h2>怎么用</h2>
+<p>装好这个 Skill 后，把上面那句话说给你的 agent。也可以自己生成：</p>
+<pre><code>git clone https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
+cd AnyAPP-to-PersonalAgents
+python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold google-news --out SKILLS_DIR --lang zh</code></pre>
+<p><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/main/skills/anyapp-to-personalagents/catalog/google-news.json">查看完整蓝图（JSON）</a></p>
+<h2>为什么收录Google News</h2><table><tr><th>使用情况</th><td>没有公开的最新用户数，也没有查到。 来源：未披露</td></tr><tr><th>官方连接器</th><td>没有找到官方 MCP 或智能体连接器。Google 自己的 MCP 服务器列表（docs.cloud.google.com/mcp/supported-products，2026-12-11 更新）里没有新闻这一项。 (核对于 2026-12-15)</td></tr></table>
+<h2>同一种循环的其他 App</h2><p><a href="bilibili.html">哔哩哔哩</a> · <a href="dedao.html">得到</a> · <a href="fanqie.html">番茄小说</a> · <a href="moji-weather.html">墨迹天气</a> · <a href="toutiao.html">今日头条</a> · <a href="xiachufang.html">下厨房</a> · <a href="ximalaya.html">喜马拉雅</a> · <a href="calm.html">Calm</a> · <a href="nike-run-club.html">Nike Run Club</a> · <a href="nyt-games.html">NYT Games</a></p>
+</main>
+<footer>AnyApp to Personal Agents 是 MIT 许可的开源项目，与文中任何 App 或公司无关联，App 名称只用来说明它重建的是哪件事。</footer>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Turn Moji Weather into a personal agent skill: workflow and steps</title>
+<meta name="description" content="Moji Weather as a personal agent skill: Writes a &quot;today for me&quot; brief: it reads a public forecast and turns it into decisions for your own day, such as what to wear for the 8:10 bike commute and whether Saturday&#x27;s hike still holds, each with the number behind it. Open source, for OpenClaw, Hermes, C">
+<link rel="canonical" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/moji-weather.html">
+<link rel="alternate" hreflang="zh-CN" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/moji-weather.html">
+<link rel="alternate" hreflang="en" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/moji-weather.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Turn Moji Weather into a personal agent skill: workflow and steps">
+<meta property="og:description" content="Moji Weather as a personal agent skill: Writes a &quot;today for me&quot; brief: it reads a public forecast and turns it into decisions for your own day, such as what to wear for the 8:10 bike commute and whether Saturday&#x27;s hike still holds, each with the number behind it. Open source, for OpenClaw, Hermes, C">
+<meta property="og:url" content="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/moji-weather.html">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#625e56;--faint:#6b675f;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;font-size:16px;-webkit-font-smoothing:antialiased}
+a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px}a:hover{text-decoration-color:var(--ink)}
+header,main,footer{max-width:1080px;margin:0 auto;padding:0 28px}
+header{padding-top:26px;padding-bottom:18px;display:flex;justify-content:space-between;align-items:baseline;font-size:.9rem;border-bottom:1px solid var(--line)}
+header .brand{font-family:'Iowan Old Style',Charter,'Source Serif 4','Source Serif Pro',Georgia,Caladea,'Times New Roman',serif;font-size:1.12rem;color:var(--ink);text-decoration:none}.nav a{margin-left:22px;color:var(--mute);text-decoration:none}.nav a:hover{color:var(--ink)}
+.eyebrow{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ink2);font-weight:600;margin:72px 0 18px}
+h1,h2,.serif{font-family:'Iowan Old Style',Charter,'Source Serif 4','Source Serif Pro',Georgia,Caladea,'Times New Roman',serif;font-weight:500;letter-spacing:-.012em}
+h1{font-size:clamp(2.3rem,5.4vw,3.7rem);line-height:1.06;margin:0 0 22px;max-width:880px}
+h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{font-weight:600}
+.lead{font-size:1.18rem;color:var(--ink2);max-width:720px;line-height:1.6}.goal{color:var(--mute);max-width:720px;font-size:.98rem}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin:30px 0 8px}
+.btn{display:inline-block;padding:11px 20px;border-radius:999px;border:1px solid var(--ink);background:transparent;color:var(--ink);font-weight:500;font-size:.94rem;text-decoration:none}
+.btn.dark{background:var(--ink);color:var(--bg)}.btn:hover{background:var(--ink);color:var(--bg)}
+.hero{width:100%;height:auto;display:block;margin:52px 0 0;border-radius:16px}
+.section-note{color:var(--mute);max-width:720px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 8px;align-items:center}
+.controls input{flex:1 1 100%;padding:12px 2px;border:0;border-bottom:1px solid var(--ink);font-size:1.05rem;background:transparent;margin-bottom:10px;outline:none;font-family:inherit}
+.controls input:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 13px;cursor:pointer;font-size:.84rem;color:var(--ink2);font-family:inherit}
+.chip:hover{border-color:var(--ink)}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.count{font-size:.84rem;color:var(--mute);margin:6px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px 20px;margin-top:22px}
+.card a{text-decoration:none}.card img{width:100%;height:auto;display:block;border-radius:16px;transition:transform .2s ease,box-shadow .2s ease}
+.card a:hover img{transform:translateY(-3px);box-shadow:0 10px 30px -18px rgba(27,26,23,.45)}.card p{margin:12px 4px 0;color:var(--mute);font-size:.9rem;line-height:1.55}
+.flow{width:100%;height:auto;display:block;border-radius:16px;margin:26px 0}
+.app-icon{display:block;border-radius:13px;margin:8px 0 18px}
+.steps small.mark{color:var(--ink2)}
+.tag{display:inline-block;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-right:16px;font-weight:600}
+ol.steps li{margin:.55em 0}code{background:var(--paper);padding:1px 6px;border-radius:5px;font-size:.88em}
+pre{background:var(--ink);color:#f4f1ea;padding:18px 20px;border-radius:14px;overflow:auto;font-size:.88rem;line-height:1.6}pre code{background:none;color:inherit}
+table{border-collapse:collapse;width:100%;font-size:.95rem}td,th{border-bottom:1px solid var(--line);padding:12px 8px;text-align:left;vertical-align:top}
+details{border-top:1px solid var(--line);padding:18px 0}details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-family:'Iowan Old Style',Charter,'Source Serif 4','Source Serif Pro',Georgia,Caladea,'Times New Roman',serif;font-size:1.15rem;list-style:none}summary::-webkit-details-marker{display:none}
+summary::after{content:"+";float:right;color:var(--mute)}details[open] summary::after{content:"\2212"}details p{color:var(--ink2);margin:.7em 0 0;max-width:760px}
+footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px solid var(--line);margin-top:96px}.hidden{display:none}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Turn Moji Weather into a personal agent skill: workflow and steps", "description": "Moji Weather as a personal agent skill: Writes a \"today for me\" brief: it reads a public forecast and turns it into decisions for your own day, such as what to wear for the 8:10 bike commute and whether Saturday's hike still holds, each with the number behind it. Open source, for OpenClaw, Hermes, Claude Code and Codex.", "inLanguage": "en", "dateModified": "2026-12-16", "mainEntityOfPage": "https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/moji-weather.html", "about": {"@type": "SoftwareSourceCode", "name": "AnyApp to Personal Agents", "codeRepository": "https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents", "license": "https://opensource.org/licenses/MIT", "programmingLanguage": "Python"}}</script>
+</head>
+<body>
+<header>
+<a class="brand" href="../">AnyApp to Personal Agents</a>
+<span class="nav"><a href="../">Explore 30 apps</a><a href="../guide.html">Guide</a><a href="../try.html">Try it</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/moji-weather.html">简体中文</a></span>
+</header>
+<main>
+<img class="app-icon" src="../icons/moji-weather.svg" alt="" width="56" height="56">
+<h1>Turn Moji Weather into a component of your personal agent</h1>
+<p class="lead"><strong>With the open-source AnyApp to Personal Agents skill, your agent does not operate Moji Weather. It rebuilds what the app is for:</strong> Writes a &quot;today for me&quot; brief: it reads a public forecast and turns it into decisions for your own day, such as what to wear for the 8:10 bike commute and whether Saturday&#x27;s hike still holds, each with the number behind it.</p>
+<p><span class="tag">Feed loop</span><span class="tag">China</span><span class="tag">text</span></p>
+<img class="flow" src="../flows/moji-weather.svg" alt="Workflow diagram for Moji Weather" width="1000">
+<h2>What job does it do for you?</h2>
+<p>Know what today&#x27;s weather means for what I am about to do.</p>
+<h2>What do you say, and what do you get?</h2>
+<p><strong>You say:</strong> I open Moji Weather every morning and still have to work out what it means. I live in Beijing and ride to work at 8:10. Just tell me at 6:45 what to wear and whether to take rain gear, and whether Saturday&#x27;s hike in the Fragrant Hills is still on.</p><p><strong>You get:</strong> At 06:45 a four-line brief: &quot;Ride at 8:10: 3°C, feels like minus 1, north wind force 4. Windproof jacket and gloves. No rain before 19:00, leave the raincoat at home. Air quality index 62, fine for riding. Saturday&#x27;s hike holds for now: 20 percent chance of rain, checked again Friday at 18:00.&quot; The source and its 06:00 issue time are on the last line.</p>
+<h2>What are the steps?</h2>
+<ol class="steps">
+<li><strong>Plan</strong> Take the brief from <code>app.py plan</code>. Its topic is the decision to lead with and a queued request, such as Saturday&#x27;s hike, comes first. List today&#x27;s decision points from the profile with the place and the hour of each.</li>
+<li><strong>Day</strong> Read the day&#x27;s fixed points from the profile and any message: commute hours, outdoor plans, who needs dressing. Each becomes a place and an hour to check.</li>
+<li><strong>Forecast</strong> <small>(web)</small> Fetch the public forecast for each place and hour on the list: temperature, feels-like, chance and amount of rain, wind, air quality and any official warning. Note the source and the time it was issued. Save the notes as <code>forecast.json</code>: <code>source</code>, <code>issued</code> with its time zone, <code>places</code> holding each place&#x27;s hours (<code>time</code>, <code>temp</code>, <code>feels</code>, <code>rain_pct</code>, <code>rain_mm</code>, <code>wind</code>, <code>aqi</code>) and <code>warnings</code> (<code>place</code>, <code>kind</code>, <code>level</code>, <code>issuer</code>, <code>from</code>, <code>until</code>).<br><small>Without <code>web</code>: Ask the person to paste today&#x27;s forecast for their places and work from that. If they cannot, send one line saying the forecast could not be checked today, and give no advice from memory.</small></li>
+<li><strong>Decide</strong> Turn each decision point into one decision using the forecast for that hour and the person&#x27;s own thresholds in the profile: layers and rain gear for the commute, go, move or cancel for each plan. For a plan more than two days out, say it holds for now and name when it will be checked again. Put the decision points and the profile thresholds in <code>points.json</code> and run <code>kit.py weather --forecast forecast.json --points points.json --out brief.txt</code>: it takes each point&#x27;s hours, picks clothes and rain gear by those thresholds, marks plans to reconsider when rain, wind or air passes them, puts warnings first and draws a first brief to edit. Any problem it lists, such as a stale forecast or a point with no forecast hour, is fixed before writing.<br><small class="mark"><strong>You confirm</strong>: Do these calls match your day?</small></li>
+<li><strong>Write</strong> Write the brief: one line per decision, the decision first and then the hour and the numbers behind it. Lead with any official warning, add the one thing that could change today, and end with the source and issue time. Keep it under 150 English words or 250 Chinese characters.</li>
+<li><strong>Check</strong> Compare every number in the brief with the forecast notes, and every hour with the person&#x27;s schedule. Remove any line that rests on a forecast older than twelve hours or on no forecast at all.<br><small class="mark"><strong>Goes back to Forecast</strong>: Forecast older than 12 hours</small></li>
+<li><strong>Heads up</strong> Send one line now: when the rain starts, for how long, and what to take. The full brief follows.<br><small class="mark"><strong>Only when</strong>: Rain falls in a commute window</small></li>
+<li><strong>Deliver</strong> Send the brief as plain text. <code>app.py log UNIT_ID --title &quot;...&quot; --summary &quot;...&quot;</code>, and in the evening ask for a 1-5 rating and whether the clothing advice was too warm or too cold, then store it with <code>app.py rate last STARS --note &quot;...&quot;</code>.</li>
+</ol>
+<h2>What does it ask you, once?</h2><ul><li>Where do you live and work, and how and when do you travel between them?</li><li>What do you do outdoors in a normal week: running, laundry on the balcony, school runs, weekend trips?</li><li>Do you feel the cold or the heat more than most people, and is there an air quality level above which you change plans?</li><li>What time should the brief arrive?</li></ul>
+<h2>How does it learn what you like?</h2><p>A 1-5 rating per brief, and words such as I was cold, I did not need the raincoat, or too many lines.</p><p>It tunes: how warm the clothing advice runs, the chance of rain at which rain gear is advised, which decisions appear every day, how many lines the brief has.</p>
+<h2>Which algorithm runs the loop?</h2><p><strong>Recommender</strong>. The same method as the recall, ranking and re-ranking pipeline behind the YouTube, TikTok and Toutiao feeds, cut down to one person.</p><ol><li>Recall: queued requests, series in progress, interests and any candidates passed in</li><li>Score: affinity × freshness × length fit × series boost</li><li>Explore: Thompson sampling on each topic&#x27;s Beta posterior, so untried topics still get turns</li><li>Re-rank: maximal marginal relevance, so one topic does not fill the whole day</li></ol><p>It learns from: Stars per unit, notes such as &quot;too long&quot;, and every <code>pick</code>.</p>
+<h2>What does it check before delivering?</h2><ul><li>Every temperature, percentage, wind level and air quality value in the brief matches the forecast notes for that place and hour.</li><li>The brief names the forecast source and its issue time, and the forecast is no more than twelve hours old.</li><li>When an official warning is in force for one of the person&#x27;s places, the brief leads with it, names who issued it and never advises going out against it.</li><li>Every line is a decision about this person&#x27;s day, not a general description of the weather.</li><li>If no forecast could be read, the message says so and contains no advice.</li></ul>
+<h2>What stays in Moji Weather?</h2><p>The live radar map, minute-by-minute rain alerts where you are standing, typhoon tracks and push warnings. The agent reads a published forecast once or twice a day; for weather that is changing right now, look at the app or the official warning.</p>
+<h2>What does the agent need?</h2><p>Required: <code>write</code>. Better with: <code>web</code>. When a preferred capability is missing, the step falls back as written above and the agent says so.</p>
+<h2>How do I get it?</h2>
+<p>Install the skill, then tell your agent the sentence above. Or generate the skill yourself:</p>
+<pre><code>git clone https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
+cd AnyAPP-to-PersonalAgents
+python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold moji-weather --out SKILLS_DIR</code></pre>
+<p><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/main/skills/anyapp-to-personalagents/catalog/moji-weather.json">Read the full blueprint (JSON)</a></p>
+<h2>Why is Moji Weather in the list?</h2><table><tr><th>Use</th><td>No verified current figure was found. A press article dated 9 October 2026 claims 160 million monthly active users and a user base of 700 million, with no date and no source for either number, so both are low confidence. <a rel="nofollow noopener" href="https://www.ctdsb.net/s522_202610/1629453.html">source</a></td></tr><tr><th>Official connector</th><td>No official MCP server or agent connector found. (checked 2026-12-15)</td></tr></table>
+<h2>Other apps with the same loop</h2><p><a href="bilibili.html">Bilibili</a> · <a href="dedao.html">Dedao</a> · <a href="fanqie.html">Fanqie Novel</a> · <a href="toutiao.html">Toutiao</a> · <a href="xiachufang.html">Xiachufang</a> · <a href="ximalaya.html">Ximalaya</a> · <a href="calm.html">Calm</a> · <a href="google-news.html">Google News</a> · <a href="nike-run-club.html">Nike Run Club</a> · <a href="nyt-games.html">NYT Games</a></p>
+</main>
+<footer>AnyApp to Personal Agents is open source under the MIT license. It is not affiliated with any app or company named here; app names only say which job is being rebuilt.</footer>
+</body>
+</html>

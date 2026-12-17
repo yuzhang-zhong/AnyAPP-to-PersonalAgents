@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>把Grammarly变成 personal agent 的 Skill：步骤和工作流</title>
+<meta name="description" content="Grammarly：按你自己的口吻改稿：给回一份干净的版本和一张简短的修改清单，每条都说明理由；同时维护一份文风表，记下你爱用和不用的词，每次你接受或退回修改，它都会更新。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。">
+<link rel="canonical" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/grammarly.html">
+<link rel="alternate" hreflang="en" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/grammarly.html">
+<link rel="alternate" hreflang="zh-CN" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/grammarly.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="把Grammarly变成 personal agent 的 Skill：步骤和工作流">
+<meta property="og:description" content="Grammarly：按你自己的口吻改稿：给回一份干净的版本和一张简短的修改清单，每条都说明理由；同时维护一份文风表，记下你爱用和不用的词，每次你接受或退回修改，它都会更新。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。">
+<meta property="og:url" content="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/grammarly.html">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#625e56;--faint:#6b675f;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;font-size:16px;-webkit-font-smoothing:antialiased}
+a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px}a:hover{text-decoration-color:var(--ink)}
+header,main,footer{max-width:1080px;margin:0 auto;padding:0 28px}
+header{padding-top:26px;padding-bottom:18px;display:flex;justify-content:space-between;align-items:baseline;font-size:.9rem;border-bottom:1px solid var(--line)}
+header .brand{font-family:'Iowan Old Style',Charter,'Source Serif 4','Source Serif Pro',Georgia,Caladea,'Times New Roman',serif;font-size:1.12rem;color:var(--ink);text-decoration:none}.nav a{margin-left:22px;color:var(--mute);text-decoration:none}.nav a:hover{color:var(--ink)}
+.eyebrow{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ink2);font-weight:600;margin:72px 0 18px}
+h1,h2,.serif{font-family:'Iowan Old Style',Charter,'Source Serif 4','Source Serif Pro',Georgia,Caladea,'Times New Roman',serif;font-weight:500;letter-spacing:-.012em}
+h1{font-size:clamp(2.3rem,5.4vw,3.7rem);line-height:1.06;margin:0 0 22px;max-width:880px}
+h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{font-weight:600}
+.lead{font-size:1.18rem;color:var(--ink2);max-width:720px;line-height:1.6}.goal{color:var(--mute);max-width:720px;font-size:.98rem}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin:30px 0 8px}
+.btn{display:inline-block;padding:11px 20px;border-radius:999px;border:1px solid var(--ink);background:transparent;color:var(--ink);font-weight:500;font-size:.94rem;text-decoration:none}
+.btn.dark{background:var(--ink);color:var(--bg)}.btn:hover{background:var(--ink);color:var(--bg)}
+.hero{width:100%;height:auto;display:block;margin:52px 0 0;border-radius:16px}
+.section-note{color:var(--mute);max-width:720px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 8px;align-items:center}
+.controls input{flex:1 1 100%;padding:12px 2px;border:0;border-bottom:1px solid var(--ink);font-size:1.05rem;background:transparent;margin-bottom:10px;outline:none;font-family:inherit}
+.controls input:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 13px;cursor:pointer;font-size:.84rem;color:var(--ink2);font-family:inherit}
+.chip:hover{border-color:var(--ink)}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.count{font-size:.84rem;color:var(--mute);margin:6px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px 20px;margin-top:22px}
+.card a{text-decoration:none}.card img{width:100%;height:auto;display:block;border-radius:16px;transition:transform .2s ease,box-shadow .2s ease}
+.card a:hover img{transform:translateY(-3px);box-shadow:0 10px 30px -18px rgba(27,26,23,.45)}.card p{margin:12px 4px 0;color:var(--mute);font-size:.9rem;line-height:1.55}
+.flow{width:100%;height:auto;display:block;border-radius:16px;margin:26px 0}
+.app-icon{display:block;border-radius:13px;margin:8px 0 18px}
+.steps small.mark{color:var(--ink2)}
+.tag{display:inline-block;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-right:16px;font-weight:600}
+ol.steps li{margin:.55em 0}code{background:var(--paper);padding:1px 6px;border-radius:5px;font-size:.88em}
+pre{background:var(--ink);color:#f4f1ea;padding:18px 20px;border-radius:14px;overflow:auto;font-size:.88rem;line-height:1.6}pre code{background:none;color:inherit}
+table{border-collapse:collapse;width:100%;font-size:.95rem}td,th{border-bottom:1px solid var(--line);padding:12px 8px;text-align:left;vertical-align:top}
+details{border-top:1px solid var(--line);padding:18px 0}details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-family:'Iowan Old Style',Charter,'Source Serif 4','Source Serif Pro',Georgia,Caladea,'Times New Roman',serif;font-size:1.15rem;list-style:none}summary::-webkit-details-marker{display:none}
+summary::after{content:"+";float:right;color:var(--mute)}details[open] summary::after{content:"\2212"}details p{color:var(--ink2);margin:.7em 0 0;max-width:760px}
+footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px solid var(--line);margin-top:96px}.hidden{display:none}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "把Grammarly变成 personal agent 的 Skill：步骤和工作流", "description": "Grammarly：按你自己的口吻改稿：给回一份干净的版本和一张简短的修改清单，每条都说明理由；同时维护一份文风表，记下你爱用和不用的词，每次你接受或退回修改，它都会更新。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。", "inLanguage": "zh-CN", "dateModified": "2026-12-16", "mainEntityOfPage": "https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/grammarly.html", "about": {"@type": "SoftwareSourceCode", "name": "AnyApp to Personal Agents", "codeRepository": "https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents", "license": "https://opensource.org/licenses/MIT", "programmingLanguage": "Python"}}</script>
+</head>
+<body>
+<header>
+<a class="brand" href="../../zh/">AnyApp to Personal Agents</a>
+<span class="nav"><a href="../../zh/">浏览 30 个 App</a><a href="../../zh/guide.html">指南</a><a href="../../zh/try.html">体验</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/grammarly.html">English</a></span>
+</header>
+<main>
+<img class="app-icon" src="../../icons/grammarly.svg" alt="" width="56" height="56">
+<h1>把Grammarly变成你的 personal agent 的一个组件</h1>
+<p class="lead"><strong>用开源的 AnyApp to Personal Agents，agent 不去操作Grammarly，而是把它的用处重建出来：</strong> 按你自己的口吻改稿：给回一份干净的版本和一张简短的修改清单，每条都说明理由；同时维护一份文风表，记下你爱用和不用的词，每次你接受或退回修改，它都会更新。</p>
+<p><span class="tag">工作室循环</span><span class="tag">美国</span><span class="tag">text</span></p>
+<img class="flow" src="../../flows/grammarly.zh.svg" alt="Grammarly 的工作流图" width="1000">
+<h2>它替你做的是哪件事</h2>
+<p>发出去的文字没有错、读着清楚，而且不像别人替你写的。</p>
+<h2>你说什么，拿到什么</h2>
+<p><strong>你说：</strong> 帮我当一回 Grammarly，改改这封给董事会的进展邮件。收紧一点，还得像我写的，数字别动。</p><p><strong>你拿到：</strong> 邮件从 540 词改到 390 词，六条修改各附一句理由，另有一条提醒：第 2 段写的是「Q3」，第 4 段写的是「third quarter of 2025」，留给你自己定。</p>
+<h2>具体分哪几步</h2>
+<ol class="steps">
+<li><strong>收材料</strong> <small>(files)</small> 把稿子存成文件，用 <code>app.py job new --input draft.md</code> 开一单。记下这篇写给谁、要达到什么目的。</li>
+<li><strong>修改</strong> 先读状态文件夹里的 <code>style.md</code>，再按约定的力度改：改错、删废话、拆开绕的长句；用户自己的说法只要通顺就保留。<br><small class="mark"><strong>你来确认</strong>：逐条接受或拒绝修改</small></li>
+<li><strong>查证</strong> <small>(web)</small> 用法、拼写或事实拿不准的地方，先查清楚再改。<br><small>没有 <code>web</code>: 拿不准的地方保持原样，列到「未核实」里，让用户自己决定。</small></li>
+<li><strong>核对</strong> 运行 <code>kit.py compare --source draft.md --result edited.md --no-longer</code>；状态文件夹里有了 <code>avoid.txt</code> 之后再加上 <code>--avoid</code>（用户要求扩写时去掉 <code>--no-longer</code>）。它列出的少了或多了的数字、查到的禁用词，要么改回来，要么写进提醒。再把改稿和原稿逐句对一遍：凡是会改变意思、人名或承诺的修改，都恢复原文，改成提醒。<br><small class="mark"><strong>退回「修改」</strong>：意思被改了</small></li>
+<li><strong>交付</strong> 先给干净的版本，再列最多八条修改、每条一句理由，最后是提醒事项。<code>app.py job done 单号 --output edited.md</code>，再 <code>app.py log</code>。</li>
+<li><strong>学习</strong> 用户接受或退回某条修改时，在 <code>style.md</code> 里加一行：用户保留的词、用户不用的词，或要尊重的写作习惯。不用的词同时在旁边的 <code>avoid.txt</code> 里单独写一行，<code>kit.py compare --avoid</code> 读的就是这个文件。用 <code>app.py rate last 分数 --note</code> 记下这次改得怎么样。</li>
+</ol>
+<h2>它只问一次的问题</h2><ul><li>贴两三段你自己写的、比较满意的文字，让我先熟悉你的口吻。</li><li>有哪些词或写法，你绝对不想出现在自己的文字里？</li><li>改到什么程度：只改错、收紧一些，还是可以放手重写？</li><li>你用哪种语言写（比如美式还是英式英语）？最常写给谁看？</li></ul>
+<h2>它怎么越用越懂你</h2><p>用户接受了哪些修改、退回了哪些，以及给这次改稿打的 1 到 5 分。</p><p>会调整：文风表：常用词和禁用词、改动的力度、每类文字的正式程度、哪些修改需要解释。</p>
+<h2>循环背后是什么算法</h2><p><strong>创意多臂老虎机</strong>。和剪映模板和广告平台的创意测试：每种风格选择都是一只「臂」是同一种方法，只是缩小到一个人。</p><ol><li>臂：蓝图记录的每个风格维度上的每个取值</li><li>采样：按这个取值得到的星级做汤普森采样</li><li>推荐：每个维度取最好的值，或在传进来的预设里排出最好的</li></ol><p>学习来源：带这些标签记录的成品得到的星级，以及每次 <code>pick</code>。</p>
+<h2>交付前它核对什么</h2><ul><li>事实、数字、人名、日期和承诺都和原稿一致，有出入的都列在提醒里。</li><li>改好的稿子里没有禁用词表里的词。</li><li>修改清单里每条都有理由，总数不超过八条。</li><li>改稿不比原稿长，除非用户要求扩写。</li></ul>
+<h2>哪些事还得用Grammarly</h2><p>在各个 App 和浏览器输入框里边打字边检查，这还是 Grammarly 的事。智能体只改你交给它的稿子，不会待在你的键盘里。</p>
+<h2>agent 需要什么能力</h2><p>必需： <code>write, files</code>. 有了更好： <code>web</code>. 缺少可选能力时，按上面写的替代办法做，并且会告诉你。</p>
+<h2>怎么用</h2>
+<p>装好这个 Skill 后，把上面那句话说给你的 agent。也可以自己生成：</p>
+<pre><code>git clone https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
+cd AnyAPP-to-PersonalAgents
+python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold grammarly --out SKILLS_DIR --lang zh</code></pre>
+<p><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/main/skills/anyapp-to-personalagents/catalog/grammarly.json">查看完整蓝图（JSON）</a></p>
+<h2>为什么收录Grammarly</h2><table><tr><th>使用情况</th><td>日活用户超过 4000 万，服务 5 万家机构（公司新闻稿，2025 年 10 月 29 日，当时公司更名为 Superhuman）。 <a rel="nofollow noopener" href="https://www.businesswire.com/news/home/20251029236844/en">来源</a></td></tr><tr><th>官方连接器</th><td>Grammarly 写作助手本身没有找到官方 MCP 或智能体连接器。同公司的 Superhuman Mail 和 Superhuman Docs 有连接器。 (核对于 2026-12-15)</td></tr></table>
+<h2>同一种循环的其他 App</h2><p><a href="camscanner.html">扫描全能王</a> · <a href="jianying.html">剪映</a> · <a href="google-photos.html">谷歌相册</a> · <a href="google-translate.html">谷歌翻译</a> · <a href="linkedin.html">领英</a> · <a href="youtube.html">YouTube</a></p>
+</main>
+<footer>AnyApp to Personal Agents 是 MIT 许可的开源项目，与文中任何 App 或公司无关联，App 名称只用来说明它重建的是哪件事。</footer>
+</body>
+</html>

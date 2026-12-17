@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>把谷歌翻译变成 personal agent 的 Skill：步骤和工作流</title>
+<meta name="description" content="谷歌翻译：按你自己的写法来翻译一份文件：它记着你的个人术语表（职位、产品名、惯用说法），一节一节地翻，交回译文、一份它做了哪些取舍的清单，以及它拿不准的地方。它做不了需要宣誓或盖章的认证翻译，也不能当法律译本用，这一点它会明说。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。">
+<link rel="canonical" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/google-translate.html">
+<link rel="alternate" hreflang="en" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/google-translate.html">
+<link rel="alternate" hreflang="zh-CN" href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/google-translate.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="把谷歌翻译变成 personal agent 的 Skill：步骤和工作流">
+<meta property="og:description" content="谷歌翻译：按你自己的写法来翻译一份文件：它记着你的个人术语表（职位、产品名、惯用说法），一节一节地翻，交回译文、一份它做了哪些取舍的清单，以及它拿不准的地方。它做不了需要宣誓或盖章的认证翻译，也不能当法律译本用，这一点它会明说。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。">
+<meta property="og:url" content="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/google-translate.html">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--ink:#1b1a17;--ink2:#3d3a34;--mute:#625e56;--faint:#6b675f;--line:#e3ddd1;--bg:#fbfaf6;--paper:#f4f1ea}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;font-size:16px;-webkit-font-smoothing:antialiased}
+a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px}a:hover{text-decoration-color:var(--ink)}
+header,main,footer{max-width:1080px;margin:0 auto;padding:0 28px}
+header{padding-top:26px;padding-bottom:18px;display:flex;justify-content:space-between;align-items:baseline;font-size:.9rem;border-bottom:1px solid var(--line)}
+header .brand{font-family:'Iowan Old Style',Charter,'Source Serif 4','Source Serif Pro',Georgia,Caladea,'Times New Roman',serif;font-size:1.12rem;color:var(--ink);text-decoration:none}.nav a{margin-left:22px;color:var(--mute);text-decoration:none}.nav a:hover{color:var(--ink)}
+.eyebrow{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ink2);font-weight:600;margin:72px 0 18px}
+h1,h2,.serif{font-family:'Iowan Old Style',Charter,'Source Serif 4','Source Serif Pro',Georgia,Caladea,'Times New Roman',serif;font-weight:500;letter-spacing:-.012em}
+h1{font-size:clamp(2.3rem,5.4vw,3.7rem);line-height:1.06;margin:0 0 22px;max-width:880px}
+h2{font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.15;margin:88px 0 14px}h3{font-weight:600}
+.lead{font-size:1.18rem;color:var(--ink2);max-width:720px;line-height:1.6}.goal{color:var(--mute);max-width:720px;font-size:.98rem}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin:30px 0 8px}
+.btn{display:inline-block;padding:11px 20px;border-radius:999px;border:1px solid var(--ink);background:transparent;color:var(--ink);font-weight:500;font-size:.94rem;text-decoration:none}
+.btn.dark{background:var(--ink);color:var(--bg)}.btn:hover{background:var(--ink);color:var(--bg)}
+.hero{width:100%;height:auto;display:block;margin:52px 0 0;border-radius:16px}
+.section-note{color:var(--mute);max-width:720px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 8px;align-items:center}
+.controls input{flex:1 1 100%;padding:12px 2px;border:0;border-bottom:1px solid var(--ink);font-size:1.05rem;background:transparent;margin-bottom:10px;outline:none;font-family:inherit}
+.controls input:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 13px;cursor:pointer;font-size:.84rem;color:var(--ink2);font-family:inherit}
+.chip:hover{border-color:var(--ink)}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.count{font-size:.84rem;color:var(--mute);margin:6px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px 20px;margin-top:22px}
+.card a{text-decoration:none}.card img{width:100%;height:auto;display:block;border-radius:16px;transition:transform .2s ease,box-shadow .2s ease}
+.card a:hover img{transform:translateY(-3px);box-shadow:0 10px 30px -18px rgba(27,26,23,.45)}.card p{margin:12px 4px 0;color:var(--mute);font-size:.9rem;line-height:1.55}
+.flow{width:100%;height:auto;display:block;border-radius:16px;margin:26px 0}
+.app-icon{display:block;border-radius:13px;margin:8px 0 18px}
+.steps small.mark{color:var(--ink2)}
+.tag{display:inline-block;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-right:16px;font-weight:600}
+ol.steps li{margin:.55em 0}code{background:var(--paper);padding:1px 6px;border-radius:5px;font-size:.88em}
+pre{background:var(--ink);color:#f4f1ea;padding:18px 20px;border-radius:14px;overflow:auto;font-size:.88rem;line-height:1.6}pre code{background:none;color:inherit}
+table{border-collapse:collapse;width:100%;font-size:.95rem}td,th{border-bottom:1px solid var(--line);padding:12px 8px;text-align:left;vertical-align:top}
+details{border-top:1px solid var(--line);padding:18px 0}details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-family:'Iowan Old Style',Charter,'Source Serif 4','Source Serif Pro',Georgia,Caladea,'Times New Roman',serif;font-size:1.15rem;list-style:none}summary::-webkit-details-marker{display:none}
+summary::after{content:"+";float:right;color:var(--mute)}details[open] summary::after{content:"\2212"}details p{color:var(--ink2);margin:.7em 0 0;max-width:760px}
+footer{color:var(--mute);font-size:.84rem;padding:44px 28px 56px;border-top:1px solid var(--line);margin-top:96px}.hidden{display:none}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "把谷歌翻译变成 personal agent 的 Skill：步骤和工作流", "description": "谷歌翻译：按你自己的写法来翻译一份文件：它记着你的个人术语表（职位、产品名、惯用说法），一节一节地翻，交回译文、一份它做了哪些取舍的清单，以及它拿不准的地方。它做不了需要宣誓或盖章的认证翻译，也不能当法律译本用，这一点它会明说。开源，适用于 OpenClaw、Hermes、Claude Code 和 Codex。", "inLanguage": "zh-CN", "dateModified": "2026-12-16", "mainEntityOfPage": "https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/apps/google-translate.html", "about": {"@type": "SoftwareSourceCode", "name": "AnyApp to Personal Agents", "codeRepository": "https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents", "license": "https://opensource.org/licenses/MIT", "programmingLanguage": "Python"}}</script>
+</head>
+<body>
+<header>
+<a class="brand" href="../../zh/">AnyApp to Personal Agents</a>
+<span class="nav"><a href="../../zh/">浏览 30 个 App</a><a href="../../zh/guide.html">指南</a><a href="../../zh/try.html">体验</a><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents">GitHub</a><a href="https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/apps/google-translate.html">English</a></span>
+</header>
+<main>
+<img class="app-icon" src="../../icons/google-translate.svg" alt="" width="56" height="56">
+<h1>把谷歌翻译 (Google Translate)变成你的 personal agent 的一个组件</h1>
+<p class="lead"><strong>用开源的 AnyApp to Personal Agents，agent 不去操作谷歌翻译，而是把它的用处重建出来：</strong> 按你自己的写法来翻译一份文件：它记着你的个人术语表（职位、产品名、惯用说法），一节一节地翻，交回译文、一份它做了哪些取舍的清单，以及它拿不准的地方。它做不了需要宣誓或盖章的认证翻译，也不能当法律译本用，这一点它会明说。</p>
+<p><span class="tag">工作室循环</span><span class="tag">美国</span><span class="tag">file</span></p>
+<img class="flow" src="../../flows/google-translate.zh.svg" alt="谷歌翻译 的工作流图" width="1000">
+<h2>它替你做的是哪件事</h2>
+<p>把一份文件变成另一种语言，对方读了就能照着办。</p>
+<h2>你说什么，拿到什么</h2>
+<p><strong>你说：</strong> 把这份 6 页的产品说明从中文翻成英文，给我们的美国经销商看。我的头衔译成 Product Director，设备一律叫 Lingxi Hub，我写东西比较直白。</p><p><strong>你拿到：</strong> 三个文件：brief.en.md，你的头衔和设备名出现的 23 处译法完全一致；choices.md 列了 9 处取舍，比如把一句 70 字的长句拆成两句、把「赋能」译成 help；unsure.md 列了 2 处，其中一处是一个行业标准的英文名没能确认。文件开头有一行说明：这不是认证翻译。</p>
+<h2>具体分哪几步</h2>
+<ol class="steps">
+<li><strong>收材料</strong> <small>(files)</small> <code>app.py job new --input 文件 --preset zh-en</code> 开一单，preset 写语言方向。记下译文给谁看、做什么用；如果是交给法院、办签证、做公证，或者其他必须用宣誓翻译、认证翻译的场合，当场说明这份译文不能充当那种译本，需要找有资质的译员。</li>
+<li><strong>术语表</strong> 先读 <code>glossary.md</code>，再把文件扫一遍，找出人名、头衔、产品名和反复出现的术语。术语表里有的照用，新术语各拟一个译法，其中最要紧的拿去问用户，最多问五个。定下来的术语在 <code>glossary.md</code> 里各占一行，写成「原词 = 译法」。<br><small class="mark"><strong>你来确认</strong>：确认术语表</small></li>
+<li><strong>翻译</strong> 一节一节地翻，译文写到这一单的工作文件夹里，标题、列表、表格、数字和格式标记都留在原位。照用户平时的写法来写，每做一个实质的取舍就随手记下：一个术语、一种语气、一句话的拆分或合并、一处保留原文。<br><small class="mark"><strong>重复，最多 6 轮</strong>：直到每一节都翻译完</small></li>
+<li><strong>查证</strong> <small>(web)</small> 文件里的每个正式名称都查一下通行译名：机构、法律、标准、已出版的作品和地名。<br><small>没有 <code>web</code>: 在自己的译法后面用括号保留原名，并列入「拿不准」清单，注明没有查证。</small></li>
+<li><strong>核对</strong> 把原文和译文都存成文本文件，运行 <code>kit.py compare --source 原文 --result 译文 --terms GLOSSARY --structure</code>，GLOSSARY 是状态文件夹里的 <code>glossary.md</code>。它会列出只在一边出现的数字、约定译法出现次数比原词少的术语，以及标题或段落数目对不上的地方。列出的每一项都要处理：改正，或者在 <code>choices.md</code> 里说明。再把原文和译文一节一节对照，看计数看不出来的：没有漏译，没有添加，人名和单位完全一致。最后丢开原文单读译文，还带着原文语序的句子重写。<br><small class="mark"><strong>退回「翻译」</strong>：数字或术语走样了</small><br><small class="mark"><strong>退回「术语表」</strong>：反复出现的术语不在词表里</small></li>
+<li><strong>交付</strong> 交回三个文件：译文；<code>choices.md</code>，每处取舍配一句理由；<code>unsure.md</code>，每处疑问附上原句和几种备选译法。<code>app.py job done 单号 --output ...</code>，再 <code>app.py log</code>；用户改了某个术语，就在 <code>glossary.md</code> 里写一行「原词 = 译法」，并用 <code>app.py rate last 分数 --note &quot;...&quot;</code> 记录。</li>
+</ol>
+<h2>它只问一次的问题</h2><ul><li>一般在哪两种语言之间翻？具体用哪种写法：美式还是英式英语，简体还是繁体中文？</li><li>译文一般给谁看：客户、同事、政府部门，还是朋友？</li><li>你有哪些固定译法？说一下你的职位、公司名、产品名，还有你一向只用一种译法的词。</li><li>一句话忠实和通顺不能兼得的时候，默认选哪个？</li></ul>
+<h2>它怎么越用越懂你</h2><p>用户改了某个术语、重写了某句话，或者说哪一段「一看就是翻译过来的」。</p><p>会调整：术语表、句子可以调整到什么程度、面对不同读者时的语气、哪些取舍值得列出来。</p>
+<h2>循环背后是什么算法</h2><p><strong>创意多臂老虎机</strong>。和剪映模板和广告平台的创意测试：每种风格选择都是一只「臂」是同一种方法，只是缩小到一个人。</p><ol><li>臂：蓝图记录的每个风格维度上的每个取值</li><li>采样：按这个取值得到的星级做汤普森采样</li><li>推荐：每个维度取最好的值，或在传进来的预设里排出最好的</li></ol><p>学习来源：带这些标签记录的成品得到的星级，以及每次 <code>pick</code>。</p>
+<h2>交付前它核对什么</h2><ul><li>原文的每一节在译文里都有对应，数字、日期、人名和单位都和原文一致。</li><li>术语表里的每个词，每次出现都是同一种译法。</li><li>取舍清单和「拿不准」清单都交付了；哪份是空的，就写明是空的。</li><li>交付时写明这不是宣誓翻译、认证翻译，也不是法律译本。</li><li>原文件没有改动（校验值一致）。</li></ul>
+<h2>哪些事还得用谷歌翻译</h2><p>对着路牌拍照翻译、实时对话、离线语言包、随手查一个词或一句话，这些还是用谷歌翻译。图快就用它；要署自己名字发出去的文件，交给智能体。宣誓翻译、认证翻译和法律翻译，得找有资质的译员。</p>
+<h2>agent 需要什么能力</h2><p>必需： <code>write, files</code>. 有了更好： <code>web</code>. 缺少可选能力时，按上面写的替代办法做，并且会告诉你。</p>
+<h2>怎么用</h2>
+<p>装好这个 Skill 后，把上面那句话说给你的 agent。也可以自己生成：</p>
+<pre><code>git clone https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents
+cd AnyAPP-to-PersonalAgents
+python3 skills/anyapp-to-personalagents/scripts/anyapp.py scaffold google-translate --out SKILLS_DIR --lang zh</code></pre>
+<p><a href="https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/blob/main/skills/anyapp-to-personalagents/catalog/google-translate.json">查看完整蓝图（JSON）</a></p>
+<h2>为什么收录谷歌翻译</h2><table><tr><th>使用情况</th><td>这份蓝图没有核对最新的用量数字。 来源：未披露</td></tr><tr><th>官方连接器</th><td>没有找到官方 MCP 或智能体连接器。Google 自己的 MCP 服务器列表（docs.cloud.google.com/mcp/supported-products，2026-12-11 更新）里没有翻译这一项。 (核对于 2026-12-15)</td></tr></table>
+<h2>同一种循环的其他 App</h2><p><a href="camscanner.html">扫描全能王</a> · <a href="jianying.html">剪映</a> · <a href="google-photos.html">谷歌相册</a> · <a href="grammarly.html">Grammarly</a> · <a href="linkedin.html">领英</a> · <a href="youtube.html">YouTube</a></p>
+</main>
+<footer>AnyApp to Personal Agents 是 MIT 许可的开源项目，与文中任何 App 或公司无关联，App 名称只用来说明它重建的是哪件事。</footer>
+</body>
+</html>
