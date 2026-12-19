@@ -100,7 +100,11 @@ The result is a folder `my-ID/` with its own `SKILL.md`, the blueprint, and two 
 
 Each skill also carries a ranking engine borrowed from a large platform and cut down to one person: a recommender for a feed, a forgetting model for practice, a style bandit for a studio, anomaly alerts for a ledger, and learning to rank for a guide. The blueprint's `native` block tunes it the way the original app ranks things, such as Toutiao's news going stale in half a day. Stages form a graph: `plan` says which can run at the same time (`waves`), which run only when a condition holds (`only_when`) and which repeat until done (`repeat`). `app.py rank` orders candidates, `app.py pick ID` teaches it, `app.py engine` explains it, and `app.py graph` (or `anyapp.py graph ID` before scaffolding) prints the loop as a graph whose feedback edge runs back to the engine. Every workflow also has gates where the person confirms (`app.py gate`) and back edges where a later step sends work back to an earlier one (`app.py back`); a send-back that repeats becomes a lesson in the next brief. A taste gate asks while the person still changes what it proposes; when the brief says `ask: false`, say in the delivery what was assumed, and record a later correction with `app.py gate STAGE missed`.
 
-If the person wants one result and no habit ("just this once"), skip the scaffold: follow the blueprint's stages by hand and deliver.
+If the person wants one result and no habit ("just this once"), or this host cannot run Python, skip the scaffold and run the blueprint by hand, as the next section says.
+
+### Without Python
+
+Every blueprint is plain JSON, so the loop runs without any script. Find the app in `references/catalog.md`, open `catalog/ID.json`, ask its `ask_once` questions and run its `stages` in order, keeping each `gate`, `back` edge and `fallback` as written. Where a stage names an `app.py` or `kit.py` command, do that work yourself and keep the state in one file, `~/.anyapp/ID/state.md`: the profile answers, the cards or history, ratings and a short log. In a coach loop, move each card through review intervals of 1, 2, 4, 7, 15 and 30 days: again means tomorrow, hard keeps the interval, good moves to the next and easy skips one. Tell the person once what this leaves out: the learned ranking and recall models, automatic due lists, and the renderers. `references/example-duolingo-osaka.md` shows a full first session done this way.
 
 ## 6. Run it now
 

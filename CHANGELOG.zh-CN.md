@@ -2,6 +2,10 @@
 
 AnyApp to Personal Agents 每个版本改了什么。[English](CHANGELOG.md)。每处修改是怎么发现、怎么验证的，见 [docs/field-test.zh-CN.md](docs/field-test.zh-CN.md)。
 
+## 未发布
+
+- 跑不了 Python 的 agent 现在也能手动走完任何一份蓝图：`SKILL.md` 新增 “Without Python” 一节（读蓝图 JSON、按步骤走、状态记在一个 Markdown 文件里、按 1-2-4-7-15-30 天复习），[`references/example-duolingo-osaka.md`](skills/anyapp-to-personalagents/references/example-duolingo-osaka.md) 用多邻国蓝图演示了不跑脚本的完整第一次练习，每句日语都核对过来源或标明未核实。
+
 ## 2.25.0 · 2026 年 12 月 16 日
 
 - 项目的说法改成它真正做的事：把任何 App 变成你的 personal agent 的一个组件。

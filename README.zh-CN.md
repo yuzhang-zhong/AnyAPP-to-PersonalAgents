@@ -194,7 +194,7 @@ python3 scripts/anyapp.py scaffold ximalaya --out ~/skills --lang zh  # 写出�
 <details>
 <summary><b>需要装什么？我的数据在哪？</b></summary>
 
-Python 3.9 或更高。语音引擎、ffmpeg、Pillow 都是可选项，缺了就交付页面和文字，并说明改了什么。数据都在 `~/.anyapp/`。脚本不联网，唯一的例外是可选的 `edge-tts` 语音引擎会把稿子发给微软的语音服务；把 `ANYAPP_TTS_BACKENDS` 设成本地引擎或 `none` 就能避免。
+生成的 Skill 需要 Python 3.9 或更高。跑不了 Python 的 agent 也能照着任何一份蓝图手动走完，状态记在一个 Markdown 文件里；[这个大阪日语课的例子](skills/anyapp-to-personalagents/references/example-duolingo-osaka.md)演示了整个过程（英文）。语音引擎、ffmpeg、Pillow 都是可选项，缺了就交付页面和文字，并说明改了什么。数据都在 `~/.anyapp/`。脚本不联网，唯一的例外是可选的 `edge-tts` 语音引擎会把稿子发给微软的语音服务；把 `ANYAPP_TTS_BACKENDS` 设成本地引擎或 `none` 就能避免。
 </details>
 
 ## 仓库结构
