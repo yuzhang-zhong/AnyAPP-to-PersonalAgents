@@ -10,6 +10,7 @@
 [![Tests](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/actions/workflows/test.yml/badge.svg)](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/actions/workflows/test.yml)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B,_no_dependencies-2f6f4f?style=flat-square)](#不用-agent-也能用)
 [![MIT license](https://img.shields.io/badge/License-MIT-78716c?style=flat-square)](LICENSE)
+[![Open Source in this Town: Resident](https://yuzhang-zhong.github.io/town/badge/resident.svg)](https://yuzhang-zhong.github.io/town/#resident-anyapp)
 
 **[项目主页](https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/)** · [体验](https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/zh/try.html) · [30 条工作流](#30-个-app30-条工作流) · [安装](#安装) · [更新记录](CHANGELOG.zh-CN.md)
 
