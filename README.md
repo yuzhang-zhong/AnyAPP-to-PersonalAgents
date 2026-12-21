@@ -10,6 +10,7 @@ Name an app and your agent makes its own version for you. It does the research, 
 [![Tests](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/actions/workflows/test.yml/badge.svg)](https://github.com/yuzhang-zhong/AnyAPP-to-PersonalAgents/actions/workflows/test.yml)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B,_no_dependencies-2f6f4f?style=flat-square)](#use-it-without-an-agent)
 [![MIT license](https://img.shields.io/badge/License-MIT-78716c?style=flat-square)](LICENSE)
+[![Open Source in this Town: Resident](https://yuzhang-zhong.github.io/town/badge/resident.svg)](https://yuzhang-zhong.github.io/town/#resident-anyapp)
 
 **[Project page](https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/)** · [Try it](https://yuzhang-zhong.github.io/AnyAPP-to-PersonalAgents/try.html) · [The 30 workflows](#30-apps-30-workflows) · [Install](#install) · [Changelog](CHANGELOG.md)
 
