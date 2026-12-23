@@ -195,7 +195,7 @@ Any agent that loads Agent Skills folders. It loads on OpenClaw 2026.12.12 and H
 <details>
 <summary><b>What does it need, and where is my data?</b></summary>
 
-Python 3.9 or later. A speech engine, ffmpeg and Pillow are optional. Without them you get pages and text, and the agent tells you what it left out. Your data stays in `~/.anyapp/`. The scripts make no network calls, except that the optional `edge-tts` engine sends script text to Microsoft's speech service; set `ANYAPP_TTS_BACKENDS` to a local engine or `none` to avoid that.
+Python 3.9 or later for the generated skill. An agent that cannot run Python can still follow any blueprint by hand, with the state kept in one Markdown file; [this Osaka language course](skills/anyapp-to-personalagents/references/example-duolingo-osaka.md) shows what that looks like. A speech engine, ffmpeg and Pillow are optional. Without them you get pages and text, and the agent tells you what it left out. Your data stays in `~/.anyapp/`. The scripts make no network calls, except that the optional `edge-tts` engine sends script text to Microsoft's speech service; set `ANYAPP_TTS_BACKENDS` to a local engine or `none` to avoid that.
 </details>
 
 ## Project layout

@@ -2,6 +2,10 @@
 
 What changed in each version of AnyApp to Personal Agents. [简体中文](CHANGELOG.zh-CN.md). How each fix was found and checked is in [docs/field-test.md](docs/field-test.md).
 
+## Unreleased
+
+- An agent that cannot run Python can now run any blueprint by hand: `SKILL.md` has a "Without Python" section (read the blueprint JSON, run its stages, keep the state in one Markdown file, review on the 1-2-4-7-15-30 day ladder), and [`references/example-duolingo-osaka.md`](skills/anyapp-to-personalagents/references/example-duolingo-osaka.md) shows a full first session of the Duolingo blueprint done that way, with every Japanese phrase checked or marked unconfirmed.
+
 ## 2.25.0 · 16 December 2026
 
 - AnyApp to Personal Agents now describes itself as what it is: it turns any app into a component of your personal agent.
